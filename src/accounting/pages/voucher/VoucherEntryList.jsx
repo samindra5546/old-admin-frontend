@@ -223,6 +223,7 @@ export default function VoucherEntryList() {
         transNo: response?.data?.data?.transNo,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
+        voucherCategory: response?.data?.data?.voucherCategory,
         prePostingTransactionId: response?.data?.data?.id
       });
 

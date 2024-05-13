@@ -27,6 +27,7 @@ const CreateLedgerReport = ({ fields }) => {
     reset,
     watch,
     control,
+    value,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
@@ -42,7 +43,6 @@ const CreateLedgerReport = ({ fields }) => {
     if (!obj) return;
     setValue('accountName', obj?.accName);
   };
-
   // track glType's value
   const GLType = watch('glType');
 
@@ -68,7 +68,7 @@ const CreateLedgerReport = ({ fields }) => {
 
   useEffect(() => {
     if (watch('fromDate')) {
-      setValue('toDate', null);
+      setValue('toDate', [watch('fromDate')]);
     }
   }, [watch('fromDate')]);
 

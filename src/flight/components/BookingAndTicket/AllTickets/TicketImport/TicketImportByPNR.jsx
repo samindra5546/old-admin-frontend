@@ -166,6 +166,7 @@ const TicketImportByPNR = () => {
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
+          isReturning: yup.boolean().required('Is Returning is required'),
           group: yup
             .number()
             .typeError('Group is required')
@@ -326,3 +327,4 @@ const TicketImportByPNR = () => {
 };
 
 export default TicketImportByPNR;
+

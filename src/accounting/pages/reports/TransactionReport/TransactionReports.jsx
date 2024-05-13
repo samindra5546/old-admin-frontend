@@ -131,14 +131,6 @@ function generateTransactionMasterDetailsReport(data, showInSinglePage) {
                 {}
               ],
               [
-                {
-                  text: `Additional Advice: ${master?.genAdditionalInfo ?? 'N/A'}`,
-                  colSpan: 3
-                },
-                {},
-                {}
-              ],
-              [
                 `Posting Status: ${master?.postingStatus ? 'Posted' : 'Unposted'}`,
                 `Entry User: ${master?.entryBy}`,
                 `Posting User: ${master?.postingBy ?? 'N/A'}`

@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -129,13 +130,26 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, reset } = useForm({
+  const { control, reset, watch, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
       bookingPassengers: [{}]
     }
   });
+
+  const airportCode = watch('airportCode');
+
+  useQuery(
+    [`/api/AirportMapping/AirportMappingGetByCode?code=${airportCode}`],
+    {
+      enabled: !bookingInfo?.bookingStatus,
+      onSuccess: ({ data }) => {
+        setValue('totalSupplierCost', data?.supplierCost);
+        setValue('totalSellingPrice', data?.sellingPrice);
+      }
+    }
+  );
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
     window.scrollTo({

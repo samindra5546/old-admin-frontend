@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-import { useUserContext } from '../../../context/UserProvider';
+// import { useUserContext } from '../../../context/UserProvider';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import TransactionReportSchema from '../centralconfiguration/validation/transactionreport-validation-schema';
 import CommonInputFields from '../common/CommonInputFields';
@@ -11,7 +11,7 @@ import SearchModal from '../common/SearchModal';
 const CreateTransactionReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
 
-  const { userData } = useUserContext();
+  // const { userData } = useUserContext();
 
   const {
     register,

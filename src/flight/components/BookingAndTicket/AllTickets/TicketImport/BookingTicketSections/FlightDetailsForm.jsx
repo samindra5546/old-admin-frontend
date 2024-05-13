@@ -7,6 +7,7 @@ import ReactSelectInputController from '../../../../../../common/components/Form
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 
 const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
   id: index + 1,
@@ -126,6 +127,11 @@ const FlightDetailsForm = ({ control = {} }) => {
       props: {
         type: 'number'
       }
+    },
+    {
+      name: 'isReturning',
+      required: true,
+      controller: SwitchInputController
     }
   ];
 
@@ -250,3 +256,4 @@ const FlightDetailsForm = ({ control = {} }) => {
 };
 
 export default FlightDetailsForm;
+

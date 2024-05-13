@@ -254,12 +254,7 @@ const TransactionReportPreview = () => {
                             {voucher?.genParticular ?? 'N/A'}
                           </td>
                         </tr>
-                        <tr>
-                          <td colSpan={3}>
-                            Additional Advice :{' '}
-                            {voucher?.genAdditionalInfo ?? 'N/A'}
-                          </td>
-                        </tr>
+                        
                         <tr>
                           <td className="p-2">
                             Posting Status :{' '}

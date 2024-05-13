@@ -106,7 +106,6 @@ function transactionDetailsPDF({
           widths: ['*','*','*',],
           body: [
             [{text: `General Particulars: ${genParticular ?? "N/A"}`, colSpan: 3}, {}, {}],
-            [{text: `Additional Advice: ${genAdditionalInfo ?? "N/A"}`, colSpan: 3}, {}, {}],
             [`Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`, `Entry User: ${entryBy}`, `Posting User: ${postingBy ?? 'N/A'}`],
             ['', `Entry Date : ${dateFormatter(entryDate)}`, `Posting Date : ${dateFormatter(postedDate)}`],
           ]
@@ -299,11 +298,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                     General Particulars : {genParticular ?? 'N/A'}
                   </td>
                 </tr>
-                <tr>
-                  <td className="p-2" colSpan={3}>
-                    Additional Advice : {genAdditionalInfo ?? 'N/A'}
-                  </td>
-                </tr>
+          
                 <tr>
                   <td className="p-2">
                     Posting Status : {postingStatus ? 'Posted' : 'Unposted'}

@@ -210,7 +210,7 @@ const ReportDetails = () => {
                                 <span className="fw-bolder">
                                   Approval Date :
                                 </span>{' '}
-                                {'' + dateFormatter(item.approvedDate)}
+                                {'' + dateFormatter(item.approvedDate) ? dateFormatter(item.approvedDate) : ''}
                               </td>
                             </tr>
                             <tr>

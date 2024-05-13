@@ -116,7 +116,7 @@ function CreateVoucherReviewPost({
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
                 <Badge bg="secondary" className="mb-2">
-                  Voucher Type - {voucherInfo?.voucherCategory}
+                  Voucher Type - {voucherInfo?.voucherCategory + ''}
                 </Badge>
               </div>
             </fieldset>

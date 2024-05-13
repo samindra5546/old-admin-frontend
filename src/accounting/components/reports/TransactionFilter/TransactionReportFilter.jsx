@@ -118,7 +118,7 @@ const TransactionReportFilter = ({ setQuery }) => {
 
   useEffect(() => {
     if (watch('FromDate')) {
-      setValue('ToDate', null);
+      setValue('ToDate', watch('FromDate'));
     }
   }, [watch('FromDate')]);
 

@@ -216,7 +216,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     {},
     ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
   );
-  console.log("Voucher category code---",selectedVoucherCategoryCode);
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
@@ -248,7 +247,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setShowModal(false);
   };
   const files=watch('files');
-  const fileChecks=()=>{
+  const fileChecks=(data)=>{
      if(!files){
       Swal.fire({
         title: "Are you sure?",
@@ -260,11 +259,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         confirmButtonText: "Yes,proceed"
       }).then((result) => {
         if (result.isConfirmed) {
-            _handleSubmit();
+            _handleSubmit(data);
         }
       });
      }else{
-      _handleSubmit();
+      _handleSubmit(data);
      }
   }
   const _handleSubmit = async (data) => {
@@ -560,17 +559,18 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       setValue('additionalInfo', temp?.additionalInfo);
 
       const transformAccountingTemplateDetails =
-        temp?.accountingTemplateDetails?.map((item,ind) => ({
+        temp?.accountingTemplateDetails?.map((item) => ({
           serialNo: item?.serialNo,
           accountNo: item?.accountNo,
           accName: item?.accName,
-          chartofAccountId: 0,
+          chartofAccountId: item?.chartofAccountId,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : null,
           crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
+            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : null,
           accountParticular: item?.accParticular,
-          currentAccTypeId:item?.currentAccTypeId
+          currentAccTypeId:item?.currentAccTypeId,
+
         }));
 
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);

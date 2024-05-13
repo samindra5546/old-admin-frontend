@@ -92,6 +92,7 @@ const Supplier = () => {
       onSuccess: () => {
         supplierRefetch();
         allSupplierRefetch();
+        setShow(false);
       }
     });
 
@@ -330,7 +331,6 @@ const Supplier = () => {
               setSupplierId(row?.id);
               handleShow();
             }}
-            disabled={supplierId === row?.id}
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>

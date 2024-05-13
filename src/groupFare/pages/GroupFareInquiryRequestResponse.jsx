@@ -291,6 +291,7 @@ const GroupFareInquiryRequestResponse = () => {
   useEffect(() => {
     if (inquiryStatus === `${INQUIRY_CLOSED_STATUS}`) {
       setValue('inquiryResponseDto.nextReminderDate', null);
+      clearErrors('inquiryResponseDto.nextReminderDate');
       return;
     }
   }, [inquiryStatus]);
@@ -549,3 +550,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
