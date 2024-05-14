@@ -19,7 +19,7 @@ const useFlightCreate = ({
         payload = undefined;
       }
 
-      mutationToaster(
+      return mutationToaster(
         flightAPI.post(apiEndpoint, payload, {
           headers: {
             'Content-Type': isMultiPart
