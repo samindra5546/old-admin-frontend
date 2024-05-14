@@ -35,6 +35,10 @@ const GreetingsAirportMapping = () => {
         .typeError('Selling Price is required')
         .required('Selling Price is required')
         .transform((p, o) => (o === '' ? null : p))
+        .min(
+          yup.ref('supplierCost'),
+          'Supplier price can not be greater than selling price'
+        )
     })
     .required();
 
@@ -282,3 +286,4 @@ const GreetingsAirportMapping = () => {
 };
 
 export default GreetingsAirportMapping;
+

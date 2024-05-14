@@ -309,7 +309,8 @@ const getDefinition = (apiData) => {
         {},
         {
           text: approverStatusName ?? '',
-          colSpan: 2
+          colSpan: 2,
+          alignment: 'center'
         },
         {}
       ]
@@ -318,20 +319,7 @@ const getDefinition = (apiData) => {
   const headerSection = {
     fontSize: 8,
     table: {
-      widths: [
-        '*',
-        '*',
-        'auto',
-        'auto',
-        'auto',
-        'auto',
-        '*',
-        '*',
-        'auto',
-        'auto',
-        'auto',
-        'auto'
-      ],
+      widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
       body: [
         [
           {
@@ -572,7 +560,7 @@ const getDefinition = (apiData) => {
       fontSize: 8,
       table: {
         headerRows: 1,
-        widths: ['*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*', '*'],
+        widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
         body:
           dataArr?.requisitionDetails?.length > 0
             ? [
@@ -638,23 +626,10 @@ const getDefinition = (apiData) => {
     { text: '.', color: '#fff' },
     { text: '# Remarks List', color: '#374557' },
     {
-      fontSize: 8,
+      fontSize: 7,
       table: {
         headerRows: 1,
-        widths: [
-          'auto',
-          'auto',
-          '*',
-          'auto',
-          'auto',
-          'auto',
-          'auto',
-          '*',
-          'auto',
-          'auto',
-          'auto',
-          'auto'
-        ],
+        widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
         body:
           dataArr?.requisitionApproverRemarks?.length > 0
             ? [approverRemarksColumns, ...approverRemarksRows]
@@ -679,8 +654,8 @@ const getDefinition = (apiData) => {
     styles: {
       header: {
         fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
+        bold: true
+        // margin: [5, 10, 5, 10]
       }
     },
     content: dynamicContent,
@@ -698,8 +673,8 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
     styles: {
       header: {
         fontSize: 14,
-        bold: true,
-        margin: [5, 10, 5, 10]
+        bold: true
+        // margin: [5, 10, 5, 10]
       }
     },
     content: allItems?.map((item) => {
@@ -925,7 +900,8 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             {},
             {
               text: approverStatusName ?? '',
-              colSpan: 2
+              colSpan: 2,
+              alignment: 'center'
             },
             {}
           ]
@@ -934,20 +910,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
       const headerSection = {
         fontSize: 8,
         table: {
-          widths: [
-            '*',
-            '*',
-            'auto',
-            'auto',
-            'auto',
-            'auto',
-            '*',
-            '*',
-            'auto',
-            'auto',
-            'auto',
-            'auto'
-          ],
+          widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
           body: [
             [
               {
@@ -1188,20 +1151,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*',
-              '*'
-            ],
+            widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
             body:
               dataArr?.requisitionDetails?.length > 0
                 ? [
@@ -1247,23 +1197,10 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
         { text: '.', color: '#fff' },
         { text: '# Remarks List', color: '#374557' },
         {
-          fontSize: 8,
+          fontSize: 7,
           table: {
             headerRows: 1,
-            widths: [
-              'auto',
-              'auto',
-              '*',
-              'auto',
-              'auto',
-              'auto',
-              'auto',
-              '*',
-              'auto',
-              'auto',
-              'auto',
-              'auto'
-            ],
+            widths: [34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34],
             body:
               dataArr?.requisitionApproverRemarks?.length > 0
                 ? [approverRemarksColumns, ...approverRemarksRows]

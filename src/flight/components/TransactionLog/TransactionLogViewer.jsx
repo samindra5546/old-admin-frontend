@@ -33,16 +33,11 @@ const parseJsonData = (data) => {
   return parsedData;
 };
 
-const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
+const renderLogView = (data, logType) => {
   switch (logType) {
     case '.json':
       try {
-        const parsedData = parseJsonData(data);
-        if (typeof parsedData['Data'] === 'string') {
-          parsedData['Data'] = parseJsonData(parsedData['Data']);
-        }
-        parsedData['ActualUploadTime'] = uploadTime;
-        return <JsonView data={parsedData} />;
+        return <JsonView data={data} />;
       } catch (_) {
         return data;
       }
@@ -59,12 +54,22 @@ const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
   }
 };
 
-const extractLogStatusCode = (data = '') => {
-  try {
-    const dataJson = JSON.parse(decodeURI(data));
-    return dataJson?.['StatusCode'];
-  } catch (_) {
-    return null;
+const prepareLogData = ({ data = '', logType = '', uploadTime = null }) => {
+  switch (logType) {
+    case '.json':
+      try {
+        const parsedData = parseJsonData(data);
+        if (typeof parsedData['Data'] === 'string') {
+          parsedData['Data'] = parseJsonData(parsedData['Data']);
+        }
+        parsedData['ActualUploadTime'] = uploadTime;
+        return parsedData;
+      } catch (_) {
+        return data;
+      }
+
+    default:
+      return data;
   }
 };
 
@@ -81,8 +86,8 @@ const TransactionLogViewer = ({
         alwaysOpen>
         {logData?.length ? (
           logData?.map((log, idx) => {
-            const logStatusCode = extractLogStatusCode(log?.data);
-
+            const parsedData = prepareLogData(log);
+            const logStatusCode = parsedData['StatusCode'];
             return (
               <Accordion.Item
                 eventKey={idx + 1}
@@ -107,13 +112,15 @@ const TransactionLogViewer = ({
                     <div className="log-copy-container">
                       <button
                         title="Click to copy"
-                        onClick={() => copyToClipboard(log?.data)}
+                        onClick={() =>
+                          copyToClipboard(JSON.stringify(parsedData))
+                        }
                         className="btn btn-primary">
                         <i className="fa-solid fa-copy me-2"></i> Copy Log
                       </button>
                     </div>
                     {activeAccordionTabs.includes(idx + 1) && (
-                      <>{renderLogView(log)}</>
+                      <>{renderLogView(parsedData, log?.logType)}</>
                     )}
                   </div>
                 </Accordion.Body>

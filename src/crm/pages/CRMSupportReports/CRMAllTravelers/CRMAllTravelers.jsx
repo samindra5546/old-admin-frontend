@@ -1,19 +1,17 @@
-import React, { useState } from 'react';
-import CRMAllTravelersTable from '../../../components/CRMAllTravelers/CRMAllTravelersTable';
-import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import { crmDownloadExcelCsvFileGet } from '../../../utilities/helper/crmDownloadExelCsvFile';
+import React, { useState } from 'react';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import CRMAllTravelersTable from '../../../components/CRMAllTravelers/CRMAllTravelersTable';
+import { crmDownloadExcelCsvFileGet } from '../../../utilities/helper/crmDownloadExelCsvFile';
 
-const CRMAllTravelers = () => {  
-  const [show, setShow] = useState(false);
+const CRMAllTravelers = () => {
   const [queryFilters, setQueryFilters] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =
-    useUrlPagination();  
+  const { page, size, setSize, setPage, rollbackPageByRecords } =
+    useUrlPagination();
 
   const searchFields = [
     {
@@ -23,32 +21,24 @@ const CRMAllTravelers = () => {
       name: 'lastName'
     },
     {
-      name: 'phoneNumber',
+      name: 'email'
+    },
+    {
+      name: 'phoneNumber'
     },
     {
       name: 'passportNumber'
-    },
+    }
   ];
-  
-  const toggleFilterMenu = () => {
-    setShow((prev) => {
-      if (!prev) {
-        return true;
-      }
 
-      setQueryFilters('');
-      return false;
-    });
-  };
-  
-    //GET All data
+  //GET All data
   const {
     data: { data: allTravelersData = {} } = {},
     isLoading: allTravelersLoading,
     refetch: refetchallTravelers
   } = useQuery(
     [
-      `/api/Report/GetAllTraveler?Email=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      `/api/Report/GetAllTraveler?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -57,7 +47,6 @@ const CRMAllTravelers = () => {
     }
   );
 
-  
   // download exel/CSV file handler
   const reportDonwloadhandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -84,22 +73,10 @@ const CRMAllTravelers = () => {
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">All Travelers List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Enter Email" />
-              <button
-                className={`action-btn-rounded ${show ? 'bg-danger' : 'bg-primary'
-                  }`}
-                onClick={toggleFilterMenu}>
-                <i
-                  className={`fa ${show ? 'fa-times' : 'fa-filter'
-                    } text-white fs-5 d-block`}
-                />
-              </button>
-            </div>
           </div>
 
           <FilterFormBuilderWithExport
-            show={show}
+            show
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
             reportDonwloadhandler={reportDonwloadhandler}

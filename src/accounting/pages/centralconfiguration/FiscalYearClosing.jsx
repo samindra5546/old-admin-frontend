@@ -15,6 +15,7 @@ import CreateVoucherReviewPost from './../../components/voucher/voucherReview/Cr
 import { ErrorResponseHandler } from './../../utils/error-handler';
 import { INVALID_TRANSACTION_NUMBER_TEXT } from './../../utils/other-text';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import Swal from 'sweetalert2';
 
 // api endpoints
 const {
@@ -103,7 +104,6 @@ function FiscalYearClosing() {
       } else {
         setIsOpenVoucher(false);
       }
-
       // refetch transaction table data
       refetch();
     } catch (error) {
@@ -169,6 +169,11 @@ function FiscalYearClosing() {
           refetch();
           fiscalYearRefetch();
           setIsOpenVoucher(false);
+          Swal.fire({
+            title: "Successful",
+            text: "Successfully saved data",
+            icon: "success"
+          });
         } catch (error) {
           toast.error(ErrorResponseHandler(error));
         }

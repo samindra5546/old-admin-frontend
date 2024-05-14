@@ -553,7 +553,6 @@ export const AutoComplete = ({
           null,
           options ? false : Boolean(inputRef?.current?.value)
         );
-
         const optionList = options
           ? options?.filter((option) =>
             option[dataLabel]

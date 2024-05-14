@@ -60,6 +60,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
+  const { data: { data: allGL } = {}, refetch: allGlRefetch } =
+    useGET(`${API.GlCode}?glCode=1`) ?? {};
+
+  //  console.log(allGL)
+
+  const allGlFiltered = allGL?.map((item) => ({ ...item }));
+
   const reqForAddCheque = async (data, trNo) => {
     const payload = {
       bankId: data?.bankId,
@@ -96,8 +103,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       ) {
         await accountingAxiosInstance.post(API.ADD_CHEQUE, payload);
       }
-
-      // console.log(chequeAddResp);
     } catch (error) {
       axiosErrorHandler(error);
     }
@@ -207,15 +212,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           }
   });
 
+  const bankVoucherCategoryCode = ['BP', 'BR', 'BC'].includes(
+    selectedVoucherCategoryCode
+  );
+
   //bank dropdown
   const {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
-  } = useGET(
-    API.DROPDOWN_BANK,
-    {},
-    ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
-  );
+  } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
@@ -223,7 +228,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   } = useGET(
     `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {},
     {},
-    ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+    bankVoucherCategoryCode
   );
 
   //account dropdown
@@ -234,7 +239,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     useGET(
       `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`,
       {},
-      ['BP', 'BR', 'BC'].includes(selectedVoucherCategoryCode)
+      bankVoucherCategoryCode
     ) ?? {};
 
   const { fields, append, remove } = useFieldArray({
@@ -246,33 +251,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const handleCloseModal = () => {
     setShowModal(false);
   };
-  const files=watch('files');
-  const fileChecks=(data)=>{
-     if(!files){
+
+  const files = watch('files');
+  const fileChecks = (data) => {
+    if (!files) {
       Swal.fire({
-        title: "Are you sure?",
-        text: "You have not uploaded any file yet",
-        icon: "warning",
+        title: 'Are you sure?',
+        text: 'You have not uploaded any file yet',
+        icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes,proceed"
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes,proceed'
       }).then((result) => {
         if (result.isConfirmed) {
-            _handleSubmit(data);
+          _handleSubmit(data);
         }
       });
-     }else{
+    } else {
       _handleSubmit(data);
-     }
-  }
+    }
+  };
+
   const _handleSubmit = async (data) => {
-  
     setIsMutationLoading(true);
 
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
-      toast.error('Error! Total amount must be more than zero.');
+      toast.error('Total of Dr. or Cr. amount must be greater than zero');
       setIsMutationLoading(false);
       return;
     }
@@ -289,8 +295,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     //   data.voucherCategoryId === '8' ||
     //   data.voucherCategoryId === '9'
     // )
-    if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
-      console.log(data);
+
+    if (bankVoucherCategoryCode) {
       if (
         !data.bankId ||
         !data.bankBranchId ||
@@ -321,6 +327,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         accountParticular: item?.accountParticular
       })
     );
+
     const payload = {
       ...data,
       totalAmount: total,
@@ -336,19 +343,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         payload
       );
 
+      //if bank info are given request to add cheque
       await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
 
+      //if no files are uploaded
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
           text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
+        }).then((res) => {
+          if (res.isConfirmed) navigate(voucher_list_route__path);
         });
-
-        setIsMutationLoading(false);
-        return;
       }
 
+      //if file upload then create or modify request
       if (voucherEntryResponse?.data?.data?.refNo) {
         // common form-data
         const formData = new FormData();
@@ -387,12 +396,14 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               title: voucherEntryResponse?.data?.message,
               text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
+            }).then((res) => {
+              if (res.isConfirmed) {
+                // reset();
+                // closebtn();
+                setIsMutationLoading(false);
+                navigate(voucher_list_route__path);
+              }
             });
-
-            reset();
-            closebtn();
-            setIsMutationLoading(false);
-            navigate(voucher_list_route__path);
           } catch (error) {
             setIsMutationLoading(false);
             axiosErrorHandler(error);
@@ -431,6 +442,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   //     totalCrAmount: 0
   //   };
   // };
+
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
@@ -565,12 +577,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           accName: item?.accName,
           chartofAccountId: item?.chartofAccountId,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : null,
+            parseFloat(item?.drCrAmount) > 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
           crAmount:
-            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : null,
+            parseFloat(item?.drCrAmount) < 0
+              ? parseFloat(item?.drCrAmount)
+              : '',
           accountParticular: item?.accParticular,
-          currentAccTypeId:item?.currentAccTypeId,
-
+          currentAccTypeId: item?.currentAccTypeId
         }));
 
       setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
@@ -658,11 +673,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
             drAmount:
               parseFloat(item?.drCrAmount) > 0
                 ? parseFloat(item?.drCrAmount)
-                : 0,
+                : '',
             crAmount:
               parseFloat(item?.drCrAmount) < 0
                 ? parseFloat(Math.abs(item?.drCrAmount))
-                : 0
+                : ''
           })
         )
       }),
@@ -766,7 +781,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     value: voucherType?.id,
     code: voucherType?.code
   }));
-  
+
   const sections = [
     {
       id: 1,
@@ -885,7 +900,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         }
       ]
     },
- 
+
     {
       id: 5,
       name: 'chequeInfo',
@@ -960,20 +975,21 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         }
       ]
     }
-
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
+
   const templateID = watch('template');
-  const extractAcronym=(inputString)=> {
-    const startIndex = inputString.lastIndexOf("(");
-    const endIndex = inputString.lastIndexOf(")");
-    
+  const extractAcronym = (inputString) => {
+    const startIndex = inputString.lastIndexOf('(');
+    const endIndex = inputString.lastIndexOf(')');
+
     if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
       return inputString.substring(startIndex + 1, endIndex).trim();
     } else {
       return null; // Parentheses not found or invalid format
     }
-  }
+  };
+
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
       const placeholder =
@@ -990,8 +1006,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       const filtered = voucherCategoryType?.filter(
         (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
       );
-      const selectedVoucherCategoryCode = (filtered[0].code.toUpperCase());
-      
+      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
+
       setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
     }
   }, [watch('voucherCategoryId')]);
@@ -1011,14 +1027,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (section.id === 5) {
       // Show section with id 5 only if voucherCategoryId is 7, 8, or 9
       // return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
-      return ['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode);
+      return bankVoucherCategoryCode;
     }
     return true;
   });
-  const dynamicStyles = {
 
+  const dynamicStyles = {
     minWidth: templateID && '368px'
   };
+
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -1077,6 +1094,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
                             <div className="col-md-2 col-xxxl- p-0 ms-1">
                               <div className="position-relative">
+                                {/*  
                                 {templateId ? (
                                   item?.type === 'autocomplete' ? (
                                     <>
@@ -1084,9 +1102,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                         errors={errors}
                                         type={'autocomplete'}
                                         name={`transactionDetailsGlobals.${index}.accountNo`}
-                                        asyncOptionsUrl={
-                                          API.GlCode + '?glCode='
-                                        }
+                                        // asyncOptionsUrl={
+                                        //   API.GlCode + '?glCode='
+                                        // }
+                                        options={allGlFiltered}
                                         dataLabel="accountNo"
                                         dataValue="accountNo"
                                         control={control}
@@ -1128,7 +1147,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       errors={errors}
                                       type={'autocomplete'}
                                       name={`transactionDetailsGlobals.${index}.accountNo`}
-                                      asyncOptionsUrl={API.GlCode + '?glCode='}
+                                      // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                      options={allGlFiltered}
                                       dataLabel="accountNo"
                                       dataValue="accountNo"
                                       control={control}
@@ -1155,7 +1175,41 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                       />
                                     </Button>
                                   </>
-                                )}
+                                )} */}
+
+                                <>
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    name={`transactionDetailsGlobals.${index}.accountNo`}
+                                    // asyncOptionsUrl={API.GlCode + '?glCode='}
+                                    options={allGlFiltered}
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    control={control}
+                                    inputDisable={true}
+                                    getSelectedValue={(obj) =>
+                                      getSelectedValueGlName(
+                                        obj,
+                                        `transactionDetailsGlobals.${index}`
+                                      )
+                                    }
+                                  />
+                                  <Button
+                                    className="position-absolute top-0 p-2"
+                                    variant="outline-primary"
+                                    style={{ right: 0 }}>
+                                    <BiSearch
+                                      size={25}
+                                      onClick={() => {
+                                        setShowModal(true);
+                                        setModalName(
+                                          `transactionDetailsGlobals.${index}`
+                                        );
+                                      }}
+                                    />
+                                  </Button>
+                                </>
                               </div>
 
                               {/* current balance information */}
@@ -1670,13 +1724,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               {CLEAR}
             </button>
 
-            <button
+            {/* <button
               type="button"
               onClick={gotoVoucherList}
               className="btn btn-secondary mt-2"
               disabled={isMutationLoading}>
               Back
-            </button>
+            </button> */}
 
             <Button
               type="submit"

@@ -1,23 +1,168 @@
 import React from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Modal } from 'react-bootstrap';
 import { FadeLoader } from 'react-spinners';
-import TextInputController from '../../../common/components/FormComponents/TextInputController';
-import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
+import { useQuery } from '@tanstack/react-query';
+import { notifyError } from '../SharedLayouts/Toaster';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import { toFormData } from 'multipart-object';
 
 export default function B2CUserUpdateModal({
   show,
   handleClose,
-  handleFormReset,
-  updateLoading,
-  refetch,
-  handleSubmit,
-  onSubmit,
-  control,
-  filterFromInputs = [],
-  dataLoading
+  genderType,
+  nationalityOptions,
+  userId,
+  b2cUsersListRefetch,
 }) {
+  // user schema
+  const userSchema = yup?.object({
+    firstName: yup
+      .string()
+      .trim()
+      .min(1, "First name can't be empty")
+      .max(200, 'First name should be less than 200 characters'),
+    lastName: yup
+      .string()
+      .trim()
+      .min(1, "Last name can't be empty")
+      .max(200, 'Last name should be less than 200 characters'),
+    dateOfBirth: yup.string().required('Date of birth is required'),
+    passportExpiryDate: yup.string().nullable()
+  });
+
+  const { handleSubmit, setValue, reset, control } = useForm({
+    resolver: yupResolver(userSchema)
+  });
+
+  // form fields
+  const formInputs = [
+    {
+      name: 'firstName',
+      required: false
+    },
+    {
+      name: 'lastName',
+      required: false
+    },
+    {
+      name: 'dateOfBirth',
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date(),
+        dateOnly: true
+      },
+      required: true
+    },
+    {
+      name: 'gender',
+      controller: SelectInputController,
+      inputProps: {
+        options: genderType
+      },
+      required: false
+    },
+    {
+      name: 'nationality',
+      controller: SelectInputController,
+      inputProps: {
+        options: nationalityOptions
+      },
+      required: false
+    },
+    {
+      name: 'passport',
+      label: 'Passport Number',
+      required: false
+    },
+    {
+      name: 'passportExpiryDate',
+      controller: DatePickerController,
+      inputProps: {
+        min: new Date(),
+        dateOnly: true
+      },
+      required: false
+    },
+    {
+      name: 'passportImageUrl',
+      controller: ImageInputController,
+      required: false,
+      hideField: true
+    },
+    {
+      name: 'passportImageFileName',
+      controller: ImageInputController,
+      required: false
+    }
+  ];
+
+  const filterFromInputs = formInputs?.filter((item) => !item?.hideField);
+
+  const setFormValues = (data) => {
+    reset();
+    setValue('firstName', data.firstName);
+    setValue('lastName', data.lastName);
+    setValue('dateOfBirth', data.dateOfBirth);
+    setValue('gender', data?.gender);
+    setValue('nationality', data?.nationality);
+    setValue('passport', data.passportNumber || '');
+    setValue('passportExpiryDate', data.passportExpiryDate);
+    setValue('passportImageUrl', data.passportImageUrl);
+    setValue('passportImageFileName', null);
+  };
+
+  const { refetch: userInfoRefetch, isLoading: userInfoLoading } = useQuery(
+    [`/api/B2CUser/GetB2CUserInformationById?userId=${userId}`],
+
+    {
+      enabled: !!userId,
+      cacheTime: 0,
+      onError: (error) => {
+        notifyError(
+          `Can't Fetch User Information: ${error?.response?.data?.message}`
+        );
+      },
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
+  // mutation
+  const { mutate: userInfoUpdateMutation, isLoading: userInfoUpdateLoading } =
+    useFlightCreate({
+      endpoint: '/api/B2CUser/UpdateB2CUserInfo',
+      onSuccess: () => {
+        reset();
+        b2cUsersListRefetch();
+        handleClose()
+      },
+      isMultiPart: true
+    });
+
+  const onSubmit = (data) => {
+    data['UserId'] = userId;
+
+    data.passportImageUrl =
+      typeof data.passportImageFileName === 'object'
+        ? data?.passportImageUrl
+        : null;
+
+    userInfoUpdateMutation(
+      typeof data.passportImageFileName === 'object'
+        ? toFormData(data, { separator: 'bracket' })
+        : data
+    );
+  };
+
   return (
     <Modal
       show={show}
@@ -26,59 +171,32 @@ export default function B2CUserUpdateModal({
       keyboard={false}
       centered
       size="xl"
-      style={{isolation: 'isolate', zIndex: 1111}}
       >
       <Modal.Header closeButton>
         <Modal.Title>B2C User Update</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="py-3">
-        {dataLoading ? (
+        {userInfoLoading ? (
           <div className="container-fluid py-5 d-flex justify-content-center align-items-center ">
             <FadeLoader color="#9568ff" size={30} loading={true} />
           </div>
         ) : (
           <div className="form-validation">
             <form onSubmit={handleSubmit(onSubmit)}>
-              <div
-                className={`form-group row row-cols-1 row-cols-md-1 row-cols-lg-2 `}>
-                {filterFromInputs?.map(
-                  ({
-                    name = '',
-                    label = '',
-                    required = false,
-                    controller: InputController = TextInputController,
-                    inputProps = {}
-                  }) => {
-                    return (
-                      <div className="col form-group mb-3 row" key={name}>
-                        <div className="col-xl-4">
-                          <FormInputLabel
-                            label={label || convertToTitleCase(name)}
-                            inputName={name}
-                            required={required}
-                          />
-                        </div>
-                        <div className="col-xl-8">
-                          <InputController
-                            control={control}
-                            name={name}
-                            {...inputProps}
-                          />
-                        </div>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
+              <SimpleFormBuilder
+                control={control}
+                formInputs={filterFromInputs}
+              />
+              
               <SimpleFormActions
                 onFormReset={() => {
-                  handleFormReset();
+                  reset();
                   handleClose();
                 }}
-                onUpdateReset={handleFormReset}
+                onUpdateReset={reset}
                 isUpdating={true}
-                isLoading={updateLoading}
+                isLoading={userInfoUpdateLoading}
               />
             </form>
           </div>
