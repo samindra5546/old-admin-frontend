@@ -1,20 +1,18 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
 import { useQuery } from '@tanstack/react-query';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import React, { useState } from 'react';
 import FilterFormBuilderWithExport from '../../../../common/components/FormComponents/FilterFormBuilderWithExport';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
 import { crmDownloadExcelCsvFileGet } from './../../../utilities/helper/crmDownloadExelCsvFile';
 
 const CRMAllCustomers = () => {
-  const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =
+  const { page, size, setSize, setPage, rollbackPageByRecords } =
     useUrlPagination();
-    
+
   const searchFields = [
     {
       name: 'customerId'
@@ -23,22 +21,14 @@ const CRMAllCustomers = () => {
       name: 'customerName'
     },
     {
-      name: 'phone',
-      label: "Phone Number"
+      name: 'email'
     },
+    {
+      name: 'phone',
+      label: 'Phone Number'
+    }
   ];
 
-  const toggleFilterMenu = () => {
-    setShow((prev) => {
-      if (!prev) {
-        return true;
-      }
-
-      setQueryFilters('');
-      return false;
-    });
-  };
-  
   //GET All data
   const {
     data: { data: allCustomersData = {} } = {},
@@ -46,7 +36,7 @@ const CRMAllCustomers = () => {
     refetch: refetchallCustomers
   } = useQuery(
     [
-      `/api/Report/GetAllCustomer?Email=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      `/api/Report/GetAllCustomer?PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -81,22 +71,10 @@ const CRMAllCustomers = () => {
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">All Customers List</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Enter Email" />
-              <button
-                className={`action-btn-rounded ${show ? 'bg-danger' : 'bg-primary'
-                  }`}
-                onClick={toggleFilterMenu}>
-                <i
-                  className={`fa ${show ? 'fa-times' : 'fa-filter'
-                    } text-white fs-5 d-block`}
-                />
-              </button>
-            </div>
           </div>
 
           <FilterFormBuilderWithExport
-            show={show}
+            show
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
             reportDonwloadhandler={reportDonwloadhandler}

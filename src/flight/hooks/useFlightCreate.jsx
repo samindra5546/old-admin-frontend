@@ -5,21 +5,30 @@ import mutationToaster from '../helpers/mutationToaster';
 const useFlightCreate = ({
   endpoint = '',
   isMultiPart = false,
+  isBodyAsParam = false,
   onSuccess = () => {},
   onError = () => {},
   onSettled = () => {}
 }) => {
   const mutation = useMutation(
-    (data) =>
+    (data) => {
+      let payload = data;
+      let apiEndpoint = endpoint;
+      if (isBodyAsParam && !isMultiPart) {
+        apiEndpoint += '?' + new URLSearchParams(data).toString();
+        payload = undefined;
+      }
+
       mutationToaster(
-        flightAPI.post(endpoint, data, {
+        flightAPI.post(apiEndpoint, payload, {
           headers: {
             'Content-Type': isMultiPart
               ? 'multipart/form-data'
               : 'application/json'
           }
         })
-      ),
+      );
+    },
     {
       onSuccess,
       onError,

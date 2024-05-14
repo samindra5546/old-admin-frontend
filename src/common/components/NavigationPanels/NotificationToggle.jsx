@@ -1,17 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useLayoutEffect, useReducer, useState } from 'react';
+import React, { useReducer, useState } from 'react';
 import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import {
-  ERROR_NOTIFICATION_TYPES,
-  getNotificationActionPath
-} from '../../../constants/notificationVariables';
-import { useSignalRConnection } from '../../../context/SignalRProvider';
-import {
-  notifyError,
-  notifySuccess
-} from '../../../flight/components/SharedLayouts/Toaster';
+import { getNotificationActionPath } from '../../../constants/notificationVariables';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import NotificationItem from './NotificationItem';
 
@@ -49,7 +41,7 @@ const initialState = {
 
 const NotificationToggle = () => {
   const [showSidebar, setShowSidebar] = useState(false);
-  const notifyConn = useSignalRConnection();
+  // const notifyConn = useSignalRConnection();
   const navigate = useNavigate();
 
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
@@ -74,19 +66,19 @@ const NotificationToggle = () => {
     }
   );
 
-  const handlePushNotification = (notification) => {
-    if (ERROR_NOTIFICATION_TYPES.includes(notification?.pushNotificationType)) {
-      notifyError(`${notification?.message}`);
-    } else {
-      notifySuccess(`${notification?.message}`);
-    }
+  // const handlePushNotification = (notification) => {
+  //   if (ERROR_NOTIFICATION_TYPES.includes(notification?.pushNotificationType)) {
+  //     notifyError(`${notification?.message}`);
+  //   } else {
+  //     notifySuccess(`${notification?.message}`);
+  //   }
 
-    dispatch({ type: ADD_NEW_NOTIFICATION, payload: notification });
-  };
+  //   dispatch({ type: ADD_NEW_NOTIFICATION, payload: notification });
+  // };
 
-  useLayoutEffect(() => {
-    notifyConn?.on('PushNotification', handlePushNotification);
-  }, [notifyConn]);
+  // useLayoutEffect(() => {
+  //   notifyConn?.on('PushNotification', handlePushNotification);
+  // }, [notifyConn]);
 
   const { mutateAsync: readNotificationMutationAsync } = useMutation(
     (payload) => flightAPI.put('/api/PushNotification/Update', payload),
