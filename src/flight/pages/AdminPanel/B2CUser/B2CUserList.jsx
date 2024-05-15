@@ -10,8 +10,8 @@ import B2CUserUpdateModal from '../../../components/B2CUser/B2CUserUpdateModal';
 import CustomTable from '../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import useFlightCreate from './../../../hooks/useFlightCreate';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
+import useFlightCreate from './../../../hooks/useFlightCreate';
 
 export default function B2CUserList() {
   // #region defination
@@ -233,7 +233,7 @@ export default function B2CUserList() {
 
   const { mutate: userStatusMutation } = useFlightCreate({
     endpoint: `/api/B2CUser/UpdateB2CUserStatus`,
-    isBodyAsParam: true,
+    useBodyAsParams: true,
     onSuccess: () => {
       b2cUsersListRefetch();
     }
