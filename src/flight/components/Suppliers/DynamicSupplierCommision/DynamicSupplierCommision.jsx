@@ -298,7 +298,7 @@ const DynamicSupplierCommision = () => {
       const { id, ...newData } = data;
       newData.name = `${newData.name} - copy`;
       notifySuccess('Copied');
-
+      setSupplierCommissionForUpdateId(null);
       setFormValues(newData);
     } catch (error) {
       handleOnErrorValidationMessage(error);
