@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
-const usePost = (apiEndpoint, onSuccessCallback) => {
+const usePost = (apiEndpoint, onSuccessCallback, errorMessageHandler) => {
   const { mutate, isLoading } = useMutation(
     (payload) => accountingAxiosInstance.post(apiEndpoint, payload),
     {
@@ -10,8 +10,10 @@ const usePost = (apiEndpoint, onSuccessCallback) => {
         onSuccessCallback(response?.data?.message, response?.data?.data);
       },
       onError: (errors) => {
-        notifyError(errors.response.data.message);
-        console.log(errors.response.data.message);
+        errorMessageHandler
+          ? errorMessageHandler(errors)
+          : notifyError(errors.response.data.message);
+        // console.log(errors.response.data.message);
       }
     }
   );

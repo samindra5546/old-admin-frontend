@@ -7,12 +7,14 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import { useNavigate, useLocation } from 'react-router-dom';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
-
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
 import useGET from '../../hooks/use-get.hook';
+import Swal from 'sweetalert2';
+import errorMessageHandler from '../../hooks/errorMessageHandler';
 
 const BankBranchModify = () => {
   const { MOTHER_MENU, BANK_BRANCH, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
@@ -54,7 +56,8 @@ const BankBranchModify = () => {
   const addBankBranchEndPint = API.ADD_BANK_BRANCH;
   const { mutate: AddBranch, isLoading: addBranchInProgress } = usePost(
     addBankBranchEndPint,
-    onSuccess
+    onSuccess,
+    errorMessageHandler
   );
 
   //Update Bank

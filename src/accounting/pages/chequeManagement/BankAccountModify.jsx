@@ -103,7 +103,15 @@ const BankAccountModify = () => {
     bankBranchUpdateEndpoint,
     onSuccess
   );
-
+ const handleBankInfo=(e)=>{
+  const {value}=e.target;
+  const regex = /^[0-9]+$/;
+  if (regex.test(value)) {
+    setValue('bankAccountNo',value);
+  } else {
+    setValue('bankAccountNo',value.slice(0,-1))
+  }
+ }
   return (
     <>
       <PageTitle
@@ -206,6 +214,7 @@ const BankAccountModify = () => {
                             name="val-bankAccountNo"
                             placeholder="Enter Account Number"
                             {...register('bankAccountNo')}
+                            onChange={handleBankInfo}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -265,6 +274,11 @@ const BankAccountModify = () => {
                               }
                               defaultValue={ACCOUNT_INFO?.accountNo}
                             />
+                            {errors && (
+                            <p className="text-danger">
+                              {errors.chartofAccountId?.message}
+                            </p>
+                          )}
                             {/* <Button
                               className="position-absolute top-0 p-2"
                               variant="outline-primary"

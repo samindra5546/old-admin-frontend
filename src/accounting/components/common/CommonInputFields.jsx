@@ -11,8 +11,8 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
-import styles from "./CommonInputFields.module.css";
-import './__datepicker__adjust.css'
+import styles from './CommonInputFields.module.css';
+import './__datepicker__adjust.css';
 
 function CommonInputFields({
   label,
@@ -396,7 +396,7 @@ export const CustomDropdown = ({
   const fnShowPlaceholderItem = () => {
     if (asyncOptionsUrl) {
       if (isLoading) return 'Loading...';
-      if (!_options?.length) return (placeholder ?? 'No options are available');
+      if (!_options?.length) return placeholder ?? 'No options are available';
     }
     return placeholder;
   };
@@ -426,11 +426,10 @@ export const CustomDropdown = ({
             value={value ?? ''}
             className={`${styles['form-select']}`}
             style={{
-              opacity: props.disabled ? value ? 0.9 : 0.7 : 1,
-              color: props.disabled ? value ? '#000' : "#333" : "#000",
-              transition: "all .3s ease-in-out"
-            }}
-            >
+              opacity: props.disabled ? (value ? 0.9 : 0.7) : 1,
+              color: props.disabled ? (value ? '#000' : '#333') : '#000',
+              transition: 'all .3s ease-in-out'
+            }}>
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
               _options.map((option) => (
@@ -554,38 +553,42 @@ export const AutoComplete = ({
           options ? false : Boolean(inputRef?.current?.value)
         );
         const optionList = options
-          ? options?.filter((option) =>
-            option[dataLabel]
-              ?.toString()
-              ?.toLowerCase()
-              .includes(
-                inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
-              ) || option['accName']
-                ?.toString()
-                ?.toLowerCase()
-                .includes(
-                  inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
-                )
-          )
-          : data?.data?.filter((option) =>
-            option[dataLabel]
-              ?.toString()
-              ?.toLowerCase()
-              .includes(
-                inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
-              ) || option['accName']
-                ?.toString()
-                ?.toLowerCase()
-                .includes(
-                  inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
-                )
-          );
+          ? options?.filter(
+              (option) =>
+                option[dataLabel]
+                  ?.toString()
+                  ?.toLowerCase()
+                  .includes(
+                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                  ) ||
+                option['accName']
+                  ?.toString()
+                  ?.toLowerCase()
+                  .includes(
+                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                  )
+            )
+          : data?.data?.filter(
+              (option) =>
+                option[dataLabel]
+                  ?.toString()
+                  ?.toLowerCase()
+                  .includes(
+                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                  ) ||
+                option['accName']
+                  ?.toString()
+                  ?.toLowerCase()
+                  .includes(
+                    inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+                  )
+            );
 
         // transform option data
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? '',
           value: option[dataValue] ?? '',
-          accName: option['accName'] ?? '',
+          accName: option['accName'] ?? ''
         }));
 
         // onClick edit account info set to func getSelectedValue
@@ -653,6 +656,39 @@ export const AutoComplete = ({
           }
         }, [onPasteAutoFill ? data : null]);
 
+        useEffect(() => {
+          if (onPasteAutoFill) {
+            const selectedValue = inputRef?.current?.value
+              ?.toString()
+              ?.toLowerCase();
+
+            if (inputDisable && selectedValue) {
+              // Check if the selected value is in the available options
+              if (
+                value &&
+                !_options?.some((option) =>
+                  option?.value?.includes(selectedValue)
+                )
+              ) {
+                // If not, reset the field value
+                onChange('');
+                return;
+              }
+            }
+
+            if (getSelectedValue) {
+              getSelectedValue(
+                optionList?.find((item) => item?.[dataValue] === selectedValue),
+                selectedValue
+              );
+            }
+          }
+        }, [
+          onPasteAutoFill && options?.length > 0
+            ? inputRef?.current?.value
+            : null
+        ]);
+
         return (
           <div style={{ position: 'relative', width: '100%' }} ref={elementRef}>
             <Form.Control
@@ -682,10 +718,7 @@ export const AutoComplete = ({
                         key={index}
                         onClick={(e) => handleOnChange(option)}
                         style={{ cursor: 'pointer' }}>
-                        <span className='d-block fw-bold'>
-                          {option?.label}
-                        </span>
-                        
+                        <span className="d-block fw-bold">{option?.label}</span>
                         <span>{option?.accName}</span>
                       </ListGroup.Item>
                     ))}
@@ -745,3 +778,4 @@ export const Label = ({ label, required, className, style }) =>
     <></>
   );
 export default CommonInputFields;
+

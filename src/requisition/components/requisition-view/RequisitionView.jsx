@@ -462,7 +462,9 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(`requisitionDetails.${index}.quantity`)}
+                            {getValues(
+                              `requisitionDetails.${index}.quantity`
+                            )?.toFixed(2)}
                           </div>
                         </td>
 
@@ -489,7 +491,9 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(`requisitionDetails.${index}.unitPrice`)}
+                            {getValues(
+                              `requisitionDetails.${index}.unitPrice`
+                            )?.toFixed(2)}
                           </div>
                         </td>
 
@@ -516,7 +520,9 @@ function RequisitionView({
                           <div
                             className={`${styles['__custom-form-control']}`}
                             style={{ textAlign: 'right' }}>
-                            {getValues(`requisitionDetails.${index}.amount`)}
+                            {getValues(
+                              `requisitionDetails.${index}.amount`
+                            )?.toFixed(2)}
                           </div>
                         </td>
 
