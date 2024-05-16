@@ -1,11 +1,9 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 
-export default function OrderDetailsForGroupFare({
-  orderDetailsData = {},
-  isPaid = true
-}) {
-  const { totalSellingPrice,
+export default function OrderDetailsForGroupFare({ orderDetailsData = {} }) {
+  const {
+    totalSellingPrice,
     totalDiscount,
     netInvoiceAmount,
     totalPaidAmount,
@@ -33,22 +31,10 @@ export default function OrderDetailsForGroupFare({
             </td>
             <td></td>
             <td></td>
-            <td className="fw-bold text-end pe-5 pb-0">{totalSellingPrice?.toLocaleString('en-IN')}</td>
+            <td className="fw-bold text-end pe-5 pb-0">
+              {totalSellingPrice?.toLocaleString('en-IN')}
+            </td>
           </tr>
-
-          {/* <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td className="text-end pe-5"></td>
-          </tr> */}
-
-          {/* <tr>
-            <td></td>
-            <td></td>
-            <td className='fw-bold'>Total Selling Price</td>
-            <td className="fw-bold text-end pe-5">{totalSellingPrice?.toLocaleString('en-IN')}</td>
-          </tr> */}
 
           <tr>
             <td></td>
@@ -56,7 +42,9 @@ export default function OrderDetailsForGroupFare({
             <td className="pe-0 pt-0">
               <p className="ps-1">Discount</p>
             </td>
-            <td className="text-end pe-5 pt-0">{totalDiscount?.toLocaleString('en-IN')}</td>
+            <td className="text-end pe-5 pt-0">
+              {totalDiscount?.toLocaleString('en-IN')}
+            </td>
           </tr>
 
           <tr>
@@ -74,16 +62,21 @@ export default function OrderDetailsForGroupFare({
 
           <tr>
             <td className="py-0">
-            <p className="fw-bold">Form of Payment</p>
+              <p className="fw-bold">Form of Payment</p>
             </td>
-            <td className={paymentStatus?.toLowerCase() === 'paid' ? 'paid-invoice-icon' : ''}>{paymentMethod}</td>
+            <td
+              className={
+                paymentStatus?.toLowerCase() === 'paid'
+                  ? 'paid-invoice-icon'
+                  : ''
+              }>
+              {paymentMethod}
+            </td>
             <td className="pe-0 py-0">
               <p className="ps-1">Total Paid Amount</p>
             </td>
             <td className="text-end ps-0 pe-4 py-0">
-              <p className="pe-4">
-                {totalPaidAmount?.toLocaleString('en-IN')}
-              </p>
+              <p className="pe-4">{totalPaidAmount?.toLocaleString('en-IN')}</p>
             </td>
           </tr>
 

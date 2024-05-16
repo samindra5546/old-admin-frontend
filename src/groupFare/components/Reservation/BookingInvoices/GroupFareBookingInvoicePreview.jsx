@@ -8,17 +8,17 @@ import NoticeForTravellers from '../../../../flight/components/BookingAndTicket/
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 
 const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
-  const { 
+  const {
     customerName,
-    userId, 
-    email, 
-    phone, 
+    userId,
+    email,
+    phone,
     bookingCode,
     bookingDate,
-    originAirportCode, 
-    originAirportName, 
+    originAirportCode,
+    originAirportName,
     originCityName,
-    destinationAirportCode, 
+    destinationAirportCode,
     destinationAirportName,
     destinationCityName,
     tripTypeName,
@@ -55,7 +55,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     returnDate,
     serviceDescription,
     bookingClassDetails
-  }
+  };
 
   const orderDetailsData = {
     totalSellingPrice,
@@ -65,10 +65,12 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     totalDueAmount,
     paymentMethod,
     paymentStatus
-  }
+  };
 
   return (
-    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5" ref={ref}>
+    <div
+      className="ticket-invoice-template-container w-100 py-3 px-5 pb-5"
+      ref={ref}>
       {/* page title section */}
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
@@ -84,7 +86,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
               <tr>
                 <td className="fw-bold">Date</td>
                 <td className="ps-3">
-                  {prettyDateTime(bookingDate, true)}
+                  {prettyDateTime(bookingDate, true, true)}
                 </td>
               </tr>
             </tbody>
@@ -92,11 +94,11 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
         </div>
 
         <div className="col-6 d-flex flex-column justify-content-between align-items-end">
-            <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
-              www.firsttrip.com
-            </a>
-            <h3 className="fw-bold text-accent">Group Fare Request</h3>
-          </div>
+          <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
+            www.firsttrip.com
+          </a>
+          <h3 className="fw-bold text-accent">Group Fare Request</h3>
+        </div>
       </div>
 
       {/* customer-details */}
@@ -107,18 +109,18 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
 
       {/* flight-details */}
       <div className="break-avoid">
-        <SectionHeader headerText='Flight Details' />
+        <SectionHeader headerText="Flight Details" />
         <FlightDetailsForGroupFare flightData={flightData} />
       </div>
 
       {/* order-details */}
       <div className="break-avoid">
-        <SectionHeader headerText='Order Details' />
-        <OrderDetailsForGroupFare orderDetailsData={orderDetailsData}/>
+        <SectionHeader headerText="Order Details" />
+        <OrderDetailsForGroupFare orderDetailsData={orderDetailsData} />
       </div>
 
       {/* Notice For Travellers */}
-        <NoticeForTravellers />
+      <NoticeForTravellers />
     </div>
   );
 };

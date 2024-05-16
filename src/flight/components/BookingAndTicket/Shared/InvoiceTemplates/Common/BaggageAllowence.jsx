@@ -47,11 +47,15 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                     <small>Carry-on • 1 piece</small>
                   </p> */}
                   <p className="lh-sm mt-2">
-                    <small>
-                      Check-in • {flightData?.checkInBaggageForAdult}
-                      {/* <br /> 23KG/50LBS
+                    {flightData?.checkInBaggageForAdult ? (
+                      <small>
+                        Check-in • {flightData?.checkInBaggageForAdult}
+                        {/* <br /> 23KG/50LBS
                       <br /> Length: 158CM/62IN */}
-                    </small>
+                      </small>
+                    ) : (
+                      <span>-</span>
+                    )}
                   </p>
                 </div>
               </td>
@@ -64,11 +68,15 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                     <small>Carry-on • 1 piece</small>
                   </p> */}
                   <p className="lh-sm mt-2">
-                    <small>
-                      Check-in • {flightData?.checkInBaggageForChild}
-                      {/* <br /> 23KG/50LBS
+                    {flightData?.checkInBaggageForChild ? (
+                      <small>
+                        Check-in • {flightData?.checkInBaggageForChild}
+                        {/* <br /> 23KG/50LBS
                       <br /> Length: 158CM/62IN */}
-                    </small>
+                      </small>
+                    ) : (
+                      <span>-</span>
+                    )}
                   </p>
                 </div>
               </td>
@@ -81,11 +89,15 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                     <small>Carry-on • 1 piece</small>
                   </p> */}
                   <p className="lh-sm mt-2">
-                    <small>
-                      Check-in • {flightData?.checkInBaggageForInfant}
-                      {/* <br /> 23KG/50LBS
+                    {flightData?.checkInBaggageForInfant ? (
+                      <small>
+                        Check-in • {flightData?.checkInBaggageForInfant}
+                        {/* <br /> 23KG/50LBS
                       <br /> Length: 158CM/62IN */}
-                    </small>
+                      </small>
+                    ) : (
+                      <span>-</span>
+                    )}
                   </p>
                 </div>
               </td>

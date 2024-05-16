@@ -6,7 +6,7 @@ import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/I
 import NoticeForTravellers from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForTravellers';
 import OrderDetailsForMeetNGreet from './../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForMeetNGreet';
 
-const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {  
+const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
   const {
     customerName,
     userId,
@@ -25,7 +25,7 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     flightNumber,
     flightDate,
     numberOfTravelers,
-    paymentStatus,
+    paymentStatus
   } = invoiceData ?? {};
 
   const customerList = {
@@ -48,10 +48,12 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
     flightDate,
     numberOfTravelers,
     paymentStatus
-  }
+  };
 
   return (
-    <div className="ticket-invoice-template-container w-100 py-3 px-5 pb-5" ref={ref}>
+    <div
+      className="ticket-invoice-template-container w-100 py-3 px-5 pb-5"
+      ref={ref}>
       {/* page title section */}
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
@@ -62,12 +64,12 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
             <tbody>
               <tr>
                 <td className="fw-bold">Booking ID</td>
-                <td className="ps-3">{bookingCode  || 'N/A'}</td>
+                <td className="ps-3">{bookingCode || 'N/A'}</td>
               </tr>
               <tr>
                 <td className="fw-bold">Date</td>
                 <td className="ps-3">
-                  {prettyDateTime(bookingDate, true)}
+                  {prettyDateTime(bookingDate, true, true)}
                 </td>
               </tr>
             </tbody>
@@ -75,11 +77,11 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
         </div>
 
         <div className="col-6 d-flex flex-column justify-content-between align-items-end">
-            <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
-              www.firsttrip.com
-            </a>
-            <h3 className="fw-bold text-accent">Meet and Greet</h3>
-          </div>
+          <a href="http://www.firsttrip.com" target="_blank" rel="noreferrer">
+            www.firsttrip.com
+          </a>
+          <h3 className="fw-bold text-accent">Meet and Greet</h3>
+        </div>
       </div>
 
       {/* customer-details */}
@@ -90,12 +92,12 @@ const GreetingsBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
 
       {/* order-details */}
       <div className="break-avoid">
-        <SectionHeader headerText='Order Details' />
-        <OrderDetailsForMeetNGreet orderDetailsData={orderDetailsData}/>
+        <SectionHeader headerText="Order Details" />
+        <OrderDetailsForMeetNGreet orderDetailsData={orderDetailsData} />
       </div>
 
       {/* Notice For Travellers */}
-        <NoticeForTravellers />
+      <NoticeForTravellers />
     </div>
   );
 };

@@ -56,15 +56,15 @@ const SendPaymentClaimEmail = ({
         }
       }
     }
-  );  
+  );
 
   const {
-    data: {data: invoiceData = {} } = {},
+    data: { data: invoiceData = {} } = {},
     error: invoiceDataError = {},
-    isLoading: invoiceDataLoading 
-  } = useQuery(
-    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`]
-  );
+    isLoading: invoiceDataLoading
+  } = useQuery([
+    `api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`
+  ]);
 
   const { mutateAsync: emailEticketMutationAsync } = useGreetingsCreate({
     endpoint: '/api/Email/SendEmail',
@@ -119,7 +119,7 @@ const SendPaymentClaimEmail = ({
               <Nav.Item as="li">
                 <Nav.Link eventKey={'ticket'}>
                   <i className="material-icons">confirmation_number</i>
-                  E-Ticket Preview
+                  Invoice Preview
                 </Nav.Link>
               </Nav.Item>
             </Nav>
@@ -147,7 +147,10 @@ const SendPaymentClaimEmail = ({
               </Tab.Pane>
               <Tab.Pane eventKey={'ticket'}>
                 <div className="d-flex justify-content-center modal-eticket-container">
-                  <GreetingsBookingInvoicePreview ref={printRef} invoiceData={invoiceData} />
+                  <GreetingsBookingInvoicePreview
+                    ref={printRef}
+                    invoiceData={invoiceData}
+                  />
                 </div>
               </Tab.Pane>
             </Tab.Content>
@@ -159,4 +162,3 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
-

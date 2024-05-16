@@ -19,7 +19,7 @@ const SendPaymentClaimEmail = ({
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
-  const {bookingId} = useParams();
+  const { bookingId } = useParams();
 
   // validation schema
   const validationSchema = yup
@@ -58,12 +58,12 @@ const SendPaymentClaimEmail = ({
   );
 
   const {
-    data: {data: invoiceData = {} } = {},
+    data: { data: invoiceData = {} } = {},
     error: invoiceDataError = {},
-    isLoading: invoiceDataLoading 
-  } = useQuery(
-    [`api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`]
-  );
+    isLoading: invoiceDataLoading
+  } = useQuery([
+    `api/CustomerReport/InvoiceReportByBookingId?BookingId=${bookingId}`
+  ]);
 
   const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
     endpoint: '/api/Email/SendEmail',
@@ -75,7 +75,7 @@ const SendPaymentClaimEmail = ({
     data['to'] = data?.to?.map((e) => e?.value);
     data['cc'] = data?.cc?.map((e) => e?.value);
     data['base64Data'] = await exportPdfToBase64Async(printRef);
-    data['base64FileName'] = 'Group Fare Invoice'
+    data['base64FileName'] = 'Group Fare Invoice';
     try {
       await emailEticketMutationAsync(
         toFormData(data, {
@@ -90,8 +90,6 @@ const SendPaymentClaimEmail = ({
 
     setIsMailSending(false);
   };
-
-
 
   return (
     <Modal
@@ -119,7 +117,7 @@ const SendPaymentClaimEmail = ({
               <Nav.Item as="li">
                 <Nav.Link eventKey={'ticket'}>
                   <i className="material-icons">confirmation_number</i>
-                  E-Ticket Preview
+                  Invoice Preview
                 </Nav.Link>
               </Nav.Item>
             </Nav>
@@ -147,7 +145,10 @@ const SendPaymentClaimEmail = ({
               </Tab.Pane>
               <Tab.Pane eventKey={'ticket'}>
                 <div className="d-flex justify-content-center modal-eticket-container">
-                  <GroupFareBookingInvoicePreview ref={printRef} invoiceData={invoiceData} />
+                  <GroupFareBookingInvoicePreview
+                    ref={printRef}
+                    invoiceData={invoiceData}
+                  />
                 </div>
               </Tab.Pane>
             </Tab.Content>
@@ -159,4 +160,3 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
-
