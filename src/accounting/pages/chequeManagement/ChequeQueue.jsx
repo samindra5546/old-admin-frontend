@@ -72,11 +72,21 @@ const ChequeQueue = () => {
   );
 
   // Get all bank dropdown list
-  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
+  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK, null, searchLayout);
+
   // Get all bank branch dropdown list
-  const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH);
+  const { data: bankBranchDropdown } = useGET(
+    API.DROPDOWN_BANK_BRANCH,
+    null,
+    searchLayout
+  );
+
   // Get all bank account dropdown list
-  const { data: bankAccDropdown } = useGET(API.DROPDOWN_ACCOUNT);
+  const { data: bankAccDropdown } = useGET(
+    API.DROPDOWN_ACCOUNT,
+    null,
+    searchLayout
+  );
 
   const {
     register: regForAction,

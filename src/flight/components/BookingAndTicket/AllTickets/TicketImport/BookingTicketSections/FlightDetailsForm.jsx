@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useFieldArray, useWatch } from 'react-hook-form';
+import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
+import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 
 const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
   id: index + 1,
@@ -31,6 +31,9 @@ const FlightDetailsForm = ({ control = {} }) => {
     name: 'passengerDetails',
     exact: true
   });
+
+  const { errors } = useFormState({ control });
+  const flightDetailsError = errors?.flightDetails?.message;
 
   const isAdultAvailable = passengerDetails?.some(
     (pax) => pax?.passengerType === 'ADT'
@@ -251,9 +254,15 @@ const FlightDetailsForm = ({ control = {} }) => {
           );
         })}
       </div>
+      <div>
+        {flightDetailsError && (
+          <span role="alert" className="d-block text-danger">
+            * {flightDetailsError}
+          </span>
+        )}
+      </div>
     </div>
   );
 };
 
 export default FlightDetailsForm;
-

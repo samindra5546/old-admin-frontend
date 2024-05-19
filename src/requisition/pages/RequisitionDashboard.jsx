@@ -126,7 +126,8 @@ function RequisitionDashboard() {
     apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
     queryParams: {
       createdBy: userData?.id
-    }
+    },
+    isEnable: searchLayout
   });
 
   const requisitionDropdownList = requisitionDropdownData?.data
@@ -141,7 +142,8 @@ function RequisitionDashboard() {
 
   // -- status dropdown
   const { data: requisitionStatusDropdownData } = useGET({
-    apiEndpoint: API.GET_REQUISITION_STATUS_DROPDOWN__URL
+    apiEndpoint: API.GET_REQUISITION_STATUS_DROPDOWN__URL,
+    isEnable: searchLayout
   });
 
   const _requisitionStatus = requisitionStatusDropdownData?.data?.map(
@@ -155,22 +157,26 @@ function RequisitionDashboard() {
 
   // -- requisition priority dropdown
   const { data: requisitionPriorityDropdownData } = useGET({
-    apiEndpoint: API?.GET_REQUISITION_PRIORITY_DROPDOWN__URL
+    apiEndpoint: API?.GET_REQUISITION_PRIORITY_DROPDOWN__URL,
+    isEnable: searchLayout
   });
 
   // -- user dropdown data
   const { data: userDropdownData } = useGET({
-    apiEndpoint: API.GET_USER_DROPDOWN__URL
+    apiEndpoint: API.GET_USER_DROPDOWN__URL,
+    isEnable: searchLayout
   });
 
   // -- approvers dropdown data
   const { data: approversDropdownData } = useGET({
-    apiEndpoint: API.GET_APPROVER_USERS
+    apiEndpoint: API.GET_APPROVER_USERS,
+    isEnable: searchLayout
   });
 
   // -- notify to dropdown data
   const { data: notifyToDropdownData } = useGET({
-    apiEndpoint: API.GET_NOTIFY_TO_USERS
+    apiEndpoint: API.GET_NOTIFY_TO_USERS,
+    isEnable: searchLayout
   });
 
   // start filtering & table-action
@@ -356,11 +362,13 @@ function RequisitionDashboard() {
       icon: <BsFiletypePdf size={16} />,
       handler: (item) => {
         const selectedNotifyList = item?.notifyTo?.split(',');
-        const _selectedNotifyList = notifyToDropdownData?.data?.filter((user) => {
-          if (selectedNotifyList?.includes(user?.email)) {
-            return user;
+        const _selectedNotifyList = notifyToDropdownData?.data?.filter(
+          (user) => {
+            if (selectedNotifyList?.includes(user?.email)) {
+              return user;
+            }
           }
-        });
+        );
 
         const selectedApprovedByList = approversDropdownData?.data?.filter(
           (user) => {

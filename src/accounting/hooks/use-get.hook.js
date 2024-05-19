@@ -14,7 +14,7 @@ const useGET = (apiEndpoint, queryParams, condition) => {
       });
       return response.data;
     } catch (error) {
-      console.log('===////////>', error);
+      // console.log('===////////>', error);
       throw new Error('Error fetching data from API');
     }
   };
@@ -24,7 +24,8 @@ const useGET = (apiEndpoint, queryParams, condition) => {
     queryKey,
     fetchApiData,
     {
-      enabled: condition ?? true
+      enabled: condition ?? true,
+      refetchOnWindowFocus: false,
     }
   );
 

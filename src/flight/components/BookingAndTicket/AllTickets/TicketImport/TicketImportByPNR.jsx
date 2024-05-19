@@ -91,38 +91,35 @@ const TicketImportByPNR = () => {
           return !(value?.includes(0) && value?.length > 1);
         }
       }),
-    passengerDetails: yup
-      .array()
-      .of(
-        yup.object({
-          passengerName: yup.string().required('Passenger Name is required'),
-          passengerType: yup.string().required('Passenger Type is required'),
-          isLeadPax: yup.boolean(),
-          email: yup
-            .string()
-            .when('isLeadPax', (value, schema) =>
-              value[0] === true
-                ? validateEmail().required('Email is required')
-                : schema.notRequired()
-            ),
-          phoneNumber: yup
-            .string()
-            .when('isLeadPax', (value, schema) =>
-              value[0] === true
-                ? schema.required('Phone number is required')
-                : schema.notRequired()
-            ),
-          countryCode: yup.string().required('Country code is required'),
-          eTicketNumber: yup.string().required('E-Ticket Number is required'),
-          importBasePurchasePrice: yup
-            .number()
-            .required('Base Purchase Price is required'),
-          importTaxPurchasePrice: yup
-            .number()
-            .required('Tax Purchase Price is required')
-        })
-      )
-      .required('Passenger Details are required'),
+    passengerDetails: yup.array().of(
+      yup.object({
+        passengerName: yup.string().required('Passenger Name is required'),
+        passengerType: yup.string().required('Passenger Type is required'),
+        isLeadPax: yup.boolean(),
+        email: yup
+          .string()
+          .when('isLeadPax', (value, schema) =>
+            value[0] === true
+              ? validateEmail().required('Email is required')
+              : schema.notRequired()
+          ),
+        phoneNumber: yup
+          .string()
+          .when('isLeadPax', (value, schema) =>
+            value[0] === true
+              ? schema.required('Phone number is required')
+              : schema.notRequired()
+          ),
+        countryCode: yup.string().required('Country code is required'),
+        eTicketNumber: yup.string().required('E-Ticket Number is required'),
+        importBasePurchasePrice: yup
+          .number()
+          .required('Base Purchase Price is required'),
+        importTaxPurchasePrice: yup
+          .number()
+          .required('Tax Purchase Price is required')
+      })
+    ),
     flightDetails: yup
       .array()
       .of(
@@ -212,7 +209,7 @@ const TicketImportByPNR = () => {
             })
         })
       )
-      .required('Flight Details are required')
+      .min(1, 'Minimum one flight segment is required')
   });
 
   const { control, handleSubmit, setValue } = useForm({
@@ -228,7 +225,10 @@ const TicketImportByPNR = () => {
     setValue('airlinePNR', data?.airlinePNR);
     setValue('tripTypeId', data?.tripTypeId);
     setValue('passengerDetails', data?.passengerDetails);
-    setValue('flightDetails', data?.flightDetails);
+    setValue(
+      'flightDetails',
+      data?.flightDetails?.length ? data?.flightDetails : [{}]
+    );
     setValue('invoiceIds', []);
   };
   //#endregion
@@ -327,4 +327,3 @@ const TicketImportByPNR = () => {
 };
 
 export default TicketImportByPNR;
-

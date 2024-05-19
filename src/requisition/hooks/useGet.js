@@ -23,7 +23,8 @@ const useGET = ({apiEndpoint, queryParams, isEnable}) => {
     queryKey,
     fetchApiData,
     {
-      enabled: isEnable ?? true
+      enabled: isEnable ?? true,
+      refetchOnWindowFocus: false,
     }
   );
 

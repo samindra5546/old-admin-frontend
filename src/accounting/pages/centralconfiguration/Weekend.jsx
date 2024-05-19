@@ -34,7 +34,8 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, WEEKEND_TXT, WEEKEND_LIST_TXT, WEEKEND_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, WEEKEND_TXT, WEEKEND_LIST_TXT, WEEKEND_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const Weekend = () => {
   // All Use State .......
@@ -47,6 +48,7 @@ const Weekend = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
@@ -55,12 +57,15 @@ const Weekend = () => {
 
   // Get fetch dropdownyear
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.fiscaldropdownyear + '?isActive=true'
+    API.fiscaldropdownyear + '?isActive=true',
+    null,
+    addbtn
   );
 
   localStorage.setItem('bgcolor', 'red');
 
   const [edititem, setEdititem] = useState();
+
   const fetchApiData = async (id) => {
     const WeekendByIdEndpoint = `${API.getByIdeWeekend}/${id}`;
     try {
@@ -85,11 +90,13 @@ const Weekend = () => {
     API.getallWeekend + `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
+
   //heading
   const headings = [
     { label: 'Fiscal Year', className: 'w-30 ', key: 'financialYearName' },
     { label: ' Weekend Per Week', className: 'w-30', key: 'weekEndDay' }
   ];
+
   // All Functionality
   const handleCloseForm = () => {
     setAddBtn(false);
@@ -108,6 +115,7 @@ const Weekend = () => {
     Rfetech();
     // closebtn()
   };
+
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const WeekendExport = API.WeekendExport;
   const handleExport = () => {
@@ -121,6 +129,7 @@ const Weekend = () => {
     weekenddeleteapiEndpoint,
     onSuccess
   );
+
   const handleDelete = (item) => {
     let id = item?.financialYearId;
     if (id) {
@@ -171,6 +180,7 @@ const Weekend = () => {
               excelIsLoading={excelLoading}
               handleExport={handleExport}
             />
+
             {addbtn && (
               <CreateorUpdateWeekend
                 handleEdit={handleEdit}
@@ -181,6 +191,7 @@ const Weekend = () => {
                 title={title}
               />
             )}
+
             {/* Searching Component  ......................*/}
             {searchlayout && (
               <CommonFilterFields
@@ -212,3 +223,4 @@ const Weekend = () => {
 };
 
 export default Weekend;
+

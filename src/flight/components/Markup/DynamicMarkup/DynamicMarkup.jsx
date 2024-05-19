@@ -284,7 +284,7 @@ const DynamicMarkup = () => {
       const { id, ...newData } = data;
       newData.name = `${newData.name} - copy`;
       notifySuccess('Copied');
-
+      setMarkupForUpdateId(null);
       setFormValues(newData);
     } catch (error) {
       handleOnErrorValidationMessage(error);

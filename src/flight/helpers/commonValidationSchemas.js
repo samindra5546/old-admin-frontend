@@ -1,12 +1,15 @@
-import moment from 'moment';
 import * as yup from 'yup';
 import { getCurrentUTCMinDate } from '../../utilities/dateFormatter';
 import { validateDate } from '../../utilities/validationUtils';
 
 const checkIfPreviousValid = (date) => {
   if (!date) return false;
-  const dateMoment = moment(date);
-  return dateMoment.isValid() && dateMoment.isBefore(new Date());
+  const inputDate = new Date(date);
+  let currentDate = new Date();
+  currentDate = new Date(
+    currentDate.getTime() - currentDate.getTimezoneOffset() * 60000
+  );
+  return !isNaN(inputDate.getTime()) && inputDate < currentDate;
 };
 
 export const validAndActivationValidationSchemaInject = (

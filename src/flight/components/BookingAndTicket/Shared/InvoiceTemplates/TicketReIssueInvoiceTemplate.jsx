@@ -32,7 +32,7 @@ const TicketReIssueInvoiceTemplate = ({ ticketData = {} }, ref) => {
                 <tr>
                   <td className="fw-bold">Date</td>
                   <td className="ps-3">
-                    {prettyDateTime(ticketData?.bookingDate, true)}
+                    {prettyDateTime(ticketData?.bookingDate, true, true)}
                   </td>
                 </tr>
               </tbody>

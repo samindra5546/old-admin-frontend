@@ -1,17 +1,7 @@
 import { Fragment, useCallback, useMemo, useState } from 'react';
 
-//endpoints
-import { API } from '../../api/endpoints';
-
-//import toast
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-
-//modal
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-
-//import axios instance
-
-//import components
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import CreateOrUpdateParentGL from '../../components/centralconfiguration/parent-gl/create-or-update-parent-gl.component';
@@ -21,6 +11,7 @@ import TreeTableActions from '../../components/common/TreeTableActions';
 
 //import hooks
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { API } from '../../api/endpoints';
 import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
@@ -28,21 +19,18 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 function ParentGL() {
-  // All Use State .......
   const [isLoading, setIsLoading] = useState(false);
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState(false);
-
   const [editData, setEditData] = useState();
-  // Get All Parent GL data
+
   const {
     data,
     isLoading: ParentLoading,
-    isError,
-    error,
     refetch
   } = useGET(API.GetChartOfParentAccountTree);
 
@@ -67,6 +55,7 @@ function ParentGL() {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setEditData(null);
@@ -137,6 +126,7 @@ function ParentGL() {
     ],
     []
   );
+  
   const tableData = useMemo(() => data?.data, [data?.data]);
 
   const onSuccess = (message) => {
@@ -208,7 +198,7 @@ function ParentGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addbtn ? PARENT_CREATE_TXT :  PARENT_LIST_TXT}
+              title={addbtn ? PARENT_CREATE_TXT : PARENT_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -244,3 +234,4 @@ function ParentGL() {
 }
 
 export default ParentGL;
+

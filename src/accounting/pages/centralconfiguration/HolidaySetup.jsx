@@ -24,7 +24,8 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, HOLIDAY_TXT, HOLIDAY_LIST_TXT, HOLIDAY_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, HOLIDAY_TXT, HOLIDAY_LIST_TXT, HOLIDAY_CREATE_TXT } =
+  BREADCRUMB_TEXT.config;
 
 const HolidaySetup = () => {
   // All Use State .......
@@ -96,6 +97,7 @@ const HolidaySetup = () => {
     { label: 'NO. Of Days', className: 'w-20', key: 'noOfDays' },
     { label: 'Branch', className: 'w-25', key: 'branchName' }
   ];
+
   // download Excel file
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const holidayexport = API.HolidayExport;
@@ -232,3 +234,4 @@ const HolidaySetup = () => {
 };
 
 export default HolidaySetup;
+

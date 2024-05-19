@@ -55,9 +55,7 @@ const OrderForTicketReIssue = ({
           </tr>
 
           <tr>
-            <td>
-              <p className="fw-bold">2. Seat Selection</p>
-            </td>
+            <td></td>
             <td></td>
             <td>Charge</td>
             <td className="text-end pe-5">

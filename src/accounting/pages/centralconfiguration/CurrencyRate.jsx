@@ -83,6 +83,7 @@ const CurrencyRate = () => {
     { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
     { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' }
   ];
+
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const currencyexport = API.CurrencyRateExport;
 
@@ -96,6 +97,7 @@ const CurrencyRate = () => {
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+  
   const handleCloseBtn = () => {
     setAddBtn(false);
     setEdititem('');
