@@ -12,10 +12,11 @@ import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyNumber } from './../../../accounting/utils/commonFunc';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import requisitionAPI from '../../helpers/requisitionAPI';
-import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+// import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
-import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
+import { formatDateWithTime12H , getCurrentDateTime} from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
@@ -129,7 +130,7 @@ export default function RequisitionCreateOrUpdate({
             ]
           }
       : {
-          requisitionDate: formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           remarks: '',
           subject: '',
           department: '',
@@ -160,7 +161,7 @@ export default function RequisitionCreateOrUpdate({
             ]
           }
       : {
-          requisitionDate: formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           status: 1,
           requisitionDetails: [
             {
@@ -211,7 +212,7 @@ export default function RequisitionCreateOrUpdate({
         const requisitionInputDataUpdate = {
           id: parseInt(data?.id),
           requisitionCode: data?.requisitionCode,
-          requisitionDate: formatDate(data?.requisitionDate) || null,
+          requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -275,7 +276,7 @@ export default function RequisitionCreateOrUpdate({
               handleReset();
               gotoDashBoard();
             } catch (error) {
-              axiosErrorHandler(error);
+              errorMessageHandler(error);
             }
           } else {
             handleReset();
@@ -287,12 +288,12 @@ export default function RequisitionCreateOrUpdate({
         gotoDashBoard();
       } catch (error) {
         setIsCreateLoading(false);
-        axiosErrorHandler(error);
+        errorMessageHandler(error);
       }
     } else {
       try {
         const requisitionInputData = {
-          requisitionDate: data?.requisitionDate ?? formatDate(new Date()),
+          requisitionDate: getCurrentDateTime(),
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -323,6 +324,7 @@ export default function RequisitionCreateOrUpdate({
         }
 
         const requisitionData = createRequisitionResponse?.data?.data ?? {};
+
         notifySuccess(
           isSendForApproval
             ? successful_approval_msg
@@ -359,13 +361,13 @@ export default function RequisitionCreateOrUpdate({
             setIsCreateLoading(false);
           } catch (error) {
             setIsCreateLoading(false);
-            axiosErrorHandler(error);
+            errorMessageHandler(error);
           }
         }
         gotoDashBoard();
       } catch (error) {
         setIsCreateLoading(false);
-        axiosErrorHandler(error);
+        errorMessageHandler(error);
       }
     }
   }
@@ -496,7 +498,7 @@ export default function RequisitionCreateOrUpdate({
                               name="val-subject"
                               placeholder="Specify Subject"
                               {...register('subject')}
-                              maxLength={100}
+                              maxLength={250}
                             />
                             {errors && (
                               <p className="text-danger m-0">

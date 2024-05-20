@@ -1,7 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
 import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
-import { Button, Col, Row, Table } from 'react-bootstrap';
+import {
+  Button,
+  Col,
+  Row,
+  Table,
+  Accordion,
+  AccordionItem,
+  AccordionBody,
+  AccordionHeader
+} from 'react-bootstrap';
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -221,6 +230,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     data: { data: bankDropOptions } = {},
     refetch: bankDropOptionsRefetch
   } = useGET(API.DROPDOWN_BANK, {}, bankVoucherCategoryCode);
+
   //branch dropdown
   const {
     data: { data: branchDropOptions } = {},
@@ -289,29 +299,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
       return;
     }
 
-    //adding validation check for cheque
-    // if (
-    //   data.voucherCategoryId === '7' ||
-    //   data.voucherCategoryId === '8' ||
-    //   data.voucherCategoryId === '9'
-    // )
-
-    if (bankVoucherCategoryCode) {
-      if (
-        !data.bankId ||
-        !data.bankBranchId ||
-        !data.banKAccountId ||
-        !data.party ||
-        !data.chequeNo ||
-        !data.chequeType ||
-        !data.passDate ||
-        !data.expireDate
-      ) {
-        toast.error('Error! Provide all the required data in cheque info');
-        setIsMutationLoading(false);
-        return;
-      }
-    }
+    // if (bankVoucherCategoryCode) {
+    //   if (
+    //     !data.bankId ||
+    //     !data.bankBranchId ||
+    //     !data.banKAccountId ||
+    //     !data.party ||
+    //     !data.chequeNo ||
+    //     !data.chequeType ||
+    //     !data.passDate ||
+    //     !data.expireDate
+    //   ) {
+    //     toast.error('Error! Provide all the required data in cheque info');
+    //     setIsMutationLoading(false);
+    //     return;
+    //   }
+    // }
 
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
       (item, index) => ({
@@ -736,11 +739,6 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     } else {
       return new Date();
     }
-
-    //? remove this after solve
-    // transectiondate?.data?.activeYearToDate
-    //                         ? new Date(transectiondate?.data?.activeYearToDate)
-    //                         : new Date()
   };
 
   // Function to check if a date is weekend
@@ -937,15 +935,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Party',
           name: 'party',
           type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true
+          placeholder: 'Enter Party Name'
+          // required: true
         },
         {
           label: 'Cheque Number',
           name: 'chequeNo',
           type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true
+          placeholder: 'Enter Cheque Number'
+          // required: true
         },
         {
           label: 'Cheque Type',
@@ -963,15 +961,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           label: 'Cheque Pass Date',
           name: 'passDate',
           type: 'date',
-          placeholder: 'Enter Pass Date',
-          required: true
+          placeholder: 'Enter Pass Date'
+          // required: true
         },
         {
           label: 'Cheque Expired Date',
           name: 'expireDate',
           type: 'date',
-          placeholder: 'Enter Expired Date',
-          required: true
+          placeholder: 'Enter Expired Date'
+          // required: true
         }
       ]
     }
@@ -979,16 +977,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   ];
 
   const templateID = watch('template');
-  const extractAcronym = (inputString) => {
-    const startIndex = inputString.lastIndexOf('(');
-    const endIndex = inputString.lastIndexOf(')');
 
-    if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
-      return inputString.substring(startIndex + 1, endIndex).trim();
-    } else {
-      return null; // Parentheses not found or invalid format
-    }
-  };
+  // const extractAcronym = (inputString) => {
+  //   const startIndex = inputString.lastIndexOf('(');
+  //   const endIndex = inputString.lastIndexOf(')');
+
+  //   if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
+  //     return inputString.substring(startIndex + 1, endIndex).trim();
+  //   } else {
+  //     return null; // Parentheses not found or invalid format
+  //   }
+  // };
 
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
@@ -1533,6 +1532,12 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           ? 6
                           : 12
                       }
+                      className={
+                        field?.type === 'attachments' ||
+                        field?.type === 'searchableDropdown'
+                          ? 'mt-3'
+                          : null
+                      }
                       // lg={
                       //   field?.name === 'amountInWords'
                       //     ? 9
@@ -1648,43 +1653,54 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   ))}
                 </Row>
               ) : item?.name === 'chequeInfo' ? (
-                <Row key={item?.name}>
-                  {item?.fields?.map((field) => (
-                    <Fragment key={field?.name}>
-                      {field?.name === 'bankId' ||
-                      field?.name === 'bankBranchId' ||
-                      field?.name === 'banKAccountId' ? (
-                        <Col lg={6} md={12} xs={12} className="mb-3">
-                          <div className="row">
-                            <div className="col-12 col-lg-4 col-xl-4">
-                              <Label label={field?.label} required />
-                            </div>
+                <Accordion>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5">
+                        Enter Cheque and Bank Details Here
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
+                      <Row key={item?.name} className="mt-3">
+                        {item?.fields?.map((field) => (
+                          <Fragment key={field?.name}>
+                            {field?.name === 'bankId' ||
+                            field?.name === 'bankBranchId' ||
+                            field?.name === 'banKAccountId' ? (
+                              <Col lg={6} md={12} xs={12} className="mb-3">
+                                <div className="row">
+                                  <div className="col-12 col-lg-4 col-xl-4">
+                                    <Label label={field?.label} />
+                                  </div>
 
-                            <div className="col-12 col-lg-8 col-xl-8">
-                              <AccReactSelectInputController
-                                control={control}
-                                options={field?.options}
-                                name={field?.name}
-                                // onInputChange={setTemplateId}
-                              />
-                            </div>
-                          </div>
-                        </Col>
-                      ) : (
-                        <Col lg={6} md={12} xs={12}>
-                          <CommonInputFields
-                            type={field?.type}
-                            name={field?.name}
-                            label={field?.label}
-                            errors={errors}
-                            control={control}
-                            {...field}
-                          />
-                        </Col>
-                      )}
-                    </Fragment>
-                  ))}
-                </Row>
+                                  <div className="col-12 col-lg-8 col-xl-8">
+                                    <AccReactSelectInputController
+                                      control={control}
+                                      options={field?.options}
+                                      name={field?.name}
+                                      // onInputChange={setTemplateId}
+                                    />
+                                  </div>
+                                </div>
+                              </Col>
+                            ) : (
+                              <Col lg={6} md={12} xs={12}>
+                                <CommonInputFields
+                                  type={field?.type}
+                                  name={field?.name}
+                                  label={field?.label}
+                                  errors={errors}
+                                  control={control}
+                                  {...field}
+                                />
+                              </Col>
+                            )}
+                          </Fragment>
+                        ))}
+                      </Row>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (

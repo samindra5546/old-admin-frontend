@@ -1,4 +1,4 @@
-import { formatDateWithTime12H } from '../../utilities/dateFormatter';
+import { formatDateWithTime12H, formatDatewithMonth } from '../../utilities/dateFormatter';
 
 const htmlToText = (html) => {
   const doc = new DOMParser().parseFromString(html ?? '', 'text/html');
@@ -437,7 +437,7 @@ const getDefinition = (apiData) => {
           },
           {},
           {
-            text: formatDateWithTime12H(dataArr?.requiredDate) ?? '',
+            text: formatDatewithMonth(dataArr?.requiredDate) ?? '',
             alignment: 'center',
             colSpan: 4
           },
@@ -1028,7 +1028,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               },
               {},
               {
-                text: formatDateWithTime12H(dataArr?.requiredDate) ?? '',
+                text: formatDatewithMonth(dataArr?.requiredDate) ?? '',
                 alignment: 'center',
                 colSpan: 4
               },

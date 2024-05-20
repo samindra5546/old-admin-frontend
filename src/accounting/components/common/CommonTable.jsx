@@ -7,25 +7,24 @@ import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
 import TableNoDataFound from './TableNoDataFound';
 
-function CActionButton({action, index, item}) {
-  return (<CommonTooltip text={action?.tooltip}>
-    <button
-      key={index}
-      onClick={() => {
-        action?.handler(item);
-        scrollToTopOnAction();
-      }}
-      className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
-      style={{
-        backgroundColor: action?.bgColor
-      }} // Set the background color
-      disabled={
-        action?.disableHandler &&
-        action?.disableHandler(item)
-      }>
-      {action?.icon}
-    </button>
-  </CommonTooltip>)
+function CActionButton({ action, index, item }) {
+  return (
+    <CommonTooltip text={action?.tooltip}>
+      <button
+        key={index}
+        onClick={() => {
+          action?.handler(item);
+          scrollToTopOnAction();
+        }}
+        className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
+        style={{
+          backgroundColor: action?.bgColor
+        }} // Set the background color
+        disabled={action?.disableHandler && action?.disableHandler(item)}>
+        {action?.icon}
+      </button>
+    </CommonTooltip>
+  );
 }
 
 const CommonTable = ({
@@ -107,20 +106,26 @@ const CommonTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
                           <Fragment key={index}>
-                            {checkPermission ? (action?.isShow && action?.isShow(item))
-                              ? <CActionButton
+                            {checkPermission ? (
+                              action?.isShow && action?.isShow(item) ? (
+                                <CActionButton
+                                  action={action}
+                                  index={index}
+                                  item={item}
+                                />
+                              ) : (
+                                <button
+                                  disabled
+                                  className="btn btn-xs sharp me-1"
+                                />
+                              )
+                            ) : (
+                              <CActionButton
                                 action={action}
                                 index={index}
                                 item={item}
-                              /> : <button
-                                disabled
-                                className='btn btn-xs sharp me-1'
                               />
-                              : <CActionButton
-                                action={action}
-                                index={index}
-                                item={item}
-                              />}
+                            )}
                           </Fragment>
                         ))}
                       </div>
