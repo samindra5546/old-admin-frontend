@@ -19,7 +19,12 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
-const { CONFIG_TITLE_TXT, CURRENCY_TXT, CURRENCY_LIST_TXT, CURRENCY_CREATE_TXT } = BREADCRUMB_TEXT.config;
+const {
+  CONFIG_TITLE_TXT,
+  CURRENCY_TXT,
+  CURRENCY_LIST_TXT,
+  CURRENCY_CREATE_TXT
+} = BREADCRUMB_TEXT.config;
 
 const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -43,17 +48,9 @@ const CurrencySetup = () => {
       key: 'baseCurrYn',
       render: (value) => {
         if (value === false) {
-          return (
-            <CommonTooltip text={'Inactive'}>
-              ❌
-            </CommonTooltip>
-          );
+          return <CommonTooltip text={'Inactive'}>❌</CommonTooltip>;
         } else {
-          return (
-            <CommonTooltip text={'Active'}>
-              ✔️
-            </CommonTooltip>
-          );
+          return <CommonTooltip text={'Active'}>✔️</CommonTooltip>;
         }
       }
     },
@@ -63,17 +60,9 @@ const CurrencySetup = () => {
       key: 'isActive',
       render: (value) => {
         if (value === false) {
-          return (
-            <CommonTooltip text={'Inactive'}>
-              ❌
-            </CommonTooltip>
-          );
+          return <CommonTooltip text={'Inactive'}>❌</CommonTooltip>;
         } else {
-          return (
-            <CommonTooltip text={'Active'}>
-              ✔️
-            </CommonTooltip>
-          );
+          return <CommonTooltip text={'Active'}>✔️</CommonTooltip>;
         }
       }
     }
@@ -87,11 +76,13 @@ const CurrencySetup = () => {
     const fileName = 'Currency';
     downloadExcel(currencyexport, searchValues, fileName);
   };
+
   const handleAddBtn = () => {
     setAddBtn(true);
     setTitle('');
     setEdititem('');
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle('');
@@ -137,6 +128,7 @@ const CurrencySetup = () => {
     CurrencydeleteapiEndpoint,
     onSuccess
   );
+  
   // delete currency
   const handleDelete = (item) => {
     if (item?.baseCurrYn === true) {
@@ -287,3 +279,4 @@ const CurrencySetup = () => {
 };
 
 export default CurrencySetup;
+

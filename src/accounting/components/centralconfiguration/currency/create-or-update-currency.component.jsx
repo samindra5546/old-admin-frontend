@@ -239,7 +239,7 @@ export const CreateorUpdateCurrency = ({
                     className="form-control"
                     id="val-currencySubUnitName"
                     name="val-currencySubUnitName"
-                    placeholder="Enter currencySubUnitName "
+                    placeholder="Enter Currency Sub Unit Name "
                     {...register('currencySubUnitName')}
                     onChange={handleKeyPress}
                   />
