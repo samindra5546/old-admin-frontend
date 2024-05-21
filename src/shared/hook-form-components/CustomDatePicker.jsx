@@ -160,6 +160,7 @@ const CustomDatePicker = ({
             return (
               <div className="w-100">
                 <DatePicker
+                  {...otherProps}
                   className="form-control"
                   minDate={min}
                   maxDate={max}
@@ -212,7 +213,6 @@ const CustomDatePicker = ({
                   endDate={!isRangePicker ? null : generateDateVal(value?.[1])}
                   onChange={(date) => handleChange(date, onChange)}
                   value={value && moment(value)?.format(format)}
-                  {...otherProps}
                 />
 
                 {error && <p className="text-danger m-0">{error?.message}</p>}

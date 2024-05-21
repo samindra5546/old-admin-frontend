@@ -64,7 +64,8 @@ const BookingInvoiceModal = ({
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       handleClose();
-    }
+    },
+    isDisableToaster: true
   });
   return (
     <div>

@@ -14,6 +14,7 @@ export const ImageItem = ({
   fieldsLength,
   allImagePosition,
   isEditMode,
+  isHideStatus = false,
   trigger = () => {}
 }) => {
   return (
@@ -63,25 +64,27 @@ export const ImageItem = ({
                   isRequired
                 />
               </div>
-              <div className="d-flex align-items-center gap-3">
-                <FormLabel title="Status" />
-                <div className="form-check form-switch">
-                  <Controller
-                    control={control}
-                    name={`${name}.${index}.isActive`}
-                    render={({ field, fieldState: { error } }) => (
-                      <input
-                        {...field}
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id={`${name}.${index}.isActive`}
-                        defaultChecked={field?.value}
-                      />
-                    )}
-                  />
+              {!isHideStatus && (
+                <div className="d-flex align-items-center gap-3">
+                  <FormLabel title="Status" />
+                  <div className="form-check form-switch">
+                    <Controller
+                      control={control}
+                      name={`${name}.${index}.isActive`}
+                      render={({ field, fieldState: { error } }) => (
+                        <input
+                          {...field}
+                          className="form-check-input"
+                          type="checkbox"
+                          role="switch"
+                          id={`${name}.${index}.isActive`}
+                          defaultChecked={field?.value}
+                        />
+                      )}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
             <div
               className="actions d-flex justify-content-end align-items-center ms-auto"

@@ -9,8 +9,16 @@ export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
+  
 
-  return <BookingForm key={key} inquiryId={inquiryId} bookingId={bookingId} />;
+  return (
+    <BookingForm
+      key={key}
+      inquiryId={inquiryId}
+      bookingId={bookingId}
+  
+    />
+  );
 };
 
 const BookingForm = ({ inquiryId, bookingId }) => {
@@ -41,6 +49,7 @@ const BookingForm = ({ inquiryId, bookingId }) => {
           bookingId={bookingId}
           setSelectedPackage={setSelectedPackage}
           fetchedFormData={fetchedFormData}
+    
         />
       ) : (
         <BookingPayment

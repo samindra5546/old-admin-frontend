@@ -40,14 +40,28 @@ export const BrochureUpload = ({ control, path }) => {
           }
 
           function processName(currentItem) {
-            const name =
-              currentItem?.name?.length > 30
-                ? currentItem?.name?.slice(0, 15) +
-                  '...' +
-                  currentItem?.name?.slice(-15, currentItem?.name?.length)
-                : currentItem?.name;
+            function shrinkName(name) {
+              if (name?.length > 30) {
+                return (
+                  name?.slice(0, 15) + '...' + name?.slice(-15, name?.length)
+                );
+              } else {
+                return name;
+              }
+            }
 
-            return name + ' (' + sizeOfFile(currentItem?.size) + ')';
+            let name = '';
+
+            if (typeof currentItem === 'string') {
+              // In this case, it's already a previously uploaded file, and currentItem is just the name of the file
+              name = shrinkName(currentItem.split('aws_')[1]);
+            } else {
+              // In this case, currentItem is the file that is currently being uploaded using the form's upload input
+              name = shrinkName(currentItem?.name);
+              name += ' (' + sizeOfFile(currentItem?.size) + ')';
+            }
+
+            return name;
           }
 
           return (

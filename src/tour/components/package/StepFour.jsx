@@ -446,6 +446,7 @@ const StepFour = ({
                   name="refundPolicyId"
                   control={control}
                   label="Refund Policy"
+                  isClearable
                   options={dataRefundPolicyList?.map((refundPolicy) => ({
                     value: refundPolicy?.id,
                     label: refundPolicy?.displayName

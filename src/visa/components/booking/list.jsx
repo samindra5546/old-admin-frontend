@@ -35,7 +35,9 @@ const VisaBookingList = () => {
     customerName: '',
     status: '',
     fromDate: '',
-    toDate: ''
+    toDate: '',
+    bookingStatus: '',
+    paymentStatus: ''
   };
   const advanceSearchSchema = yup.object().shape({});
 
@@ -62,6 +64,29 @@ const VisaBookingList = () => {
       setPagination(rest);
     }
   });
+
+  const formattedDate = (date) => {
+    const offset = new Date().getTimezoneOffset();
+
+    const adjustedDate = moment.utc(date).add(offset, 'minutes');
+
+    return adjustedDate.format('YYYY-MM-DD');
+  };
+
+  const paymentStatuses = [
+    {
+      value: 1,
+      label: 'Unpaid'
+    },
+    {
+      value: 2,
+      label: 'Partially Paid'
+    },
+    {
+      value: 3,
+      label: 'Fully Paid'
+    }
+  ];
 
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
   const debouncedCustomerNameSearchTerm = useDebounce(customerNameSearch, 500);
@@ -97,6 +122,10 @@ const VisaBookingList = () => {
       enabled: isModalOpen
     }
   );
+  const { data: bookingStatuses, isLoading: isbookingStatuseLoading } =
+    useGetQuery(['bookingStatuses'], '/visaBooking/bookingStatusDropdown', {
+      enabled: isModalOpen
+    });
   const { data: customerNames, isLoading: isCustomerNamesLoading } =
     useGetQuery(
       ['customer-names', debouncedCustomerNameSearchTerm],
@@ -127,20 +156,27 @@ const VisaBookingList = () => {
       formData.requestId = data?.inquiryNumber?.map((item) => item?.bookingId);
     if (data?.service)
       formData.visaServiceName = data?.service?.map((item) => item?.id);
+
     if (data?.mode) formData.visaModeId = data?.mode?.map((item) => item?.id);
+
     if (data?.country)
       formData.countryId = data?.country?.map((item) => item?.id);
     if (data?.customerName?.name)
       formData.customerName = data?.customerName?.name;
-    if (data?.fromDate)
-      formData.fromDate = new Date(data?.fromDate).toISOString();
 
+    if (data?.bookingStatus)
+      formData.bookingStatus = data?.bookingStatus?.map((item) => item?.id);
+
+    if (data?.paymentStatus)
+      formData.paymentStatus = data?.paymentStatus?.map((item) => item?.id);
+
+    if (data?.fromDate)
+      formData.fromDate = formattedDate(moment(data?.fromDate).toDate());
     if (data?.toDate)
-      formData.toDate = new Date(
-        moment(data?.toDate).add(1, 'days').startOf('day').toISOString()
+      formData.toDate = formattedDate(
+        moment(data?.toDate).add(1, 'days').toDate()
       );
 
-    if (data?.status) formData.paymentStatus = data?.status;
     if (
       typeof data?.isBookingDate === 'boolean' &&
       data?.isBookingDate === false
@@ -257,6 +293,24 @@ const VisaBookingList = () => {
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
+                    name="bookingStatus"
+                    label="Visa Booking Status"
+                    options={bookingStatuses?.map((option) => ({
+                      displayName: option.name,
+                      id: option.value
+                    }))}
+                    inlineLabel={false}
+                    isMultiSelect
+                    conditions={{
+                      getOptionLabel: (option) => option?.displayName,
+                      getOptionValue: (option) => option?.id,
+                      isClearable: true
+                    }}
+                  />
+                </div>
+                <div className="col-lg-6">
+                  <CustomSelect
+                    control={control}
                     name="mode"
                     label="Visa Mode"
                     options={modes}
@@ -348,68 +402,22 @@ const VisaBookingList = () => {
                 </div>
 
                 <div className="col-lg-6">
-                  <div>
-                    <FormLabel title="Payment Status" />
-                    <Controller
-                      name="status"
-                      control={control}
-                      render={({ field: { value, onChange } }) => (
-                        <div>
-                          <div className="form-check form-check-inline cursor-pointer">
-                            <input
-                              className="form-check-input me-0"
-                              type="radio"
-                              value="partial"
-                              checked={value === 'partial'}
-                              onChange={() => {
-                                onChange('partial');
-                              }}
-                              id="status1"
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="status1">
-                              Partial
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline cursor-pointer">
-                            <input
-                              className="form-check-input me-0"
-                              type="radio"
-                              value="full"
-                              checked={value === 'full'}
-                              onChange={() => {
-                                onChange('full');
-                              }}
-                              id="status2"
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="status2">
-                              Full
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline cursor-pointer">
-                            <input
-                              className="form-check-input me-0"
-                              type="radio"
-                              value="unpaid"
-                              checked={value === 'unpaid'}
-                              onChange={() => {
-                                onChange('unpaid');
-                              }}
-                              id="status3"
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="status3">
-                              Unpaid
-                            </label>
-                          </div>
-                        </div>
-                      )}
-                    />
-                  </div>
+                  <CustomSelect
+                    control={control}
+                    name="paymentStatus"
+                    label="Payment Status"
+                    options={paymentStatuses?.map((option) => ({
+                      displayName: option.label,
+                      id: option.value
+                    }))}
+                    inlineLabel={false}
+                    isMultiSelect
+                    conditions={{
+                      getOptionLabel: (option) => option?.displayName,
+                      getOptionValue: (option) => option?.id,
+                      isClearable: true
+                    }}
+                  />
                 </div>
 
                 <div className="col-lg-6">
@@ -448,7 +456,7 @@ const VisaBookingList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={handleReset}
+                onClick={() => reset()}
                 disabled={isLoading}>
                 Reset
               </Button>

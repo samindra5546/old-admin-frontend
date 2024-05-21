@@ -129,6 +129,7 @@ const ItineraryItem = ({
           watch={watch}
           packageContent={{}}
           sectionTitle="Itinerary Image Upload"
+          isHideImageStatus
         />
       </div>
     </section>
