@@ -1,4 +1,7 @@
-import { formatDateWithTime12H, formatDatewithMonth } from '../../utilities/dateFormatter';
+import {
+  formatDateWithTime12H,
+  formatDatewithMonth
+} from '../../utilities/dateFormatter';
 
 const htmlToText = (html) => {
   const doc = new DOMParser().parseFromString(html ?? '', 'text/html');

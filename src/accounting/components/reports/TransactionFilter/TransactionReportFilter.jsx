@@ -29,11 +29,12 @@ const TransactionReportFilter = ({ setQuery }) => {
     '/api/User/DropdownForUsers'
   ]);
 
-  //.........getting users data.........//
+  //.........getting voucher categories.........//
   const { data: { data: voucherTypesData = [] } = {} } = useQuery([
     '/api/Transaction/DropdownForVoucherCategories'
   ]);
-  //.........getting users data.........//
+
+  //.........getting GetVoucherByTransactionNo data.........//
   const { data: { data: transactionsData = [] } = {} } = useQuery(
     [
       `/api/Transaction/GetVoucherByTransactionNo?text=${transactionId}`,
@@ -88,13 +89,18 @@ const TransactionReportFilter = ({ setQuery }) => {
     mode: 'all',
     resolver: yupResolver(schema),
     defaultValues: {
-      PostingType: 'both',
-      PostingStatus: 'both',
-      DateFilter: 'vd',
-      FromDate: getCurrentDate(),
-      ToDate: getCurrentDate()
+      // PostingType: 'both',
+      PostingStatus: 'both'
+      // DateFilter: 'vd',
+      // FromDate: getCurrentDate(),
+      // ToDate: getCurrentDate()
     }
   });
+
+  useEffect(() => {
+    setValue('FromDate', getCurrentDate());
+    setValue('ToDate', getCurrentDate());
+  }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
