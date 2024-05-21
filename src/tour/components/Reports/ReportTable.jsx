@@ -86,6 +86,9 @@ const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
     columnHelper.accessor('totalDueAmount', {
       header: () => <span>Total Due Amount</span>
     }),
+    columnHelper.accessor('bookingStatus', {
+      header: () => <span>Tour Status</span>
+    }),
     columnHelper.accessor('grossMargin', {
       header: () => <span>Gross Margin</span>
     })

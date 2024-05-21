@@ -1,7 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { dateFormatter } from '../../visa-utils/dateFormatter';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import { dateFormatter } from '../../visa-utils/dateFormatter';
 
 export const VisaBookingPaymentHistoryTable = ({
   paymentData,
@@ -23,7 +23,9 @@ export const VisaBookingPaymentHistoryTable = ({
               setClaimData((prevState) => ({
                 ...prevState,
                 id: row.getValue(),
-                amount: row.row.getValue('claimAmount')
+                amount: row.row.getValue('claimAmount'),
+                updateMode: true,
+                updateValue: row.row.getValue('claimAmount')
               }));
             }}>
             <i className="fas fa-pen"></i>

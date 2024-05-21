@@ -80,7 +80,11 @@ const VisaBookingPaymentTabBody = ({
                 type="reset"
                 className="btn btn-outline-secondary"
                 onClick={() =>
-                  setClaimData({ amount: '', id: null, error: '' })
+                  setClaimData((prev) =>
+                    prev.updateMode
+                      ? { ...prev, amount: prev.updateValue, error: '' }
+                      : { amount: '', id: null, error: '' }
+                  )
                 }>
                 Reset
               </button>
@@ -91,6 +95,16 @@ const VisaBookingPaymentTabBody = ({
                 disabled={!claimData?.amount || claimData?.error}>
                 {claimData.id ? 'Update' : 'Save'}
               </button>
+              {claimData?.updateMode && (
+                <button
+                  className="btn btn-danger d-block"
+                  type="button"
+                  onClick={() =>
+                    setClaimData({ amount: '', id: null, error: '' })
+                  }>
+                  Cancel
+                </button>
+              )}
             </div>
           </div>
         </div>

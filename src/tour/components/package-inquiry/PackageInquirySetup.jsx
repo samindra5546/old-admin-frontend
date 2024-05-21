@@ -683,7 +683,7 @@ export const PackageInquirySetup = () => {
                       <CustomDatePicker
                         control={control}
                         name="journeyDate"
-                        format="dd-MMM-yyyy"
+                        format="DD-MMM-yyyy"
                         isRequired
                         label="When you want to go"
                         otherProps={{ style: { width: '100%' } }}

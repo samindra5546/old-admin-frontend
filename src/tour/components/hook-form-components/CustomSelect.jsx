@@ -86,7 +86,7 @@ const CustomSelect = ({
                   className={`form-select ${
                     error?.message && 'border-danger'
                   } ${!field.value && 'text-muted'}`}>
-                  <option value="" selected disabled hidden>
+                  <option value="" selected hidden>
                     {placeholder || `Select...`}
                   </option>
                   {options?.length > 0 &&
@@ -96,8 +96,8 @@ const CustomSelect = ({
                         'label' in item
                           ? item.label
                           : 'displayName' in item
-                          ? item.displayName
-                          : item?.name;
+                            ? item.displayName
+                            : item?.name;
                       return (
                         <option key={`${index}-${value}`} value={value}>
                           {label}

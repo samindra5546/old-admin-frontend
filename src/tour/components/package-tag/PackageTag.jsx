@@ -379,6 +379,7 @@ export const PackageTag = () => {
                               role="switch"
                               type="checkbox"
                               {...register('isApplicableForHajjUmrah')}
+                              disabled={!!packageTagId}
                             />
                             <label
                               htmlFor="val-hajjUmrah"

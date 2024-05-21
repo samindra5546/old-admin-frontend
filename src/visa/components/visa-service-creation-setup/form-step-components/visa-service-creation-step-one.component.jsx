@@ -29,6 +29,7 @@ export const VisaServiceCreationStepOne = ({
     handleSubmit,
     control,
     getValues,
+    reset,
     formState: { errors },
     setValue
   } = useHookForm({
@@ -188,6 +189,9 @@ export const VisaServiceCreationStepOne = ({
   };
 
   const handleInheritFrom = (v, action, e) => {
+    if (!v?.value) {
+      reset();
+    }
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
   };
@@ -225,7 +229,9 @@ export const VisaServiceCreationStepOne = ({
                   label="Inherit From - Visa Service Name"
                   options={inheritFromVisaNameList}
                   onChange={handleInheritFrom}
-                  handleSearch={(value, action) => setInheritFromText(value)}
+                  handleSearch={(value, action) => {
+                    setInheritFromText(value);
+                  }}
                 />
               </div>
             </div>

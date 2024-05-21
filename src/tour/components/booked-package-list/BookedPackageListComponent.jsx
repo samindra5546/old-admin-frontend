@@ -26,6 +26,7 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { actionableStatusMapping } from '../common/CommonTypes';
 import CustomMailModal from '../common/CustomMailModal';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
+import { formattedDate } from '../../../shared/utils/dateFormatter';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
-  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
+  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(false);
   const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
@@ -59,7 +60,8 @@ const BookedPackageListComponent = () => {
     package: '',
     location: '',
     bookingStatus: '',
-    paymentStatus: ''
+    paymentStatus: '',
+    isBookingDate: ''
   });
 
   const { data: inquiryNumbers } = useGetQuery(
@@ -181,6 +183,11 @@ const BookedPackageListComponent = () => {
             path: 'date',
             message: 'Date must be selected when date type is specified'
           });
+        } else if (!isDateSelected && (values.fromDate || values.toDate)) {
+          return schema.createError({
+            path: 'isBookingDate',
+            message: 'Date Type must be selected when date is specified'
+          });
         } else if (values.fromDate && !values.toDate) {
           return schema.createError({
             path: 'toDate',
@@ -194,8 +201,8 @@ const BookedPackageListComponent = () => {
             });
           }
         } else if (values.fromDate && values.toDate) {
-          let fromDate = new Date(values.fromDate);
-          let toDate = new Date(values.toDate);
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
           if (fromDate > toDate) {
             return schema.createError({
               path: 'fromDate',
@@ -223,7 +230,8 @@ const BookedPackageListComponent = () => {
     fromDate: null,
     toDate: null,
     bookingStatus: null,
-    paymentStatus: null
+    paymentStatus: null,
+    isBookingDate: false
   };
   const defaultParam = {
     isAllNull: true,
@@ -245,6 +253,8 @@ const BookedPackageListComponent = () => {
     handleSubmit,
     control,
     reset,
+
+    clearErrors,
     formState: { errors }
   } = useHookForm({
     schema: advanceSearchSchema,
@@ -314,6 +324,17 @@ const BookedPackageListComponent = () => {
     data?.paymentStatus && data?.paymentStatus?.length > 0
       ? (params.paymentStatus = data?.paymentStatus?.map((item) => item?.value))
       : (params.paymentStatus = null);
+    if (
+      typeof data?.isBookingDate === 'boolean' &&
+      data?.isBookingDate === false
+    ) {
+      params.isBookingDate = false;
+    } else if (
+      typeof data?.isBookingDate === 'boolean' &&
+      data?.isBookingDate === true
+    ) {
+      params.isBookingDate = true;
+    }
     if (isDateSelected) {
       if (inquiryDateSelected) {
         data?.fromDate
@@ -362,17 +383,14 @@ const BookedPackageListComponent = () => {
       enabled: shouldGetCancellationEmail
     }
   );
+
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
       setShowCancellationMailModal(false);
-    }
+    },
+    isDisableToaster: true
   });
-
-  const handleRadioChange = (value) => {
-    setHajjUmrahPackage(value);
-    resetForm();
-  };
 
   // decline mutate
   const {
@@ -383,11 +401,14 @@ const BookedPackageListComponent = () => {
       setShouldGetCancellationEmail(true);
       Swal.fire(
         'Cancelled!',
-        `Tour Package Inquiry has been Cancelled.`,
+        hajjUmrahPackage
+          ? 'Hajj Package Inquiry has been Cancelled '
+          : 'Tour Package Inquiry has been Cancelled',
         'success'
       );
       refetchBookingList();
-    }
+    },
+    isDisableToaster: true
   });
 
   const bookedPackageDeclineHandler = (bookedPackageId) => {
@@ -445,6 +466,17 @@ const BookedPackageListComponent = () => {
     ) : null;
   };
 
+  const handleHajjUmrahMood = (value) => {
+    localStorage.setItem('__tour_package_hajj_mood__', value);
+
+    setHajjUmrahPackage(value);
+  };
+
+  useEffect(() => {
+    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+    setHajjUmrahPackage(!!JSON.parse(isHajjMood));
+  }, []);
+
   const BookedPackageColumns = [
     columnHelper.accessor('inquiryNumber', {
       header: () => <span>Inquiry ID</span>
@@ -480,6 +512,15 @@ const BookedPackageListComponent = () => {
     }),
     columnHelper.accessor('bookingNumber', {
       header: () => <span>Booking ID</span>
+    }),
+    columnHelper.accessor('dateOfInquiry', {
+      header: () => <span>Inquiry Date</span>,
+      accessorFn: (data) => dateFormatter(data?.dateOfInquiry),
+      cell: (p) => (
+        <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
+      )
     }),
     columnHelper.accessor('mobileNumber', {
       header: () => <span>Mobile Number</span>
@@ -543,7 +584,9 @@ const BookedPackageListComponent = () => {
     columnHelper.accessor('bookingStatus', {
       header: () => <span>Booking Status</span>
     }),
-
+    columnHelper.accessor('refundStatus', {
+      header: () => <span>Refund Status</span>
+    }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
       cell: ({ row }) => tourPackageInquiryActionFn(row)
@@ -569,12 +612,8 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onClick={() => {
-                    if (hajjUmrahPackage) {
-                      handleRadioChange(false);
-                    }
-                  }}
-                  defaultChecked={!state}
+                  onChange={() => handleHajjUmrahMood(false)}
+                  checked={!hajjUmrahPackage}
                   style={{
                     height: '20px',
                     width: '20px',
@@ -591,12 +630,8 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onClick={() => {
-                    if (!hajjUmrahPackage) {
-                      handleRadioChange(true);
-                    }
-                  }}
-                  defaultChecked={!!state}
+                  onChange={() => handleHajjUmrahMood(true)}
+                  checked={hajjUmrahPackage}
                   style={{
                     height: '20px',
                     width: '20px',
@@ -680,4 +715,3 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
-

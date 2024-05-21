@@ -45,6 +45,7 @@ import FormLabel from '../components/FormLabel';
  * @param {boolean}  [props.isRequired=false] - Whether the input is required.
  * @param {Object}   [props.conditions={}] - Additional conditions to be applied to the input field.
  * @param {boolean}  [props.isMultiSelect=false] - Whether the select allows multiple selections.
+ * @param {boolean}  [props.isClearable=false] - Whether the select allows clear selected value.
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
  * @param {Function} [props.handleChange] - Callback function triggered on select change.
  * @param {Function} [props.isOptionDisabled] - Function to determine if an option should be disabled.
@@ -88,6 +89,7 @@ const CustomSelect = ({
   isRequired = false,
   conditions = {},
   isMultiSelect = false,
+  isClearable = false,
   inlineLabel = true,
   handleChange,
   isOptionDisabled = (option, selectValue) => false,
@@ -144,6 +146,7 @@ const CustomSelect = ({
                   options={options}
                   className="basic-multi-select"
                   isOptionDisabled={isOptionDisabled}
+                  isClearable={isClearable}
                   styles={{
                     control: (baseStyles, state) => ({
                       ...baseStyles,
@@ -154,53 +157,63 @@ const CustomSelect = ({
                   {...conditions}
                 />
               ) : (
-                <select
-                  {...field}
-                  id={name}
-                  onChange={
-                    handleChange
-                      ? (event) => handleChange(event, field.onChange)
-                      : field.onChange
-                  }
-                  onFocus={(e) => {
-                    e.target.classList.contains('text-muted') &&
-                      e.target.classList.remove('text-muted');
-                  }}
-                  onBlur={(e) => {
-                    e.target.value == '' &&
-                      e.target.classList.add('text-muted');
-                    field.onBlur(e);
-                  }}
-                  {...conditions}
-                  type="select"
-                  className={`form-select ${
-                    error?.message && 'border-danger'
-                  } ${!field.value && 'text-muted'}`}>
-                  <option value="" selected disabled hidden>
-                    {placeholder || `Select...`}
-                  </option>
-                  {options?.length > 0 &&
-                    options.map((item, index) => {
-                      const value = 'value' in item ? item.value : item?.id;
-                      const label =
-                        'label' in item
-                          ? item.label
-                          : 'displayName' in item
-                          ? item.displayName
-                          : item?.name;
-                      return (
-                        <option
-                          key={`${index}-${value}`}
-                          value={value}
-                          disabled={isOptionDisabled(
-                            item,
-                            JSON.parse(JSON.stringify(options))
-                          )}>
-                          {label}
-                        </option>
-                      );
-                    })}
-                </select>
+                <div className="position-relative w-100">
+                  {isClearable && (
+                    <div
+                      className="position-absolute bg-white top-50 end-0 translate-middle me-4 border-end d-flex justify-content-center align-items-center"
+                      style={{ width: 25, height: '95%', cursor: 'pointer' }}
+                      onClick={() => field.onChange('')}>
+                      <i className="material-icons fs-5">close</i>
+                    </div>
+                  )}
+                  <select
+                    {...field}
+                    id={name}
+                    onChange={
+                      handleChange
+                        ? (event) => handleChange(event, field.onChange)
+                        : field.onChange
+                    }
+                    onFocus={(e) => {
+                      e.target.classList.contains('text-muted') &&
+                        e.target.classList.remove('text-muted');
+                    }}
+                    onBlur={(e) => {
+                      e.target.value == '' &&
+                        e.target.classList.add('text-muted');
+                      field.onBlur(e);
+                    }}
+                    {...conditions}
+                    type="select"
+                    className={`form-select relative ${
+                      error?.message && 'border-danger'
+                    } ${!field.value && 'text-muted'}`}>
+                    <option value="" selected disabled>
+                      {placeholder || `Select...`}
+                    </option>
+                    {options?.length > 0 &&
+                      options.map((item, index) => {
+                        const value = 'value' in item ? item.value : item?.id;
+                        const label =
+                          'label' in item
+                            ? item.label
+                            : 'displayName' in item
+                              ? item.displayName
+                              : item?.name;
+                        return (
+                          <option
+                            key={`${index}-${value}`}
+                            value={value}
+                            disabled={isOptionDisabled(
+                              item,
+                              JSON.parse(JSON.stringify(options))
+                            )}>
+                            {label}
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
               )}
               {error && <p className="text-danger m-0">{error?.message}</p>}
             </Fragment>

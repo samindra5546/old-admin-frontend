@@ -4,6 +4,7 @@ import CreatableSelect from 'react-select/creatable';
 import * as yup from 'yup';
 import { RichEditor } from '../hook-form-components';
 import useHookForm from '../hooks/useHookForm';
+import { mailConfirmation } from '../utils/swal';
 
 const mailSchema = yup.object().shape({
   toMailAddress: yup
@@ -36,8 +37,6 @@ const MailConfiguration = ({
     schema: mailSchema
   });
 
- 
-
   const setFormValues = (data) => {
     let mailBody;
     if (data?.remarks?.length > 0 && data?.remarks?.length <= 300) {
@@ -62,8 +61,15 @@ const MailConfiguration = ({
     setFormValues(mailData);
   }, [mailData]);
 
-  const handleEmailSend = (data) => {
+  const mailConfirmationHandler = (data) => {
+    mailConfirmation().then((result) => {
+      if (result.isConfirmed) {
+        onSubmit(data);
+      }
+    });
+  };
 
+  const handleEmailSend = (data) => {
     const formData = new FormData();
     const toMail = data?.toMailAddress?.map((m) => m.value).join();
     const ccMail = data?.ccMail?.map((m) => m.value).join();
@@ -90,7 +96,7 @@ const MailConfiguration = ({
     }
 
     // this callback will trigger API call to backend
-    onSubmit(formData);
+    mailConfirmationHandler(formData);
   };
 
   return (

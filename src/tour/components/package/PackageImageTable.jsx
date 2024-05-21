@@ -11,7 +11,8 @@ function PackageImageTable({
   setValue,
   name = 'image',
   trigger = () => {},
-  sectionTitle = ''
+  sectionTitle = '',
+  isHideImageStatus = false
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -60,6 +61,7 @@ function PackageImageTable({
               fieldsLength={fields?.length}
               isEditMode={isEditMode}
               trigger={trigger}
+              isHideStatus={isHideImageStatus}
             />
           );
         })}
