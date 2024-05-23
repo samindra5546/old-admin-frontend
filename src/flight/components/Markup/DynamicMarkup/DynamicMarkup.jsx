@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -7,8 +7,9 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
@@ -227,27 +228,22 @@ const DynamicMarkup = () => {
   }, [dynamicMarkupForUpdate]);
 
   const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post('/api/DynamicMarkup/Add', payload)),
-      {
-        onSuccess: () => {
-          refetchAllDynamicMarkups();
-          handleReset();
-        }
-      }
-    );
-
-  const { mutate: markupUpdate, isLoading: markupUpdateLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put('/api/DynamicMarkup/Update', payload)),
-    {
+    useFlightCreate({
+      endpoint: '/api/DynamicMarkup/Add',
       onSuccess: () => {
         refetchAllDynamicMarkups();
         handleReset();
       }
-    }
-  );
+    });
+
+  const { mutate: markupUpdate, isLoading: markupUpdateLoading } =
+    useFlightUpdate({
+      endpoint: '/api/DynamicMarkup/Update',
+      onSuccess: () => {
+        refetchAllDynamicMarkups();
+        handleReset();
+      }
+    });
 
   const handleFormSubmit = (payload) => {
     if (dynamicMarkupForUpdate?.id) {

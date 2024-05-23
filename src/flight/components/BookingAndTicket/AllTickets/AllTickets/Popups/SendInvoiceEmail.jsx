@@ -1,13 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
 import { useRef, useState } from 'react';
 import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { exportPdfToBase64Async } from '../../../../../../utilities/exportPdfUtils';
-import flightAPI from '../../../../../helpers/flightAPI';
-import mutationToaster from '../../../../../helpers/mutationToaster';
+import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import DynamicInvoiceByType from '../../../../Common/ReportTemplates/DynamicInvoiceByType';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import EmailConfigurations from './EmailConfigurations';
@@ -56,22 +55,14 @@ const SendInvoiceEmail = ({
     }
   );
 
-  const { mutate: emailEticketMutation } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post('/api/Email/SendEmail', payload, {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        })
-      ),
-    {
-      onSuccess: () => {
-        handleClose();
-      },
-      onSettled: () => setIsMailSending(false)
-    }
-  );
+  const { mutate: emailEticketMutation } = useFlightCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {
+      handleClose();
+    },
+    onSettled: () => setIsMailSending(false)
+  });
 
   const handleEmailSend = async (data) => {
     setIsMailSending(true);

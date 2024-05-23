@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -11,8 +11,8 @@ import TextAreaInputController from '../../../../common/components/FormComponent
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { isBeforeCurrentDateTime } from '../../../../utilities/dateFormatter';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CouponTable from './CouponTable';
@@ -76,7 +76,7 @@ const Coupon = () => {
       .trim()
       .required('Coupon code is required')
       .min(6, 'Coupon code can not be less than 6 characters')
-      .max(200, 'Coupon code can not be more than 200 characters')
+      .max(10, 'Coupon code can not be more than 10 characters')
       .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
     description: yup
       .string()
@@ -192,29 +192,24 @@ const Coupon = () => {
 
   // Add Mutation
   const { mutate: couponCreateMutate, isLoading: couponCreateLoading } =
-    useMutation(
-      (payload) => mutationToaster(flightAPI.post('/api/Coupon/Add', payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset(defaultValues);
-        }
+    useFlightCreate({
+      endpoint: '/api/Coupon/Add',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
       }
-    );
+    });
 
   // Update Mutation
   const { mutate: updateCouponMutation, isLoading: updateCouponLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/Coupon/Update', payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset(defaultValues);
-          setCouponId('');
-        }
+    useFlightUpdate({
+      endpoint: '/api/Coupon/Update',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
+        setCouponId('');
       }
-    );
+    });
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([

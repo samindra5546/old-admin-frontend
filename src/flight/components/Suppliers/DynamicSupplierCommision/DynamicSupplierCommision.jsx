@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -7,8 +7,9 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
@@ -232,34 +233,24 @@ const DynamicSupplierCommision = () => {
   const {
     mutate: supplierCommissionSubmission,
     isLoading: isSupplierCommissionSubmissionLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post('/api/DynamicSupplierCommission/Add', payload)
-      ),
-    {
-      onSuccess: () => {
-        refetchAllDynamicSupplierCommissions();
-        handleReset();
-      }
+  } = useFlightCreate({
+    endpoint: '/api/DynamicSupplierCommission/Add',
+    onSuccess: () => {
+      refetchAllDynamicSupplierCommissions();
+      handleReset();
     }
-  );
+  });
 
   const {
     mutate: supplierCommissionUpdate,
     isLoading: supplierCommissionUpdateLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.put('/api/DynamicSupplierCommission/Update', payload)
-      ),
-    {
-      onSuccess: () => {
-        refetchAllDynamicSupplierCommissions();
-        handleReset();
-      }
+  } = useFlightUpdate({
+    endpoint: '/api/DynamicSupplierCommission/Update',
+    onSuccess: () => {
+      refetchAllDynamicSupplierCommissions();
+      handleReset();
     }
-  );
+  });
 
   const handleFormSubmit = (payload) => {
     if (dynamicSupplierCommissionForUpdate?.id) {

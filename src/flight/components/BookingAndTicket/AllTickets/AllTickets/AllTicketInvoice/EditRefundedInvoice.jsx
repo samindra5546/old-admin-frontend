@@ -1,11 +1,12 @@
-import React from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Controller, useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import React from 'react';
 import { Modal } from 'react-bootstrap';
+import { Controller, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import * as yup from 'yup';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const EditRefundedInvoice = ({
   modalClose,
@@ -13,6 +14,7 @@ const EditRefundedInvoice = ({
   setInvoiceId,
   refetchAllInvoices
 }) => {
+  const { bookingId = '' } = useParams();
   const {
     data: {
       data: {
@@ -103,6 +105,7 @@ const EditRefundedInvoice = ({
     isLoading: isLoadingRefundedInvoiceUpdate
   } = useFlightUpdate({
     endpoint: '/api/AllTicket/UpdateInvoiceForRefund',
+    idempotencyKey: bookingId,
     onSuccess: () => {
       refetchAllInvoices();
       setInvoiceId(null);
@@ -279,4 +282,3 @@ const EditRefundedInvoice = ({
 };
 
 export default EditRefundedInvoice;
-

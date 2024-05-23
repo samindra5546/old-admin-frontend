@@ -1,11 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import flightAPI from '../../../../../helpers/flightAPI';
-import mutationToaster from '../../../../../helpers/mutationToaster';
+import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const TicketManualRefund = ({ bookingId = '' }) => {
@@ -69,25 +68,14 @@ const TicketManualRefund = ({ bookingId = '' }) => {
   //#endregion
 
   const { mutate: createPaymentRefund, isLoading: paymentRefundLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(
-          flightAPI.post(
-            '/api/PendingManualRefund/AddInvoiceInfoForManualRefund',
-            payload,
-            {
-              headers: {
-                'Content-Type': 'multipart/form-data'
-              }
-            }
-          )
-        ),
-      {
-        onSuccess: () => {
-          navigate(-1);
-        }
+    useFlightCreate({
+      endpoint: '/api/PendingManualRefund/AddInvoiceInfoForManualRefund',
+      idempotencyKey: bookingId,
+      isMultiPart: true,
+      onSuccess: () => {
+        navigate(-1);
       }
-    );
+    });
 
   const handleRefundSubmit = (data) => {
     const payload = {

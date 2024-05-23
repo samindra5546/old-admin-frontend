@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -9,9 +9,10 @@ import SelectInputController from '../../../../common/components/FormComponents/
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import PageTitle from '../../SharedLayouts/PageTitle';
@@ -118,33 +119,23 @@ const DefaultSupplierCommission = () => {
 
   // supplier commission create mutation
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(
-          flightAPI.post('/api/DefaultSupplierCommission/Add', payload)
-        ),
-      {
-        onSuccess: () => {
-          reset();
-          refetch();
-        }
+    useFlightCreate({
+      endpoint: '/api/DefaultSupplierCommission/Add',
+      onSuccess: () => {
+        reset();
+        refetch();
       }
-    );
+    });
   // supplier commission update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(
-          flightAPI.put('/api/DefaultSupplierCommission/Update', payload)
-        ),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-          setSupplierCommissionId('');
-        }
+    useFlightUpdate({
+      endpoint: '/api/DefaultSupplierCommission/Update',
+      onSuccess: () => {
+        refetch();
+        reset();
+        setSupplierCommissionId('');
       }
-    );
+    });
 
   // supplier commission submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
@@ -161,27 +152,21 @@ const DefaultSupplierCommission = () => {
     }
   };
 
-  const { mutate: supplierCommissionDeleteMutate } = useMutation(
-    () =>
-      flightAPI.delete(
-        `/api/DefaultSupplierCommission/Delete/${supplierCommissionId}`
-      ),
-
-    {
-      onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
-        refetch();
-        reset();
-        setSupplierCommissionId('');
-      }
+  const { mutate: supplierCommissionDeleteMutate } = useFlightDelete({
+    endpoint: '/api/DefaultSupplierCommission/Delete',
+    onSuccess: (response) => {
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
+      refetch();
+      reset();
+      setSupplierCommissionId('');
     }
-  );
+  });
   const supplierDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setSupplierCommissionId(id);
-          supplierCommissionDeleteMutate();
+          supplierCommissionDeleteMutate(id);
         }
       });
     }

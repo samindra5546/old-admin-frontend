@@ -28,7 +28,7 @@ const CodAssignInquiry = () => {
     setInquiryId(0);
   };
 
-  //#region Assign Inquiry to COD Forms
+  //#region Assign User to COD Forms
   const codAssignSchema = yup
     .object({
       assignedUserId: yup.string().required('Please enter assigned user'),
@@ -88,7 +88,7 @@ const CodAssignInquiry = () => {
   };
   //#endregion
 
-  //#region Assign Inquiry to COD Queries
+  //#region Assign User to COD Queries
   const {
     data: { data: allCodAssign = {} } = {},
     isLoading: allCodAssignLoading,
@@ -176,7 +176,7 @@ const CodAssignInquiry = () => {
   ];
   //#endregion
 
-  //#region Assign Inquiry to COD Mutations
+  //#region Assign User to COD Mutations
   const { mutate: codAssignUpdateMutation, isLoading: codAssignUpdateLoading } =
     useCodUpdate({
       endpoint: '/api/CashOnDeliveryInquiry/AssignCODUpdate',
@@ -201,7 +201,7 @@ const CodAssignInquiry = () => {
   return (
     <div>
       <PageTitle
-        activeMenu="Assign Inquiry to COD"
+        activeMenu="Assign User To Cash On Delivery"
         motherMenu="Cash on Delivery"
       />
 
@@ -239,7 +239,7 @@ const CodAssignInquiry = () => {
       <div className="card">
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Assign Inquiry to COD List</h4>
+            <h4 className="card-title">Assign User to Cash On Delivery List</h4>
             <div className="d-flex gap-2 align-items-center">
               <TableSearchBar placeholderText="Request ID" />
             </div>

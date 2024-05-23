@@ -3,13 +3,11 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import TopAirlinesDraggableItem from './TopAirlinesDraggableItem';
@@ -44,15 +42,13 @@ const TopAirlinesTable = ({
     }
   };
 
-  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/TopAirline/Reorder', payload)),
-    {
+  const { mutate: reorderMutation, isLoading: reorderLoading } =
+    useFlightCreate({
+      endpoint: '/api/TopAirline/Reorder',
       onSuccess: () => {
         refetch();
       }
-    }
-  );
+    });
 
   // on draggable handler
   const handleDragEnd = ({ active, over }) => {

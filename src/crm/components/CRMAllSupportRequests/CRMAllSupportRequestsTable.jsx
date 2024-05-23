@@ -1,12 +1,11 @@
-import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import { useState } from 'react';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
-import { useQuery } from '@tanstack/react-query';
-import Swal from 'sweetalert2';
 import {
   archiveConfirmation,
   assignToMeConfirmation,
@@ -35,7 +34,7 @@ const CRMAllSupportRequestsTable = ({ data, dataLoading, refetch }) => {
       headerName: <>Generated on</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },
@@ -48,7 +47,7 @@ const CRMAllSupportRequestsTable = ({ data, dataLoading, refetch }) => {
       headerName: <>Last Updated</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },

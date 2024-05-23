@@ -1,12 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import PaymentMethodTypeTable from './PaymentMethodTypeTable';
@@ -44,32 +44,24 @@ const PaymentMethodType = () => {
     })
     .required();
   // payment method type create mutation
-  const { mutate: paymentAddMutate, isLoading: paymentLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/PaymentMethodType/Add', payload)),
-    {
+  const { mutate: paymentAddMutate, isLoading: paymentLoading } =
+    useFlightCreate({
+      endpoint: '/api/PaymentMethodType/Add',
       onSuccess: () => {
         reset();
         refetch();
       }
-    }
-  );
+    });
 
   // payment method type update mutation
-  const { mutate: paymentUpdateMutate, isLoading: paymentUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(
-          flightAPI.put('/api/PaymentMethodType/Update', payload)
-        ),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-          setPaymentMethodTypeId('');
-        }
-      }
-    );
+  const { mutate: paymentUpdateMutate } = useFlightUpdate({
+    endpoint: '/api/PaymentMethodType/Update',
+    onSuccess: () => {
+      refetch();
+      reset();
+      setPaymentMethodTypeId('');
+    }
+  });
 
   // payment method type submit form
   const {
@@ -101,7 +93,7 @@ const PaymentMethodType = () => {
   };
 
   // getting single payment method type
-  const { isLoading: singlePaymentMethodTypeLoading } = useQuery(
+  useQuery(
     [
       `/api/PaymentMethodType/Get?PaymentId=${paymentMethodTypeId}`,
       paymentMethodTypeId

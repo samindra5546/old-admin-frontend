@@ -146,6 +146,7 @@ const SplitTicket = () => {
   const { mutate: splitTicektAddMutate, isLoading: splitTicektAddLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddSplitTicket',
+      idempotencyKey: bookingId,
       onSuccess: () => {
         navigate('/all-tickets');
       }

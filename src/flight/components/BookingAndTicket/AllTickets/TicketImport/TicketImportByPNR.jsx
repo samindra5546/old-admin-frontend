@@ -38,13 +38,10 @@ const TicketImportByPNR = () => {
     isLoading: ticketInfoLoading,
     isError
   } = useMutation(
+    // Using mutation for GET request
     (payload) => {
-      const searchQuery = Object.entries(payload)
-        .filter((query = []) => Boolean(query[1]))
-        .map(([key, value]) => `${key}=${value}`)
-        .join('&');
       return flightAPI(
-        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`
+        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${new URLSearchParams(payload).toString()}`
       );
     },
     {
@@ -167,7 +164,8 @@ const TicketImportByPNR = () => {
           group: yup
             .number()
             .typeError('Group is required')
-            .required('Group is required'),
+            .required('Group is required')
+            .min(1, 'Group is required'),
           adultBaggageUnit: yup
             .string()
             .notRequired()
@@ -179,7 +177,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isAdultAvailable ? value !== null : true;
+              return isAdultAvailable ? value !== null && value > 0 : true;
             }),
           childBaggageUnit: yup
             .string()
@@ -192,7 +190,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isChildAvailable ? value !== null : true;
+              return isChildAvailable ? value !== null && value > 0 : true;
             }),
           infantBaggageUnit: yup
             .string()
@@ -205,7 +203,7 @@ const TicketImportByPNR = () => {
             .transform((p, o) => (o === '' ? null : p))
             .notRequired()
             .test('isRequired', 'Required field', (value) => {
-              return isInfantAvailable ? value !== null : true;
+              return isInfantAvailable ? value !== null && value > 0 : true;
             })
         })
       )
@@ -241,6 +239,7 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
+      idempotencyKey: bookingId,
       onSuccess: () => {
         navigate(`/${parentMenu}`, { replace: true });
       }
@@ -258,6 +257,7 @@ const TicketImportByPNR = () => {
 
     if (isConfirmed) {
       data['bookingId'] = ticketInfo?.bookingId;
+      data['id'] = ticketInfo?.bookingId;
       ticketIssueMutation(data);
       // console.log(data);
     }

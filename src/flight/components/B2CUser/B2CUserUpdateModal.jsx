@@ -13,6 +13,7 @@ import * as yup from 'yup';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import { toFormData } from 'multipart-object';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 
 export default function B2CUserUpdateModal({
   show,
@@ -20,7 +21,7 @@ export default function B2CUserUpdateModal({
   genderType,
   nationalityOptions,
   userId,
-  b2cUsersListRefetch,
+  b2cUsersListRefetch
 }) {
   // user schema
   const userSchema = yup?.object({
@@ -71,7 +72,7 @@ export default function B2CUserUpdateModal({
     },
     {
       name: 'nationality',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: nationalityOptions
       },
@@ -143,7 +144,7 @@ export default function B2CUserUpdateModal({
       onSuccess: () => {
         reset();
         b2cUsersListRefetch();
-        handleClose()
+        handleClose();
       },
       isMultiPart: true
     });
@@ -170,8 +171,7 @@ export default function B2CUserUpdateModal({
       backdrop="static"
       keyboard={false}
       centered
-      size="xl"
-      >
+      size="xl">
       <Modal.Header closeButton>
         <Modal.Title>B2C User Update</Modal.Title>
       </Modal.Header>
@@ -188,7 +188,7 @@ export default function B2CUserUpdateModal({
                 control={control}
                 formInputs={filterFromInputs}
               />
-              
+
               <SimpleFormActions
                 onFormReset={() => {
                   reset();

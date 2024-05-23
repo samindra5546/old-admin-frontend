@@ -97,7 +97,6 @@ const PaymentDetails = ({ control }) => {
 
       <div>
         {calculatedAmount.map(({ name, value }) => {
-          console.log(name + value);
           return (
             <div key={name} className="form-group my-2 row justify-content-end">
               <div className="col-lg-3">

@@ -3,11 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../components/SharedLayouts/Toaster';
 import useFlightCreate from '../../../hooks/useFlightCreate';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const GeneralConfiguration = () => {
   // schema
@@ -188,7 +188,11 @@ const GeneralConfiguration = () => {
   const inputFields = [
     {
       name: 'flightPaymentExpireTimeLimit',
-      label: 'Flight',
+      label: (
+        <>
+          Flight <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -196,7 +200,11 @@ const GeneralConfiguration = () => {
     },
     {
       name: 'flightInvoicePaymentExpireTimeLimit',
-      label: 'Flight Invoice',
+      label: (
+        <>
+          Flight Invoice <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -204,7 +212,11 @@ const GeneralConfiguration = () => {
     },
     {
       name: 'groupFarePaymentExpireTimeLimit',
-      label: 'Group Fare',
+      label: (
+        <>
+          Group Fare <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -212,7 +224,11 @@ const GeneralConfiguration = () => {
     },
     {
       name: 'greetingExpireTimeLimit',
-      label: ' Greeting',
+      label: (
+        <>
+          Greeting <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -220,7 +236,11 @@ const GeneralConfiguration = () => {
     },
     {
       name: 'tourPaymentExpireTimeLimit',
-      label: ' Tour',
+      label: (
+        <>
+          Tour <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -228,7 +248,11 @@ const GeneralConfiguration = () => {
     },
     {
       name: 'visaPaymentExpireTimeLimit',
-      label: ' Visa',
+      label: (
+        <>
+          Visa <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -236,7 +260,11 @@ const GeneralConfiguration = () => {
     },
     {
       name: 'insurancePaymentExpireTimeLimit',
-      label: 'Insurance',
+      label: (
+        <>
+          Insurance <small className="fs-12"> (Hours)</small>
+        </>
+      ),
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -281,3 +309,4 @@ const GeneralConfiguration = () => {
 };
 
 export default GeneralConfiguration;
+

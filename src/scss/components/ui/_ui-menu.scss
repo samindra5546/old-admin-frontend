@@ -142,3 +142,28 @@
   font-size: 80%;
   opacity: 0.5;
 }
+
+.menu-action-container {
+  .accordion-item {
+    margin-bottom: 10px;
+
+    .accordion-button {
+      background-color: #36246520;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  }
+
+  .menu-action-list-container {
+    .add-new-menu-button {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+
+      .btn {
+        padding: 15px 10px;
+        height: unset !important;
+      }
+    }
+  }
+}

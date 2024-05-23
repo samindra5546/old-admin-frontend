@@ -32,7 +32,7 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
       headerName: <>Generated on</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },
@@ -41,7 +41,7 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
       headerName: <>Last Updated</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },

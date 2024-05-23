@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
@@ -10,7 +11,6 @@ import {
   handOverConfirmation,
   resolveConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
-import { useQuery } from '@tanstack/react-query';
 
 const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   const [supportId, setSupportId] = useState('');
@@ -35,7 +35,7 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       headerName: <>Generated on</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },
@@ -44,7 +44,7 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       headerName: <>Last Updated</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },

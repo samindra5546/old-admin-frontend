@@ -1,10 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const customInvoiceSchema = yup
   .object({
@@ -33,20 +31,17 @@ const CustomInvoice = ({
 
   // refundinvoice create mutation
   const { mutate: customInvoiceAddMutate, isLoading: refundLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(
-          flightAPI.post('/api/AllTicket/AddCustomInvoice', payload)
-        ),
-      {
-        onSuccess: () => {
-          refetchAllInvoices();
-          setModalShow(false);
-        }
+    useFlightCreate({
+      endpoint: '/api/AllTicket/AddCustomInvoice',
+      idempotencyKey: bookingId,
+      onSuccess: () => {
+        refetchAllInvoices();
+        setModalShow(false);
       }
-    );
+    });
 
   const handleFormSubmit = (data) => {
+    data['id'] = parseInt(bookingId);
     data['bookingId'] = parseInt(bookingId);
 
     customInvoiceAddMutate(data);

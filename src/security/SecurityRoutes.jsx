@@ -5,6 +5,10 @@ Always convert imports to lazy imports
 **/
 //#region Components Lazy Imports
 const Menus = lazy(() => import('./pages/Menu/Menus'));
+const MenuActionPage = lazy(() => import('./pages/MenuAction/MenuActionPage'));
+const MenuActionPermissionPage = lazy(
+  () => import('./pages/MenuActionPermission/MenuActionPermissionPage')
+);
 const RoleWiseMenu = lazy(() => import('./pages/RoleWiseMenu/RoleWiseMenu'));
 const Roles = lazy(() => import('./pages/Role/Roles'));
 const Users = lazy(() => import('./pages/Users/Users'));
@@ -42,6 +46,14 @@ const SecurityRoutes = [
   {
     path: 'menu',
     element: <Menus />
+  },
+  {
+    path: 'menu-action',
+    element: <MenuActionPage />
+  },
+  {
+    path: 'menu-action-permission',
+    element: <MenuActionPermissionPage />
   }
 ];
 

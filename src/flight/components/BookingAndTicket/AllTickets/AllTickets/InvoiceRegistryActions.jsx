@@ -1,11 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
 import React, { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
-import flightAPI from '../../../../helpers/flightAPI';
-import mutationToaster from '../../../../helpers/mutationToaster';
+import useFlightCreate from '../../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import TicketIssueInvoiceTemplate from '../../Shared/InvoiceTemplates/TicketIssueInvoiceTemplate';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
@@ -46,38 +46,23 @@ const InvoiceRegistryActions = ({
     ]);
   };
 
-  const { mutateAsync: emailEticketMutationAsync } = useMutation((payload) =>
-    mutationToaster(
-      flightAPI.post('/api/Email/SendEmail', payload, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
-    )
-  );
+  const { mutateAsync: emailEticketMutationAsync } = useFlightCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true
+  });
 
-  const { mutateAsync: ticketApproveMutationAsync } = useMutation(() =>
-    mutationToaster(
-      flightAPI.put(
-        `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`
-      )
-    )
-  );
+  const { mutateAsync: ticketApproveMutationAsync } = useFlightUpdate({
+    endpoint: `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
+    idempotencyKey: bookingId
+  });
 
-  const { mutate: ticketMutationEscalate } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.put(
-          `/api/TicketModeration/TicketStatusUpdateForEscalate`,
-          payload
-        )
-      ),
-    {
-      onSuccess: () => {
-        navigate(-1);
-      }
+  const { mutate: ticketMutationEscalate } = useFlightUpdate({
+    endpoint: `/api/TicketModeration/TicketStatusUpdateForEscalate`,
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      navigate(-1);
     }
-  );
+  });
 
   const handleTicketApprove = async () => {
     if (emailError?.response?.data?.message) {
@@ -101,7 +86,7 @@ const InvoiceRegistryActions = ({
     });
 
     if (isConfirmed) {
-      await ticketApproveMutationAsync();
+      await ticketApproveMutationAsync({ id: bookingId });
       await refetchInvoiceRegistry();
 
       const data = {};
@@ -142,6 +127,7 @@ const InvoiceRegistryActions = ({
     if (isConfirmed) {
       if (value && bookingId) {
         ticketMutationEscalate({
+          id: bookingId,
           bookingId: bookingId,
           escalateRemarks: value
         });

@@ -53,7 +53,7 @@ const SpecialCoupon = () => {
         .trim()
         .required('Coupon code is required')
         .min(6, 'Coupon code can not be less than 6 characters')
-        .max(12, 'Coupon code can not be more than 12 characters')
+        .max(10, 'Coupon code can not be more than 10 characters')
         .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
       discountRate: yup
         .number()

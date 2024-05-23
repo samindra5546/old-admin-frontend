@@ -40,7 +40,7 @@ const GroupFareBookingSetup = () => {
     <div>
       <PageTitle
         isBack
-        activeMenu={'Travel Group Fare Booking Setup'}
+        activeMenu={'Group Fare Booking Setup'}
         motherMenu={'Inquiry & Bookings'}
       />
 

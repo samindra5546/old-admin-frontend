@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
-import { Modal } from 'react-bootstrap';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const customInvoiceSchema = yup
@@ -24,6 +25,7 @@ const EditCustomInvoice = ({
   setInvoiceId,
   refetchAllInvoices
 }) => {
+  const { bookingId = '' } = useParams();
   const {
     data: {
       data: {
@@ -67,6 +69,7 @@ const EditCustomInvoice = ({
     isLoading: customInvoiceUpdateLoading
   } = useFlightUpdate({
     endpoint: '/api/AllTicket/UpdateInvoiceForCustom',
+    idempotencyKey: bookingId,
     onSuccess: () => {
       refetchAllInvoices();
       setInvoiceId(null);
@@ -183,4 +186,3 @@ const EditCustomInvoice = ({
 };
 
 export default EditCustomInvoice;
-

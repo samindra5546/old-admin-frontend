@@ -5,19 +5,24 @@ import mutationToaster from '../helpers/mutationToaster';
 const useFlightUpdate = ({
   endpoint = '',
   isMultiPart = false,
+  idempotencyKey = null,
   onSuccess = () => {},
   onError = () => {},
   onSettled = () => {}
 }) => {
-  const mutation = useMutation(
+  const headers = {
+    'Content-Type': isMultiPart ? 'multipart/form-data' : 'application/json'
+  };
+
+  if (idempotencyKey) {
+    headers['X-Idempotency-Key'] = idempotencyKey;
+  }
+
+  return useMutation(
     (data) =>
       mutationToaster(
         flightAPI.put(endpoint, data, {
-          headers: {
-            'Content-Type': isMultiPart
-              ? 'multipart/form-data'
-              : 'application/json'
-          }
+          headers
         })
       ),
     {
@@ -26,8 +31,6 @@ const useFlightUpdate = ({
       onSettled
     }
   );
-
-  return mutation;
 };
 
 export default useFlightUpdate;

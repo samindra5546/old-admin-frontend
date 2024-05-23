@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
@@ -7,9 +7,10 @@ import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -72,31 +73,25 @@ const SupplierTypes = () => {
 
   // Add Mutation
   const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post('/api/SupplierType/Add', payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-        }
+    useFlightCreate({
+      endpoint: '/api/SupplierType/Add',
+      onSuccess: () => {
+        refetch();
+        reset();
       }
-    );
+    });
 
   // Update Mutation
   const {
     mutate: updateSupplierTypeMutation,
     isLoading: updateSupplierTypeLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put('/api/SupplierType/Update', payload)),
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-      }
+  } = useFlightUpdate({
+    endpoint: '/api/SupplierType/Update',
+    onSuccess: () => {
+      refetch();
+      reset();
     }
-  );
+  });
 
   const onSubmit = (data) => {
     if (!supplierTypeId) {
@@ -111,24 +106,22 @@ const SupplierTypes = () => {
   };
 
   // service Delete mutation
-  const { mutate: deleteMutate } = useMutation(
-    () => flightAPI.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
-    {
-      onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
-        refetch();
-        reset();
-        setSupplierTypeId('');
-      }
+  const { mutate: deleteMutate } = useFlightDelete({
+    endpoint: '/api/SupplierType/Delete',
+    onSuccess: (response) => {
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
+      refetch();
+      reset();
+      setSupplierTypeId('');
     }
-  );
+  });
 
   const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setSupplierTypeId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }

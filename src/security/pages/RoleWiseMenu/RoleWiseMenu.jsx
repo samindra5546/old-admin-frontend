@@ -108,8 +108,6 @@ const RoleWiseMenu = () => {
                             // {...register("roleId")}
                             onChange={(e) => {
                               setRoleId(e.target.value);
-                              setModuleId('');
-                              setSubmoduleId('');
                             }}
                             value={roleId}>
                             <option value={''} hidden>

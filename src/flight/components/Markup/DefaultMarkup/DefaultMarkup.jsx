@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -9,9 +9,10 @@ import SelectInputController from '../../../../common/components/FormComponents/
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -121,33 +122,27 @@ const DefaultMarkup = () => {
 
   // markup create mutation
   const { mutate: defaultMarkUpAddMutate, isLoading: defaultMarkUpAddLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post('/api/DefaultMarkUp/Add', payload)),
-      {
-        onSuccess: () => {
-          setMarkUpId('');
-          reset();
-          refetch();
-        }
+    useFlightCreate({
+      endpoint: '/api/DefaultMarkUp/Add',
+      onSuccess: () => {
+        setMarkUpId('');
+        reset();
+        refetch();
       }
-    );
+    });
 
   // mark up update mutation
   const {
     mutate: defaultMarkUpUpdateMutate,
     isLoading: defaultMarkUpUpdateLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put('/api/DefaultMarkup/Update', payload)),
-    {
-      onSuccess: () => {
-        refetch();
-        reset();
-        setMarkUpId('');
-      }
+  } = useFlightUpdate({
+    endpoint: '/api/DefaultMarkup/Update',
+    onSuccess: () => {
+      refetch();
+      reset();
+      setMarkUpId('');
     }
-  );
+  });
 
   const setFormValues = (data) => {
     reset();
@@ -183,24 +178,22 @@ const DefaultMarkup = () => {
   });
 
   // user Delete mutation
-  const { mutate: markupDeleteMutate } = useMutation(
-    () => flightAPI.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
-    {
-      enabled: !!markUpId,
-      onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
-        refetch();
-        reset();
-        setMarkUpId('');
-      }
+  const { mutate: markupDeleteMutate } = useFlightDelete({
+    endpoint: '/api/DefaultMarkUp/Delete',
+    onSuccess: (response) => {
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
+      refetch();
+      reset();
+      setMarkUpId('');
     }
-  );
+  });
+
   const markUpDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setMarkUpId(id);
-          markupDeleteMutate();
+          markupDeleteMutate(id);
         }
       });
     }

@@ -31,7 +31,7 @@ const dynamicDiscountSchema = yup.object().shape({
     .trim()
     .required('Discount code is required')
     .min(6, 'Discount code can not be less than 6 characters')
-    .max(200, 'Discount code can not be more than 200 characters')
+    .max(10, 'Discount code can not be more than 10 characters')
     .matches(/^[a-zA-Z0-9]*$/, 'Discount code must be alphanumeric'),
   description: yup
     .string()

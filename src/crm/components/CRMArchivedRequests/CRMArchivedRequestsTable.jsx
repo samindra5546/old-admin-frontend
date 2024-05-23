@@ -20,7 +20,7 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
       headerName: <>Generated on</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },
@@ -29,7 +29,7 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
       headerName: <>Last Updated</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} :{timeFormatter(value)}
+          {dateFormatter(value)} - {timeFormatter(value)}
         </>
       )
     },

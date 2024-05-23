@@ -15,7 +15,7 @@ const DatePickerController = ({
     <Controller
       name={name}
       control={control}
-      defaultValue={defaultValue}
+      defaultValue={parseDefaultInputValue(defaultValue)}
       render={({
         field: { value: fieldValue, onChange: fieldOnChange },
         fieldState: { error }
@@ -63,6 +63,27 @@ const getInputValue = (fieldValue) => {
   const currentValue = new Date(fieldValue);
   return currentValue.toString() !== 'Invalid Date'
     ? new Date(currentValue.toISOString().slice(0, -1))
+    : null;
+};
+
+const parseDefaultInputValue = (fieldValue) => {
+  if (
+    !fieldValue ||
+    (!(fieldValue instanceof Date) && typeof fieldValue !== 'string')
+  ) {
+    return null;
+  }
+
+  const currentValue =
+    fieldValue instanceof Date ? fieldValue : new Date(fieldValue);
+
+  return currentValue.toString() !== 'Invalid Date'
+    ? new Date(
+        currentValue.getTime() - currentValue.getTimezoneOffset() * 60000
+      )
+        .toISOString()
+        .slice(0, 19)
+        .concat('Z')
     : null;
 };
 

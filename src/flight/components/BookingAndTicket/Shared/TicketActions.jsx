@@ -11,8 +11,6 @@ const TicketRefundedStatus = 10;
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const TicketActions = ({ ticketData = {} }) => {
-  console.log(ticketData);
-
   const [actionType, setActionType] = useState('');
   const { parentMenu = '' } = useParams();
   const navigate = useNavigate();
@@ -26,6 +24,7 @@ const TicketActions = ({ ticketData = {} }) => {
 
   const { mutate: ticketRefundMutation } = useFlightUpdate({
     endpoint: '/api/Booking/TicketStatusUpdateForRefund',
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }
@@ -33,6 +32,7 @@ const TicketActions = ({ ticketData = {} }) => {
 
   const { mutate: ticketCancelMutation } = useFlightUpdate({
     endpoint: `/api/Booking/TicketStatusUpdateForCancel/${bookingId}`,
+    idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
     }

@@ -808,7 +808,8 @@ label {
   margin-bottom: 0.5rem;
 }
 
-.rs-picker-popup {
+.rs-picker-popup,
+.select__menu-portal {
   z-index: 1111 !important;
   isolation: isolate;
 }

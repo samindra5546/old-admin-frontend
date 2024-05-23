@@ -20,7 +20,7 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
       headerName: <>Sign Up Date</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} <span>:</span>
+          {dateFormatter(value)} <span> - </span>
           {timeFormatter(value)}
         </>
       )
@@ -42,7 +42,7 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
       headerName: <>last Active Date</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} <span>:</span>
+          {dateFormatter(value)} <span> - </span>
           {timeFormatter(value)}
         </>
       )

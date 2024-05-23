@@ -1,13 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import flightAPI from '../../helpers/flightAPI';
-import mutationToaster from '../../helpers/mutationToaster';
+import useFlightCreate from '../../hooks/useFlightCreate';
 import PageTitle from '../SharedLayouts/PageTitle';
 import { notifyError } from '../SharedLayouts/Toaster';
 
@@ -169,17 +168,12 @@ const ChargeManagement = () => {
   const {
     mutate: chargeManagamentAddUpdateMutatae,
     isLoading: chargeManagementAddUpdateLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(
-        flightAPI.post('/api/ChargeManagement/AddUpdate', payload)
-      ),
-    {
-      onSuccess: () => {
-        dataRefetch();
-      }
+  } = useFlightCreate({
+    endpoint: '/api/ChargeManagement/AddUpdate',
+    onSuccess: () => {
+      dataRefetch();
     }
-  );
+  });
 
   const setFormValues = (data) => {
     reset();
@@ -195,6 +189,7 @@ const ChargeManagement = () => {
 
   // submit form
   const onSubmit = (data) => {
+    data['id'] = chargeManagementData?.id;
     chargeManagamentAddUpdateMutatae(data);
   };
 

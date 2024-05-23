@@ -264,7 +264,7 @@ const GroupFareBookings = () => {
           <div className="card">
             <div className="card-header d-block">
               <div className="d-flex justify-content-between">
-                <h4 className="card-title">Travel Group Fare Booking List</h4>
+                <h4 className="card-title">Group Fare Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
                   <TableSearchBar placeholderText="Enter Request ID" />
                   <button

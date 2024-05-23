@@ -68,6 +68,7 @@ const PaymentReceivedAllTable = ({
         </>
       )
     },
+    { field: 'createbyusername', headerName: 'Payment Received By' },
     { field: 'paymentmethodname', headerName: 'Payment Mode' },
     { field: 'paymentamount', headerName: 'Payment Amount' },
     { field: 'paymentreference', headerName: 'Payment Reference' },
