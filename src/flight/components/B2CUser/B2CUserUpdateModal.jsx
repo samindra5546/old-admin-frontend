@@ -1,19 +1,19 @@
-import React from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Modal } from 'react-bootstrap';
-import { FadeLoader } from 'react-spinners';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
 import { useQuery } from '@tanstack/react-query';
-import { notifyError } from '../SharedLayouts/Toaster';
+import { toFormData } from 'multipart-object';
+import React from 'react';
+import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
+import { FadeLoader } from 'react-spinners';
 import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useFlightCreate from '../../hooks/useFlightCreate';
-import { toFormData } from 'multipart-object';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import { notifyError } from '../SharedLayouts/Toaster';
 
 export default function B2CUserUpdateModal({
   show,
@@ -101,7 +101,10 @@ export default function B2CUserUpdateModal({
     {
       name: 'passportImageFileName',
       controller: ImageInputController,
-      required: false
+      required: false,
+      inputProps: {
+        isClearable: false
+      }
     }
   ];
 
@@ -117,10 +120,10 @@ export default function B2CUserUpdateModal({
     setValue('passport', data.passportNumber || '');
     setValue('passportExpiryDate', data.passportExpiryDate);
     setValue('passportImageUrl', data.passportImageUrl);
-    setValue('passportImageFileName', null);
+    setValue('passportImageFileName', data.passportImageUrl);
   };
 
-  const { refetch: userInfoRefetch, isLoading: userInfoLoading } = useQuery(
+  const { isLoading: userInfoLoading } = useQuery(
     [`/api/B2CUser/GetB2CUserInformationById?userId=${userId}`],
 
     {

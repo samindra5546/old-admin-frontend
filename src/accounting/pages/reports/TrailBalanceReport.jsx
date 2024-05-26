@@ -80,11 +80,11 @@ const fields = [
     options: [
       {
         value: 'summary',
-        label: 'Trail Balance Summary'
+        label: 'Trial Balance Summary'
       },
       {
         value: 'details',
-        label: 'Trail Balance Details'
+        label: 'Trial Balance Details'
       }
     ]
   },

@@ -718,8 +718,10 @@ export const AutoComplete = ({
                         key={index}
                         onClick={(e) => handleOnChange(option)}
                         style={{ cursor: 'pointer' }}>
-                        <span className="d-block fw-bold">{option?.label}</span>
-                        <span>{option?.accName}</span>
+                        <span className="d-block fw-bold">
+                          {option?.accName}
+                        </span>
+                        <span>{option?.label}</span>
                       </ListGroup.Item>
                     ))}
                   </ListGroup>

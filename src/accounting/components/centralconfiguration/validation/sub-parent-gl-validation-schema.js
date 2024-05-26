@@ -13,9 +13,12 @@ const SubParentGlValidationSchema = yup
       .matches(/^[0-9]*$/, 'only number allowed')
       .max(3, 'Enter exact 3 numbers')
       .min(3, 'Enter exact 3 numbers'),
-    accName: yup.string().trim().required('GL name is required'),
+    accName: yup.string().trim().required('Subsidiary Ledger is required'),
     branchConsolidation: yup.string().trim().required('GL type is required'),
-    cfsparentId: yup.number().transform((value) => (isNaN(value) ? undefined : value)).required('Cash flow caption is required'),
+    cfsparentId: yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required('Cash flow caption is required'),
     accStatus: yup.boolean(),
     accParent: yup
       .string()
@@ -24,9 +27,13 @@ const SubParentGlValidationSchema = yup
       .max(5, 'Enter exact 5 numbers')
       .min(5, 'Enter exact 5 numbers'),
     accParentId: yup.number(),
-    accTypeId: yup.number().transform((value) => (isNaN(value) ? undefined : value)),
+    accTypeId: yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value)),
     accCurrCode: yup.string(),
-    accountCategoryId: yup.number().transform((value) => (isNaN(value) ? undefined : value))
+    accountCategoryId: yup
+      .number()
+      .transform((value) => (isNaN(value) ? undefined : value))
   })
   .required();
 
@@ -37,7 +44,8 @@ export const SubParentGlValidationSchemaForUpdate = yup
     accStatus: yup.boolean(),
     accParent: yup.string().required('Parent GL code is required'),
     accParentId: yup.string(),
-    cfsparentId:yup.string().required('Cash Flow Caption is required'),
-    accName: yup.string().trim().required('GL name is required'),
+    cfsparentId: yup.string().required('Cash Flow Caption is required'),
+    accName: yup.string().trim().required('Subsidiary Ledger is required')
   })
   .required();
+

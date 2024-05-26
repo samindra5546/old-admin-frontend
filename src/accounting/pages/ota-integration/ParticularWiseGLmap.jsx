@@ -130,7 +130,11 @@ const ParticularWiseGLmap = () => {
       id: '3'
     }
   ];
-
+  const VoucherTypeOptions =
+    voucherDropDown?.data?.map((item) => ({
+      id: item.id,
+      name: `${item.name} - (${item?.code})`
+    })) ?? [];
   const searchFields = [
     {
       label: 'Particular Name',
@@ -139,7 +143,7 @@ const ParticularWiseGLmap = () => {
       dataValue: 'id',
       name: 'VoucherParticularId',
       type: 'dropdown',
-      options: voucherDropDown?.data,
+      options: VoucherTypeOptions,
       isSearchable: true
     },
     {
@@ -155,13 +159,13 @@ const ParticularWiseGLmap = () => {
       placeholder: 'Enter Parent Account Number'
     },
     {
-      label: 'Sub GL Name',
+      label: 'Subsidiary Ledger Name',
       name: 'ChartOfAccountName',
       type: 'text',
       placeholder: 'Enter Account Name'
     },
     {
-      label: 'Sub GL Number',
+      label: 'Subsidiary Ledger Number',
       name: 'ChartOfAccountNo',
       type: 'text',
       placeholder: 'Enter Account Number'
@@ -241,6 +245,7 @@ const ParticularWiseGLmap = () => {
 
   const headings = [
     { label: 'Particular Name', className: '', key: 'particularName' },
+    { label: 'Particular Code', className: '', key: 'particularCode' },
     { label: 'Parent Account', className: '', key: 'parentAccountNo' },
     { label: 'Parent Account Name', className: '', key: 'parentAccName' },
     {
@@ -248,9 +253,9 @@ const ParticularWiseGLmap = () => {
       className: '',
       key: 'parentAccType'
     },
-    { label: 'Sub GL Number', className: '', key: 'accountNo' },
-    { label: 'Sub GL Name', className: '', key: 'accName' },
-    { label: 'Sub GL Type', className: '', key: 'accType' },
+    { label: 'Sub Ledger Number', className: '', key: 'accountNo' },
+    { label: 'Sub Ledger Name', className: '', key: 'accName' },
+    // { label: 'Sub GL Type', className: '', key: 'accType' },
     { label: 'Supplier', className: '', key: 'supplierName' }
   ];
 
@@ -440,7 +445,7 @@ const ParticularWiseGLmap = () => {
                             getSelectedValue={(obj) =>
                               getSelectedValueSubGlName(obj)
                             }
-                            label={'Sub GL Number'}
+                            label={'Sub Ledger Number'}
                           />
                         </div>
 
@@ -450,7 +455,7 @@ const ParticularWiseGLmap = () => {
                             type={'text'}
                             name={`accName`}
                             control={control}
-                            label={'Sub GL Name'}
+                            label={'Sub Ledger Name'}
                             disabled
                           />
                         </div>

@@ -252,7 +252,7 @@ const LedgerReportPreview = () => {
           body: [
             [
               {
-                text: 'Subsidiary GL Wise Details Ledger Report',
+                text: 'Subsidiary Ledger Wise Details Ledger Report',
                 colSpan: 8,
                 alignment: 'center',
                 style: 'header'
@@ -273,7 +273,7 @@ const LedgerReportPreview = () => {
               },
               {},
               {
-                text: `Account No: ${queryParams?.['accountNumber'] || '' }`,
+                text: `Account No: ${queryParams?.['accountNumber'] || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },
@@ -406,7 +406,7 @@ const LedgerReportPreview = () => {
             <thead>
               <tr className="fs-4 fw-bold text-center">
                 <td colSpan={6} className="text-center">
-                  Subsidiary GL Wise Details Ledger Report
+                  Subsidiary Ledger Wise Details Ledger Report
                 </td>
               </tr>
 

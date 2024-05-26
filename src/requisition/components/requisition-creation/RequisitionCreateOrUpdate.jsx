@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
@@ -16,7 +16,10 @@ import requisitionAPI from '../../helpers/requisitionAPI';
 import errorMessageHandler from '../../../accounting/hooks/errorMessageHandler';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
-import { formatDateWithTime12H , getCurrentDateTime} from '../../../utilities/dateFormatter';
+import {
+  formatDateWithTime12H,
+  getCurrentDateTime
+} from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
 import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
@@ -145,11 +148,11 @@ export default function RequisitionCreateOrUpdate({
           ],
           totalAmountCurrency: 'BDT'
         },
-    values: isEditing
-      ? _requisitionData?.requisitionDetails?.length > 0
+    values:
+      isEditing && _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
         : {
-            ..._requisitionData,
+            _requisitionData,
             requisitionDetails: [
               {
                 itemDescription: '',
@@ -160,20 +163,21 @@ export default function RequisitionCreateOrUpdate({
               }
             ]
           }
-      : {
-          requisitionDate: getCurrentDateTime(),
-          status: 1,
-          requisitionDetails: [
-            {
-              itemDescription: '',
-              quantity: '',
-              unitPrice: '',
-              amount: '',
-              currencyInformationId: 1
-            }
-          ],
-          totalAmountCurrency: 'BDT'
-        }
+
+    // : {
+    //     requisitionDate: getCurrentDateTime(),
+    //     status: 1,
+    //     requisitionDetails: [
+    //       {
+    //         itemDescription: '',
+    //         quantity: '',
+    //         unitPrice: '',
+    //         amount: '',
+    //         currencyInformationId: 1
+    //       }
+    //     ],
+    //     totalAmountCurrency: 'BDT'
+    //   }
   });
 
   // submit form
@@ -401,7 +405,9 @@ export default function RequisitionCreateOrUpdate({
 
   // other functions
   const watchRequisitionDetails = watch('requisitionDetails');
-
+  useEffect(() => {
+    setValue('watchRequisitionDetails');
+  }, []);
   function getTotalAmount() {
     const totalAmount = watchRequisitionDetails?.reduce(
       (amount, requisitionList) => {
@@ -850,3 +856,4 @@ export default function RequisitionCreateOrUpdate({
     </div>
   );
 }
+

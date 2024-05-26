@@ -1,5 +1,5 @@
-import React, { Fragment, useEffect, useState } from 'react'
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
+import React, { Fragment, useEffect, useState } from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 
@@ -12,7 +12,6 @@ import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
-
 // other content
 const tableHeadings = [
   { id: 0, className: 'text-white w-20', label: 'Particular Name' },
@@ -20,10 +19,11 @@ const tableHeadings = [
   { id: 2, className: 'text-white w-20', label: 'Parent GL Code' },
   { id: 3, className: 'text-white w-20', label: 'Parent GL Type' },
   { id: 4, className: 'text-white w-20', label: 'GL Name' },
-  { id: 5, className: 'text-white', label: 'Default' },
+  { id: 5, className: 'text-white', label: 'Default' }
 ];
 
-const { PARTICULAR_WISE_GL_CREATE_AND_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+const { PARTICULAR_WISE_GL_CREATE_AND_MAP, INTEGRATION_TITLE_TXT } =
+  BREADCRUMB_TEXT.otaIntegration;
 
 function ParticularWiseGLCreateAndMap() {
   const [supplierId, setSupplierId] = useState(null);
@@ -51,40 +51,46 @@ function ParticularWiseGLCreateAndMap() {
     reset();
   };
 
-  const {mutate, isLoading} = usePost(API?.ADD_PARTICULAR_GL_CREATE_AND_MAP_API, onSuccess);
+  const { mutate, isLoading } = usePost(
+    API?.ADD_PARTICULAR_GL_CREATE_AND_MAP_API,
+    onSuccess
+  );
 
   function onSubmit(data) {
-    const formData = {...data};
+    const formData = { ...data };
     delete formData?.supplierID;
 
     const userInput = Object.values(formData)
-    ?.filter((item) => item?.isSending)
-    ?.map((_data) => {
-      const inputData = {
-        supplierId: data?.['supplierID'],
-        voucherParticularId: parseInt(_data?.['voucherParticularId']),
-        chartOfAccountId: parseInt(_data?.['chartOfAccountId']) || null,
-        chartOfParentAccountId: parseInt(_data?.['chartOfParentAccountId']),
-        accName: _data?.['AccName'] ?? '',
-        isDefault: _data?.['isDefault'] ?? true
-      };
+      ?.filter((item) => item?.isSending)
+      ?.map((_data) => {
+        const inputData = {
+          supplierId: data?.['supplierID'],
+          voucherParticularId: parseInt(_data?.['voucherParticularId']),
+          chartOfAccountId: parseInt(_data?.['chartOfAccountId']) || null,
+          chartOfParentAccountId: parseInt(_data?.['chartOfParentAccountId']),
+          accName: _data?.['AccName'] ?? '',
+          isDefault: _data?.['isDefault'] ?? true
+        };
 
-      return inputData;
-    })
-    
-    mutate(userInput)
+        return inputData;
+      });
+
+    mutate(userInput);
     refetch();
   }
 
   useEffect(() => {
     particularData?.data?.map((_, index) => {
-      setValue(`${index}.isDefault`, true)
+      setValue(`${index}.isDefault`, true);
     });
-  }, [particularData])
+  }, [particularData]);
 
   return (
     <Fragment>
-      <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={PARTICULAR_WISE_GL_CREATE_AND_MAP} />
+      <PageTitle
+        motherMenu={INTEGRATION_TITLE_TXT}
+        activeMenu={PARTICULAR_WISE_GL_CREATE_AND_MAP}
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -105,16 +111,18 @@ function ParticularWiseGLCreateAndMap() {
                     onSubmit={handleSubmit(onSubmit)}>
                     <Table
                       responsive
-                      className="primary-table-bordered table-bordered "
-                      >
+                      className="primary-table-bordered table-bordered ">
                       <thead className="thead-primary">
                         <tr>
-                          {tableHeadings.map((th) => (<th key={th.id} className={th.className}>{th.label}</th>))}
+                          {tableHeadings.map((th) => (
+                            <th key={th.id} className={th.className}>
+                              {th.label}
+                            </th>
+                          ))}
                         </tr>
                       </thead>
 
                       <tbody>
-                        
                         <ParticularFormTable
                           data={particularData?.data}
                           register={register}
@@ -134,8 +142,7 @@ function ParticularWiseGLCreateAndMap() {
                         type="submit"
                         variant="primary"
                         className="mt-2"
-                        disabled={isLoading}
-                        >
+                        disabled={isLoading}>
                         {FORM_TEXTS.SUBMIT}
                       </Button>
 
@@ -143,8 +150,7 @@ function ParticularWiseGLCreateAndMap() {
                         type="button"
                         className="btn btn-danger mt-2"
                         // onClick={() => reset()}
-                        disabled={isLoading}
-                        >
+                        disabled={isLoading}>
                         {FORM_TEXTS.CLEAR}
                       </button>
                     </div>
@@ -166,7 +172,7 @@ function ParticularWiseGLCreateAndMap() {
         </div>
       </div>
     </Fragment>
-  )
+  );
 }
 
-export default ParticularWiseGLCreateAndMap
+export default ParticularWiseGLCreateAndMap;

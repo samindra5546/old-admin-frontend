@@ -153,7 +153,7 @@ const TransactionReportFilter = ({ setQuery }) => {
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-AccountId`}>
-              Sub GL Code
+              Subsidiary Ledger Code
             </label>
           </div>
           <div className="col-xl-7">
@@ -207,7 +207,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             <label
               className="col-form-label fs-5"
               htmlFor={`input-SubsidiaryGLName`}>
-              Sub GL Name
+              Subsidiary Ledger Name
             </label>
           </div>
           <div className="col-xl-7">
@@ -221,7 +221,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                     type="text"
                     className="form-control"
                     id={`input-SubsidiaryGLName`}
-                    placeholder="Subsidiary GL Name"
+                    placeholder="Subsidiary Ledger Name"
                     {...field}
                     value={value ?? ''}
                     readOnly

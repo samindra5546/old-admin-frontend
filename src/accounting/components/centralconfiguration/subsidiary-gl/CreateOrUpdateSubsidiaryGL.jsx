@@ -330,10 +330,10 @@ const fields = [
     dataValue: 'id'
   },
   {
-    label: 'GL Name',
+    label: 'Subsidiary Ledger',
     name: 'accName',
     type: 'text',
-    placeholder: 'Enter GL name',
+    placeholder: 'Enter Subsidiary Ledger',
     required: true
   },
 

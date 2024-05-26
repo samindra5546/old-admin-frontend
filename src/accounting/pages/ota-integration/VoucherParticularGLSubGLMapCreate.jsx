@@ -42,7 +42,8 @@ const ServiceTable = ({
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
-    const { voucherParticularName, serviceName } = currentItem || {};
+    const { voucherParticularName, serviceName, voucherParticularCode } =
+      currentItem || {};
 
     if (!result[serviceName]) {
       result[serviceName] = [];
@@ -52,7 +53,9 @@ const ServiceTable = ({
       return result;
     }
 
-    result[serviceName].push(voucherParticularName);
+    result[serviceName].push(
+      voucherParticularName + '(' + voucherParticularCode + ')'
+    );
 
     return result;
   }, {});
@@ -67,7 +70,6 @@ const ServiceTable = ({
     const _parentServiceList = groupWiseServiceData?.[service];
     const _parentServiceListLength =
       groupWiseServiceData?.[service]?.length ?? 0;
-
     return (
       <Fragment key={service}>
         <tr key={service}>
@@ -152,7 +154,7 @@ const ServiceTable = ({
                     errors={errors}
                     type={'autocomplete'}
                     placeholder={
-                      isParentGl ? 'Enter GL Code' : 'Enter Sub GL Code'
+                      isParentGl ? 'Enter GL Code' : 'Enter Sub Ledger Code'
                     }
                     name={`${index}.${i}.accParent`}
                     control={control}
@@ -214,7 +216,7 @@ const ServiceTable = ({
                   type={'text'}
                   name={`${index}.${i}.accName`}
                   control={control}
-                  placeholder={isParentGl ? 'GL Name' : 'Sub GL Name'}
+                  placeholder={isParentGl ? 'GL Name' : 'Sub Ledger Name'}
                   disabled
                 />
               </td>
@@ -308,9 +310,9 @@ const VoucherParticularGLSubGLMapCreate = () => {
   const tabList = [
     { id: 3, code: COMMON_TAB_NAME, name: 'Companies Common GL' },
     { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
-    { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub GL For Flight Services' },
-    { id: 6, code: OTHER_TAB_NAME, name: 'Sub GL For Other Services' },
-    { id: 7, code: B2B_APP, name: 'Sub GL For B2B Applications' }
+    { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub Ledger For Flight Services' },
+    { id: 6, code: OTHER_TAB_NAME, name: 'Sub Ledger For Other Services' },
+    { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
   ];
 
   const {
@@ -556,10 +558,10 @@ const VoucherParticularGLSubGLMapCreate = () => {
                             ) : (
                               <>
                                 <th className="table-primary p-2 text-white">
-                                  Sub GL Code
+                                  Sub Ledger Code
                                 </th>
                                 <th className="table-primary p-2 text-white">
-                                  Sub GL Name
+                                  Sub Ledger Name
                                 </th>
                               </>
                             )}

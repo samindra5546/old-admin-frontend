@@ -145,7 +145,7 @@ function SubsidiaryGL() {
     };
     exportToExcel(
       data?.data,
-      'Subsidiary GL',
+      'Subsidiary Ledger',
       setIsLoading,
       transformProperties
     );

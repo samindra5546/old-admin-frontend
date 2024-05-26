@@ -105,9 +105,9 @@ const fields = [
     title: 'Txn Base',
     options: [
       {
-        label: 'Subsidiary GL Code',
+        label: 'Subsidiary Ledger Code',
         name: 'accountNo',
-        placeholder: 'Enter Subsidiary GL Code',
+        placeholder: 'Enter Subsidiary Ledger Code',
         type: 'autocomplete',
         inputDisable: true,
         dataLabel: 'accountNo',
@@ -115,10 +115,10 @@ const fields = [
         asyncOptionsUrl: API.GlCode + `?glCode=`
       },
       {
-        label: 'Subsidiary GL Name',
+        label: 'Subsidiary Ledger Name',
         name: 'subsidiaryGLName',
         type: 'text',
-        placeholder: 'Subsidiary GL Name',
+        placeholder: 'Subsidiary Ledger Name',
         disabled: true
       },
       {
@@ -211,3 +211,4 @@ const fields = [
 ];
 
 export default TransactionReport;
+

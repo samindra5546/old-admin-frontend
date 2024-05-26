@@ -50,16 +50,18 @@ const VoucherTypeParticularMap = () => {
 
   const headings = [
     { label: 'Voucher Type', className: '', key: 'voucherType' },
+    { label: 'Type Code', className: '', key: 'voucherTypeCode' },
+
     {
       label: 'Voucher Particular',
       className: '',
       key: 'voucherParticularName'
     },
     { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
-    { label: 'Operation', className: '', key: 'operationName' },
     { label: 'Transaction Type', className: '', key: 'transactionTypeName' },
-    { label: 'Type Code', className: '', key: 'voucherTypeCode' },
-    { label: 'Service Name', className: '', key: 'serviceName' },
+
+    { label: 'Operation', className: '', key: 'operationName' },
+    { label: 'Service Name', className: '', key: 'serviceName' }
     // {
     //   label: 'Supplier Wise Map',
     //   className: 'w-10 text-center',
@@ -174,7 +176,7 @@ const VoucherTypeParticularMap = () => {
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: item.name
+      name: `${item.name} - (${item?.code})`
     })) ?? [];
 
   // Get voucher particular dropdown list
@@ -184,7 +186,7 @@ const VoucherTypeParticularMap = () => {
   const ParticularTypeOptions =
     voucherParticularDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: item.name
+      name: `${item.name} - (${item?.code})`
     })) ?? [];
 
   const TransactionTypeOption = [
@@ -217,7 +219,7 @@ const VoucherTypeParticularMap = () => {
       label: 'Voucher Type',
       name: 'VoucherTypeId',
       type: 'dropdown',
-      options: voucherTypeDropdownList?.data,
+      options: VoucherTypeOptions,
       isSearchable: true,
       placeholder: 'Select Voucher Type',
       dataLabel: 'name',
@@ -227,7 +229,7 @@ const VoucherTypeParticularMap = () => {
       label: 'Particular Name',
       name: 'VoucherParticularId',
       type: 'dropdown',
-      options: voucherParticularDropdownList?.data,
+      options: ParticularTypeOptions,
       isSearchable: true,
       placeholder: 'Select Particular Name',
       dataLabel: 'name',

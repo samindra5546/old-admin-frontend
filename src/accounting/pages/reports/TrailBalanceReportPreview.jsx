@@ -129,7 +129,7 @@ const TrailBalanceReportPreview = () => {
     };
     exportToExcel(
       data?.data?.chartofAccountTree,
-      'Trail Balance Report',
+      'Trial Balance Report',
       setIsLoading,
       transformProperties
     );
@@ -231,7 +231,7 @@ const TrailBalanceReportPreview = () => {
           body: [
             [
               {
-                text: 'Trail Balance Report',
+                text: 'Trial Balance Report',
                 colSpan: 3,
                 alignment: 'center',
                 style: 'header'
@@ -300,7 +300,7 @@ const TrailBalanceReportPreview = () => {
             <button
               onClick={() =>
                 // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                printPDF(docDef, 'Trail Balance Report')
+                printPDF(docDef, 'Trial Balance Report')
               }
               className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || trialBalanceDataLoading}>
@@ -327,7 +327,7 @@ const TrailBalanceReportPreview = () => {
             <thead className="thead-primary">
               <tr className="fs-4 fw-bold text-center">
                 <td colSpan={3} className="text-center">
-                  Trail Balance Report
+                  Trial Balance Report
                 </td>
               </tr>
               <tr className="fs-4 fw-bold text-center">

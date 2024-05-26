@@ -11,7 +11,8 @@ const ImageInputController = ({
   readOnly = false,
   hideErrorMessage = false,
   width = '100%',
-  height = 'unset'
+  height = 'unset',
+  isClearable = true
 }) => {
   return (
     <Controller
@@ -96,11 +97,13 @@ const ImageInputController = ({
                         height: height
                       }}
                     />
-                    <button
-                      className="dropzone__preview__remove"
-                      onClick={() => fieldOnChange(null)}>
-                      <i className="material-icons">close</i>
-                    </button>
+                    {!!isClearable && (
+                      <button
+                        className="dropzone__preview__remove"
+                        onClick={() => fieldOnChange(null)}>
+                        <i className="material-icons">close</i>
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

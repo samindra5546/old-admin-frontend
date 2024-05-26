@@ -167,6 +167,7 @@ const BankBranchModify = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-swiftCode">
                           Bank Swift Code
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

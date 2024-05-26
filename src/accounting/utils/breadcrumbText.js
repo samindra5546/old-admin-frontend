@@ -38,16 +38,16 @@ export const BREADCRUMB_TEXT = {
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
 
-    SUBGL_TXT: 'Subsidiary GL',
-    SUBGL_LIST_TXT: 'Subsidiary GL List',
-    SUBGL_CREATE_TXT: 'Subsidiary GL / Create',
+    SUBGL_TXT: 'Subsidiary Ledger',
+    SUBGL_LIST_TXT: 'Subsidiary Ledger List',
+    SUBGL_CREATE_TXT: 'Subsidiary Ledger / Create',
 
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
     WEEKEND_CREATE_TXT: 'Weekend / Create',
 
     MOTHER_MENU: 'User Branch',
-    USER_BRANCH_LIST:'User Branch List'
+    USER_BRANCH_LIST: 'User Branch List'
   },
 
   // ota integration
@@ -81,7 +81,7 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_ENTRY_TXT: 'Voucher Entry',
     VOUCHER_ENTRY_LIST_TXT: 'Voucher Entry List',
     VOUCHER_REVIEW_TXT: 'Voucher Posting List',
-    VOUCHER_LIST:'Voucher List'
+    VOUCHER_LIST: 'Voucher List'
   },
 
   // reports
@@ -96,8 +96,8 @@ export const BREADCRUMB_TEXT = {
     LEDGER_PREVIEW_TXT: 'Ledger Report Preview',
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
-    TRAILBALANCE_TXT: 'Trail Balance Report',
-    TRAILBALANCE_PREVIEW_TXT: 'Trail Balance Report Preview'
+    TRAILBALANCE_TXT: 'Trial Balance Report',
+    TRAILBALANCE_PREVIEW_TXT: 'Trial Balance Report Preview'
   },
 
   // periodical process

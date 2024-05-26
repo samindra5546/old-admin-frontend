@@ -103,15 +103,15 @@ const BankAccountModify = () => {
     bankBranchUpdateEndpoint,
     onSuccess
   );
- const handleBankInfo=(e)=>{
-  const {value}=e.target;
-  const regex = /^[0-9]+$/;
-  if (regex.test(value)) {
-    setValue('bankAccountNo',value);
-  } else {
-    setValue('bankAccountNo',value.slice(0,-1))
-  }
- }
+  const handleBankInfo = (e) => {
+    const { value } = e.target;
+    const regex = /^[0-9]+$/;
+    if (regex.test(value)) {
+      setValue('bankAccountNo', value);
+    } else {
+      setValue('bankAccountNo', value.slice(0, -1));
+    }
+  };
   return (
     <>
       <PageTitle
@@ -251,7 +251,7 @@ const BankAccountModify = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-chartofAccountId">
-                          Subsidiary GL
+                          Subsidiary Ledger
                           <span className="text-danger">&nbsp;*</span>
                         </label>
 
@@ -268,17 +268,17 @@ const BankAccountModify = () => {
                               dataValue="accountNo"
                               control={control}
                               inputDisable={true}
-                              placeholder={'Enter Subsidiary GL'}
+                              placeholder={'Enter Subsidiary Ledger'}
                               getSelectedValue={(obj) =>
                                 setValue('chartofAccountId', obj?.id)
                               }
                               defaultValue={ACCOUNT_INFO?.accountNo}
                             />
                             {errors && (
-                            <p className="text-danger">
-                              {errors.chartofAccountId?.message}
-                            </p>
-                          )}
+                              <p className="text-danger">
+                                {errors.chartofAccountId?.message}
+                              </p>
+                            )}
                             {/* <Button
                               className="position-absolute top-0 p-2"
                               variant="outline-primary"

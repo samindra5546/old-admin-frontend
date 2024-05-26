@@ -100,7 +100,8 @@ export default function B2CUserList() {
               onClick={() => {
                 setUserId(row?.id);
                 handleOpenUserUpdateModal();
-              }}>
+              }}
+              disabled={!row?.isActive}>
               <i className="fas fa-edit"></i>
             </button>
 
@@ -113,7 +114,8 @@ export default function B2CUserList() {
                   email: row?.email || '',
                   userName: `${row?.firstName || ''} ${row?.lastName || ''}`
                 })
-              }>
+              }
+              disabled={!row?.isActive}>
               <i className="fas fa-key"></i>
             </button>
 
