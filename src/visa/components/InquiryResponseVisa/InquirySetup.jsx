@@ -64,7 +64,11 @@ const InquirySetup = () => {
   //location create schema
   const inquiryResponseSchema = yup
     .object({
-      responseText: yup.string().trim().required('Response Text is required.'),
+      responseText: yup
+        .string()
+        .trim()
+        .max(1000, 'Response text cannot be greater than 1000 character')
+        .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
         is: 2 || '2',
         then: () =>
@@ -690,4 +694,3 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
-

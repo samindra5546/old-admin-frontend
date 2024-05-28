@@ -6,26 +6,27 @@ const CurrencyValidationSchema = yup
       .string()
       .max(3, 'Currency Code cannot be more than 3 characters')
       .required('Currency Code is required')
-      .matches(/^[A-Z]*$/, 'currency Code must contain only capital letters'),
+      .matches(/^[A-Z]*$/, 'Currency Code must contain only capital letters'),
 
     currencySymbol: yup
       .string()
-      .max(200, 'Symbol can not be more than 200 characters'),
+      .max(10, 'Symbol can not be more than 10 characters'),
     // currencyUnitName: yup.string(),
     currencyUnitName: yup
       .string()
       .trim()
-      .matches(/^[A-Za-z]+$/, 'CurrencyUnite Name can only contain letters')
-      .max(200, 'Subunit can not be more than 200 characters'),
+      .matches(/^[A-Za-z]+$/, 'Currency Unit Name can only contain letters')
+      .max(200, 'Sub Unit can not be more than 200 characters'),
     currencySubUnitName: yup
       .string()
       .trim()
-      .required('Subunit is required')
-      .matches(/^[A-Za-z]+$/, 'Subunit can only contain letters')
-      .max(200, 'Subunit can not be more than 200 characters'),
+      .required('Sub Unit is required')
+      .matches(/^[A-Za-z]+$/, 'Sub Unit can only contain letters')
+      .max(20, 'Sub Unit can not be more than 20 characters'),
     isActive: yup.boolean(),
     baseCurrYn: yup.boolean()
   })
   .required();
 
 export default CurrencyValidationSchema;
+

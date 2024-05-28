@@ -130,7 +130,7 @@ export const CreateOrBackToList = ({
 export const TableCellLargeText = ({ cellValue }) => {
   return (
     <>
-      {cellValue?.length > 50 ? (
+      {cellValue?.length > 20 ? (
         <OverlayTrigger
           placement="top"
           overlay={
@@ -171,6 +171,24 @@ export const NestedCell = ({ props, type }) => {
         </div>
       ))}
     </>
+  );
+};
+
+export const CustomCellLargeText = ({ text }) => {
+  return (
+    <OverlayTrigger
+      placement="top"
+      overlay={
+        <Tooltip placement="top" className="in" id="tooltip-top">
+          {text}
+        </Tooltip>
+      }>
+      <span
+        style={{ maxWidth: '10rem' }}
+        className="d-inline-block text-truncate">
+        {text}
+      </span>
+    </OverlayTrigger>
   );
 };
 

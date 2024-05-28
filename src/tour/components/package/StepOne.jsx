@@ -584,7 +584,7 @@ const StepOne = ({
               <div className="col-lg-6">
                 <div className="row justify-content-between">
                   <div className="col-lg-4">
-                    <FormLabel title="Brochure Upload" required />
+                    <FormLabel title="Brochure Upload" />
                   </div>
                   <div
                     className="col-lg-8"

@@ -212,37 +212,34 @@ const B2CService = () => {
     });
 
   // submit form
-  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(b2c_service_schema)
-    });
+  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
+    mode: 'all',
+    resolver: yupResolver(b2c_service_schema)
+  });
 
   // on submit
   const onSubmit = (data) => {
-    setValue(
-      'iconImage',
-      typeof data.iconImage === 'object' ? data.iconImage : null
-    );
-    setValue(
-      'bannerImage',
-      typeof data.bannerImage === 'object' ? data.bannerImage : null
-    );
-    setValue(
-      'featuredIconImage',
-      typeof data.featuredIconImage === 'object' ? data.featuredIconImage : null
-    );
+    const payload = {
+      ...data,
+      iconImage: typeof data.iconImage === 'object' ? data.iconImage : null,
+      bannerImage:
+        typeof data.bannerImage === 'object' ? data.bannerImage : null,
+      featuredIconImage:
+        typeof data.featuredIconImage === 'object'
+          ? data.featuredIconImage
+          : null
+    };
 
     const mutateFunction = b2cServiceId
       ? b2cServiceUpdateMutate
       : b2cServiceAddMutate;
-    mutateFunction(data);
+    mutateFunction(payload);
   };
 
   // update handler
   const b2cServiceHandler = (data) => {
     setB2cServiceId(data?.id);
-    clearErrors();
+    reset();
     setValue('id', data.id);
     setValue('name', data.name);
     setValue('serviceCode', `${data.serviceCode}`);

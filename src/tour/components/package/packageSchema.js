@@ -198,15 +198,12 @@ export const packageStepOneSchema = yup
       .min(1, 'At least one image is required'),
     brochurePath: yup
       .mixed()
-      .nonNullable('Brochure is required')
-      .test('brochureTest', 'Brochure is required', (value) => {
-        if (!value) return false;
-        return true;
-      })
+      .nullable()
       .test(
         'is-valid-size',
         `Max allowed size is ${configs.MAX_PDF_SIZE / 1024 / 1024} MB`,
         (value) => {
+          if (!value) return true;
           if (typeof value === 'string') return true;
           return value && value.size <= configs.MAX_PDF_SIZE;
         }
