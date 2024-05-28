@@ -17,22 +17,10 @@ const MenuActionListForm = ({ control = {} }) => {
 
       <div className="card-body py-4 mx-1">
         {fields?.map((menu, index) => (
-          <Fragment key={menu.menuId}>
+          <Fragment key={menu.fieldId}>
             <div className="mb-3">
               <div className="d-flex align-items-start justify-content-between py-1 pb-2">
                 <h4 className="fw-bold mx-0">{menu?.menuName}</h4>
-                <div className="d-flex justify-content-end align-items-center gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-sm px-2 btn-primary py-3 h-auto">
-                    Check All
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm px-2 btn-primary py-3 h-auto">
-                    Un-check All
-                  </button>
-                </div>
               </div>
 
               <MenuActionPermissionForm control={control} index={index} />

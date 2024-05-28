@@ -467,7 +467,7 @@ const VisaBookingList = () => {
 
       <CustomTable
         isLoading={isLoading}
-        columns={VisaBookingListColumns}
+        columns={VisaBookingListColumns(handleReset)}
         data={data?.data?.content}
         title="Visa Service Booking List"
         serverPagination

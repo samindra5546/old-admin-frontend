@@ -40,7 +40,7 @@ export const BookingFormBody = ({
   inquiryId,
   bookingId,
   setSelectedPackage,
-  fetchedFormData,
+  fetchedFormData
 }) => {
   const navigate = useNavigate();
 
@@ -484,8 +484,12 @@ export const BookingFormBody = ({
   // package booking post
   const { mutate: tourPostMutate, isLoading: tourPostLoading } =
     usePostMutation(`/tourBookings`, {
-      onSuccess: () => {
-        navigate(PACKAGE_BOOKING);
+      onSuccess: (result) => {
+        navigate(PACKAGE_BOOKING, {
+          state: {
+            bookingId: result?.data?.data
+          }
+        });
       }
     });
 
@@ -494,7 +498,11 @@ export const BookingFormBody = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING);
+        navigate(PACKAGE_BOOKING, {
+          state: {
+            bookingId
+          }
+        });
       }
     }
   );
@@ -814,25 +822,23 @@ export const BookingFormBody = ({
       <div className="card">
         <AppCardHeader title="Booking Information">
           <div className="text-nowrap d-flex align-items-center gap-3">
-            
-              <>
-                <label
-                  className="col-form-label user-select-none"
-                  htmlFor="isHajjUmrah">
-                  Is Hajj/Umrah
-                </label>
-                <div className="form-check form-switch">
-                  <input
-                   disabled={bookingId || inquiryId}
-                    className="form-check-input"
-                    type="checkbox"
-                    role="switch"
-                    id="isHajjUmrah"
-                    {...register('isHajjUmrah')}
-                  />
-                </div>
-              </>
-            
+            <>
+              <label
+                className="col-form-label user-select-none"
+                htmlFor="isHajjUmrah">
+                Is Hajj/Umrah
+              </label>
+              <div className="form-check form-switch">
+                <input
+                  disabled={bookingId || inquiryId}
+                  className="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="isHajjUmrah"
+                  {...register('isHajjUmrah')}
+                />
+              </div>
+            </>
           </div>
         </AppCardHeader>
 

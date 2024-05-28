@@ -141,7 +141,7 @@ export const CreateorUpdateCurrency = ({
                 <CommonInputFields
                   label="Currency Code"
                   name={'currencyCode'}
-                  placeholder=""
+                  placeholder="Select A Currency Code"
                   required={true}
                   dataLabel="code"
                   dataValue="code"
@@ -190,7 +190,7 @@ export const CreateorUpdateCurrency = ({
                     className="form-control"
                     id="val-currencySymbol"
                     name="val-currencySymbol"
-                    placeholder="Enter currencySymbol"
+                    placeholder="Enter Currency Symbol"
                     {...register('currencySymbol')}
                   />
                   {errors && (
@@ -214,7 +214,7 @@ export const CreateorUpdateCurrency = ({
                     className="form-control"
                     id="val-currencyUnitName"
                     name="val-currencyUnitName"
-                    placeholder="Enter unit Name"
+                    placeholder="Enter Unit Name"
                     {...register('currencyUnitName')}
                     onChange={handleKeyPress}
                   />
@@ -260,7 +260,6 @@ export const CreateorUpdateCurrency = ({
                     type="checkbox"
                     id="val-isActive"
                     name="val-isActive"
-                    placeholder="Enter isActive "
                     {...register('isActive')}
                     // checked
                   />
@@ -296,3 +295,4 @@ export const CreateorUpdateCurrency = ({
     </div>
   );
 };
+

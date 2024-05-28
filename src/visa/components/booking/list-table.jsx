@@ -30,7 +30,7 @@ export const nonActionableStatus = Object.freeze({
   Cancelled: 'Cancelled'
 });
 
-const VisaBookingActionColumn = (props) => {
+const VisaBookingActionColumn = (props, handleReset) => {
   const [showCancellationMailModal, setShowCancellationMailModal] =
     useState(false);
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
@@ -38,8 +38,8 @@ const VisaBookingActionColumn = (props) => {
   const navigate = useNavigate();
 
   const { data: mailData } = useVisaQuery(
-    ['tour-booking-cancellation-mail-data', props.getValue()],
-    `/email/getEmailData?id=${props.getValue()}&area=VISA_BOOKING_STATUS_UPDATE`,
+    ['tour-booking-cancellation-mail-data', props?.original?.id],
+    `/email/getEmailData?id=${props?.original?.id}&area=VISA_BOOKING_STATUS_UPDATE`,
     {
       enabled: shouldGetCancellationEmail
     }
@@ -52,20 +52,21 @@ const VisaBookingActionColumn = (props) => {
   });
 
   const { mutate: handleMutate } = useVisaPut(
-    `/visaBooking/cancleVisaBooking?id=${props?.getValue()}`,
+    `/visaBooking/cancleVisaBooking?id=${props?.original?.id}`,
     {
       onSuccess: (res) => {
         setShouldGetCancellationEmail(true);
         Swal.fire('Cancelled!', `Visa booking has been cancelled.`, 'success');
+        handleReset();
       }
     }
   );
 
-  const handleCancel = (data) => {
+  const handleCancel = (row) => {
     cancelConfirmation().then((result) => {
       if (result.isConfirmed) {
         const data = {
-          id: props.getValue(),
+          id: row?.original?.id,
           cancellationRemarks: result?.value
         };
         handleMutate(data);
@@ -83,17 +84,21 @@ const VisaBookingActionColumn = (props) => {
             onCLick={() => {
               navigate('/visa-booking-list/create', {
                 state: {
-                  bookingId: props.getValue()
+                  bookingId: props?.original?.id
                 }
               });
             }}
           />
-          <CancelAction onCLick={() => handleCancel({})} />
+          <CancelAction
+            onCLick={() => {
+              handleCancel(props);
+            }}
+          />
           <UpdateAction
             onCLick={() => {
               navigate('/traveller-status', {
                 state: {
-                  inquiryNumber: props?.row?.getValue('inquiryNumber')
+                  inquiryNumber: props?.original?.inquiryNumber
                 }
               });
             }}
@@ -116,7 +121,7 @@ const VisaBookingActionColumn = (props) => {
   ) : null;
 };
 
-export const VisaBookingListColumns = [
+export const VisaBookingListColumns = (handleReset) => [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
@@ -183,6 +188,7 @@ export const VisaBookingListColumns = [
   }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
-    cell: ({ row }) => VisaBookingActionColumn(row)
+    cell: ({ row }) => VisaBookingActionColumn(row, handleReset)
   })
 ];
+

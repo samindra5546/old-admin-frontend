@@ -9,7 +9,7 @@ const ACTION_BTN_INIT_DATA = {
   },
   cancel: {
     label: 'Cancel',
-    iconClass: 'fas fa-ban',
+    iconClass: 'fa-solid fa-xmark',
     btnClass: 'btn-danger'
   },
   update: {
@@ -74,7 +74,7 @@ const ActionButton = ({
           </Tooltip>
         }>
         <button
-          className={`btn shadow btn-xs sharp me-1 ${
+          className={`btn light shadow btn-xs sharp me-1 ${
             btnClass || data?.btnClass
           }`}>
           <i className={iconClass || data?.iconClass}></i>
@@ -85,3 +85,4 @@ const ActionButton = ({
 };
 
 export default ActionButton;
+

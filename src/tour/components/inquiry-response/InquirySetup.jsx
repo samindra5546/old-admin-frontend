@@ -67,6 +67,7 @@ const InquirySetup = () => {
       responseText: yup
         .string('Please enter a valid response text')
         .trim()
+        .max(1000, 'Response text cannot be greater than 1000 character')
         .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
         is: 2 || '2',
@@ -620,4 +621,3 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
-
