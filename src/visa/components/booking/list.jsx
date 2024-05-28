@@ -39,9 +39,63 @@ const VisaBookingList = () => {
     bookingStatus: '',
     paymentStatus: ''
   };
-  const advanceSearchSchema = yup.object().shape({});
+  const advanceSearchSchema = yup
+    .object({
+      fromDate: yup.string().nullable().optional(),
+      toDate: yup.string().optional().nullable()
+    })
+    .test({
+      test: function (values, schema) {
+        const nonNullFields = Object.values(values).filter((value) => {
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            value.length !== 0
+          );
+        });
+        if (values.fromDate && !values.toDate) {
+          return schema.createError({
+            path: 'toDate',
+            message: `'To Date' cannot be blank when 'From Date' is set`
+          });
+        } else if (values.toDate && !values.fromDate) {
+          if (!values.fromDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be blank when 'To Date' is set`
+            });
+          }
+        } else if (!values.fromDate || !values.toDate) {
+          return schema.createError({
+            path: 'date',
+            message: 'Date must be selected '
+          });
+        } else if (values.fromDate && values.toDate) {
+          let fromDate = formattedDate(values.fromDate);
+          let toDate = formattedDate(values.toDate);
+          if (fromDate > toDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be larger than 'To Date'`
+            });
+          }
+        } else if (nonNullFields.length === 0) {
+          return schema.createError({
+            path: 'search',
+            message: 'At least one field must be filled'
+          });
+        }
+        return true;
+      }
+    });
 
-  const { handleSubmit, control, reset } = useHookForm({
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors }
+  } = useHookForm({
     schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
@@ -427,6 +481,7 @@ const VisaBookingList = () => {
                       <CustomDatePicker
                         control={control}
                         name="fromDate"
+                        type="date"
                         dateOnly
                         hideLabel
                       />
@@ -435,10 +490,18 @@ const VisaBookingList = () => {
                       <CustomDatePicker
                         control={control}
                         name="toDate"
+                        type="date"
                         hideLabel
                         dateOnly
                       />
                     </div>
+                    {errors?.date && (
+                      <div className="col-lg-6 mt-2">
+                        <p className="text-danger m-0">
+                          {errors?.date?.message}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -477,4 +540,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-
