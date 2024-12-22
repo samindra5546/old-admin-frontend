@@ -12,7 +12,6 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { validateNumber } from '../../utilities/validationUtils';
 import CustomTable from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -106,9 +105,6 @@ const Supplier = () => {
   const supplierSchema = yup
     .object()
     .shape({
-      commonSupplierId: validateNumber().required(
-        'Common supplier is required'
-      ),
       name: yup
         .string()
         .trim()
