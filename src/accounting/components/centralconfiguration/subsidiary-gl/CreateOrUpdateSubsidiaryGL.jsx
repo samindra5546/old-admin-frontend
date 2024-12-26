@@ -35,6 +35,32 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   const [showReconFor, setShowReconFor] = useState(false);
   const [fetchedId, setFetchedId] = useState('');
 
+  const accountTypeId = {
+    asset: 1,
+    liability: 2,
+    equity: 3,
+    income: 4,
+    expense: 5
+  };
+
+  function setAccountType(checkVal) {
+    const incomeStatementId = 1;
+    const balanceSheetId = 2;
+
+    if (
+      checkVal === accountTypeId?.asset ||
+      checkVal === accountTypeId?.liability ||
+      checkVal === accountTypeId?.equity
+    ) {
+      return balanceSheetId;
+    } else if (
+      checkVal === accountTypeId?.income ||
+      checkVal === accountTypeId?.expense
+    ) {
+      return incomeStatementId;
+    } else return null;
+  }
+
   const {
     data,
     isLoading: lastLoading,
@@ -53,15 +79,30 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     reset,
     watch,
     setValue,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchema),
     defaultValues: {
+      accNo: '',
+      accName: '',
+      accountNo: '',
+      accLevel: '',
+      accParent: '',
+      accParentName: '',
+      accTypeId: '',
+      accCurrCode: '',
       accStatus: true,
+      actualAccountNo: '',
       allowManualTransaction: true,
       allowAutoTransaction: true,
+      branchConsolidation: 'consolidate',
+      currencyInformationId: '',
+      chartOfParentAccountId: '',
+      description: '',
       isReconGL: false,
-      isOpenItem: true
+      isOpenItem: true,
+      reconGLFor: '',
+      statementType: null,
     }
   });
 
@@ -78,27 +119,28 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   };
 
   useEffect(() => {
-    setValue('accNo', data?.data);
+    setValue('accNo', data?.data, { shouldDirty: true });
   }, [data]);
   const parentGlCode = watch('accParent');
 
   useEffect(() => {
     if (parentGlCode == '') {
-      setValue('accNo', '');
+      setValue('accNo', '', { shouldDirty: true });
     }
   }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue('accParent', obj?.accountNo);
+    setValue('statementType', setAccountType(obj?.accTypeId), { shouldDirty: true });
+    obj?.accountNo && setValue('accParent', obj?.accountNo, { shouldDirty: true });
 
-    setValue('accTypeId', obj?.accTypeId);
-    setValue('accCurrCode', obj?.currencyCode);
-    setValue('currencyInformationId', obj?.currencyInformationId);
-    setValue('chartOfParentAccountId', obj?.id);
-    setValue('accParentName', obj?.accName);
+    setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
+    setValue('accCurrCode', obj?.currencyCode, { shouldDirty: true });
+    setValue('currencyInformationId', obj?.currencyInformationId, { shouldDirty: true });
+    setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
     setFetchedId(obj?.id);
 
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   // add sub gl
@@ -117,11 +159,11 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 
   useEffect(() => {
     if (isReconAccount) {
-      setValue('allowManualTransaction', false);
-      setValue('reconGLFor', '');
+      setValue('allowManualTransaction', false, { shouldDirty: true });
+      setValue('reconGLFor', '', { shouldDirty: true });
       setShowReconFor(true);
     } else {
-      setValue('reconGLFor', '');
+      setValue('reconGLFor', '', { shouldDirty: true });
       setShowReconFor(false);
     }
   }, [isReconAccount]);
@@ -139,30 +181,31 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, value);
+        setValue(key, value, { shouldDirty: true });
       });
   };
 
   const getSelectedValueAccountId = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, value);
+        setValue(key, value, { shouldDirty: true });
       });
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue('accTypeId', obj?.accTypeId);
-    setValue('accCurrCode', obj?.currencyCode);
-    setValue('currencyInformationId', obj?.currencyInformationId);
-    setValue('chartOfParentAccountId', obj?.id);
-    setValue('accParentName', obj?.accName);
+    setValue('statementType', setAccountType(obj?.accTypeId), { shouldDirty: true });
+    setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
+    setValue('accCurrCode', obj?.currencyCode, { shouldDirty: true });
+    setValue('currencyInformationId', obj?.currencyInformationId, { shouldDirty: true });
+    setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
     setFetchedId(obj?.id);
 
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   const getSelectedValueCurrency = (obj) => {
-    setValue('currencyInformationId', obj?.id);
+    setValue('currencyInformationId', obj?.id, { shouldDirty: true });
   };
   const accParentWatch = watch('accParent');
   const accNoWatch = watch('accNo');
@@ -175,8 +218,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       accNoWatch.length < 3 ||
       accNoWatch.length > 6
     ) {
-      setValue('accountNo', '');
-      setValue('actualAccountNo', '');
+      setValue('accountNo', '', { shouldDirty: true });
+      setValue('actualAccountNo', '', { shouldDirty: true });
       return;
     }
 
@@ -185,8 +228,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     );
 
     if (res?.data) {
-      setValue('accountNo', '000' + accParentWatch + accNoWatch);
-      setValue('actualAccountNo', res?.data);
+      setValue('accountNo', '000' + accParentWatch + accNoWatch, { shouldDirty: true });
+      setValue('actualAccountNo', res?.data, { shouldDirty: true });
     }
   };
 
@@ -292,7 +335,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       label: 'Recon For',
       name: 'reconGLFor',
       type: 'dropdown',
-      placeholder: 'Account Type',
+      placeholder: 'Recon For',
       // required: true,
       // asyncOptionsUrl: API.RECON_GL_FOR_DD,
       dataLabel: 'name',
@@ -347,6 +390,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       // asyncOptionsUrl: API.DropdownForAccount,
       dataLabel: 'name',
       dataValue: 'id',
+      disabled: true,
       options: [
         { name: 'Income Statement', id: 1 },
         { name: 'Balance Sheet', id: 2 }
@@ -356,6 +400,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       label: 'Branch Consolidation',
       name: 'branchConsolidation',
       type: 'dropdown',
+      disabled: true,
       placeholder: 'Select Consolidation',
       required: true,
       options: [
@@ -494,33 +539,21 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              {/* {editItem?.id ? UPDATE : SUBMIT} */}
-              {SUBMIT}
-            </Button>
             <button
-              type="button"
-              // disabled={editItem?.id}
+              type="reset"
+              disabled={!isDirty}
               className="btn btn-danger mt-2"
-              onClick={() =>
-                // reset({
-                //   accountNo: '',
-                //   accLevel: '',
-                //   accName: '',
-                //   accStatus: true,
-                //   accNo: '',
-                //   branchConsolidation: '',
-                //   accParent: '',
-                //   accParentId: '',
-                //   accTypeId: '',
-                //   accCurrCode: ''
-                //   // cfsparentId: '',
-                //   // accountCategoryId: ''
-                // })
-                reset()
-              }>
+              onClick={() => reset()}>
               {CLEAR}
             </button>
+
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2"
+              disabled={!isDirty}>
+              {SUBMIT}
+            </Button>
           </div>
         </form>
         <SearchModal
@@ -537,4 +570,3 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 };
 
 export default CreateOrUpdateSubsidiaryGL;
-

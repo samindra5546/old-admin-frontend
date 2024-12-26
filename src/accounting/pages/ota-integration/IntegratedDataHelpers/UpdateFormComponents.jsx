@@ -71,6 +71,16 @@ export const UpdateOperationForm = ({
             />
           </div>
           <div className="col-12">
+            <CommonInputFields
+              name={'operationCode'}
+              placeholder="Operation Code"
+              type={'text'}
+              control={control}
+              label={'Code:'}
+              // errors={errors}
+            />
+          </div>
+          <div className="col-12">
             <div className="row">
               <div className="col-4">
                 <label
@@ -121,6 +131,13 @@ export const UpdateVoucherTypeForm = ({
       name: item.name
     })) ?? [];
 
+  const { data: documentsDropdownList } = useGET(API.DOCUMENT_TYPES_DD);
+  const DocumentsOptions =
+    documentsDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: item.name
+    })) ?? [];
+
   return (
     <div
       style={{ border: '1px solid white', borderRadius: '5px' }}
@@ -149,6 +166,28 @@ export const UpdateVoucherTypeForm = ({
               // errors={errors}
               // readOnly
             />
+          </div>
+
+          <div className="col-12 mb-3">
+            <div className="row">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-operationId`}>
+                  Document Type:
+                </label>
+              </div>
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={DocumentsOptions}
+                  name="voucherCategoryId"
+                  // onInputChange={setTransactionId}
+                  // isClearable
+                  // readOnly={disabledArr.includes('operationId')}
+                />
+              </div>
+            </div>
           </div>
 
           <div className="col-12">
@@ -192,6 +231,7 @@ export const UpdateVoucherTypeParticularForm = ({
   onSubmit,
   control,
   watch,
+  setValue,
   disabledArr = [],
   btn = 'Update',
   loadingState = false
@@ -224,20 +264,41 @@ export const UpdateVoucherTypeParticularForm = ({
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  const TransactionTypeOption = [
-    {
-      name: 'Adjustment',
-      id: 0
-    },
-    {
-      name: 'Debit',
-      id: 1
-    },
-    {
-      name: 'Credit',
-      id: 2
-    }
-  ];
+  //Posting Keys
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+  const PostingKeyOptions =
+    postingKeyList?.data?.map((item) => ({
+      ...item,
+      id: item.id,
+      name: `${item.name}`
+    })) ?? [];
+
+  //SPGL
+  const { data: spglList } = useGET(
+    `${API.SP_CODE_DD}?spglTypeId=${watch('type')}`,
+    null,
+    !!watch('type')
+  );
+  const SpglOptions =
+    spglList?.data?.map((item) => ({
+      id: item.id,
+      name: `(${item?.indicator}) ${item.name}`
+    })) ?? [];
+
+  // const TransactionTypeOption = [
+  //   {
+  //     name: 'Adjustment',
+  //     id: 0
+  //   },
+  //   {
+  //     name: 'Debit',
+  //     id: 1
+  //   },
+  //   {
+  //     name: 'Credit',
+  //     id: 2
+  //   }
+  // ];
 
   return (
     <div
@@ -298,19 +359,46 @@ export const UpdateVoucherTypeParticularForm = ({
                 />
               </div>
             </div>
+
             <div className="row mt-3">
               <div className="col-4">
                 <label
                   className="col-form-label fs-5"
                   htmlFor={`input-transactionType`}>
-                  Transaction:
+                  Posting Key:
                 </label>
               </div>
+
               <div className="col-8">
                 <AccReactSelectInputController
                   control={control}
-                  options={TransactionTypeOption}
-                  name="transactionType"
+                  options={PostingKeyOptions}
+                  name="postingKeyId"
+                  onChangeHandler={(data) => {
+                    // console.log(data);
+                    setValue('type', data?.type);
+                    setValue('isSPGL', data?.isSPGL);
+                    setValue('glIndicatorId', null);
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-transactionType`}>
+                  SPGL:
+                </label>
+              </div>
+
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={SpglOptions}
+                  name="glIndicatorId"
+                  readOnly={!!!watch('isSPGL')}
                 />
               </div>
             </div>

@@ -34,7 +34,7 @@ const VoucherEnterSchema = yup
       .date()
       .nullable()
       .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Transaction Date is required'),
+      .required('Document Date is required'),
     voucherCategoryId: yup.string().required('Voucher type is required'),
     clearingDate: yup
       .date()

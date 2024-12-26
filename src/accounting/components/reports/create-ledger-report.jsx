@@ -1,21 +1,35 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 // import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
+import formatDate from '../../utils/formatDate';
 import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
+import AccDatePickerController from '../common/AccDatePickerController';
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
 import { FORM_TEXTS } from './../../utils/formText';
-import AccDatePickerController from '../common/AccDatePickerController';
-import formatDate from '../../utils/formatDate';
+import { isEmptyObject } from '../../utils/commonFunc';
 
 const CreateLedgerReport = ({ fields, setFields, filtering }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
     setShowModal(false);
+  };
+
+  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+
+  const initialValues = {
+    accTypeId: '',
+    chartOfAccountId: '',
+    accountName: '',
+    accountNumber: '',
+    dateFilter: 'vd',
+    glType: 'c',
+    fromDate: initialDate,
+    toDate: initialDate,
   };
 
   const {
@@ -26,34 +40,30 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     control,
     value,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
-    defaultValues: {
-      dateFilter: 'vd',
-      glType: 'c',
-      fromDate: new Date(),
-      toDate: new Date()
-    }
+    defaultValues: initialValues
   });
 
   const getItemFromParentGlTable = (obj) => {
-    if (!obj) return;
+    if (isEmptyObject(obj)) return;
+
+    setValue('accountNumber', obj?.accountNo || '', { shouldDirty: true });
+    setValue('accountName', obj?.accName || '', { shouldDirty: true });
+    setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });
+    setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
     clearErrors('accountNumber');
-    setValue('accountNumber', obj?.accountNo);
-    setValue('accountName', obj?.accName);
-    setValue('chartOfAccountId', obj?.id);
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    if (!obj) {
-      setValue('accountName', '');
-      return;
-    }
-    setValue('accountName', obj?.accName);
+    if (isEmptyObject(obj)) return;
+
+    setValue('accountName', obj?.accName || '', { shouldDirty: true });
+    setValue('accountNumber', obj?.accountNo || '', { shouldDirty: true });
+    setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
+    setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });
     clearErrors('accountName');
-    setValue('accTypeId', obj?.accTypeId);
-    setValue('chartOfAccountId', obj?.id);
   };
 
   // track glType's value
@@ -67,41 +77,37 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       toDate: formatDate(data?.toDate)
     };
     setFields(filterFields);
-
-    // const searchParams = new URLSearchParams({
-    //   ...data,
-    //   fromDate: formatDate(data?.fromDate),
-    //   toDate: formatDate(data?.toDate)
-    // });
-
-    // const previewUrl = `/ledger-report/preview?${searchParams.toString()}`;
-    // const existingWindow = window.open(previewUrl, 'ledgerReportPreview');
-    // if (existingWindow) existingWindow.focus();
   };
 
   // form texts
   const { PREVIEW, CLEAR } = FORM_TEXTS;
 
-  // useEffect(() => {
-  //   console.log(filtering);
-  // }, [filtering]);
+  const accountNumber = watch('accountNumber');
+  useEffect(() => {
+    if (!accountNumber) {
+      setValue('accountName', '', { shouldDirty: true });
+      setValue('accTypeId', '', { shouldDirty: true });
+      setValue('chartOfAccountId', '', { shouldDirty: true });
+    }
+  }, [accountNumber]);
+  
 
   // side effects
   useEffect(() => {
     if (filtering) {
-      setValue('accTypeId', filtering?.accTypeId);
-      setValue('chartOfAccountId', filtering?.chartOfAccountId);
+      setValue('accTypeId', filtering?.accTypeId || '', { shouldDirty: true });
+      setValue('chartOfAccountId', filtering?.chartOfAccountId || '', { shouldDirty: true });
       // setValue('glType', 'c');
-      setValue('accountName', filtering?.accountName);
-      setValue('accountNumber', filtering?.accountNumber);
-      setValue('dateFilter', filtering?.dateFilter);
-      setValue('fromDate', filtering?.fromDate);
-      setValue('toDate', filtering?.toDate);
+      setValue('accountName', filtering?.accountName || '', { shouldDirty: true });
+      setValue('accountNumber', filtering?.accountNumber || '', { shouldDirty: true });
+      setValue('dateFilter', filtering?.dateFilter || '', { shouldDirty: true });
+      setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
+      setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
     } else {
-      setValue('accountNumber', '');
-      setValue('accountName', '');
-      setValue('accTypeId', '');
-      setValue('chartOfAccountId', '');
+      setValue('accountNumber', '', { shouldDirty: true });
+      setValue('accountName', '', { shouldDirty: true });
+      setValue('accTypeId', '', { shouldDirty: true });
+      setValue('chartOfAccountId', '', { shouldDirty: true });
     }
   }, [GLType, filtering]);
 
@@ -110,7 +116,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
 
   const handleDateChange = useCallback(() => {
     if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate);
+      setValue('toDate', fromDate, { shouldDirty: true });
       clearErrors('toDate');
     }
   }, [fromDate, toDate, setValue, clearErrors]);
@@ -269,20 +275,21 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
             </Row>
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <Button type="submit" variant="primary" className="mt-2">
-                {PREVIEW}
-              </Button>
-
               <button
-                type="button"
+                type="reset"
                 className="btn btn-danger mt-2"
-                onClick={() => {
-                  reset({
-                    accountNumber: ''
-                  });
-                }}>
+                onClick={() => reset()}
+                disabled={!isDirty}>
                 {CLEAR}
               </button>
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2"
+                disabled={!isDirty}>
+                {PREVIEW}
+              </Button>
             </div>
           </form>
 
@@ -300,4 +307,3 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
 };
 
 export default CreateLedgerReport;
-

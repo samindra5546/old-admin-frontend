@@ -2,16 +2,16 @@ import { yupResolver } from '@hookform/resolvers/yup';
 // import { format } from 'date-fns';
 import { Fragment, useEffect, useState } from 'react';
 import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
   Button,
   Col,
   Row,
-  Table,
-  Accordion,
-  AccordionItem,
-  AccordionBody,
-  AccordionHeader
+  Table
 } from 'react-bootstrap';
-import { useFieldArray, useForm, Controller } from 'react-hook-form';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
@@ -19,26 +19,26 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import RequisitionUseGet from './../../../../requisition/hooks/useGet';
 // import usePost from '../../../hooks/use-post.hook';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API as ReqAPI } from '../../../../requisition/api/endpoints';
+import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
+import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
+import errorMessageHandler from '../../../hooks/errorMessageHandler';
+import formatTransaction from '../../../pages/reports/transactionHelper';
+import { voucher_list_route__path } from '../../../utilities/pathName';
 import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 import { allowOnlyNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import formatDate from '../../../utils/formatDate';
 import toWords from '../../../utils/numberToWordsBD';
 import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnterSchema';
-import CommonInputFields, { Label } from '../../common/CommonInputFields';
-import SearchModal from '../../common/SearchModal';
-import Swal from 'sweetalert2';
-import errorMessageHandler from '../../../hooks/errorMessageHandler';
-import { useNavigate } from 'react-router-dom';
-import { voucher_list_route__path } from '../../../utilities/pathName';
-import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
-import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
-import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
-import PreviewFiles from '../../ui/PreviewFiles';
-import { API as ReqAPI } from '../../../../requisition/api/endpoints';
 import AccDatePickerController from '../../common/AccDatePickerController';
-import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
-import formatTransaction from '../../../pages/reports/transactionHelper';
+import CommonInputFields, { Label } from '../../common/CommonInputFields';
+import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
+import SearchModal from '../../common/SearchModal';
+import PreviewFiles from '../../ui/PreviewFiles';
 
 // main component
 function CreateVoucherEntry({
@@ -307,7 +307,7 @@ function CreateVoucherEntry({
     }
 
     if (total?.totalDrAmount !== total?.totalCrAmount) {
-      toast.error('Error! Total amount must be same.');
+      toast.error('Error! Dr and Cr amount must be equal.');
       setIsMutationLoading(false);
       return;
     }
@@ -366,7 +366,7 @@ function CreateVoucherEntry({
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
-          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+          text: `Document No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
         }).then(() => navigate(voucher_list_route__path));
       }
@@ -408,7 +408,7 @@ function CreateVoucherEntry({
 
             Swal.fire({
               title: voucherEntryResponse?.data?.message,
-              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
+              text: `Document No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
             }).then(() => navigate(voucher_list_route__path));
             // .then((res) => {
@@ -808,11 +808,9 @@ function CreateVoucherEntry({
     data: transectiondate,
     isLoading: IsLoading,
     isError: IsError
-  } = useGET(API.FinancialDateTransection);
+  } = useGET(API.FinancialDateTransaction);
 
-  const { data: voucherTypeDropdown } = useGET(
-    API.get_dropdown_for_voucher_category
-  );
+  const { data: voucherTypeDropdown } = useGET(API.DOCUMENT_TYPES_DD);
 
   const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
     label: voucherType?.name,
@@ -837,18 +835,18 @@ function CreateVoucherEntry({
           required: true
         },
         {
-          label: 'TXN No',
+          label: 'Document No',
           name: 'transNo',
           type: 'text',
-          placeholder: 'Enter TXN code',
+          placeholder: 'Enter Document code',
           required: false,
           disabled: true
         },
         {
-          label: 'TXN Date',
+          label: 'Document Date',
           name: 'transDate',
           type: 'date',
-          placeholder: 'Enter TXN Date',
+          placeholder: 'Enter Document Date',
           disabled: true,
           required: true
         },
@@ -1108,8 +1106,8 @@ function CreateVoucherEntry({
   });
 
   return (
-    <div className="card-body" style={{ paddingTop : '1rem'}}>
-      <div className="form-validation" >
+    <div className="card-body" style={{ paddingTop: '1rem' }}>
+      <div className="form-validation">
         <form onSubmit={handleSubmit(fileChecks)}>
           {sectionsToShow?.map((item, index) => (
             <fieldset
@@ -1125,9 +1123,9 @@ function CreateVoucherEntry({
               {item?.name === 'voucherDetails' && (
                 <>
                   <div
-                    // style={{ border: '1px solid red', paddingRight: '2rem' }}
-                    // className="pe-4"
-                    >
+                  // style={{ border: '1px solid red', paddingRight: '2rem' }}
+                  // className="pe-4"
+                  >
                     <Table responsive>
                       <thead className="thead-primary">
                         <tr>

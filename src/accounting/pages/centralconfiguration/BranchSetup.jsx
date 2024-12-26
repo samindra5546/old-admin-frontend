@@ -13,16 +13,14 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
-import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';
 // import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { FORM_TEXTS } from '../../utils/formText';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import useExcelDownload from '../../hooks/use-download-excel';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -99,21 +97,8 @@ const BranchSetup = () => {
     {
       label: 'Status',
       name: 'isActive',
-      type: 'dropdown',
-      placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      type: 'status',
+      placeholder: 'Select status'
     }
   ];
 

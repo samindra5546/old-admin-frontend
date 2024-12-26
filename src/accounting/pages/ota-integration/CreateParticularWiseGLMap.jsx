@@ -244,7 +244,8 @@ const TableBody = ({
                       asyncOptionsUrl={
                         (isParentGl
                           ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                          : API.GlCode) + `?isActive=true&glCode=`
+                          : API.GlCode) +
+                        `?isActive=true&isReconGL=false&glCode=`
                       }
                       getSelectedValue={(data) => {
                         if (isParentGl) {
@@ -364,13 +365,15 @@ function CreateParticularWiseGLMap() {
   // const [clearBtnToggle, setClearBtnToggle] = useState(false);
   const [currentTab, setCurrentTab] = useState(COMMON_TAB_NAME);
   const [currentParticularID, setCurrentParticularID] = useState(
-    ParticularType.Common
+    ParticularType.GL
+    // ParticularType.Common
   );
   const [deletedRows, setDeletedRows] = useState([]);
   const [rows, setRows] = useState([]);
 
   const [currentServiceId, setCurrentServiceId] = useState(
-    `${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`
+    `${FLIGHT_SERVICE_ID}`
+    // `${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`
   );
 
   const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } =
@@ -383,8 +386,10 @@ function CreateParticularWiseGLMap() {
 
     switch (tabId) {
       case COMMON_TAB_NAME:
-        setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
-        setCurrentParticularID(ParticularType.Common);
+        setCurrentServiceId(`${FLIGHT_SERVICE_ID}`);
+        setCurrentParticularID(ParticularType.GL);
+        // setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
+        // setCurrentParticularID(ParticularType.Common);
         break;
       case SUPPLIER_TAB_NAME:
         setCurrentServiceId(`${FLIGHT_SERVICE_ID}&${OTHER_SERVICE_ID}`);
@@ -452,7 +457,9 @@ function CreateParticularWiseGLMap() {
     refetch
   } = useGET(
     API.PARTICULAR_WISE_GL +
-      `?particularTypeId=${currentParticularID}&${currentServiceId}${currentTab === COMMON_TAB_NAME ? '&isCommon=true' : ''}`
+      `?particularTypeId=${currentParticularID}
+      &${currentServiceId}`
+    // ${currentTab === COMMON_TAB_NAME ? '&isCommon=true' : ''}`
   );
 
   const getItemFromParentGlTable = (data, item) => {
@@ -642,13 +649,6 @@ function CreateParticularWiseGLMap() {
                     </div>
 
                     <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        className="mt-2"
-                        disabled={isLoading}>
-                        {FORM_TEXTS.SUBMIT}
-                      </Button>
                       <button
                         type="button"
                         className="btn btn-danger mt-2"
@@ -656,6 +656,13 @@ function CreateParticularWiseGLMap() {
                         disabled={isLoading}>
                         {FORM_TEXTS.CLEAR}
                       </button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        className="mt-2"
+                        disabled={isLoading}>
+                        {FORM_TEXTS.SUBMIT}
+                      </Button>
                     </div>
                   </form>
 
@@ -664,6 +671,7 @@ function CreateParticularWiseGLMap() {
                     show={showModal}
                     onClose={handleCloseModal}
                     size={'lg'}
+                    customQuery="&isReconGL=false"
                     criteria={currentTab === SUPPLIER_TAB_NAME ? 'p' : 'c'}
                     getItemFromParentGlTable={(data) =>
                       getItemFromParentGlTable(data, curVoucherParticular)
@@ -719,17 +727,19 @@ const tBodyStyle = {
 };
 
 const tabList = [
-  { id: 3, code: COMMON_TAB_NAME, name: 'Companies Common GL' },
-  // { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
-  { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub Ledger For Flight Services' },
-  { id: 6, code: OTHER_TAB_NAME, name: 'Sub Ledger For Other Services' },
-  { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
+  { id: 1, code: COMMON_TAB_NAME, name: 'GL Map For Flight Services' }
+  // { id: 3, code: COMMON_TAB_NAME, name: 'Companies Common GL' },
+  // // { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
+  // { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub Ledger For Flight Services' },
+  // { id: 6, code: OTHER_TAB_NAME, name: 'Sub Ledger For Other Services' },
+  // { id: 7, code: B2B_APP, name: 'Sub Ledger For B2B Applications' }
 ];
 
 const ParticularType = {
-  Common: 1,
-  Supplier: 2,
-  NonSupplier: 3
+  Vendor: 1,
+  Customer: 2,
+  Bank: 3,
+  GL: 4
 };
 
 const isDefaultOptions = [

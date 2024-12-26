@@ -16,21 +16,15 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
         .string()
         .min(1, 'Choose a Bank')
         .required(),
-      email: yup
-        .string()
-        .trim()
-        .matches(/^[a-zA-Z0-9@.]+$ || ""/, 'Invalid email format')
-        .max(200, 'Email can not be more than 200 characters'),
+      email: yup.string().trim().email('Invalid email format').nullable(),
       mobileNo: yup
         .string()
         .trim()
-        .matches(/^[0-9]+$ || ""/, 'Mobile No must contain only numbers')
-        .max(20, 'Mobile number can not be more than 20 characters'),
-      swiftCode: yup
-        .string()
-        .trim()
-        .required('Bank Swift Code is required')
-        .max(200, 'Swift Code can not be more than 200 characters'),
+        .matches(/^(?:\+880|880|0)(13|14|15|16|17|18|19)\d{8}$/, {
+          message: 'Invalid phone number format',
+          excludeEmptyString: true
+        })
+        .nullable(),
       routingNumber: yup
         .string()
         .trim()
@@ -39,27 +33,30 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
       landPhoneNo: yup
         .string()
         .trim()
-        .max(20, 'Land phone number can not be more than 20 characters'),
+        .max(20, 'Land phone number can not be more than 20 characters')
+        .nullable(),
       fax: yup
         .string()
         .trim()
-        .max(20, 'Fax number can not be more than 20 characters'),
+        .max(20, 'Fax number can not be more than 20 characters')
+        .nullable(),
       website: yup
         .string()
         .trim()
-        .max(200, 'Website address can not be more than 200 characters'),
+        .max(200, 'Website address can not be more than 200 characters')
+        .nullable(),
       postalCode: yup
         .string()
         .trim()
-        .max(10, 'Postal Code can not be more than 10 characters'),
+        .max(10, 'Postal Code can not be more than 10 characters')
+        .nullable(),
       address: yup
         .string()
         .trim()
-        .max(200, 'Youtube url can not be more than 200 characters')
+        .max(200, 'Address can not be more than 200 characters')
         .required('Address can not be empty')
     })
     .required();
 };
 
 export default chequeMgmtBankBranchAddSchema;
-

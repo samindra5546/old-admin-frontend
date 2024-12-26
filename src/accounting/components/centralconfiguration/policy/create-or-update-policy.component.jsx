@@ -201,7 +201,7 @@ export const CreateOrUpdatePolicy = ({
                           closeMenuOnSelect={false}
                           isMulti
                           options={option}
-                          className='fs-5'
+                          className="fs-5"
                         />
                       )}
                     />
@@ -214,15 +214,14 @@ export const CreateOrUpdatePolicy = ({
               </div>
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                <button type="submit" className="btn btn-primary mt-2">
-                  {fnIsEditing() ? UPDATE : SUBMIT}
-                </button>
-
                 <button
                   type="button"
                   className="btn btn-danger mt-2"
                   onClick={fnClear}>
                   {CLEAR}
+                </button>
+                <button type="submit" className="btn btn-primary mt-2">
+                  {fnIsEditing() ? UPDATE : SUBMIT}
                 </button>
               </div>
             </div>
@@ -232,3 +231,4 @@ export const CreateOrUpdatePolicy = ({
     </div>
   );
 };
+

@@ -1,37 +1,37 @@
-import { Fragment, useState, useEffect } from 'react';
-import { Button, Form, Tabs, Tab } from 'react-bootstrap';
-import { MdModeEditOutline, MdDelete } from 'react-icons/md';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
+import { Fragment, useEffect, useState } from 'react';
+import { Button, Form, Tab, Tabs } from 'react-bootstrap';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
-import { API } from '../../api/endpoints';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { BsEye } from 'react-icons/bs';
-import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
-import { useNavigate } from 'react-router-dom';
-import { voucher_entry_route__path } from '../../utilities/pathName';
 import Modal from 'react-bootstrap/Modal';
+import { BsEye } from 'react-icons/bs';
+import { useNavigate } from 'react-router-dom';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { useUserContext } from '../../../context/UserProvider';
 import {
   notifyError,
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
-import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
-import { useUserContext } from '../../../context/UserProvider';
-import CommonModal from '../../components/common/CommonModal';
-import amountFormatter from '../../utils/other-text';
-import formatDate from '../../utils/formatDate';
-import useDelete from '../../hooks/use-delete';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
+import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { voucher_entry_route__path } from '../../utilities/pathName';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import formatDate from '../../utils/formatDate';
+import amountFormatter from '../../utils/other-text';
+import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT, VOUCHER_LIST } =
   BREADCRUMB_TEXT.voucher;
@@ -52,9 +52,9 @@ export default function VoucherEntryList() {
 
   //table heading
   const headings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)
@@ -125,9 +125,9 @@ export default function VoucherEntryList() {
   ];
 
   const reviewHeadings = [
-    { label: 'TXN No', className: 'w-25', key: 'transNo' },
+    { label: 'Document No', className: 'w-25', key: 'transNo' },
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
       render: (value) => formatDatewithMonth(value)

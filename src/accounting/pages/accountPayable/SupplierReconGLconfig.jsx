@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BiSearch } from 'react-icons/bi';
 import { MdClose } from 'react-icons/md';
+import { MultiSelect } from 'react-multi-select-component';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
@@ -15,12 +15,12 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
-import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { postingKeyTypes } from '../../utils/constants';
 import { FORM_TEXTS } from '../../utils/formText';
 import styles from '../chequeManagement/common.module.css';
 
@@ -36,20 +36,29 @@ const SupplierReconGLconfig = () => {
     BREADCRUMB_TEXT.accPayable;
 
   const [isAdd, setIsAdd] = useState(false);
-  const [editableItem, setEditableItem] = useState({});
+  // const [editableItem, setEditableItem] = useState({});
+  // const [isReset, setIsReset] = useState(false);
+  // const [isUpdating, setIsUpdating] = useState(false);
+  // const [showModal, setShowModal] = useState(false);
+
   const [searchLayout, setSearchLayout] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  const [showModal, setShowModal] = useState(false);
 
   const isSearching = useIsSearching(searchValues);
 
   const headings = [
-    { label: 'Name', className: '', key: 'supplierName' },
-    { label: 'Recon GL Account', className: '', key: 'reconGlName' },
-    { label: 'Recon GL Number', className: '', key: 'reconGlNo' }
+    { label: 'Supplier Number', className: '', key: 'supplierNumber' },
+    { label: 'Supplier Name', className: '', key: 'supplierName' },
+    { label: 'Recon GL Number', className: '', key: 'reconGlNo' },
+    { label: 'Recon GL Name', className: '', key: 'reconGlName' },
+    {
+      label: 'Indicator',
+      className: '',
+      key: 'indicatorName',
+      render: (val, row) => <span>{`${val} (${row?.indicator})`}</span>
+    }
   ];
 
   const handleAddBtn = () => {
@@ -58,18 +67,28 @@ const SupplierReconGLconfig = () => {
 
   const modalClose = () => {
     setIsAdd(false);
-    setIsUpdating(false);
-    setEditableItem({});
     resetFormHandler();
+
+    // setIsUpdating(false);
+    // setEditableItem({});
   };
 
-  function handleCloseModal() {
-    setShowModal(false);
-  }
+  // function handleCloseModal() {
+  //   setShowModal(false);
+  // }
 
   const resetFormHandler = () => {
+    // setIsReset((prev) => !prev);
     reset();
+    setSelected([]);
   };
+
+  const initialValues = {
+    glIndicatorId: '',
+    accountNo: '',
+    accName: '',
+    chartOfParentAccountId: ''
+  }
 
   const {
     handleSubmit,
@@ -77,16 +96,9 @@ const SupplierReconGLconfig = () => {
     watch,
     control,
     setValue,
-    clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
-    //   resolver: yupResolver(SupplierValidationSchema),
-    values: {
-      spGlCode: '1200'
-      // code: editableItem?.code ?? '',
-      // chequeName: editableItem?.chequeName ?? '',
-      // groupId: editableItem?.groupId,
-    }
+    defaultValues: initialValues,
   });
 
   const onSuccess = (message) => {
@@ -102,20 +114,48 @@ const SupplierReconGLconfig = () => {
     onSuccess
   );
 
-  //   //update supplier
-  //   const supplierUpdate = API.UPDATE_SUPPLIER;
-  //   const { mutate: SupplierUpdate, isLoading: isSupplierUpdating } = usePut(
-  //     supplierUpdate,
-  //     onSuccess
-  //   );
+  const prepareFinalData = (initialArr, finalArr, indicatorId) => {
+    const initialMap = new Map(initialArr.map((item) => [item.value, item]));
+    const finalMap = new Map(finalArr.map((item) => [item.value, item]));
 
-  //   //delete supplier
-  //   const deleteSupplier = API.DELETE_SUPPLIER;
-  //   const { mutate: SupplierDelete } = useDelete(deleteSupplier, onSuccess);
+    const addedItems = Array.from(finalMap.values())
+      .filter((item) => !initialMap.has(item.value))
+      .map((item) => ({ supplierId: item?.value, indicatorId: indicatorId }));
+
+    const deletedItems = Array.from(initialMap.values())
+      .filter((item) => !finalMap.has(item.value))
+      .map((item) => ({
+        supplierId: item?.value,
+        id: item?.mapId,
+        indicatorId: indicatorId
+      }));
+
+    // console.log({ addedItems, deletedItems });
+    return {
+      addedItems,
+      deletedItems
+    };
+  };
 
   const onSubmit = (data) => {
-    const formData = prepareData(supplierGLlist, data?.supplierGLlist, data);
-    // console.log(formData);
+    if (!data?.accName) {
+      notifyWarning('Provide GL Information');
+      return;
+    }
+
+    if (selected?.length === 0) {
+      notifyWarning('Empty Selection');
+      return;
+    }
+
+    // const alteredList = Object.values(data?.supplierGLlist);
+    // const formData = prepareData(supplierGLlist, alteredList, data);
+
+    const formData = prepareFinalData(
+      initialSelectedItems,
+      selected,
+      parseInt(data?.glIndicatorId)
+    );
 
     if (
       formData?.addedItems?.length === 0 &&
@@ -123,63 +163,49 @@ const SupplierReconGLconfig = () => {
     ) {
       notifyWarning('No changes to submit!');
     } else mutate(formData);
+    // console.log(formData);
   };
 
-  const getSelectedValue = (data) => {
-    setTimeout(() => {
-      setValue('accName', data?.accName);
-      setValue('chartOfParentAccountId', data?.id);
-    }, 0);
-    // setValue('accName', data?.accName);
-    // setValue('chartOfParentAccountId', data?.id);
+  const handleRadioChange = (val, option) => {
+    setValue('accName', null);
+    setValue('accountNo', null);
+    setValue('chartOfParentAccountId', null);
+    // setValue('supplierGLlist', []);
   };
+
+  // const getSelectedValue = (data) => {
+  //   setTimeout(() => {
+  //     setValue('accName', data?.accName);
+  //     setValue('chartOfParentAccountId', data?.id);
+  //   }, 0);
+  //   // setValue('accName', data?.accName);
+  //   // setValue('chartOfParentAccountId', data?.id);
+  // };
 
   // Get all supplier recon GL list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.SUPPLIER_RECON_GL_MAP_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
 
-  //export supplier list
-  //   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  //   const supplierDownload = API.DOWNLOAD_SUPPLIER;
-  //   const handleExport = () => {
-  //     const fileName = 'Suppliers';
-  //     downloadExcel(supplierDownload, searchValues, fileName);
-  //   };
-
-  // function splitArrayById(arr) {
-  //   const greaterThan2000 = [];
-  //   const lessThan2000 = [];
-
-  //   arr?.forEach((item) => {
-  //     if (item.id > 2000) {
-  //       greaterThan2000.push({
-  //         label: item?.name,
-  //         value: item?.id
-  //       });
-  //     } else if (item.id < 2000) {
-  //       lessThan2000.push({
-  //         label: item?.name,
-  //         value: item?.id
-  //       });
-  //     }
-  //   });
-
-  //   return {
-  //     greaterThan2000,
-  //     lessThan2000
-  //   };
-  // }
-
   // Get all SPGL info
   const { data: SPGLdata } = useGET(
-    `${API.SP_CODE_DD}?spglTypeId=1`,
-    null,
+    `${API.SP_CODE_DD}`,
+    {
+      spglTypeId: postingKeyTypes?.Vendor,
+      withRegular: isAdd || searchLayout ? true : false
+    },
     isAdd || searchLayout ? true : false
   );
+
+  const SPGLdataList = SPGLdata?.data?.map((data) => ({
+    ...data,
+    name: `${data?.name} (${data?.indicator})`,
+    code: data?.id
+  }));
+
   // const { lessThan2000 } = splitArrayById(SPGLdata?.data);
 
   //all drop downs
@@ -189,155 +215,85 @@ const SupplierReconGLconfig = () => {
   //     isAdd ? true : false
   //   );
 
-  const { data: SupplierReconData } = useGET(
-    `${API.SUPPLIER_RECON_GL_MAP}/?reconGlId=${watch('chartOfParentAccountId') ?? ''}&spGlCode=${watch('spGlCode')}`,
+  const {
+    data: SupplierReconData,
+    isLoading: supplierGlLoading,
+    isSuccess
+  } = useGET(
+    `${API.SUPPLIER_RECON_GL_MAP}?glIndicatorId=${watch('glIndicatorId')}`,
     null,
-    watch('chartOfParentAccountId') ? true : false
+    watch('glIndicatorId') ? true : false
   );
 
   //transformed data
-  const supplierGLlist = SupplierReconData?.data?.map((item) => {
-    let option = {
-      value: false,
-      label: '',
-      id: '',
-      chartOfAccountId: '',
-      mapInfo: {}
+  const supplierGLlist = SupplierReconData?.data?.suppliers?.map((item) => {
+    const option = {
+      label: item?.name,
+      value: item?.id,
+      disabled: item?.supplierReconGlMap?.isEditable === false,
+      mapId: item?.supplierReconGlMap?.id
     };
-
-    if (item?.supplierReconGlMap?.id) {
-      option = {
-        ...option,
-        value: true,
-        label: item?.name,
-        id: item?.id,
-        chartOfAccountId: item?.chartOfAccountId,
-        mapInfo: item?.supplierReconGlMap
-      };
-    } else {
-      option = {
-        ...option,
-        value: false,
-        label: item?.name,
-        id: item?.id,
-        chartOfAccountId: item?.chartOfAccountId,
-        mapInfo: {}
-      };
-    }
     return option;
   });
 
-  //   const { data: AccountDropDown } = useGET(
-  //     `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('branchId') ?? ''}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
+  const [selected, setSelected] = useState([]);
+  const [initialSelectedItems, setInitialSelectedItems] = useState([]);
 
-  //   const BranchWiseAccountList =
-  //     AccountDropDown?.data?.length > 0
-  //       ? AccountDropDown?.data?.map((acc) => ({
-  //           name: `${acc.code} (${acc.name})`,
-  //           id: acc.id,
-  //           bankAccountName: acc.name
-  //         }))
-  //       : [];
+  useEffect(() => {
+    if (isSuccess) {
+      // console.log(SupplierReconData?.data);
+      // setValue('supplierGLlist', []);
 
-  //   const { data: BranchDetails } = useGET(
-  //     `${API.BANK_BRANCH_ID}/${watch('branchId') ?? ''}`,
-  //     null,
-  //     watch('branchId') ? true : false
-  //   );
+      setValue('accName', SupplierReconData?.data?.reconGlName);
+      setValue('accountNo', SupplierReconData?.data?.reconGlNo);
+      setValue('chartOfParentAccountId', SupplierReconData?.data?.reconGlId);
+    }
 
-  //   const { data: CurrencyList } = useGET(
-  //     `${API.currencydropdownyear}`,
-  //     null,
-  //     isAdd ? true : false
-  //   );
+    const selectedSuppliers = SupplierReconData?.data?.suppliers
+      ?.map((item) => ({
+        label: item?.name,
+        value: item?.id,
+        isSelected: !!item?.supplierReconGlMap?.id,
+        mapId: item?.supplierReconGlMap?.id
+      }))
+      ?.filter((item) => item?.isSelected === true);
 
-  //   const CurrencyDropDown =
-  //     CurrencyList?.data?.length > 0
-  //       ? CurrencyList?.data?.map((cur) => ({
-  //           name: `${cur.name} (${cur.code})`,
-  //           id: cur.id
-  //         }))
-  //       : [];
+    setSelected(selectedSuppliers?.length > 0 ? selectedSuppliers : []);
+    setInitialSelectedItems(
+      selectedSuppliers?.length > 0 ? selectedSuppliers : []
+    );
+  }, [isSuccess, SupplierReconData]);
 
-  const getSelectedValueFromDropDown = (data, field) => {
-    // console.log(data);
-    // console.log(field);
-    if (field === 'branchId') setValue('bankAccountName', '');
-    if (field === 'bankAccountId')
-      setValue('bankAccountName', data?.bankAccountName);
-  };
+  // function prepareData(initialData, finalData, formData) {
+  //   const result = {
+  //     addedItems: [],
+  //     deletedItems: []
+  //   };
 
-  const handleEdit = (data) => {
-    setIsAdd(true);
-    setIsUpdating(true);
-    setEditableItem(data);
-    setSearchLayout(false);
-  };
+  //   initialData?.forEach((initialItem) => {
+  //     const finalItem = finalData.find((item) => item.id === initialItem.id);
 
-  const handleDelete = (item) => {
-    console.log(item);
-    // let id = item?.id;
-    // if (id) {
-    //   deleteConfirmation().then((result) => {
-    //     if (result.isConfirmed) {
-    //       SupplierDelete(id);
-    //     }
-    //   });
-    // }
-  };
+  //     if (finalItem) {
+  //       // Check if the value changed from false (initial) to true (final)
+  //       if (initialItem.value === false && finalItem.value === true) {
+  //         result.addedItems.push({
+  //           supplierId: finalItem?.id,
+  //           reconGlId: formData?.chartOfParentAccountId,
+  //           indicatorId: parseInt(formData?.glIndicatorId)
+  //         });
+  //       }
 
-  // const actionIcons = [
-  //   {
-  //     icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-  //     handler: handleEdit,
-  //     bgColor: 'btn-primary',
-  //     tooltip: 'Edit',
-  //     componentCode: AccountingComponentCode.Update
-  //   },
-  //   {
-  //     icon: <MdDelete color="white" size={16} />, // Delete icon
-  //     handler: handleDelete,
-  //     bgColor: 'btn-danger',
-  //     tooltip: 'Delete',
-  //     componentCode: AccountingComponentCode.Delete
-  //   }
-  // ];
+  //       // Check if the value changed from true (initial) to false (final)
+  //       if (initialItem.value === true && finalItem.value === false) {
+  //         result.deletedItems.push({
+  //           ...initialItem.mapInfo
+  //         });
+  //       }
+  //     }
+  //   });
 
-  function prepareData(initialData, finalData, formData) {
-    const result = {
-      addedItems: [],
-      deletedItems: []
-    };
-
-    initialData?.forEach((initialItem) => {
-      // Find the corresponding item in finalData by id
-      const finalItem = finalData.find((item) => item.id === initialItem.id);
-      console.log(finalItem);
-
-      if (finalItem) {
-        // Check if the value changed from false (initial) to true (final)
-        if (initialItem.value === false && finalItem.value === true) {
-          result.addedItems.push({
-            supplierId: finalItem?.id,
-            reconGlId: formData?.chartOfParentAccountId,
-            spGlCode: formData?.spGlCode
-          });
-        }
-
-        // Check if the value changed from true (initial) to false (final)
-        if (initialItem.value === true && finalItem.value === false) {
-          result.deletedItems.push({
-            ...initialItem.mapInfo
-          });
-        }
-      }
-    });
-
-    return result;
-  }
+  //   return result;
+  // }
 
   const sections = [
     {
@@ -347,10 +303,10 @@ const SupplierReconGLconfig = () => {
       fields: [
         {
           type: 'radioGroup',
-          name: 'spGlCode',
+          name: 'glIndicatorId',
           dataLabel: 'name',
           dataValue: 'code',
-          options: SPGLdata?.data
+          options: SPGLdataList
         }
       ]
     },
@@ -361,43 +317,42 @@ const SupplierReconGLconfig = () => {
       fields: [
         {
           label: 'Recon GL Code',
-          type: 'autocomplete',
-          name: 'accountNo'
-          //   required: true,
-          //   isParentGl: true
+          type: 'text',
+          name: 'accountNo',
+          placeholder: 'Code',
+          disabled: true
         },
         {
-          //   label: 'GL Name',
+          // label: 'Recon GL Name',
           name: 'accName',
           type: 'text',
           placeholder: 'GL Name',
           disabled: true
         }
       ]
-    },
-    {
-      id: 3,
-      name: 'supplierGL',
-      title: 'Supplier GL',
-      fields: [
-        {
-          type: 'checkboxGroup',
-          name: 'supplierGLlist',
-          dataLabel: 'label',
-          dataValue: 'value',
-          options: supplierGLlist
-          //   options: []
-        }
-      ]
     }
+    // {
+    //   id: 3,
+    //   name: 'supplierGL',
+    //   title: 'Supplier GL',
+    //   fields: [
+    //     {
+    //       type: 'checkboxGroup',
+    //       name: 'supplierGLlist',
+    //       dataLabel: 'label',
+    //       dataValue: 'value',
+    //       options: supplierGLlist
+    //     }
+    //   ]
+    // }
   ];
 
   const searchFields = [
     {
-      label: 'Supplier Code',
-      name: 'supplierCode',
+      label: 'Supplier Number',
+      name: 'supplierNumber',
       type: 'text',
-      placeholder: 'Enter Code'
+      placeholder: 'Enter Number'
     },
     {
       label: 'Supplier Name',
@@ -406,33 +361,38 @@ const SupplierReconGLconfig = () => {
       placeholder: 'Enter Name'
     },
     {
-      label: 'Recon GL Name',
+      label: 'Recon-GL Number',
+      name: 'rId',
+      placeholder: 'Enter Account Number',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      required: true,
+      onPasteAutoFill: true,
+      asyncOptionsUrl: `${API.GlCode}?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`
+    },
+    {
+      label: 'Recon-GL Name',
       name: 'reconGlName',
       type: 'text',
-      placeholder: 'Enter Name'
+      disabled: true
     },
     {
-      label: 'Recon GL Number',
-      name: 'reconGlNumber',
-      type: 'text',
-      placeholder: 'Enter Number'
-    },
-    {
-      label: 'SPGL Name',
-      name: 'spGLName',
-      type: 'text',
-      placeholder: 'Enter Name'
-    },
-    {
-      label: 'SPGL Information',
-      name: 'spGlCode',
+      label: 'Indicator',
+      name: 'indicatorId',
       type: 'dropdown',
       placeholder: 'Select One',
       dataLabel: 'name',
-      dataValue: 'code',
-      options: SPGLdata?.data
+      dataValue: 'id',
+      options: SPGLdataList
     }
   ];
+
+  const handleSelection = (data) => {
+    // const filtered = data?.filter((item) => !item?.disabled);
+    setSelected(data);
+  };
 
   return (
     <>
@@ -467,7 +427,8 @@ const SupplierReconGLconfig = () => {
                       method="post"
                       onSubmit={handleSubmit(onSubmit)}>
                       <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Supplier Recon GL`}</h3>
+                        <h3 className="mb-3">{`Modify Supplier Recon GL`}</h3>
+                        {/* <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Supplier Recon GL`}</h3> */}
                         <div
                           onClick={modalClose}
                           className={styles.hoverEffectPointer}>
@@ -505,44 +466,43 @@ const SupplierReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
-                                      {...(field?.type === 'dropdown' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options,
-                                        getSelectedValue: (data) =>
-                                          getSelectedValueFromDropDown(
-                                            data,
-                                            field?.name
-                                          )
-                                      })}
                                       {...(field?.type === 'radioGroup' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
-                                        options: field?.options
+                                        options: field?.options,
+                                        onChangeCallback: handleRadioChange
                                       })}
-                                      {...(field?.type === 'checkboxGroup' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        options: field?.options
-                                        // emptyOptionMsg: ''
-                                      })}
-                                      {...(field?.type === 'autocomplete' && {
-                                        placeholder: field?.isParentGl
-                                          ? 'Enter GL Code'
-                                          : 'Enter Recon GL Code',
-                                        asyncOptionsUrl:
-                                          (field?.isParentGl
-                                            ? API.ChartOfParentAccountGetByGLCodeAndTypeId
-                                            : API.GlCode) +
-                                          `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
-                                        getSelectedValue: getSelectedValue,
-                                        inputDisable: true,
-                                        dataLabel: 'accountNo',
-                                        dataValue: 'accountNo'
-                                      })}
+                                      // {...(field?.type === 'checkboxGroup' && {
+                                      //   dataLabel: field?.dataLabel,
+                                      //   dataValue: field?.dataValue,
+                                      //   options: field?.options,
+                                      //   setValue: setValue,
+                                      //   getValue: getValues,
+                                      //   isReset: isReset,
+                                      //   showSearch: true,
+                                      //   isLoading:
+                                      //     supplierGlLoading &&
+                                      //     !!watch('chartOfParentAccountId')
+                                      //       ? true
+                                      //       : false
+                                      // })}
+                                      // {...(field?.type === 'autocomplete' && {
+                                      //   placeholder: field?.isParentGl
+                                      //     ? 'Enter GL Code'
+                                      //     : 'Enter Recon GL Code',
+                                      //   asyncOptionsUrl:
+                                      //     (field?.isParentGl
+                                      //       ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                                      //       : API.GlCode) +
+                                      //     `?isActive=true&isReconGL=true&reconGLFor=vendor&glCode=`,
+                                      //   getSelectedValue: getSelectedValue,
+                                      //   inputDisable: true,
+                                      //   dataLabel: 'accountNo',
+                                      //   dataValue: 'accountNo'
+                                      // })}
                                       //   {...field}
                                     />
-                                    {field?.type === 'autocomplete' && (
+                                    {/* {field?.type === 'autocomplete' && (
                                       <Button
                                         className="position-absolute top-0 p-2"
                                         variant="outline-primary"
@@ -552,7 +512,7 @@ const SupplierReconGLconfig = () => {
                                         }}>
                                         <BiSearch size={25} />
                                       </Button>
-                                    )}
+                                    )} */}
                                   </div>
                                 </Col>
                               ))}
@@ -560,27 +520,65 @@ const SupplierReconGLconfig = () => {
                           </fieldset>
                         ))}
                       </div>
+
+                      <fieldset
+                        className="border rounded"
+                        style={{
+                          marginBottom: '2%',
+                          paddingLeft: '2%',
+                          paddingRight: '2%'
+                        }}>
+                        <legend className="float-none w-auto fs-4 fw-bold">
+                          Supplier GL
+                        </legend>
+                        <MultiSelect
+                          // isOpen={true}
+                          options={
+                            supplierGLlist?.length > 0 ? supplierGLlist : []
+                          }
+                          className={`mb-3 ${styles.rmsc}`}
+                          value={selected}
+                          onChange={handleSelection}
+                          // isCreatable={true}
+                          overrideStrings={{
+                            selectSomeItems: 'Select one or more',
+                            allItemsAreSelected: 'All are selected'
+                          }}
+                          ClearSelectedIcon={null}
+                          valueRenderer={() => {
+                            if (
+                              selected?.length > 0 &&
+                              supplierGLlist?.length > 0 &&
+                              selected?.length !== supplierGLlist?.length
+                            )
+                              return `${selected?.length} Selected out of ${supplierGLlist?.length}`;
+                            else return;
+                          }}
+                        />
+                      </fieldset>
+
                       <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                        <button
+                          type="reset"
+                          className="btn btn-danger mt-2"
+                          onClick={resetFormHandler}
+                          disabled={addInProgress || !isDirty}>
+                          {FORM_TEXTS.CLEAR}
+                        </button>
+
                         <Button
                           type="submit"
                           variant="primary"
                           className="mt-2"
-                          disabled={addInProgress}>
+                          disabled={addInProgress || !isDirty}>
                           {FORM_TEXTS.SUBMIT}
                         </Button>
-                        <button
-                          type="button"
-                          className="btn btn-danger mt-2"
-                          onClick={resetFormHandler}
-                          disabled={addInProgress}>
-                          {FORM_TEXTS.CLEAR}
-                        </button>
                       </div>
                     </form>
                   </div>
                 </CommonModal>
 
-                <SearchModal
+                {/* <SearchModal
                   show={showModal}
                   onClose={handleCloseModal}
                   size={'lg'}
@@ -591,12 +589,9 @@ const SupplierReconGLconfig = () => {
                     setValue('accountNo', data?.accountNo);
                     clearErrors('accountNo');
                   }}
-                  customQuery='&isReconGL=true&reconGLFor=vendor'
+                  customQuery="&isReconGL=true&reconGLFor=vendor"
                   status={true}
-                  //   {...(currentTab !== SUPPLIER_TAB_NAME && {
-                  //     allowedTransaction: 'A'
-                  //   })}
-                />
+                /> */}
               </>
             )}
 
@@ -607,6 +602,7 @@ const SupplierReconGLconfig = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                customQuery="&isReconGL=true&reconGLFor=vendor"
               />
             )}
 
@@ -635,4 +631,3 @@ const SupplierReconGLconfig = () => {
 };
 
 export default SupplierReconGLconfig;
-

@@ -14,10 +14,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
-
 import formatTransaction from './transactionHelper';
-import TransactionReportModal from '../../components/reports/TransactionReports/TransactionReportModal';
-// import { render } from 'nprogress';
 
 //pdfMake
 //importing pdfmake to generate our PDF file
@@ -34,6 +31,7 @@ import TransactionReportModal from '../../components/reports/TransactionReports/
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from './vfs_fonts';
+import General from './Details/General';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -133,7 +131,7 @@ const LedgerReportPreview = ({ params }) => {
 
   const headingsLedgerReports = [
     {
-      label: 'TXN Date',
+      label: 'Document Date',
       className: 'w-auto',
       key: 'transactionDate',
       render: (value) => dateFormatter(value)
@@ -145,7 +143,7 @@ const LedgerReportPreview = ({ params }) => {
       render: (value) => dateFormatter(value)
     },
     {
-      label: 'TXN No',
+      label: 'Document No',
       className: 'w-auto',
       key: 'transNo'
     },
@@ -201,13 +199,13 @@ const LedgerReportPreview = ({ params }) => {
         obj?.runningBalance
       );
       return {
-        'TXN Date': dateFormatter(obj?.transactionDate)
+        'Document Date': dateFormatter(obj?.transactionDate)
           ? dateFormatter(obj?.transactionDate)
           : '',
         'Clearing Date': dateFormatter(obj?.valueDate)
           ? dateFormatter(obj?.valueDate)
           : '',
-        'TXN No.': obj?.transNo,
+        'Document No.': obj?.transNo,
         'Account No.': obj?.accountNo,
         'Account Name': obj?.accName,
         'Dr. Amount':
@@ -227,9 +225,9 @@ const LedgerReportPreview = ({ params }) => {
     };
 
     const grandTotal = {
-      'TXN Date': '',
+      'Document Date': '',
       'Clearing Date': '',
-      'TXN No.': '',
+      'Document No.': '',
       'Account No.': '',
       'Account Name': 'Total',
       'Dr. Amount': amountFormatter(Math.abs(totalDr)),
@@ -238,7 +236,7 @@ const LedgerReportPreview = ({ params }) => {
 
     exportToExcel(
       dataArr,
-      'Ledger Report',
+      'General Ledger Details Report',
       setIsLoading,
       transformProperties,
       true,
@@ -248,7 +246,7 @@ const LedgerReportPreview = ({ params }) => {
 
   const tableColumns = [
     {
-      text: 'TNX Date',
+      text: 'Document Date',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -264,7 +262,7 @@ const LedgerReportPreview = ({ params }) => {
       border: [false, false, false, false]
     },
     {
-      text: 'TNX No',
+      text: 'Document No',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -426,7 +424,7 @@ const LedgerReportPreview = ({ params }) => {
   var docDef = {
     pageSize: 'A4',
     info: {
-      title: 'Ledger Report',
+      title: 'General Ledger Details Report',
       author: 'Samindra Saha',
       subject: '',
       keywords: '',
@@ -449,7 +447,7 @@ const LedgerReportPreview = ({ params }) => {
           body: [
             [
               {
-                text: 'Subsidiary Ledger Wise Details Ledger Report',
+                text: 'General Ledger Details Report',
                 colSpan: 8,
                 alignment: 'center',
                 style: 'header'
@@ -575,7 +573,7 @@ const LedgerReportPreview = ({ params }) => {
       icon: <FaList color="white" size={14} />, // Edit icon
       handler: (item) => {
         // console.log({ ...item, ...queryParams });
-        setTransactionId(item?.transactionId);
+        setTransactionId(item?.moduleWiseTransactionId);
         setShow(true);
       },
       bgColor: 'btn-primary',
@@ -640,7 +638,7 @@ const LedgerReportPreview = ({ params }) => {
               <thead>
                 <tr className="fs-4 fw-bold text-center">
                   <td colSpan={6} className="text-center">
-                    Subsidiary Ledger Wise Details Ledger Report
+                    General Ledger Details Report
                   </td>
                 </tr>
 
@@ -703,12 +701,19 @@ const LedgerReportPreview = ({ params }) => {
       ) : (
         <div className="alert alert-info" role="alert">
           <p className="m-0 text-success text-center fs-5">
-            Please filter to view <strong>ledger</strong> data
+            Please filter to view <strong>GL</strong> data
           </p>
         </div>
       )}
       {!!transactionId && (
-        <TransactionReportModal
+        // <TransactionReportModal
+        //   show={show}
+        //   handleClose={handleClose}
+        //   id={transactionId}
+        //   status={'both'}
+        // />
+
+        <General
           show={show}
           handleClose={handleClose}
           id={transactionId}

@@ -27,7 +27,7 @@ const headings = [
     key: 'branchName'
   },
   {
-    label: 'Transaction Date',
+    label: 'Document Date',
     className: 'w-25',
     key: 'transDate',
     render: (value) => {

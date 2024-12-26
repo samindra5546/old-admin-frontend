@@ -71,7 +71,7 @@ const LedgerReportSummary = () => {
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">Ledger Summary Filters</span>
+                  <span className="fs-5 fw-bold">GL Summary Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <CreateLedgerSummaryReport
@@ -90,7 +90,7 @@ const LedgerReportSummary = () => {
             <Accordion activeKey={isAccordion1Open ? '1' : null}>
               <AccordionItem eventKey="1">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">Ledger Summary Preview</span>
+                  <span className="fs-5 fw-bold">GL Summary Preview</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <LedgerReportSummaryPreview
@@ -122,7 +122,7 @@ const fields = [
       },
       {
         value: 'td',
-        label: 'Transaction Date'
+        label: 'Document Date'
       }
     ]
   },

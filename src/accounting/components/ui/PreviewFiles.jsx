@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import styles from './PreviewFiles.module.css';
 import CommonModal from '../common/CommonModal';
 
@@ -63,12 +63,32 @@ export default function PreviewFiles({
                       openModalHandler(`${file?.baseUrl}/${file?.filePath}`)
                     }></img>
                 ) : (
-                  <a
-                    className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
-                    href={`${file?.baseUrl}/${file?.filePath}`}>
-                    There is no preview available. <br />
-                    Click To Download.
-                  </a>
+                  <Fragment>
+                    <a
+                      className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`}
+                      href={`${file?.baseUrl}/${file?.filePath}`}>
+                      There is no preview available. <br />
+                      Click To Download.
+                    </a>
+                    {file?.fileName && (
+                      <span
+                        title={file?.fileName}
+                        style={{
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          maxWidth: '100px',
+                          position: 'relative',
+                          cursor: 'pointer',
+                          backgroundColor: 'transparent',
+                          transition: 'background-color 0.2s ease-in-out'
+                        }}>
+                        {file?.fileName?.length > 22
+                          ? `${file?.fileName?.slice(0, 22)}...`
+                          : file?.fileName}
+                      </span>
+                    )}
+                  </Fragment>
                 )}
 
                 <button

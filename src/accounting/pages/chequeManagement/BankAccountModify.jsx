@@ -1,24 +1,28 @@
-import React from 'react';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { useNavigate, useLocation } from 'react-router-dom';
-// import { Button } from 'react-bootstrap';
-// import { BiSearch } from 'react-icons/bi';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import AccReactSelectInputController from '../../components/common/FormController/AccReactSelectInputController';
 import chequeMgmtBankAccountAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankAccountAddSchema';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import SearchModal from '../../components/common/SearchModal';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { allowOnlyNumber } from '../../utils/commonFunc';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import detectFormChange from '../../utils/detectFormChange';
+import { FORM_TEXTS } from '../../utils/formText';
 
 const BankAccountModify = () => {
+  const [showModal, setShowModal] = useState(false);
+
   const { MOTHER_MENU, BANK_ACC, BANK_MODIFY_CREATE, BANK_MODIFY_UPDATE } =
     BREADCRUMB_TEXT.chequeManagement;
 
@@ -37,10 +41,8 @@ const BankAccountModify = () => {
   const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT_TYPES);
 
   const {
-    register,
     handleSubmit,
     setValue,
-    setFocus,
     reset,
     clearErrors,
     control,
@@ -48,28 +50,73 @@ const BankAccountModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(chequeMgmtBankAccountAddSchema),
-    values: {
-      bankId: ACCOUNT_INFO?.bankId,
-      bankBranchId: ACCOUNT_INFO?.bankBranchId,
-      bankAccountTypeId: ACCOUNT_INFO?.bankAccountTypeId,
-      chartofAccountId: ACCOUNT_INFO?.chartofAccountId,
-      bankAccountNo: ACCOUNT_INFO?.bankAccountNo,
-      bankAccountName: ACCOUNT_INFO?.bankAccountName,
-      accountNo: ACCOUNT_INFO?.accountNo
+    defaultValues: {
+      bankId: ACCOUNT_INFO?.bankId || null,
+      bankBranchId: ACCOUNT_INFO?.bankBranchId || null,
+      bankAccountName: ACCOUNT_INFO?.bankAccountName || '',
+      bankAccountNo: ACCOUNT_INFO?.bankAccountNo || '',
+      chartofAccountId: ACCOUNT_INFO?.chartofAccountId || null,
+      chartofAccountName: ACCOUNT_INFO?.chartofAccountName || '',
+      accountNo: ACCOUNT_INFO?.accountNo || '',
+      bankAccountTypeId: ACCOUNT_INFO?.bankAccountTypeId || null
     }
   });
 
   // Get all bank branch list
   const { data: BranchDropDown } = useGET(
-    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}`,
+    null,
+    !!watch('bankId')
   );
 
   const onSubmit = (data) => {
+    const {
+      bankId,
+      bankBranchId,
+      chartofAccountId,
+      bankAccountTypeId,
+      bankAccountNo,
+      bankAccountName
+    } = data;
+
+    const formData = {
+      bankId: parseInt(bankId),
+      bankBranchId: parseInt(bankBranchId),
+      chartofAccountId: parseInt(chartofAccountId),
+      bankAccountTypeId: parseInt(bankAccountTypeId),
+      bankAccountNo,
+      bankAccountName
+    };
+
     if (MODE === 'create') AddAccount(data);
     else {
       data.id = ACCOUNT_INFO?.id;
       UpdateAccount(data);
     }
+  };
+
+  const watchedValues = watch();
+  const {
+    id = '',
+    bankAccountTypeName = '',
+    bankName = '',
+    bankBranchName = '',
+    ...rest
+  } = ACCOUNT_INFO || {};
+  const [isFormChanged, setIsFormChanged] = useState(false);
+
+  useEffect(() => {
+    const isValueChanged = detectFormChange(watchedValues, rest);
+    setIsFormChanged(isValueChanged);
+  }, [watchedValues, ACCOUNT_INFO]);
+
+  function handleCloseModal() {
+    setShowModal(false);
+  }
+
+  const handleSearchableDropdown = (data, field) => {
+    if (field?.name === 'bankId' && !data) setValue('bankId', null);
+    if (field?.name === 'bankId') setValue('bankBranchId', null);
   };
 
   const onSuccess = (message) => {
@@ -105,17 +152,86 @@ const BankAccountModify = () => {
     bankBranchUpdateEndpoint,
     onSuccess
   );
-  const handleBankInfo = (e) => {
-    const { value } = e.target;
-    const regex = /^[0-9]+$/;
-    if (regex.test(value)) {
-      setValue('bankAccountNo', value);
-      clearErrors('bankAccountNo');
-    } else {
-      setValue('bankAccountNo', value.slice(0, -1));
-      clearErrors('bankAccountNo');
+
+  // const handleBankInfo = (e) => {
+  //   const { value } = e.target;
+  //   const regex = /^[0-9]*$/;
+
+  //   if (regex.test(value)) {
+  //     setValue('bankAccountNo', value);
+  //     clearErrors('bankAccountNo');
+  //   } else {
+  //     // setValue('bankAccountNo', value.slice(0, -1));
+  //     clearErrors('bankAccountNo');
+  //   }
+  // };
+
+  const fields = [
+    {
+      name: 'bankId',
+      label: 'Bank Name',
+      required: true,
+      type: 'searchableDropdown',
+      options: BankDropDown?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isClearable: true
+    },
+    {
+      name: 'bankBranchId',
+      label: 'Branch Name',
+      required: true,
+      type: 'searchableDropdown',
+      options: BranchDropDown?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isClearable: true
+    },
+    {
+      label: 'Account Name',
+      name: 'bankAccountName',
+      type: 'text',
+      placeholder: 'Enter Account Name',
+      required: true
+    },
+    {
+      label: 'Account Number',
+      name: 'bankAccountNo',
+      type: 'text',
+      placeholder: 'Enter Account Number',
+      required: true
+    },
+    {
+      label: 'Recon GL Code',
+      name: 'accountNo',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      placeholder: 'Enter Recon GL Code',
+      required: true
+    },
+    {
+      label: 'GL Name',
+      name: 'chartofAccountName',
+      type: 'text',
+      placeholder: 'Auto filled',
+      required: true,
+      disabled: true
+    },
+
+    {
+      label: 'Account Type',
+      name: 'bankAccountTypeId',
+      type: 'dropdown',
+      placeholder: 'Please Select Account Type',
+      required: true,
+      options: AccountDropDown?.data,
+      dataLabel: 'name',
+      dataValue: 'id'
     }
-  };
+  ];
+
   return (
     <>
       <PageTitle
@@ -124,8 +240,6 @@ const BankAccountModify = () => {
         isBack
         subMenus={[MODE === 'update' ? BANK_MODIFY_UPDATE : BANK_MODIFY_CREATE]}
       />
-
-      {/* <div ref={inputFormRef} /> */}
 
       <div className="row">
         <div className="col-lg-12">
@@ -144,222 +258,119 @@ const BankAccountModify = () => {
                   method="post"
                   onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-4 col-form-label mb-3"
-                          htmlFor="val-bankId">
-                          <span style={{ paddingRight: '18px' }}>
-                            Bank Name
-                          </span>
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <AccReactSelectInputController
-                            control={control}
-                            name={'bankId'}
-                            options={
-                              BankDropDown?.data?.map((item) => ({
-                                id: item.id,
-                                name: item.name
-                              })) ?? []
-                            }
-                            hideErrorMessage
-                          />
-                          {errors && (
-                            <p className="text-danger my-3">
-                              {errors.bankId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                    {fields.map((field, index) => (
+                      <div
+                        className={`${field?.type === 'autocomplete' ? 'position-relative col-xl-6' : 'col-xl-6'}`}
+                        key={index}>
+                        <CommonInputFields
+                          key={index}
+                          label={field?.label}
+                          name={field?.name}
+                          type={field?.type}
+                          placeholder={field?.placeholder}
+                          required={field?.required}
+                          disabled={field?.disabled}
+                          control={control}
+                          errors={errors}
+                          {...(field?.name === 'bankAccountNo' && {
+                            onKeyPress: allowOnlyNumber
+                          })}
+                          {...(field?.type === 'searchableDropdown' && {
+                            isClearable: field?.isClearable,
+                            labelKey: field?.dataLabel,
+                            valueKey: field?.dataValue,
+                            options: field?.options ?? [],
+                            onChangeHandler: (data) =>
+                              handleSearchableDropdown(data, field)
+                          })}
+                          {...(field?.type === 'dropdown' && {
+                            dataLabel: field?.dataLabel,
+                            dataValue: field?.dataValue,
+                            options: field?.options ?? []
+                            // getSelectedValue: getSelectedValue
+                          })}
+                          {...(field?.type === 'autocomplete' && {
+                            placeholder: field?.placeholder,
+                            asyncOptionsUrl:
+                              API.GlCode +
+                              '?isReconGL=true&reconGLFor=bank&glCode=',
+                            getSelectedValue: (obj) => {
+                              if (!obj) {
+                                setValue('chartofAccountId', '');
+                                setValue('chartofAccountName', '');
+                                return;
+                              }
 
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-4 col-form-label mb-3"
-                          htmlFor="val-bankAccountTypeId">
-                          <span style={{ paddingRight: '10px' }}>
-                            Account Type
-                          </span>
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-bankAccountTypeId"
-                            name="val-bankAccountTypeId"
-                            {...register('bankAccountTypeId')}
-                            // onChange={(e) => {
-                            //   setOrgId(e.target.value);
-                            //   if (e?.target?.value) {
-                            //     clearErrors('bankAccountTypeId');
-                            //   }
-                            // }}
-                          >
-                            <option value={''} hidden>
-                              Please Select Account Type
-                            </option>
-                            {AccountDropDown?.data?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger my-3">
-                              {errors.bankAccountTypeId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                              setValue('chartofAccountId', obj?.id);
+                              setValue('chartofAccountName', obj?.accName);
+                              clearErrors('chartofAccountId');
+                            },
+                            dataLabel: 'accountNo',
+                            dataValue: 'accountNo',
+                            onPasteAutoFill: true,
+                            inputDisable: false
+                          })}
+                        />
 
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-4 col-form-label mb-3"
-                          htmlFor="val-bankAccountNo">
-                          Account Number
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankAccountNo"
-                            name="val-bankAccountNo"
-                            placeholder="Enter Account Number"
-                            {...register('bankAccountNo')}
-                            onChange={handleBankInfo}
-                            maxLength={30}
-                          />
-                          {errors && (
-                            <p className="text-danger my-3">
-                              {errors.bankAccountNo?.message}
-                            </p>
-                          )}
-                        </div>
+                        {field?.type === 'autocomplete' && (
+                          <Button
+                            className="position-absolute top-0 p-2"
+                            variant="outline-primary"
+                            style={{ right: 15 }}
+                            onClick={() => {
+                              setShowModal(true);
+                            }}>
+                            <BiSearch size={25} />
+                          </Button>
+                        )}
                       </div>
-                    </div>
+                    ))}
 
-                    <div className="col-xl-6">
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-4 col-form-label mb-3"
-                          htmlFor="val-bankBranchId">
-                          Branch Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <AccReactSelectInputController
-                            control={control}
-                            name={'bankBranchId'}
-                            options={
-                              BranchDropDown?.data?.map((item) => ({
-                                id: item.id,
-                                name: item.name
-                              })) ?? []
-                            }
-                            hideErrorMessage
-                          />
-                          {errors && (
-                            <p className="text-danger my-3">
-                              {errors.bankBranchId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-4 col-form-label mb-3"
-                          htmlFor="val-bankAccountName">
-                          Account Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-bankAccountName"
-                            name="val-bankAccountName"
-                            placeholder="Enter Account Name"
-                            maxLength={35}
-                            {...register('bankAccountName')}
-                          />
-                          {errors && (
-                            <p className="text-danger my-3">
-                              {errors.bankAccountName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-4 col-form-label mb-3"
-                          htmlFor="val-chartofAccountId">
-                          Subsidiary Ledger
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-
-                        <div className="col-lg-6">
-                          <div className="position-relative">
-                            <CommonInputFields
-                              errors={errors}
-                              type={'autocomplete'}
-                              name={`accountNo`}
-                              asyncOptionsUrl={API.GlCode + '?glCode='}
-                              dataLabel="accountNo"
-                              dataValue="accountNo"
-                              control={control}
-                              inputDisable={true}
-                              placeholder={'Enter Subsidiary Ledger'}
-                              getSelectedValue={(obj) => {
-                                setValue('chartofAccountId', obj?.id);
-                                clearErrors('chartofAccountId');
-                              }}
-                              defaultValue={ACCOUNT_INFO?.accountNo}
-                            />
-                            {errors && (
-                              <p className="text-danger p-0">
-                                {errors.chartofAccountId?.message}
-                              </p>
-                            )}
-                            {/* <Button
-                              className="position-absolute top-0 p-2"
-                              variant="outline-primary"
-                              style={{ right: 0 }}>
-                              <BiSearch
-                                size={25}
-                                onClick={() => {
-                                  setShowModal(true);
-                                  setModalName(
-                                    `transactionDetailsGlobals.${index}`
-                                  );
-                                }}
-                              />
-                            </Button> */}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <SearchModal
+                      show={showModal}
+                      onClose={handleCloseModal}
+                      size={'lg'}
+                      criteria={'c'}
+                      getItemFromParentGlTable={(data) => {
+                        if (!data) {
+                          setValue('chartofAccountId', '');
+                          setValue('chartofAccountName', '');
+                          return;
+                        }
+                        setValue('accountNo', data?.accountNo);
+                        setValue('chartofAccountId', data?.id);
+                        setValue('chartofAccountName', data?.accName);
+                        clearErrors('chartofAccountId');
+                      }}
+                      status={true}
+                      customQuery="&isReconGL=true&reconGLFor=bank"
+                    />
 
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                        <div className="col-lg-8 ms-auto d-flex gap-3">
+                          <button
+                            type="button"
+                            onClick={fnClear}
+                            className="btn btn-danger"
+                            disabled={
+                              !isFormChanged ||
+                              addAccountInProgress ||
+                              updateAccountInProgress
+                            }>
+                            Reset
+                          </button>
                           <button
                             type="submit"
                             className="btn btn-primary"
                             disabled={
-                              addAccountInProgress || updateAccountInProgress
+                              !isFormChanged ||
+                              addAccountInProgress ||
+                              updateAccountInProgress
                             }>
-                            {MODE === 'create' ? 'Save' : 'Update'}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={fnClear}
-                            className="btn btn-danger">
-                            Reset
+                            {MODE === 'create'
+                              ? FORM_TEXTS?.SUBMIT
+                              : FORM_TEXTS?.UPDATE}
                           </button>
                         </div>
                       </div>

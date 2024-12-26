@@ -1,371 +1,282 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { Controller, useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Fragment } from 'react';
-import { transactionFilterData } from '../staticData';
-import { useQuery } from '@tanstack/react-query';
-import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
-import AccSelectInputController from '../../common/FormController/AccSelectInputController';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
+
+// import { transactionFilterData } from '../staticData';
+
+import {
+  getCurrentDate,
+  getLastWeekDate
+} from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-// import CommonInputFields from '../../common/CommonInputFields';
-import AccDatePickerController from '../../common/AccDatePickerController';
-import formatDate from '../../../utils/formatDate';
+
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Col, Row } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
+import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
+import formatDate from '../../../utils/formatDate';
+import CommonInputFields from '../../common/CommonInputFields';
 
-const TransactionReportFilter = ({ setQuery, isEnabled }) => {
-  const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
+const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const { setPage } = useAccUrlPagination();
+  const location = useLocation();
+  const { pathname } = location || {};
 
-  // state for getting transaction data
-  const [transactionId, setTransactionId] = useState('');
-  const [transactionList, setTransactionList] = useState([]);
-
-  // state for getting subsidiary gl code data
-  // const [subsidiaryGlCodeId, setSubsidiaryGlCodeId] = useState('');
-  // const [subsidiaryGlCodeIdList, setSubsidiaryGlCodeIdList] = useState([]);
+  const postingKeyCategoryTypesMap = new Map([
+    ['/supplier-invoice-list', 1],
+    ['/customer-invoice-list', 2],
+    ['/bank-payment-list', 3],
+    ['/jv-invoice-list', 4]
+  ]);
 
   //.........getting users data.........//
   const { data: { data: usersData = [] } = {} } = useGET(
     '/api/User/DropdownForUsers'
   );
 
+  const userDropDown = usersData?.map((item) => ({
+    name: item?.name,
+    id: item?.id
+  }));
+
   //.........getting voucher categories.........//
-  const { data: { data: voucherTypesData = [] } = {} } = useGET(
-    '/api/Transaction/DropdownForVoucherCategories'
-  );
+  const typeId = postingKeyCategoryTypesMap.get(pathname);
+  const url = typeId
+    ? `${API.DOCUMENT_TYPES_DD}?typeId=${typeId}`
+    : `${API.DOCUMENT_TYPES_DD}`;
+  const { data: { data: voucherTypesData = [] } = {} } = useGET(url);
 
-  //.........getting GetVoucherByTransactionNo data.........//
-  const { data: { data: transactionsData = [] } = {} } = useQuery(
-    [
-      `/api/Transaction/GetVoucherByTransactionNo?text=${transactionId}`,
-      transactionId
-    ],
-    {
-      cacheTime: 0,
-      enabled: !!transactionId,
-      onSuccess: ({ data }) => {
-        const res = data.map((item) => {
-          return {
-            id: item.id,
-            name: item.transNo
-          };
-        });
-        setTransactionList(res);
-      }
-    }
-  );
+  const voucherTypeDropDown = voucherTypesData?.map((item) => ({
+    name: `${item?.name}`,
+    id: item?.id
+  }));
 
-  //.........getting Subsidiary GL Code data.........//
-  // const { data: { data: subsidiaryGLCodeData = [] } = {} } = useQuery(
-  //   [
-  //     `api/ChartofAccount/GetByGLCode?glCode=${subsidiaryGlCodeId}`,
-  //     subsidiaryGlCodeId
-  //   ],
-  //   {
-  //     cacheTime: 0,
-  //     enabled: !!subsidiaryGlCodeId,
-  //     onSuccess: ({ data }) => {
-  //       const res = data.map((item) => {
-  //         return {
-  //           id: item.id,
-  //           name: item.accountNo,
-  //           accName: item.accName
-  //         };
-  //       });
-  //       setSubsidiaryGlCodeIdList(res);
-  //     }
-  //   }
-  // );
+  const initialValues = {
+    fromDate: getLastWeekDate(),
+    toDate: getCurrentDate(),
+    IsPosted: '',
+    postingStatus: '',
+    voucherCategoryIds: '',
+    userId: '',
+    transactionNo: '',
+  };
 
-  // schema
-  const schema = yup
-    .object({
-      TransactionNo: yup.string().trim()
-    })
-    .required();
-
-  // submit form
-  const { handleSubmit, setValue, reset, control, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(schema),
-    defaultValues: {
-      PostingType: 'both',
-      PostingStatus: 'both',
-      DateFilter: 'vd',
-      FromDate: getCurrentDate(),
-      ToDate: getCurrentDate()
-    }
+  const {
+    handleSubmit,
+    setValue,
+    reset,
+    control,
+    watch,
+    formState: { errors, isDirty }
+  } = useForm({
+    resolver: yupResolver(
+      yup
+        .object({
+          voucherCategoryIds: yup.string().required('Select One')
+        })
+        .required()
+    ),
+    defaultValues: initialValues,
   });
-
-  // useEffect(() => {
-  //   setValue('FromDate', getCurrentDate());
-  //   setValue('ToDate', getCurrentDate());
-  // }, []);
 
   //   onSubmit
   const onSubmit = (data) => {
     const searchData = {
       ...data,
-      FromDate: formatDate(data.FromDate),
-      ToDate: formatDate(data.ToDate)
+      fromDate: formatDate(data.fromDate),
+      toDate: formatDate(data.toDate)
     };
 
+    const { postingStatus, ...rest } = searchData;
+
     isEnabled(true);
-    const searchQuery = Object.entries(searchData)
+    const searchQuery = Object.entries(rest)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
     setQuery(searchQuery);
-    setPage('1');
+    typeId ? null : setPage('1');
   };
 
   const handleReset = () => {
     isEnabled(true);
     reset();
-    setTransactionId('');
-    setTransactionList([]);
-    // setSubsidiaryGlCodeIdList([]);
     setQuery(
-      `PostingStatus=both&FromDate=${getCurrentDate()}&ToDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
+      // typeId ? '' :
+      `fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`
+
+      // `PostingStatus=both&fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}&PostingType=both&DateFilter=vd`
     );
-    setPage('1');
+    typeId ? null : setPage('1');
   };
 
-  // useEffect(() => {
-  //   if (watch('AccountId')) {
-  //     const remainObj = subsidiaryGlCodeIdList.find(
-  //       (item) => item.id === watch('AccountId')
-  //     );
-  //     setValue('SubsidiaryGLName', remainObj?.accName);
-  //   }
-  // }, [watch('AccountId')]);
+  useEffect(() => {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+      setValue('toDate', watch('fromDate'), { shouldDirty: true });
+    }
+  }, [watch('fromDate')]);
+
+  const isPostedOptions = [
+    {
+      id: 'true',
+      name: 'Posted Voucher',
+      value: true
+    },
+    {
+      id: 'false',
+      name: 'Unposted Voucher',
+      value: false
+    }
+  ];
+
+  const fields = [
+    {
+      type: 'text',
+      name: 'transactionNo',
+      label: 'Document No.',
+      placeholder: 'Enter Document No.'
+      // dataLabel: 'name',
+      // dataValue: 'id',
+      // options: []
+    },
+    {
+      type: 'searchableDropdown',
+      name: 'voucherCategoryIds', //VoucherCategoryIds
+      label: 'Document Type',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: voucherTypeDropDown
+    },
+    ...(typeId
+      ? []
+      : [
+          {
+            type: 'searchableDropdown',
+            name: 'postingStatus',
+            label: 'Posting Status',
+            dataLabel: 'name',
+            dataValue: 'id',
+            options: isPostedOptions
+          }
+        ]),
+    {
+      type: 'searchableDropdown',
+      name: 'userId',
+      label: 'User',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: userDropDown
+    },
+    {
+      label: 'From Date',
+      name: 'fromDate',
+      type: 'datePicker'
+    },
+    {
+      label: 'To Date',
+      name: 'toDate',
+      type: 'datePicker'
+    }
+  ];
+
+  const handleSearchableDropdown = (data, field) => {
+    switch (field?.name) {
+      case 'voucherCategoryIds':
+        setValue('voucherCategoryIds', data?.id || '', { shouldDirty: true });
+        break;
+
+      case 'postingStatus':
+        const selectedOption = isPostedOptions.find(
+          (option) => option.id === data?.id
+        );
+
+        setValue('IsPosted', selectedOption ? selectedOption?.value : '', {
+          shouldDirty: true
+        });
+        setValue('postingStatus', selectedOption ? selectedOption?.id : '', {
+          shouldDirty: true
+        });
+        break;
+
+      case 'userId':
+        setValue('userId', data?.id || '', { shouldDirty: true });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
+
+  const handleDatePickerChange = (date, name) => {
+    setValue(name, formatDate(date), { shouldDirty: true });
+  };
+
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate, { shouldDirty: true });
+    }
+  }, [fromDate, toDate, setValue]);
 
   useEffect(() => {
-    if (new Date(watch('FromDate')) > new Date(watch('ToDate'))) {
-      setValue('ToDate', watch('FromDate'));
-    }
-  }, [watch('FromDate')]);
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   return (
     <div className="form-validation">
-      <form className="form-valide row " onSubmit={handleSubmit(onSubmit)}>
-        {/* Transaction No. */}
-        <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label
-              className="col-form-label fs-5"
-              htmlFor={`input-TransactionId`}>
-              Transaction No.
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccReactSelectInputController
-              control={control}
-              options={transactionList}
-              name="TransactionId"
-              onInputChange={setTransactionId}
-              isClearable
-            />
-          </div>
-        </div>
-        {/* Subsidiary GL Code */}
-        {/* <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label className="col-form-label fs-5" htmlFor={`input-AccountId`}>
-              Subsidiary Ledger Code
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccReactSelectInputController
-              control={control}
-              options={subsidiaryGlCodeIdList}
-              name="AccountId"
-              onInputChange={setSubsidiaryGlCodeId}
-              isClearable={true}
-            />
-          </div>
-        </div> */}
-        {/* Posting Type */}
-        <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label
-              className="col-form-label fs-5"
-              htmlFor={`input-PostingType`}>
-              Posting Type
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccSelectInputController
-              control={control}
-              name="PostingType"
-              options={postingTypes}
-            />
-          </div>
-        </div>
-        {/* Voucher Type */}
-        <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label
-              className="col-form-label fs-5"
-              htmlFor={`input-VoucherCategoryId`}>
-              Voucher Type
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccSelectInputController
-              control={control}
-              name="VoucherCategoryId"
-              options={voucherTypesData}
-            />
-          </div>
-        </div>
-
-        {/* Subsidiary GL Name */}
-        {/* <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label
-              className="col-form-label fs-5"
-              htmlFor={`input-SubsidiaryGLName`}>
-              Subsidiary Ledger Name
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <Controller
-              control={control}
-              name={'SubsidiaryGLName'}
-              defaultValue={''}
-              render={({ field: { value, ...field } }) => (
-                <Fragment>
-                  <input
-                    type="text"
-                    className="form-control"
-                    id={`input-SubsidiaryGLName`}
-                    placeholder="Subsidiary Ledger Name"
-                    {...field}
-                    value={value ?? ''}
-                    readOnly
-                  />
-                </Fragment>
-              )}
-            />
-          </div>
-        </div> */}
-        {/* Posting Status */}
-        <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label
-              className="col-form-label fs-5"
-              htmlFor={`input-PostingStatus`}>
-              Posting Status
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccSelectInputController
-              control={control}
-              name="PostingStatus"
-              options={postingStatus}
-            />
-          </div>
-        </div>
-
-        {/* From Date*/}
-        <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label className="col-form-label fs-5" htmlFor={`input-FromDate`}>
-              From Date
-            </label>
-          </div>
-          <div className="col-xl-7">
-            {/* <div>
+      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+        <Row>
+          {fields?.map((field) => (
+            <Col key={field?.name} xs={12} sm={12} lg={6} xl={4} xxl={4}>
               <CommonInputFields
-                type={'date'}
                 control={control}
-                placeholder="Select from date"
-                name={'FromDate'}
-                // maxDate={new Date()}
+                type={field?.type}
+                name={field?.name}
+                label={field?.label}
+                placeholder={field?.placeholder}
+                // disabled={field?.disabled}
+                // required={field?.required}
+                // floatingLabel={field?.floatingLabel}
+                // noBottomMargin={field?.noBottomMargin}
+                errors={errors}
+                {...(field?.type === 'searchableDropdown' && {
+                  labelKey: field?.dataLabel,
+                  valueKey: field?.dataValue,
+                  options: field?.options,
+                  isClearable: true,
+                  onChangeHandler: (data) =>
+                    handleSearchableDropdown(data, field)
+                })}
+                {...(field?.type === 'datePicker' && {
+                  canEdit: true,
+                  min: field?.name === 'toDate' ? new Date(fromDate) : '',
+                  onDateSelect: (e) => handleDatePickerChange(e, field?.name)
+
+                })}
               />
-            </div> */}
-            <AccDatePickerController
-              control={control}
-              name="FromDate"
-              dateOnly
-              canEdit
-              max={new Date()}
-            />
-          </div>
-        </div>
-        {/* To Date*/}
-        <div className="col-xl-4 form-group mb-3 row">
-          <div className="col-xl-5">
-            <label className="col-form-label fs-5" htmlFor={`input-ToDate`}>
-              To Date
-            </label>
-          </div>
-          <div className="col-xl-7">
-            {/* <div>
-              <CommonInputFields
-                type={'date'}
-                control={control}
-                placeholder="Select to date"
-                name={'ToDate'}
-                // maxDate={new Date()}
-                minDate={new Date(watch('FromDate'))}
-              />
-            </div> */}
-            <AccDatePickerController
-              control={control}
-              name="ToDate"
-              dateOnly
-              canEdit
-              min={new Date(watch('FromDate'))}
-            />
-          </div>
-        </div>
-        {/* Date Filter */}
-        <div className="col-xl-4 form-group mb-3 row ">
-          <div className="col-xl-5">
-            <label className="col-form-label fs-5" htmlFor={`input-DateFilter`}>
-              Date Filter
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccSelectInputController
-              control={control}
-              name="DateFilter"
-              options={dataFilter}
-            />
-          </div>
-        </div>
-        {/* UserId */}
-        <div className="col-xl-4 form-group mb-3 row ">
-          <div className="col-xl-5">
-            <label className="col-form-label fs-5" htmlFor={`input-UserId`}>
-              User
-            </label>
-          </div>
-          <div className="col-xl-7">
-            <AccReactSelectInputController
-              control={control}
-              options={usersData}
-              name="UserId"
-              isClearable
-            />
-          </div>
-        </div>
+            </Col>
+          ))}
+        </Row>
+
         {/* action button  */}
         <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center  flex-wrap gap-2 ">
-            <button type="submit" className="btn btn-primary px-3">
-              Filter
-            </button>
+          <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
             <button
-              type="button"
+              type="reset"
               className="btn btn-danger px-3"
-              onClick={handleReset}>
+              onClick={handleReset}
+              disabled={!isDirty}>
               Reset
+            </button>
+
+            <button
+              type="submit"
+              className="btn btn-primary px-3"
+              disabled={!isDirty}>
+              Filter
             </button>
           </div>
         </div>
@@ -375,4 +286,3 @@ const TransactionReportFilter = ({ setQuery, isEnabled }) => {
 };
 
 export default TransactionReportFilter;
-

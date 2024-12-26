@@ -17,9 +17,31 @@ export const allowOnlyIntegerNumber = (e) => {
   }
 };
 
+export const allowOnlyPhoneNumber = (e) => {
+  const isValidKey = /^[0-9+]$/.test(e.key);
+
+  if (!isValidKey || e.key === 'e') {
+    e.preventDefault();
+  }
+};
+
+export const allowOnlyFaxNumber = (e) => {
+  const isValidKey = /^[0-9+()\-\s]$/.test(e.key);
+
+  if (!isValidKey) {
+    e.preventDefault();
+  }
+};
+
+
 // filtering column value
 export const searchValueInColumn = (obj, key, value) => {
   if (obj[key] !== null && obj[key] !== undefined && key === 'accStatus') {
+    if (obj[key].toString() === value) {
+      return true;
+    }
+  }
+  if (obj[key] !== null && obj[key] !== undefined && key === 'isReconGL') {
     if (obj[key].toString() === value) {
       return true;
     }
@@ -47,3 +69,20 @@ export const searchValueInColumn = (obj, key, value) => {
   }
   return false;
 };
+
+export function isEmptyObject(obj) {
+  return Object.keys(obj || {}).length === 0;
+}
+
+export function onChangeSelectInput({
+  obj = {},
+  name = '',
+  value = '',
+  setValue = () => {}
+}) {
+  if (isEmptyObject(obj)) {
+    setValue(name, '', { shouldDirty: true });
+  } else {
+    setValue(name, value, { shouldDirty: true });
+  }
+}

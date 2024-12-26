@@ -1,34 +1,42 @@
 import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdModeEditOutline, MdDelete } from 'react-icons/md';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
+import { FaList } from 'react-icons/fa';
+import {
+  MdDelete,
+  MdModeEditOutline,
+  MdOutlineRemoveRedEye
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
 import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE
 } from '../../utilities/pathName';
-import CommonTable from '../../components/common/CommonTable';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import { FaList } from 'react-icons/fa';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
+import { Col, Modal, Row } from 'react-bootstrap';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { API } from '../../api/endpoints';
+import CommonModal from '../../components/common/CommonModal';
+import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import useDelete from '../../hooks/use-delete';
 import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import useIsSearching from '../../hooks/useIsSearching';
+import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 
 const BankBranchList = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
+    hasDownloadPermission
     // hasUpdatePermission
   } = useAccessPermission();
 
@@ -40,10 +48,14 @@ const BankBranchList = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [bankBranchId, setBankBranchId] = useState(null);
+  const [showViewModal, setShowViewModal] = useState(false);
 
   const navigate = useNavigate();
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  const handleClose = () => setShowViewModal(false);
 
   const handleAddBtn = () => {
     setIsAdd(true);
@@ -58,13 +70,27 @@ const BankBranchList = () => {
         filtering: {
           bankId: item?.bankId,
           bankBranchId: item?.id
-        }
+        },
+        route: 'cheque-bank-branch'
       }
     });
   };
 
+  const {
+    data: { data: bankBranchInfo } = {},
+    isLoading: isBankBranchInfoLoading,
+    refetch: isBankBranchInfoRefech
+  } = useGET(`${API.BANK_BRANCH_ID}/${bankBranchId}`, {}, !!bankBranchId);
+
   const handleCloseBtn = () => {
     setIsAdd(false);
+  };
+
+  const handleView = ({ id } = {}) => {
+    if (!id) return;
+
+    setBankBranchId(id);
+    setShowViewModal(true);
   };
 
   const handleEdit = (data) => {
@@ -116,18 +142,24 @@ const BankBranchList = () => {
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'branchName' },
-    { label: 'Routing No.', className: '', key: 'routingNumber' },
-    { label: 'Swift Code', className: '', key: 'swiftCode' },
-    { label: 'Mobile', className: '', key: 'mobileNo' },
+    { label: 'Routing Number', className: '', key: 'routingNumber' },
+    // { label: 'Mobile', className: '', key: 'mobileNo' },
     { label: 'Land Phone', className: '', key: 'landPhoneNo' },
-    { label: 'Email', className: '', key: 'email' },
-    { label: 'Fax', className: '', key: 'fax' },
-    { label: 'Website', className: '', key: 'website' },
-    { label: 'Postal Code', className: '', key: 'postalCode' },
-    { label: 'Address', className: '', key: 'address' }
+    { label: 'Email', className: '', key: 'email' }
+    // { label: 'Fax', className: '', key: 'fax' },
+    // { label: 'Website', className: '', key: 'website' },
+    // { label: 'Postal Code', className: '', key: 'postalCode' },
+    // { label: 'Address', className: '', key: 'address' }
   ];
 
   const actionIcons = [
+    {
+      icon: <MdOutlineRemoveRedEye color="white" size={16} />, // Edit icon
+      handler: handleView,
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View
+    },
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
@@ -176,16 +208,11 @@ const BankBranchList = () => {
       placeholder: 'Enter Postal Code'
     },
     {
-      label: 'Swift Code',
-      name: 'swiftCode',
-      type: 'text',
-      placeholder: 'Enter Bank Swift Code'
-    },
-    {
       label: 'Routing Number',
       name: 'routingNumber',
       type: 'text',
-      placeholder: 'Enter Bank Routing Number'
+      placeholder: 'Enter Bank Routing Number',
+      onKeyPress: allowOnlyIntegerNumber
     }
   ];
 
@@ -239,6 +266,31 @@ const BankBranchList = () => {
                 <UnauthorizedError />
               )}
             </div>
+
+            <CommonModal onClose={handleClose} size={'xl'} show={showViewModal}>
+              <Modal.Header closeButton>
+                <Modal.Title>Bank Branch Details</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <Row>
+                  {Object.entries(bankBranchInfo || {})
+                    ?.filter(([key]) => key !== 'id' && key !== 'bankId')
+                    ?.map(([key, value]) => (
+                      <Col
+                        key={key}
+                        lg={6}
+                        className="border rounded py-2 px-3">
+                        <p className="fs-5 mb-0 text-dark">
+                          <span className="font-w600">
+                            {convertToTitleCase(key)}:{' '}
+                          </span>
+                          <span>{value || ''}</span>
+                        </p>
+                      </Col>
+                    ))}
+                </Row>
+              </Modal.Body>
+            </CommonModal>
           </div>
         </div>
       </div>
@@ -247,4 +299,3 @@ const BankBranchList = () => {
 };
 
 export default BankBranchList;
-

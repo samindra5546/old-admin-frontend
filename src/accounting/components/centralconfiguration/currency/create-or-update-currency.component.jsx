@@ -10,12 +10,12 @@ import { API } from '../../../api/endpoints';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
+import CurrencyList from '../../../utils/CurrencyList.json';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields, {
   CustomCheckbox
 } from '../../common/CommonInputFields';
 import CurrencyValidationSchema from '../validation/currency-validation-schema';
-import CurrencyList from '../../../utils/CurrencyList.json';
 
 export const CreateorUpdateCurrency = ({
   closebtn,
@@ -34,58 +34,33 @@ export const CreateorUpdateCurrency = ({
     control,
     setValue,
     clearErrors,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(CurrencyValidationSchema),
     defaultValues: {
+      currencyCode: '',
+      currencySymbol: '',
+      currencyUnitName: '',
       isActive: true
     },
     values: {
-      currencyCode: edititem?.currencyCode,
-      currencyName: edititem?.currencyName,
-      currencySymbol: edititem?.currencySymbol,
-      currencyUnitName: edititem?.currencyUnitName,
-      currencySubUnitName: edititem?.currencySubUnitName,
+      currencyCode: edititem?.currencyCode || '',
+      currencyName: edititem?.currencyName || '',
+      currencySymbol: edititem?.currencySymbol || '',
+      currencyUnitName: edititem?.currencyUnitName || '',
+      currencySubUnitName: edititem?.currencySubUnitName || '',
       baseCurrYn: edititem?.baseCurrYn,
-      isActive: edititem?.isActive
+      isActive: edititem?.isActive ?? false
     }
   });
 
-  // const fetchApiData = async () => {
-  //   const basecurrency = API.basecurrency;
-  //   try {
-  //     const response = await accountingAxiosInstance.get(basecurrency);
-  //     setData(response?.data);
-  //   } catch (error) {
-  //     throw new Error("Error fetching data from API");
-  //   }
-  // };
-
-  // clear form data
-  const fnClear = () => {
-    if (title === CRUD_ACTION_TYPE.UPDATE) {
-      setValue('currencyCode', edititem?.currencyCode);
-      setValue('currencyName', edititem?.currencyName);
-      setValue('currencySymbol', edititem?.currencySymbol);
-      setValue('currencyUnitName', edititem?.currencyUnitName);
-      setValue('currencySubUnitName', edititem?.currencySubUnitName);
-      setValue('baseCurrYn', edititem?.baseCurrYn);
-      setValue('isActive', edititem?.isActive);
-    } else {
-      reset();
-      setValue('isActive', true);
-    }
-  };
-
-  // useEffect(() => {
-  //   fetchApiData();
-  // }, []);
+  const handleReset = () => reset();
 
   const onSuccess = (message) => {
     notifySuccess(message);
     closebtn();
     refetch();
-    fnClear();
+    handleReset();
   };
 
   //post weekend
@@ -109,14 +84,14 @@ export const CreateorUpdateCurrency = ({
   };
 
   const getSelectedValue = (obj) => {
-    setValue('currencyName', obj?.name ?? '');
+    setValue('currencyName', obj?.name ?? '', { shouldDirty: true });
     if (obj?.name) {
       clearErrors('currencyName');
     }
 
     const words = obj?.name.split(' ');
     const lastWord = words?.[words?.length - 1];
-    setValue('currencyUnitName', lastWord ?? '');
+    setValue('currencyUnitName', lastWord ?? '', { shouldDirty: true });
     if (lastWord) {
       clearErrors('currencyUnitName');
     }
@@ -156,16 +131,21 @@ export const CreateorUpdateCurrency = ({
             ))}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button type="submit" className="btn btn-primary mt-2">
+              <button
+                type="reset"
+                className="btn btn-danger mt-2"
+                onClick={handleReset}
+                disabled={!isDirty}>
+                {FORM_TEXTS.CLEAR}
+              </button>
+
+              <button
+                type="submit"
+                className="btn btn-primary mt-2"
+                disabled={!isDirty}>
                 {title === CRUD_ACTION_TYPE.UPDATE
                   ? FORM_TEXTS.UPDATE
                   : FORM_TEXTS.SUBMIT}
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger mt-2"
-                onClick={fnClear}>
-                {FORM_TEXTS.CLEAR}
               </button>
             </div>
           </div>
@@ -216,4 +196,3 @@ const fields = [
     name: 'isActive'
   }
 ];
-

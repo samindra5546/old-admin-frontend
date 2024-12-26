@@ -34,12 +34,18 @@ export const CreateorUpdateWeekend = ({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(schema),
+    defaultValues: {
+      day: [],
+      date: data?.data?.[0]?.id || ''
+    },
     values: {
-      day: edititem && edititem?.map((day) => day?.weekEndDay),
-      date: edititem && edititem && edititem[0]?.financialYearId
+      day: (edititem && edititem?.map((day) => day?.weekEndDay)) || [],
+      date: edititem
+        ? edititem?.[0]?.financialYearId
+        : (data?.data?.[0]?.id || '')
     }
   });
 
@@ -67,9 +73,10 @@ export const CreateorUpdateWeekend = ({
     if (title === CRUD_ACTION_TYPE.UPDATE) {
       setValue(
         'day',
-        edititem?.map((day) => day?.weekEndDay)
+        edititem?.map((day) => day?.weekEndDay),
+        { shouldDirty: true }
       );
-      setValue('date', edititem[0]?.financialYearId);
+      setValue('date', edititem?.[0]?.financialYearId, { shouldDirty: true });
     } else {
       reset();
     }
@@ -120,19 +127,21 @@ export const CreateorUpdateWeekend = ({
                       }}
                     />
                     <select
-                      {...register('date')}
+                      {...register('date', {
+                        onChange: (e) => {
+                          const selectedName = e.target.value;
+                          if (title === CRUD_ACTION_TYPE.UPDATE) {
+                            handleEdit(selectedName);
+                          }
+                        }
+                      })}
                       className="form-control pt-0"
                       name="date"
                       style={{
                         cursor: fnIsEditing() ? 'not-allowed' : 'default'
                       }}
                       disabled={fnIsEditing()}
-                      onChange={(e) => {
-                        const selectedName = e.target.value;
-                        if (title === CRUD_ACTION_TYPE.UPDATE) {
-                          handleEdit(selectedName);
-                        }
-                      }}>
+                    >
                       {data?.data?.map((item, index) => (
                         <option value={item?.id} key={index}>
                           {item?.name}
@@ -168,7 +177,6 @@ export const CreateorUpdateWeekend = ({
                     <input
                       key={i}
                       type="checkbox"
-                      name={'day'}
                       {...register('day')}
                       value={item}
                     />
@@ -183,17 +191,21 @@ export const CreateorUpdateWeekend = ({
           </fieldset>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button type="submit" className="btn btn-primary mt-2">
-              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
-                ? 'Update'
-                : 'Submit'}
+            <button
+              type="reset"
+              className="btn btn-danger mt-2"
+              onClick={fnClear}
+              disabled={!isDirty}>
+              Clear
             </button>
 
             <button
-              type="button"
-              className="btn btn-danger mt-2"
-              onClick={fnClear}>
-              Clear
+              type="submit"
+              className="btn btn-primary mt-2"
+              disabled={!isDirty}>
+              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
+                ? 'Update'
+                : 'Submit'}
             </button>
           </div>
         </form>

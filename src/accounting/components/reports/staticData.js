@@ -35,7 +35,8 @@ export const transactionFilterData = {
     },
     {
       id: 'td',
-      name: 'Transaction Date'
+      name: 'Document Date'
     }
   ]
 };
+

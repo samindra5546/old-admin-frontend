@@ -5,8 +5,8 @@ const LedgerReportSchema = yup
     accountNumber: yup
       .string()
       .required('Account Number is Required')
-      .min(9, 'Please enter correct Account Number')
-      .max(9, 'Please enter correct Account Number'),
+      .min(8, 'Please enter correct Account Number')
+      .max(8, 'Please enter correct Account Number'),
     fromDate: yup.date().required('Form Date is Required'),
     // .nullable()
     // .default(undefined)

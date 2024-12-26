@@ -7,6 +7,7 @@ import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVouc
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { voucher_list_route__path } from '../../utilities/pathName';
+import CreateVoucherEntryModified from '../../components/voucher/voucherEntry/CreateVoucherEntryModified';
 
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_TXT } = BREADCRUMB_TEXT.voucher;
 
@@ -15,7 +16,7 @@ function VoucherEntry() {
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
 
-  const params = useParams()
+  const params = useParams();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -64,7 +65,7 @@ function VoucherEntry() {
     if (key === 'postedTab') {
       const apiEndpoint = `${API.GetPostedTransactionById}/${voucherId}`;
       fetchEditData(apiEndpoint);
-    } else if(voucherId){
+    } else if (voucherId) {
       const apiEndpoint = `${API.GetPrePostingTransactionById}/${voucherId}`;
       fetchEditData(apiEndpoint);
     }
@@ -89,13 +90,20 @@ function VoucherEntry() {
               showListAction={showListActionHandler}
             />
 
-              <CreateVoucherEntry
+            {/* <CreateVoucherEntry
                 voucherId={voucherId}
                 closebtn={handleCloseForm}
                 editItem={editData}
                 gotoVoucherList={gotoVoucherList}
                 navigate={navigate}
-              />
+              /> */}
+            <CreateVoucherEntryModified
+              voucherId={voucherId}
+              closebtn={handleCloseForm}
+              editItem={editData}
+              gotoVoucherList={gotoVoucherList}
+              navigate={navigate}
+            />
           </div>
         </div>
       </div>
@@ -104,3 +112,4 @@ function VoucherEntry() {
 }
 
 export default VoucherEntry;
+

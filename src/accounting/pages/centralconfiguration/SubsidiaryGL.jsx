@@ -13,18 +13,18 @@ import TreeTableActions from '../../components/common/TreeTableActions';
 import { API } from '../../api/endpoints';
 
 // hooks
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
@@ -95,10 +95,29 @@ function SubsidiaryGL() {
       enableColumnFilter: true,
       filterFn: filterByColumn
     },
-
     {
       header: 'Parent GL Code',
       accessorKey: 'accParent',
+      filterFn: filterByColumn
+    },
+    {
+      header: 'Is Recon GL',
+      accessorKey: 'isReconGL',
+      enableColumnFilter: true,
+      cell: (info) => {
+        let value = info.getValue();
+        if (value) {
+          return 'Yes';
+        } else {
+          return 'No';
+        }
+      },
+      filterFn: filterByColumn
+    },
+    {
+      header: 'Recon GL For',
+      accessorKey: 'reconGLFor',
+      enableColumnFilter: true,
       filterFn: filterByColumn
     },
     {
@@ -178,12 +197,14 @@ function SubsidiaryGL() {
         Currency: obj?.currencyCode,
         ...(includeHeadOffice && { Branch: obj?.branchName }),
         'Parent GL Code': obj?.accParent,
+        'Is Recon GL': obj?.isReconGL === true ? 'Yes' : 'No',
+        'Recon GL For': obj?.reconGLFor,
         Status: obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
     exportToExcel(
       filteredData,
-      'Subsidiary Ledger',
+      'General Ledger',
       setIsLoading,
       transformProperties,
       true
@@ -225,7 +246,7 @@ function SubsidiaryGL() {
     const parentGlIdEndpoint = `${API.GetChartOfAccountById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-      console.log(response?.data?.data);
+      // console.log(response?.data?.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');

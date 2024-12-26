@@ -1,16 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState, Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { FORM_TEXTS } from '../../utils/formText';
-import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
-import useGET from '../../hooks/use-get.hook';
-import { API } from '../../api/endpoints';
-import AccDatePickerController from '../common/AccDatePickerController';
-import formatDate from '../../utils/formatDate';
-import amountFormatter from '../../utils/other-text';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import formatDate from '../../utils/formatDate';
+import { FORM_TEXTS } from '../../utils/formText';
+import amountFormatter from '../../utils/other-text';
+import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
+import AccDatePickerController from '../common/AccDatePickerController';
 import CommonTooltip from '../common/CommonTooltip';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
@@ -92,19 +91,17 @@ const CreateCashFlowReport = () => {
   const { data } = useGET(API.GetCashFlowReport, queryParams);
 
   const {
-    // register,
     handleSubmit,
-    // setValue,
-    // setFocus,
     reset,
-    // clearErrors,
-    control
-    // formState: { errors }
+    control,
+    setValue,
+    watch, 
+    formState: { isDirty }
   } = useForm({
     resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
       branchId: 2,
-      toDate: new Date()
+      toDate: new Date(new Date().setHours(0, 0, 0, 0))
     }
   });
 
@@ -315,23 +312,21 @@ const CreateCashFlowReport = () => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-2 gap-3">
+            <button
+              type="reset"
+              disabled={!isDirty}
+              className="btn btn-danger mt-2"
+              onClick={() => reset()}>
+              {CLEAR}
+            </button>
+
             <Button
               type="submit"
               variant="primary"
               className="mt-2"
-              // disabled={isDisable}
             >
               {PREVIEW}
             </Button>
-
-            <button
-              type="button"
-              className="btn btn-danger mt-2"
-              onClick={() => {
-                reset();
-              }}>
-              {CLEAR}
-            </button>
           </div>
         </form>
       </div>
@@ -395,4 +390,3 @@ const CreateCashFlowReport = () => {
 };
 
 export default CreateCashFlowReport;
-

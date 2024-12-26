@@ -7,11 +7,12 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
+import { isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import CommonInputFields from '../common/CommonInputFields';
-import DayOpenCloseSchema from './validation/DayOpenSchema';
 import { BREADCRUMB_TEXT } from './../../utils/breadcrumbText';
 import { FORM_TEXTS } from './../../utils/formText';
+import DayOpenCloseSchema from './validation/DayOpenSchema';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
@@ -51,30 +52,33 @@ const CreateDayOpenClose = ({ refetch }) => {
     reset,
     control,
     setValue,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(DayOpenCloseSchema),
     defaultValues: {
-      closeDate: fnSetDefaultCloseDate(getOpenData?.data?.dateToBeClosed ?? ''),
-      openDate: fnSetDefaultOpenDate(getOpenData?.data?.dateToBeOpen ?? '')
+      branchId: '',
+      closeDate: fnSetDefaultCloseDate(getOpenData?.data?.dateToBeClosed ?? '') || '',
+      openDate: fnSetDefaultOpenDate(getOpenData?.data?.dateToBeOpen ?? '') || ''
     }
   });
 
   const getSelectedValue = (obj) => {
-    if (obj) {
-      setId(obj?.id);
+    if (!isEmptyObject(obj)) {
+      setId(obj?.id || '');
+      setValue('branchId', obj?.id || '', { shouldDirty: true });
     } else {
+      setValue('branchId', '', { shouldDirty: true });
       setId(null);
     }
   };
 
   useEffect(() => {
     if (id) {
-      setValue('closeDate', getOpenData?.data?.dateToClose ?? '');
-      setValue('openDate', getOpenData?.data?.dateToBeOpen ?? '');
+      setValue('closeDate', fnSetDefaultCloseDate(getOpenData?.data?.dateToClose ?? '') || '', { shouldDirty: true });
+      setValue('openDate', fnSetDefaultCloseDate(getOpenData?.data?.dateToBeOpen ?? '') || '', { shouldDirty: true });
     } else {
-      setValue('closeDate', '');
-      setValue('openDate', '');
+      setValue('closeDate', '', { shouldDirty: true });
+      setValue('openDate', '', { shouldDirty: true });
     }
   }, [id, getOpenData]);
 
@@ -83,11 +87,11 @@ const CreateDayOpenClose = ({ refetch }) => {
 
     refetch();
     refetchDayOpenClose();
-    refetchBranchSelect();
+    reset();
   };
 
   const apiEndpoint = API.PostDayOpenClose;
-  const { mutate: submitDayOpenClose, refetch: refetchBranchSelect } = usePost(
+  const { mutate: submitDayOpenClose } = usePost(
     apiEndpoint,
     onSuccess
   );
@@ -172,19 +176,24 @@ const CreateDayOpenClose = ({ refetch }) => {
               </Col>
             </Row>
             <div className="d-flex align-items-center  pt-1 gap-3">
-              <Button type="submit" variant="primary" className="mt-2">
-                {FORM_TEXTS.CONFIRM}
-              </Button>
-
               <button
-                type="button"
+                type="reset"
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset();
                   setId(null);
-                }}>
+                }}
+                disabled={!isDirty}>
                 {FORM_TEXTS.CLEAR}
               </button>
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2"
+                disabled={!isDirty}>
+                {FORM_TEXTS.CONFIRM}
+              </Button>
             </div>
           </form>
         </div>

@@ -11,7 +11,7 @@ import CommonTable from '../../components/common/CommonTable';
 import useGET from '../../hooks/use-get.hook';
 
 // Icons Import
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdModeEditOutline } from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 // import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -21,13 +21,13 @@ import RetainedList from '../../components/centralconfiguration/fiscal/RetainedL
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTooltip from '../../components/common/CommonTooltip';
 // import useDelete from '../../hooks/use-delete';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import useExcelDownload from '../../hooks/use-download-excel';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -218,21 +218,8 @@ const FiscalYearSetup = () => {
     {
       label: 'Status',
       name: 'IsEffective',
-      type: 'dropdown',
-      placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      type: 'status',
+      placeholder: 'Select status'
     }
   ];
 

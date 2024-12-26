@@ -18,35 +18,28 @@ const sizeOfFile = (bytes) => {
   );
 };
 
-// function ItemContainer({ children, onDrop, onChange, value, item }) {
-//   return (
-//     <div className={`position-relative h-100 ${styles['item-container']}`}>
-//       {children}
-
-//       <button
-//         type="button"
-//         className={`bg-white ${styles['remove-item-btn']}`}
-//         onClick={() => {
-//           const _files = value?.filter((file) => file?.path !== item?.path);
-//           onDrop(_files, onChange);
-//         }}>
-//         <i
-//           type={'button'}
-//           className={`material-icons ${styles['material-icons--ad']}`}>
-//           close
-//         </i>
-//       </button>
-//     </div>
-//   );
-// }
-
 const CustomAttachment = ({
+  fileType = {
+    'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+      ['.xlsx'],
+    'application/vnd.ms-excel': [
+      '.xls',
+      '.xlt',
+      '.xlm',
+      '.xla',
+      '.xlc',
+      '.xlw'
+    ],
+    'text/csv': ['.csv', '.tsv']
+  },
+  componentTextLabel = 'Image or PDF or Excel', 
   control,
   lengthInfo,
   widthInfo,
   aspectRatioInfo,
   registerName,
-  multiple,
+  multiple = false,
   disableClearAddBtn = false
 }) => {
   const [duplicateError, setDuplicateError] = useState('');
@@ -105,21 +98,8 @@ const CustomAttachment = ({
             disabled={disableClearAddBtn}
             onDrop={(files) => onDrop(files, onChange, value)}
             noClick
-            accept={{
-              'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg', '.pdf'],
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
-                ['.xlsx'],
-              'application/vnd.ms-excel': [
-                '.xls',
-                '.xlt',
-                '.xlm',
-                '.xla',
-                '.xlc',
-                '.xlw'
-              ],
-              'text/csv': ['.csv', '.tsv']
-            }}
-            multiple={multiple ?? false}>
+            accept={fileType}
+            multiple={multiple}>
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
@@ -139,7 +119,7 @@ const CustomAttachment = ({
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
                   <p className="text-primary">
-                    Drag and drop your image/pdf/excel here...
+                  Drag and drop your {componentTextLabel} here...
                   </p>
                   <p
                     className="text-primary "
@@ -149,7 +129,7 @@ const CustomAttachment = ({
                     }}>
                     {lengthInfo}
                     <br />
-                    <span className="px-4">Use Only Image or PDF or Excel</span>
+                    <span className="px-4">Use Only {componentTextLabel}</span>
                   </p>
 
                   <button
@@ -157,7 +137,7 @@ const CustomAttachment = ({
                     type="button"
                     onClick={open}
                     className="btn btn-primary mt-2 choose-image-dzone-btn">
-                    Choose [ Image/PDF/Excel ]
+                    Choose [ {componentTextLabel} ]
                   </button>
                 </div>
                 {/* ) : (
@@ -192,7 +172,7 @@ const CustomAttachment = ({
                 )} */}
 
                 {/* clear all  */}
-                {!disableClearAddBtn
+                {(multiple && !disableClearAddBtn)
                   ? value && (
                       <button
                         type="button"
@@ -207,7 +187,7 @@ const CustomAttachment = ({
                     )
                   : null}
                 {/* add more */}
-                {!disableClearAddBtn
+                {(multiple && !disableClearAddBtn)
                   ? value && (
                       <button
                         type="button"
@@ -229,6 +209,7 @@ const CustomAttachment = ({
             <p className="text-danger mt-2">{duplicateError}</p>
           )}
 
+          {/* preview */}
           <div className="mt-3">
             {!!value &&
               typeof value !== 'string' &&

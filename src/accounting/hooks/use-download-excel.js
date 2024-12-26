@@ -6,12 +6,16 @@ const useExcelDownload = () => {
   const [error, setError] = useState(null);
 
   const downloadExcel = async (apiEndPoint, searchData, fileName) => {
+    const nonEmptySearchValues = Object.fromEntries(
+      Object.entries(searchData || {})?.filter(([_, value]) => value !== '')
+    );
+
     try {
       setIsLoading(true);
 
       const response = await accountingAxiosInstance.post(
         apiEndPoint,
-        searchData,
+        nonEmptySearchValues,
         {
           timeout: 3000,
           responseType: 'blob' // Specify responseType as 'blob' to receive binary data

@@ -9,11 +9,11 @@ const toWords = new ToWords({
     currencyOptions: {
       // can be used to override defaults for the selected locale
       name: 'Taka',
-      plural: 'Takas',
+      plural: 'Taka',
       symbol: '৳',
       fractionalUnit: {
         name: 'Paisa',
-        plural: 'Paise',
+        plural: 'Paisa',
         symbol: ''
       }
     }

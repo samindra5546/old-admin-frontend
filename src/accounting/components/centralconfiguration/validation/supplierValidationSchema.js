@@ -17,16 +17,23 @@ const SupplierValidationSchema = yup
       .trim()
       .max(100, 'Maximum 100 characters allowed')
       .required('Name is mandatory'),
-    mobileNumber: yup.string().trim().max(15, 'Maximum 15 digits allowed'),
+    // mobileNumber: yup.string().trim().max(15, 'Maximum 15 digits allowed'),
+    mobileNumber: yup
+      .string()
+      .trim()
+      .matches(/^(?:\+880|880|0)(13|14|15|16|17|18|19)\d{8}$/, {
+        message: 'Invalid phone number format',
+        excludeEmptyString: true
+      }),
     address: yup.string().trim().max(500, 'Maximum 500 characters allowed'),
     // .required('This field is mandatory')
     chequeName: yup
       .string()
       .trim()
       .max(100, 'Maximum 100 characters allowed')
-      .required('This field is mandatory')
+      .required('This field is mandatory'),
+    supplierCode: yup.string().required('Supplier Code is mandatory')
   })
   .required();
 
 export default SupplierValidationSchema;
-

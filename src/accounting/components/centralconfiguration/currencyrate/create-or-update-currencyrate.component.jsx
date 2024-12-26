@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
@@ -9,12 +9,12 @@ import usePost from '../../../hooks/use-post.hook';
 import CurrencyList from '../../../utils/CurrencyList.json';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
-import CommonInputFields from '../../common/CommonInputFields';
-import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
 import {
   fnBlockInvalidChar,
   fnFixTwoDecimal
 } from '../../../utils/inputNumberValidator';
+import CommonInputFields from '../../common/CommonInputFields';
+import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   // Get fetch dropdownyear
@@ -32,21 +32,33 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
     reset,
     setValue,
     control,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(CurrencyRateValidationSchema),
+    defaultValues: {
+      currencyInformationId: data?.data[0]?.id || '',
+      currencyCode: data?.data[0]?.code || '',
+      currencyName: data?.data[0]?.name || '',
+      rateAtBuy: '',
+      rateAtSale: ''
+    },
     values: {
-      currencyInformationId: data?.data[0]?.id,
-      currencyCode: data?.data[0]?.code,
-      currencyName: data?.data[0]?.name
+      currencyInformationId: data?.data[0]?.id || '',
+      currencyCode: data?.data[0]?.code || '',
+      currencyName: data?.data[0]?.name || '',
+      rateAtBuy: '',
+      rateAtSale: ''
     }
   });
 
   const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
 
+  const handleReset = () => reset();
+
   const getSelectedValue = (obj) => {
-    setValue('currencyCode', obj?.code);
-    setValue('currencyName', obj?.name);
+    setValue('currencyInformationId', obj?.id, { shouldDirty: true })
+    setValue('currencyCode', obj?.code, { shouldDirty: true });
+    setValue('currencyName', obj?.name, { shouldDirty: true });
   };
 
   //success response
@@ -138,10 +150,13 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       id="val-rateAtBuy"
                       name="val-rateAtBuy"
                       placeholder="Enter Buy Rate"
-                      {...register('rateAtBuy')}
+                      {...register('rateAtBuy', {
+                        onChange: (e) => {
+                          fnFixTwoDecimal(e);
+                        }
+                      })}
                       step="0.01"
                       onKeyDown={fnBlockInvalidChar}
-                      onChange={fnFixTwoDecimal}
                     />
                     {errors.rateAtBuy && (
                       <p className="text-danger m-0">
@@ -166,10 +181,13 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       id="val-rateAtSale"
                       name="val-rateAtSale"
                       placeholder="Enter Sale rate"
-                      {...register('rateAtSale')}
+                      {...register('rateAtSale', {
+                        onChange: (e) => {
+                          fnFixTwoDecimal(e);
+                        }
+                      })}
                       step="0.01"
                       onKeyDown={fnBlockInvalidChar}
-                      onChange={fnFixTwoDecimal}
                     />
                     {errors.rateAtSale && (
                       <p className="text-danger m-0">
@@ -181,17 +199,19 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
               </div>
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                <button type="submit" className="btn btn-primary mt-2">
-                  {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
-                </button>
                 <button
-                  type="button"
+                  type="reset"
                   className="btn btn-danger mt-2"
-                  onClick={() => {
-                    reset();
-                    // setStartDate(today)
-                  }}>
+                  onClick={handleReset}
+                  disabled={!isDirty}>
                   {CLEAR}
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary mt-2"
+                  disabled={!isDirty}>
+                  {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
                 </button>
               </div>
             </div>

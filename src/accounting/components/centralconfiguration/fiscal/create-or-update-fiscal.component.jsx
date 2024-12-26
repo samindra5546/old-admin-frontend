@@ -489,14 +489,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
             </div>
           </div>
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button type="submit" className="btn btn-primary mt-2">
-              {id ? 'Update' : 'Submit'}
-            </button>
             <div
               className="btn btn-danger mt-2 align-items-center d-flex"
               onClick={() => handleClear()}>
               Clear
             </div>
+            <button type="submit" className="btn btn-primary mt-2">
+              {id ? 'Update' : 'Submit'}
+            </button>
           </div>
         </form>
 

@@ -8,6 +8,7 @@ export const ServicesColumn = [
 export const OperationsColumn = [
   { name: 'Operation ID', accessor: 'id' },
   { name: 'Operation Name', accessor: 'operationName' },
+  { name: 'Operation Code', accessor: 'operationCode' },
   { name: 'Service ID', accessor: 'serviceId' }
 ];
 
@@ -15,6 +16,7 @@ export const VoucherTypesColumn = [
   { name: 'Voucher ID', accessor: 'id' },
   { name: 'Voucher Name', accessor: 'voucherName' },
   { name: 'Code', accessor: 'code' },
+  { name: 'Document Type', accessor: 'voucherCategoryId' },
   { name: 'Operation ID', accessor: 'operationId' }
 ];
 
@@ -22,8 +24,11 @@ export const VoucherTypeAndParticularMapsColumns = [
   { name: 'Map ID', accessor: 'id' },
   { name: 'Voucher Type ID', accessor: 'voucherTypeId' },
   { name: 'Voucher Particular ID', accessor: 'voucherParticularId' },
-  { name: 'Transaction Type', accessor: 'transactionType' },
 
+  { name: 'Posting Key ID', accessor: 'id', objectKey: 'postingKey' },
+  { name: 'Posting Key', accessor: 'name' , objectKey: 'postingKey'},
+  { name: 'SPGL ID', accessor: 'id', objectKey: 'glIndicator' },
+  { name: 'SPGL', accessor: 'indicator', objectKey: 'glIndicator'},
   {
     name: 'Voucher Particular Name',
     accessor: 'name',

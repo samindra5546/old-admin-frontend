@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import TransactionReportModal from './TransactionReportModal';
+// import TransactionReportModal from './TransactionReportModal';
+import General from '../../../pages/reports/Details/General';
 import {
   dateFormatterUTC
   // formatDateWithTime12H
@@ -34,25 +35,25 @@ const TransactionReportsTable = ({
         enableSorting: false
       },
       {
-        header: 'Account Name',
-        accessorKey: 'accountName',
+        header: 'Document Number',
+        accessorKey: 'documentNumber',
         enableSorting: true
       },
       {
-        header: 'Voucher Type',
+        header: 'Document Type',
         accessorKey: 'voucherCategoryName'
       },
       {
-        header: 'Clearing Date',
-        accessorKey: 'clearingDate',
+        header: 'Document Date',
+        accessorKey: 'transDate',
         cell: ({ getValue }) => <>{dateFormatterUTC(getValue())}</>,
         enableSorting: true
       },
-      {
-        header: 'TXN No',
-        accessorKey: 'transactionNo',
-        enableSorting: true
-      },
+      // {
+      //   header: 'TXN No',
+      //   accessorKey: 'transactionNo',
+      //   enableSorting: true
+      // },
       {
         header: 'Debit Amount',
         id: 'debitAmount',
@@ -210,11 +211,17 @@ const TransactionReportsTable = ({
         />
       </div>
       {!!transactionId && (
-        <TransactionReportModal
+        // <TransactionReportModal
+        //   show={show}
+        //   handleClose={handleClose}
+        //   id={transactionId}
+        //   status={status}
+        // />
+        <General
           show={show}
           handleClose={handleClose}
           id={transactionId}
-          status={status}
+          status={'both'}
         />
       )}
     </>

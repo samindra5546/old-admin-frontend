@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { format } from 'date-fns';
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 
 import { useForm } from 'react-hook-form';
 
@@ -9,43 +8,73 @@ import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
+import { isEmptyObject } from '../../../utils/commonFunc';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
-import CashFlowValidationSchema from '../validation/cashFlow-validation-schema';
 import CommonInputFields from '../../common/CommonInputFields';
+import CashFlowValidationSchema from '../validation/cashFlow-validation-schema';
 
 export const CreateOrUpdateCashFlow = ({
   title,
   refetch,
   editItem,
-  closeBtn,
-  fields = []
+  closeBtn
 }) => {
+  const initialValues = {
+    code: '',
+    caption: '',
+    isActive: true,
+    level: '',
+    order: '',
+    parentId: ''
+  };
+
   const {
-    // register,
     handleSubmit,
-    // setValue,
     reset,
     watch,
+    setValue,
     control,
     setError,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(CashFlowValidationSchema),
-    defaultValues: {
-      isActive: true
-    },
-    values: {
-      caption: editItem?.caption,
-      level: editItem?.level,
-      parentId: editItem?.parentId,
-      order: editItem?.order,
-      isActive: editItem?.isActive,
-      id: editItem?.id
-    }
+    defaultValues: initialValues,
+    values: isEmptyObject(editItem)
+      ? initialValues
+      : {
+          code: editItem?.code,
+          caption: editItem?.caption,
+          level: editItem?.level || '',
+          parentId: editItem?.parentId,
+          order: editItem?.order,
+          isActive: editItem?.isActive,
+          id: editItem?.id
+        }
   });
 
   const level = watch('level');
+
+  const getSelectedValue = (obj) => {
+    if (!obj) return;
+    setValue('parentId', obj?.id, { shouldDirty: true });
+  };
+
+  // when create operation
+  useEffect(() => {
+    if (isEmptyObject(editItem)) {
+      if (!level) {
+        setValue('parentId', '', { shouldDirty: true });
+      }
+    }
+  }, [isEmptyObject(editItem) && level]);
+
+  //when update operation
+  useEffect(() => {
+    if (parseInt(editItem?.level) === parseInt(level)) {
+      setValue('level', editItem?.level, { shouldDirty: true });
+    }
+  }, [!isEmptyObject(editItem) && level]);
 
   // Get Valid Caption Parent
   const captionParent = API.GetCaptionParent;
@@ -109,13 +138,58 @@ export const CreateOrUpdateCashFlow = ({
     }
   };
 
-  // clear form action
-  const fnClear = () => {
-    reset();
-  };
-
   // form texts
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+
+  // fields
+  const fields = [
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code',
+      isRequired: true
+    },
+    {
+      label: 'Caption',
+      name: 'caption',
+      type: 'text',
+      placeholder: 'Enter Caption',
+      isRequired: true
+    },
+    {
+      label: 'Level',
+      name: 'level',
+      type: 'number',
+      placeholder: 'Eg: 1 or 2 or 3',
+      isRequired: true
+    },
+    {
+      label: 'Parent',
+      name: 'parentId',
+      type: 'dropdown',
+      placeholder: 'Select one',
+      isRequired: false,
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: parentData?.data ?? [],
+      getSelectedValue: getSelectedValue
+    },
+    {
+      label: 'Order',
+      name: 'order',
+      type: 'number',
+      placeholder: 'Eg: 1 or 2 or 3',
+      isRequired: true
+    },
+    {
+      label: 'Status',
+      name: 'isActive',
+      placeholder: 'Status',
+      type: 'status',
+      isRequired: true
+    }
+  ];
 
   return (
     <div className="card-body">
@@ -126,7 +200,6 @@ export const CreateOrUpdateCashFlow = ({
           method="post"
           onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
-            {/* <div className="col-6"> */}
             {fields?.length > 0 &&
               fields.map((field, index) => (
                 <div className="col-6" key={index}>
@@ -140,8 +213,8 @@ export const CreateOrUpdateCashFlow = ({
                       {...(field?.type === 'dropdown' && {
                         dataLabel: 'name',
                         dataValue: 'id',
-                        options: parentData?.data ?? []
-                        // getSelectedValue: getSelectedValue
+                        options: parentData?.data ?? [],
+                        getSelectedValue: getSelectedValue
                       })}
                       control={control}
                       errors={errors}
@@ -151,14 +224,19 @@ export const CreateOrUpdateCashFlow = ({
               ))}
 
             <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
-              <button type="submit" className="btn btn-primary mt-2">
-                {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
-              </button>
               <button
-                type="button"
+                type="reset"
                 className="btn btn-danger mt-2"
-                onClick={fnClear}>
+                onClick={() => reset()}
+                disabled={!isDirty}>
                 {CLEAR}
+              </button>
+
+              <button
+                type="submit"
+                className="btn btn-primary mt-2"
+                disabled={!isDirty}>
+                {title === CRUD_ACTION_TYPE.UPDATE ? UPDATE : SUBMIT}
               </button>
             </div>
           </div>
@@ -167,4 +245,3 @@ export const CreateOrUpdateCashFlow = ({
     </div>
   );
 };
-

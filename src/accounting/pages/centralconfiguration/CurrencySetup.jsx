@@ -5,6 +5,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 // import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import { CreateorUpdateCurrency } from '../../components/centralconfiguration';
@@ -15,12 +17,10 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const {
   CONFIG_TITLE_TXT,
@@ -213,21 +213,8 @@ const CurrencySetup = () => {
     {
       label: 'Status',
       name: 'Status',
-      type: 'dropdown',
-      placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      type: 'status',
+      placeholder: 'Select Status',
     }
   ];
 

@@ -292,12 +292,12 @@ function CreateVoucherReviewPost({
             ],
             [
               {
-                text: `TNX No: ${voucherInfo?.transNo}`,
+                text: `Document No: ${voucherInfo?.transNo}`,
                 alignment: 'left'
               },
 
               {
-                text: `TNX Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
+                text: `Document Date: ${formatDatewithMonth(voucherInfo?.transDate) ?? ''}`,
                 alignment: 'right'
                 // color: '#fff'
               }
@@ -443,10 +443,10 @@ function CreateVoucherReviewPost({
 
               <div className="d-flex gap-3 flex-wrap m-3 fs-3">
                 <Badge bg="info" className="flex-grow-1">
-                  TNX No - {voucherInfo?.transNo}
+                  Document No - {voucherInfo?.transNo}
                 </Badge>
                 <Badge bg="success" className="flex-grow-1">
-                  TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
+                  Document Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="flex-grow-1">
                   Clearing Date -{' '}

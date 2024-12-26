@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { API } from '../../api/endpoints';
@@ -9,6 +9,7 @@ import CommonModal from './CommonModal';
 import { AiOutlineSelect } from 'react-icons/ai';
 import { SearchLoader } from '../../assets';
 import useGET from '../../hooks/use-get.hook';
+import { allowOnlyIntegerNumber } from "../../utils/commonFunc";
 import CommonTable from './CommonTable';
 
 const ShowSearchList = ({
@@ -273,8 +274,9 @@ const SearchModal = ({
                           <input
                             type="number"
                             className="form-control"
-                            {...field}
                             placeholder="Account No."
+                            onKeyPress={allowOnlyIntegerNumber}
+                            {...field}
                           />
                         )}
                       />

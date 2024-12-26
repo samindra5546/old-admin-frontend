@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 // import { yupResolver } from '@hookform/resolvers/yup';
-import { Button, Col, Row, Tabs, Tab } from 'react-bootstrap';
+import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
 // import { dateFormatter } from '../../../utilities/dateFormatter';
@@ -10,8 +10,8 @@ import { FORM_TEXTS } from '../../utils/formText';
 import CommonInputFields from '../common/CommonInputFields';
 // import useGET from '../../hooks/use-get.hook';
 // import { API } from '../../api/endpoints';
-import AccDatePickerController from '../common/AccDatePickerController';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
+import AccDatePickerController from '../common/AccDatePickerController';
 
 const { CLEAR, PREVIEW } = FORM_TEXTS;
 
@@ -23,73 +23,44 @@ const CreateFinancialReport = ({
   setFields,
   filtering
 }) => {
-  // const { userData } = useUserContext();
-  // const [isDisable, setIsDisable] = useState(false);
-
-  // const { data: branchData } = useGET(API.Branchdropdownyear);
-
-  // const filterFields = fields;
-  // const bsFilterArr = [3, 4, 6, 7];
-  // const BS_filterFields = filterFields.filter((item) =>
-  // bsFilterArr.includes(item.id)
-  // );
-  // const IS_filterFields = filterFields.filter((item) => item.id !== 7);
-
-  // console.log(BS_filterFields);
-  // console.log(IS_filterFields);
-
-  // const {
-  // register,
-  // handleSubmit,
-  // setValue,
-  // getValues,
-  // setFocus,
-  // reset,
-  // clearErrors,
-  // control,
-  // watch,
-  // formState: { errors }
-  // } = useForm({
-  // // resolver: yupResolver(FinancialReportValidationSchema),
-  // // defaultValues: {
-  // // dateFilter: 'vd',
-  // // reportType: 'BS',
-  // // isIgnoreZero: false,
-  // // isIgnoreClosingYear: false,
-  // // branchId: 2
-  // // // branchId: userData?.branchId || '',
-  // // // branchName: userData?.branchName || '',
-  // // // fromDate: new Date(),
-  // // // toDate: new Date()
-  // // // currentToDate: new Date()
-  // // }
-  // });
-
   const {
-    register: registerBS,
     handleSubmit: handleSubmitBS,
     setValue: setValueBS,
-    getValues: getValuesBS,
-    setFocus: setFocusBS,
     reset: resetBS,
-    clearErrors: clearErrorsBS,
     control: controlBS,
-    watch: watchBS,
-    formState: { errors: errorsBS }
-  } = useForm();
+    formState: { errors: errorsBS, isDirty: isDirtyBS }
+  } = useForm({
+    defaultValues: {
+      branchId: 2,
+      accType: '',
+      currentToDate: '',
+      dateFilter: 'vd',
+      isIgnoreClosingYear: false,
+      isIgnoreZero: false,
+      previousToDate: '',
+      reportType: 'BS'
+    }
+  });
 
   const {
-    register: registerIS,
     handleSubmit: handleSubmitIS,
     setValue: setValueIS,
-    getValues: getValuesIS,
-    setFocus: setFocusIS,
     reset: resetIS,
-    clearErrors: clearErrorsIS,
     control: controlIS,
-    watch: watchIS,
-    formState: { errors: errorsIS }
-  } = useForm();
+    formState: { errors: errorsIS, isDirty: isDirtyIS }
+  } = useForm({
+    defaultValues: {
+      branchId: 2,
+      currentToDate: '',
+      currentFromDate: '',
+      dateFilter: 'vd',
+      isIgnoreClosingYear: false,
+      isIgnoreZero: false,
+      previousToDate: '',
+      previousFromDate: '',
+      reportType: 'IS'
+    }
+  });
 
   const prepareParams = (data) => {
     if (data?.reportType === 'IS') {
@@ -135,103 +106,76 @@ const CreateFinancialReport = ({
       return;
     }
     setFields(preparedData);
-
-    //--------------------------------------------------------------------------------------------
-
-    // const { fromDate, toDate, ...filteredWithOutFromDateAndToDate } = data;
-
-    // console.log(filteredWithOutFromDateAndToDate);
-
-    // const searchParams = new URLSearchParams({
-    // ...filteredWithOutFromDateAndToDate
-    // // fromDate: dateFormatter(data?.fromDate),
-    // // toDate: dateFormatter(data?.toDate)
-    // });
-
-    // const previewUrl = `/financial-report/preview?${searchParams.toString()}`;
-
-    // let existingWindow = null;
-    // if (data?.reportType === 'BS')
-    // existingWindow = window.open(previewUrl, 'financialReportPreviewBS');
-    // else existingWindow = window.open(previewUrl, 'financialReportPreviewIS');
-
-    // if (existingWindow) existingWindow.focus();
   };
 
-  // const getSelectedValue = (obj) => {
-  // console.log(obj)
-  // setValue('branchName', obj?.name ?? '');
-  // setValue('branchId', obj?.id ?? '');
-
-  // if (obj?.name) {
-  // setIsDisable(false);
-  // } else {
-  // setIsDisable(true);
-  // }
-  // };
-
-  // custom drop-down-label maker
-  // const fnCustomLabel = (label) => {
-  // const fLabel = `${label.name} - ${label.code}`;
-  // return fLabel;
-  // };
-
-  // side-effects
-  // useEffect(() => {
-  // if (branchData) {
-  // const defaultBranch = branchData?.data?.[0];
-  // getSelectedValue(defaultBranch);
-  // }
-  // }, [branchData]);
-
-  // useEffect(() => {
-  // console.log('report type')
-  // setValue('currentToDate', '');
-  // setValue('previousToDate', '');
-  // setValue('currentFromDate', '');
-  // setValue('previousFromDate', '');
-  // }, [watch('reportType')]);
-
   const setISinitialValue = () => {
-    setValueIS('dateFilter', 'vd');
-    setValueIS('reportType', 'IS');
-    setValueIS('isIgnoreZero', false);
-    setValueIS('isIgnoreClosingYear', false);
-    setValueIS('branchId', 2);
+    setValueIS('dateFilter', 'vd', { shouldDirty: true });
+    setValueIS('reportType', 'IS', { shouldDirty: true });
+    setValueIS('isIgnoreZero', false, { shouldDirty: true });
+    setValueIS('isIgnoreClosingYear', false, { shouldDirty: true });
+    setValueIS('branchId', 2, { shouldDirty: true });
   };
 
   const setBSinitialValue = () => {
-    setValueBS('dateFilter', 'vd');
-    setValueBS('reportType', 'BS');
-    setValueBS('isIgnoreZero', false);
-    setValueBS('isIgnoreClosingYear', false);
-    setValueBS('branchId', 2);
+    setValueBS('dateFilter', 'vd', { shouldDirty: true });
+    setValueBS('reportType', 'BS', { shouldDirty: true });
+    setValueBS('isIgnoreZero', false, { shouldDirty: true });
+    setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
+    setValueBS('branchId', 2, { shouldDirty: true });
   };
 
   useEffect(() => {
     switch (filtering?.reportType) {
       case 'IS':
-        setValueIS('branchId', filtering?.branchId);
-        setValueIS('accType', filtering?.accType);
-        setValueIS('dateFilter', filtering?.dateFilter);
-        setValueIS('currentToDate', filtering?.currentToDate);
-        setValueIS('currentFromDate', filtering?.currentFromDate);
-        setValueIS('previousToDate', filtering?.previousToDate);
-        setValueIS('previousFromDate', filtering?.previousFromDate);
-        setValueIS('reportType', filtering?.reportType);
-        setValueIS('isIgnoreClosingYear', filtering?.isIgnoreClosingYear);
-        setValueIS('isIgnoreZero', filtering?.isIgnoreZero);
+        setValueIS('branchId', filtering?.branchId || 2, {
+          shouldDirty: true
+        });
+        setValueIS('accType', filtering?.accType || '', { shouldDirty: true });
+        setValueIS('dateFilter', filtering?.dateFilter || '', {
+          shouldDirty: true
+        });
+        setValueIS('currentToDate', filtering?.currentToDate || '', {
+          shouldDirty: true
+        });
+        setValueIS('currentFromDate', filtering?.currentFromDate || '', {
+          shouldDirty: true
+        });
+        setValueIS('previousToDate', filtering?.previousToDate || '', {
+          shouldDirty: true
+        });
+        setValueIS('previousFromDate', filtering?.previousFromDate || '', {
+          shouldDirty: true
+        });
+        setValueIS('reportType', filtering?.reportType || '', {
+          shouldDirty: true
+        });
+        setValueIS(
+          'isIgnoreClosingYear',
+          filtering?.isIgnoreClosingYear || '',
+          { shouldDirty: true }
+        );
+        setValueIS('isIgnoreZero', filtering?.isIgnoreZero || '', {
+          shouldDirty: true
+        });
 
         break;
       case 'BS':
-        setValueBS('branchId', filtering?.branchId);
-        setValueBS('accType', filtering?.accType);
-        setValueBS('dateFilter', 'vd');
-        setValueBS('currentToDate', filtering?.currentToDate);
-        setValueBS('reportType', 'BS');
-        setValueBS('isIgnoreClosingYear', false);
-        setValueBS('isIgnoreZero', filtering?.isIgnoreZero);
-        setValueBS('previousToDate', filtering?.previousToDate);
+        setValueBS('branchId', filtering?.branchId || 2, {
+          shouldDirty: true
+        });
+        setValueBS('accType', filtering?.accType || '', { shouldDirty: true });
+        setValueBS('dateFilter', 'vd', { shouldDirty: true });
+        setValueBS('currentToDate', filtering?.currentToDate || '', {
+          shouldDirty: true
+        });
+        setValueBS('reportType', 'BS', { shouldDirty: true });
+        setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
+        setValueBS('isIgnoreZero', filtering?.isIgnoreZero || '', {
+          shouldDirty: true
+        });
+        setValueBS('previousToDate', filtering?.previousToDate || '', {
+          shouldDirty: true
+        });
 
         break;
 
@@ -276,7 +220,7 @@ const CreateFinancialReport = ({
                             <div key={index} className="col-6">
                               <div className="form-group row mb-3">
                                 <label
-                                  className="col-lg-4 col-form-label"
+                                  className="col-lg-4 col-form-label fs-5"
                                   htmlFor="val-validFrom">
                                   {field?.label}
                                   {field?.name === 'currentToDate' && (
@@ -289,6 +233,11 @@ const CreateFinancialReport = ({
                                     name={field?.name}
                                     dateOnly
                                     canEdit
+                                    onDateSelect={(e) =>
+                                      setValueBS(field?.name, e || '', {
+                                        shouldDirty: true
+                                      })
+                                    }
                                   />{' '}
                                   {/* {errors?.[field?.name]?.message} */}
                                 </div>
@@ -323,30 +272,24 @@ const CreateFinancialReport = ({
             </Row>
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <Button
-                type="submit"
-                variant="primary"
-                className="mt-2"
-                // disabled={isDisable}
-              >
-                {PREVIEW}
-              </Button>
-
               <button
-                type="button"
+                type="reset"
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   resetBS();
                   setBSinitialValue();
-
-                  // if (userData?.branchId) {
-                  // setIsDisable(false);
-                  // } else {
-                  // setIsDisable(true);
-                  // }
-                }}>
+                }}
+                disabled={!isDirtyBS}>
                 {CLEAR}
               </button>
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2"
+                disabled={!isDirtyBS}>
+                {PREVIEW}
+              </Button>
             </div>
           </form>
         </Tab>
@@ -371,7 +314,7 @@ const CreateFinancialReport = ({
                             <div key={index}>
                               <div className="form-group row mb-3">
                                 <label
-                                  className="col-lg-4 col-form-label"
+                                  className="col-lg-4 col-form-label fs-5"
                                   htmlFor="val-validFrom">
                                   {field?.label}
                                   {(field?.name === 'currentToDate' ||
@@ -385,6 +328,11 @@ const CreateFinancialReport = ({
                                     name={field?.name}
                                     dateOnly
                                     canEdit
+                                    onDateSelect={(e) =>
+                                      setValueIS(field?.name, e || '', {
+                                        shouldDirty: true
+                                      })
+                                    }
                                   />
                                 </div>
                               </div>
@@ -422,41 +370,31 @@ const CreateFinancialReport = ({
               </Row>
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  className="mt-2"
-                  // disabled={isDisable}
-                >
-                  {PREVIEW}
-                </Button>
-
                 <button
-                  type="button"
+                  type="reset"
                   className="btn btn-danger mt-2"
                   onClick={() => {
                     resetIS();
                     setISinitialValue();
-
-                    // if (userData?.branchId) {
-                    // setIsDisable(false);
-                    // } else {
-                    // setIsDisable(true);
-                    // }
-                  }}>
+                  }}
+                  disabled={!isDirtyIS}>
                   {CLEAR}
                 </button>
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="mt-2"
+                  disabled={!isDirtyIS}>
+                  {PREVIEW}
+                </Button>
               </div>
             </form>
           </div>
         </Tab>
       </Tabs>
-
-      {/* <div className="form-validation ">
-</div> */}
     </div>
   );
 };
 
 export default CreateFinancialReport;
-

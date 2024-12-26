@@ -131,16 +131,20 @@ const ParticularWiseGLmap = () => {
 
   const ParticularTypeOptions = [
     {
-      name: 'Common',
-      id: '1'
+      name: 'Vendor',
+      id: 1
     },
     {
-      name: 'Supplier',
-      id: '2'
+      name: 'Customer',
+      id: 2
     },
     {
-      name: 'NonSupplier',
-      id: '3'
+      name: 'Bank',
+      id: 3
+    },
+    {
+      name: 'GL',
+      id: 4
     }
   ];
 

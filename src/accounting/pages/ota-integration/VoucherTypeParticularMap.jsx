@@ -1,30 +1,32 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdDelete, MdModeEditOutline, MdClose } from 'react-icons/md';
-import CommonModal from '../../components/common/CommonModal';
-import Select from 'react-select';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm, Controller } from 'react-hook-form';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { useNavigate } from 'react-router-dom';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
-import useIsSearching from '../../hooks/useIsSearching';
 import useDelete from '../../hooks/use-delete';
 import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
-import styles from '../chequeManagement/common.module.css';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { isEmptyObject } from '../../utils/commonFunc';
+import styles from '../chequeManagement/common.module.css';
 
 const VoucherTypeParticularMap = () => {
   const {
@@ -42,7 +44,9 @@ const VoucherTypeParticularMap = () => {
 
   const navigate = useNavigate();
 
+  const [postingTypeId, setPostingTypeId] = useState(null);
   const [editableItem, setEditableItem] = useState({});
+  const [dependentOperationKeyId, setDependentOperationKeyId] = useState();
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -54,7 +58,17 @@ const VoucherTypeParticularMap = () => {
       operationId: yup.string().trim().required('Select an operation'),
       voucherTypeId: yup.string().trim().required('Select a voucher type'),
       voucherParticularId: yup.string().trim().required('Select a particular'),
-      transactionType: yup.string().trim().required('Select transaction type')
+      postingKeyId: yup.string().trim().required('Select a posting key'),
+      isSPGL: yup.boolean().required(),
+      glIndicatorId: yup
+        .string()
+        .trim()
+        .when('isSPGL', {
+          is: true,
+          then: (schema) => schema.required('Select a SPGL'),
+          otherwise: (schema) => schema.notRequired()
+        })
+      // transactionType: yup.string().trim().required('Select Document Type')
     })
     .required();
 
@@ -68,7 +82,7 @@ const VoucherTypeParticularMap = () => {
       key: 'voucherParticularName'
     },
     { label: 'Particular Code', className: '', key: 'voucherParticularCode' },
-    { label: 'Transaction Type', className: '', key: 'transactionTypeName' },
+    // { label: 'Document Type', className: '', key: 'transactionTypeName' },
 
     { label: 'Operation', className: '', key: 'operationName' },
     { label: 'Service Name', className: '', key: 'serviceName' }
@@ -89,6 +103,7 @@ const VoucherTypeParticularMap = () => {
   const handleEdit = (data) => {
     setIsUpdating(true);
     setEditableItem(data);
+    setPostingTypeId(data?.postingKeyType);
   };
 
   const handleAddBtn = () => {
@@ -98,24 +113,38 @@ const VoucherTypeParticularMap = () => {
   const modalClose = () => {
     setIsUpdating(false);
     setEditableItem({});
+    setPostingTypeId(null);
+  };
+
+  const initialValues = {
+    operationId: '',
+    voucherTypeId: '',
+    voucherParticularId: '',
+    postingKeyId: '',
+    glIndicatorId: ''
   };
 
   const {
     // register,
     handleSubmit,
-    // reset,
+    reset,
     control,
     setValue,
     watch,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherTypeParticularUpdateSchema),
-    values: {
-      operationId: editableItem?.operationId,
-      voucherTypeId: editableItem?.voucherTypeId,
-      voucherParticularId: editableItem?.voucherParticularId,
-      transactionType: editableItem?.transactionType
-    }
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          operationId: editableItem?.operationId,
+          voucherTypeId: editableItem?.voucherTypeId,
+          voucherParticularId: editableItem?.voucherParticularId,
+          postingKeyId: editableItem?.postingKeyId,
+          glIndicatorId: editableItem?.glIndicatorId
+          // transactionType: editableItem?.transactionType
+        }
   });
 
   const onSuccess = (message) => {
@@ -148,40 +177,49 @@ const VoucherTypeParticularMap = () => {
     }
   };
 
+  const parseToIntOrNull = (value) => {
+    return value && !isNaN(parseInt(value)) ? parseInt(value, 10) : null;
+  };
+
   const onSubmit = (data) => {
+    const formData = {
+      voucherTypeId: parseToIntOrNull(data.voucherTypeId),
+      voucherParticularId: parseToIntOrNull(data.voucherParticularId),
+      postingKeyId: parseToIntOrNull(data.postingKeyId),
+      operationId: parseToIntOrNull(data.operationId),
+      glIndicatorId: parseToIntOrNull(data.glIndicatorId)
+    };
+
     if (isUpdating) {
-      data.id = editableItem?.id;
-      UpdateVoucher(data);
+      formData.id = editableItem?.id;
+      UpdateVoucher(formData);
     }
+
     // else {
     //   AddVoucher(data);
     // }
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('operationId', editableItem?.operationId);
-      setValue('voucherTypeId', editableItem?.voucherTypeId);
-      setValue('voucherParticularId', editableItem?.voucherParticularId);
-      setValue('transactionType', editableItem?.transactionType);
-    }
-    // else {
-    //   reset();
-    // }
-  };
+  const fnClear = () => reset();
 
-  // Get operation dropdown list
-  const { data: operationDropdownList } = useGET(API.DROPDOWN_OPERATION);
+  //-------------- Get operation dropdown list --------------
+  const { data: operationDropdownList } = useGET(
+    API.DROPDOWN_OPERATION,
+    null,
+    !!Object.keys(editableItem)?.length > 0 || searchLayout
+  );
   const OperationOptions =
     operationDropdownList?.data?.map((item) => ({
       id: item.id,
       name: item.name
     })) ?? [];
 
-  // Get voucher type dropdown list
+  //-------------- Get voucher type dropdown list --------------
   const { data: voucherTypeDropdownList } = useGET(
-    `${API.DROPDOWN_VOUCHER_TYPE}/?operationId=${watch('operationId') ?? ''}`
+    `${API.DROPDOWN_VOUCHER_TYPE}?operationId=${watch('operationId') ?? dependentOperationKeyId}`,
+    null,
+    !!watch('operationId') || !!dependentOperationKeyId
   );
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
@@ -189,9 +227,11 @@ const VoucherTypeParticularMap = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  // Get voucher particular dropdown list
+  //-------------- Get voucher particular dropdown list --------------
   const { data: voucherParticularDropdownList } = useGET(
-    API.DROPDOWN_VOUCHER_PARTICULAR
+    API.DROPDOWN_VOUCHER_PARTICULAR,
+    null,
+    !!Object.keys(editableItem)?.length > 0 || searchLayout
   );
 
   const ParticularTypeOptions =
@@ -200,52 +240,81 @@ const VoucherTypeParticularMap = () => {
       name: `${item.name} - (${item?.code})`
     })) ?? [];
 
-  const TransactionTypeOption = [
-    {
-      name: 'Adjustment',
-      id: 0
-    },
-    {
-      name: 'Debit',
-      id: 1
-    },
-    {
-      name: 'Credit',
-      id: 2
-    }
-  ];
+  //-------------- Get SPGL dropdown list --------------
+  const { data: spglDropdownList } = useGET(
+    `${API.SP_CODE_DD}?spglTypeId=${parseInt(postingTypeId)}`,
+    null,
+    !!postingTypeId
+  );
+
+  const spglOptions =
+    spglDropdownList?.data?.map((item) => ({
+      id: item.id,
+      name: `(${item?.indicator}) - ${item.name}`
+    })) ?? [];
+  //-------------- Get posting key dropdown list --------------
+  const { data: postingKeyList } = useGET(API.POSTING_KEYS_DD);
+
+  // const TransactionTypeOption = [
+  //   {
+  //     name: 'Adjustment',
+  //     id: 0
+  //   },
+  //   {
+  //     name: 'Debit',
+  //     id: 1
+  //   },
+  //   {
+  //     name: 'Credit',
+  //     id: 2
+  //   }
+  // ];
 
   const searchFields = [
     {
       label: 'Operation Name',
       name: 'OperationId',
-      type: 'dropdown',
+      options: operationDropdownList?.data,
+      isSearchable: true,
+      optionMaxWidth: '400px',
       placeholder: 'Select Operation Name',
       dataLabel: 'name',
       dataValue: 'id',
-      options: operationDropdownList?.data,
-      isSearchable: true
+      isClearable: true
     },
     {
       label: 'Voucher Type',
       name: 'VoucherTypeId',
-      type: 'dropdown',
       options: VoucherTypeOptions,
       isSearchable: true,
+      optionMaxWidth: '400px',
       placeholder: 'Select Voucher Type',
       dataLabel: 'name',
-      dataValue: 'id'
+      dataValue: 'id',
+      isClearable: true
     },
     {
       label: 'Particular Name',
       name: 'VoucherParticularId',
-      type: 'dropdown',
       options: ParticularTypeOptions,
       isSearchable: true,
+      optionMaxWidth: '400px',
       placeholder: 'Select Particular Name',
       dataLabel: 'name',
-      dataValue: 'id'
+      dataValue: 'id',
+      isClearable: true
     },
+    {
+      label: 'Posting Key',
+      name: 'PostingKeyId',
+      options: postingKeyList?.data,
+      isSearchable: true,
+      optionMaxWidth: '400px',
+      placeholder: 'Select Posting Key',
+      dataLabel: 'name',
+      dataValue: 'id',
+      isClearable: true
+    }
     // {
     //   label: 'Service',
     //   name: 'ServiceId',
@@ -255,42 +324,42 @@ const VoucherTypeParticularMap = () => {
     //   dataValue: 'id',
     //   options: ServiceCode
     // },
-    {
-      label: 'Is Debit',
-      name: 'isDebit',
-      type: 'dropdown',
-      options: [
-        {
-          label: 'Yes',
-          value: true
-        },
-        {
-          label: 'No',
-          value: false
-        }
-      ],
-      placeholder: 'Select an option',
-      dataLabel: 'label',
-      dataValue: 'value'
-    },
-    {
-      label: 'Supplier Map',
-      name: 'IsSupplierWise',
-      type: 'dropdown',
-      options: [
-        {
-          label: 'Yes',
-          value: true
-        },
-        {
-          label: 'No',
-          value: false
-        }
-      ],
-      placeholder: 'Select Supplier Map',
-      dataLabel: 'label',
-      dataValue: 'value'
-    }
+    // {
+    //   label: 'Is Debit',
+    //   name: 'isDebit',
+    //   type: 'dropdown',
+    //   options: [
+    //     {
+    //       label: 'Yes',
+    //       value: true
+    //     },
+    //     {
+    //       label: 'No',
+    //       value: false
+    //     }
+    //   ],
+    //   placeholder: 'Select an option',
+    //   dataLabel: 'label',
+    //   dataValue: 'value'
+    // },
+    // {
+    //   label: 'Supplier Map',
+    //   name: 'IsSupplierWise',
+    //   type: 'dropdown',
+    //   options: [
+    //     {
+    //       label: 'Yes',
+    //       value: true
+    //     },
+    //     {
+    //       label: 'No',
+    //       value: false
+    //     }
+    //   ],
+    //   placeholder: 'Select Supplier Map',
+    //   dataLabel: 'label',
+    //   dataValue: 'value'
+    // }
   ];
 
   //actions
@@ -315,12 +384,75 @@ const VoucherTypeParticularMap = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get all voucher type particular list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.VOUCHER_TYPE_PARTICULAR_LIST +
       `?ServiceId=1&ServiceId=2&ServiceId=3&ServiceId=4&ServiceId=5&ServiceId=6&ServiceId=7&ServiceId=8&ServiceId=9&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
+
+  const fields = [
+    // `voucherParticularListDtos[${index}].voucherParticularId`
+    {
+      label: 'Select Operation',
+      name: 'operationId',
+      options: OperationOptions
+    },
+    {
+      label: 'Select Voucher Type',
+      name: 'voucherTypeId',
+      options: VoucherTypeOptions
+    },
+    {
+      label: 'Select Voucher Particular',
+      name: 'voucherParticularId',
+      options: ParticularTypeOptions
+    },
+    {
+      label: 'Select Posting Key',
+      name: 'postingKeyId',
+      options: postingKeyList?.data
+    },
+    {
+      label: 'Select SPGL',
+      name: 'glIndicatorId',
+      options: spglOptions
+    }
+  ];
+
+  const handleChange = async (data, field) => {
+    if (field?.name === 'operationId') {
+      setValue(`voucherTypeId`, '', { shouldDirty: true });
+    }
+
+    if (field?.name === 'voucherParticularId') {
+      setValue(`glIndicatorId`, '', { shouldDirty: true });
+      setValue(`postingKeyId`, '', { shouldDirty: true });
+    }
+
+    if (field?.name === 'postingKeyId') {
+      setValue(`glIndicatorId`, '', { shouldDirty: true });
+      setValue(`spglTypeId`, data?.type, { shouldDirty: true });
+      setValue(`isSPGL`, data?.isSPGL, { shouldDirty: true });
+
+      if (data?.isSPGL) {
+        const spglDropdownResp = await accountingAxiosInstance.get(
+          `${API.SP_CODE_DD}?spglTypeId=${data?.type}`
+        );
+        const SPGLlist = spglDropdownResp?.data ?? '';
+
+        const SPGLoptions =
+          SPGLlist?.data?.map((item) => ({
+            id: item.id,
+            name: `${item.indicator} - (${item?.name})`
+          })) ?? [];
+
+        setValue(`spglOptions`, SPGLoptions, { shouldDirty: true });
+      } else {
+        setValue(`spglOptions`, [], { shouldDirty: true });
+      }
+    }
+  };
 
   return (
     <>
@@ -350,6 +482,10 @@ const VoucherTypeParticularMap = () => {
                 getSearchFieldsValue={setSearchValues}
                 searchValues={searchValues}
                 refetch={refetch}
+                handleSelectedData={(info, dt) => {
+                  if (info === 'OperationId')
+                    setDependentOperationKeyId(dt?.id);
+                }}
               />
             )}
 
@@ -386,7 +522,39 @@ const VoucherTypeParticularMap = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-2 row">
+                      {fields.map((field, locIndex) => (
+                        <div key={locIndex}>
+                          <CommonInputFields
+                            label={field?.label}
+                            name={field?.name}
+                            // options={field?.options}
+                            options={
+                              // field?.name === 'glIndicatorId'
+                              //   ? watch(`spglOptions`)
+                              //   :
+                              field?.options
+                            }
+                            onChangeHandler={(data) =>
+                              handleChange(data, field)
+                            }
+                            // nestedData
+                            errors={errors}
+                            control={control}
+                            type={'searchableDropdown'}
+                            labelKey={'name'}
+                            valueKey={'id'}
+                            floatingLabel={true}
+                            required={true}
+                            isClearable={true}
+                            optionMaxWidth={'400px'}
+                            {...(field?.name === 'glIndicatorId' && {
+                              readOnly: !watch(`isSPGL`)
+                            })}
+                          />
+                        </div>
+                      ))}
+
+                      {/* <div className="form-group mb-2 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-operationId">
@@ -519,13 +687,13 @@ const VoucherTypeParticularMap = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
 
-                      <div className="form-group mb-2 row">
+                      {/* <div className="form-group mb-2 row">
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="val-transactionType">
-                          Select Transaction Type
+                          Select Document Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
@@ -548,7 +716,7 @@ const VoucherTypeParticularMap = () => {
                                   onChange={(e) => onChange(e.id)}
                                   value={selectedOpn ?? null}
                                   classNamePrefix="select"
-                                  placeholder="Select transaction type"
+                                  placeholder="Select Document Type"
                                   style={{
                                     lineHeight: '35px',
                                     color: '#7e7e7e',
@@ -564,21 +732,21 @@ const VoucherTypeParticularMap = () => {
                             </p>
                           )}
                         </div>
-                      </div>
+                      </div> */}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
-                          disabled={updateInProgress}>
+                          disabled={updateInProgress || !isDirty}>
                           Reset
                         </button>
 
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={updateInProgress}>
+                          disabled={updateInProgress || !isDirty}>
                           Save
                         </button>
                       </div>

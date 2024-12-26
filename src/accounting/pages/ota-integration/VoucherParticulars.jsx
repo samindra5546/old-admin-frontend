@@ -1,32 +1,35 @@
 import React, { useState } from 'react';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import CommonModal from '../../components/common/CommonModal';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import CommonTable from '../../components/common/CommonTable';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 // import CommonInputFields from '../../components/common/CommonInputFields';
 // import CommonTooltip from '../../components/common/CommonTooltip';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
-import useIsSearching from '../../hooks/useIsSearching';
 import useDelete from '../../hooks/use-delete';
-import usePost from '../../hooks/use-post.hook';
 import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
 import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 
-import styles from '../chequeManagement/common.module.css';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
+import CommonInputFields from '../../components/common/CommonInputFields';
+import ReactSelectInputController from '../../components/common/FormController/ReactSelectInputController';
+import useAccessPermission from '../../hooks/useAccessPermission';
+import { isEmptyObject, onChangeSelectInput } from '../../utils/commonFunc';
+import styles from '../chequeManagement/common.module.css';
 
 const VoucherParticulars = () => {
   const {
@@ -104,21 +107,28 @@ const VoucherParticulars = () => {
     setEditableItem({});
   };
 
+  const initialValues = {
+    code: '',
+    name: '',
+    particularType: ''
+  };
+
   const {
-    register,
     handleSubmit,
     reset,
     control,
     setValue,
-    formState: { errors }
+    formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(voucherParticularAddSchema),
-    values: {
-      name: editableItem?.name,
-      code: editableItem?.code,
-      // isSupplierWise: editableItem?.isSupplierWise,
-      particularType: editableItem?.particularType
-    }
+    defaultValues: initialValues,
+    values: isEmptyObject(editableItem)
+      ? initialValues
+      : {
+          name: editableItem?.name,
+          code: editableItem?.code,
+          particularType: editableItem?.particularType
+        }
   });
 
   const onSuccess = (message) => {
@@ -157,29 +167,17 @@ const VoucherParticulars = () => {
   };
 
   const onSubmit = (data) => {
-    // data.isSupplierWise === 'true'
-    //   ? (data.isSupplierWise = true)
-    //   : (data.isSupplierWise = false);
-
+    let formData = { ...data, particularType: parseInt(data?.particularType) };
     if (isUpdating) {
-      data.id = editableItem?.id;
-      UpdateVoucherType(data);
+      formData.id = parseInt(editableItem?.id);
+      UpdateVoucherType(formData);
     } else {
-      AddVoucherType(data);
+      AddVoucherType(formData);
     }
   };
 
   // clear form data
-  const fnClear = () => {
-    if (isUpdating) {
-      setValue('name', editableItem?.name);
-      setValue('code', editableItem?.code);
-      // setValue('isSupplierWise', editableItem?.isSupplierWise);
-      setValue('particularType', editableItem?.particularType);
-    } else {
-      reset();
-    }
-  };
+  const fnClear = () => reset();
 
   const handleKeyPress = (event) => {
     const inputChar = String.fromCharCode(event.charCode);
@@ -190,21 +188,6 @@ const VoucherParticulars = () => {
     }
   };
 
-  const ParticularTypeOptions = [
-    {
-      name: 'Common',
-      id: '1'
-    },
-    {
-      name: 'Supplier',
-      id: '2'
-    },
-    {
-      name: 'NonSupplier',
-      id: '3'
-    }
-  ];
-
   const searchFields = [
     {
       label: 'Particular Type',
@@ -213,7 +196,7 @@ const VoucherParticulars = () => {
       placeholder: 'Select An Option',
       dataLabel: 'name',
       dataValue: 'id',
-      options: ParticularTypeOptions
+      options: postingKeyCategoryTypes
     },
     {
       label: 'Name',
@@ -227,11 +210,29 @@ const VoucherParticulars = () => {
       type: 'text',
       placeholder: 'Enter Code'
     }
-    // {
-    //   label: 'Supplier Wise',
-    //   name: 'isSupplierWise',
-    //   type: 'booleanRadio'
-    // }
+  ];
+
+  const fields = [
+    {
+      label: 'Name',
+      name: 'name',
+      type: 'text',
+      placeholder: 'Enter Name'
+    },
+    {
+      label: 'Particular Type',
+      name: 'particularType',
+      type: 'searchableDropdown',
+      options: postingKeyCategoryTypes,
+      dataLabel: 'name',
+      dataValue: 'id'
+    },
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code'
+    }
   ];
 
   //actions
@@ -256,7 +257,7 @@ const VoucherParticulars = () => {
   const isSearching = useIsSearching(searchValues);
 
   // Get particulars list
-  const { data, isLoading, isError, error, refetch } = useGET(
+  const { data, isLoading, refetch } = useGET(
     API.VOUCHER_PARTICULAR_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
@@ -298,120 +299,40 @@ const VoucherParticulars = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-2 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-name"
-                            name="val-name"
-                            placeholder="New Voucher Name"
-                            {...register('name')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
+                      {fields?.map((field, index) => (
+                        <div className="form-group row" key={index}>
+                          <div className="col-lg-12">
+                            <CommonInputFields
+                              control={control}
+                              label={field?.label}
+                              name={field?.name}
+                              type={field?.type}
+                              floatingLabel={true}
+                              required={true}
+                              placeholder={field?.placeholder}
+                              errors={errors}
+                              // onKeyPress={handleKeyPress}
+                              {...(field?.type === 'searchableDropdown' && {
+                                labelKey: field?.dataLabel,
+                                valueKey: field?.dataValue,
+                                options: field?.options,
+                                // onChangeHandler: (data) => console.log(data),
+                                isClearable: true
+                              })}
+                            />
+                          </div>
                         </div>
-                      </div>
-
-                      <div className="form-group mb-2 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-particularType">
-                          Particular Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="val-particularType"
-                            name="val-particularType"
-                            {...register('particularType')}>
-                            <option value={''} hidden>
-                              Please Select An Option
-                            </option>
-                            {ParticularTypeOptions?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.particularType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-code"
-                            name="val-code"
-                            placeholder="Enter Code"
-                            {...register('code')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-code"
-                            name="val-code"
-                            placeholder="Voucher Code"
-                            {...register('code')}
-                            onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div> */}
+                      ))}
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
-                          type="button"
+                          type="reset"
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
                             addParticularInProgress ||
-                            updateParticularInProgress
+                            updateParticularInProgress ||
+                            !isDirty
                           }>
                           Reset
                         </button>
@@ -421,7 +342,8 @@ const VoucherParticulars = () => {
                           className="btn btn-primary"
                           disabled={
                             addParticularInProgress ||
-                            updateParticularInProgress
+                            updateParticularInProgress ||
+                            !isDirty
                           }>
                           Save
                         </button>
@@ -465,6 +387,25 @@ const VoucherParticulars = () => {
     </>
   );
 };
+
+const postingKeyCategoryTypes = [
+  {
+    name: 'Vendor',
+    id: 1
+  },
+  {
+    name: 'Customer',
+    id: 2
+  },
+  {
+    name: 'Bank',
+    id: 3
+  },
+  {
+    name: 'GL',
+    id: 4
+  }
+];
 
 export default VoucherParticulars;
 

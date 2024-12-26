@@ -11,7 +11,10 @@ import { format } from 'date-fns';
 import { Button, Table } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 // import { useUserContext } from '../../../../context/UserProvider';
+import { toast } from 'react-toastify';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import { ErrorResponseHandler } from '../../../utils/error-handler';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields, {
   AutoComplete,
@@ -19,11 +22,8 @@ import CommonInputFields, {
   CustomCheckbox
 } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
-import BranchWiseGlValidationSchema from '../validation/branchWise-GL-validation-schema';
 import TableNoDataFound from '../../common/TableNoDataFound';
-import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
-import { toast } from 'react-toastify';
-import { ErrorResponseHandler } from '../../../utils/error-handler';
+import BranchWiseGlValidationSchema from '../validation/branchWise-GL-validation-schema';
 
 export const CreateorUpdateGlMapping = () =>
   // { refetch }
@@ -34,25 +34,26 @@ export const CreateorUpdateGlMapping = () =>
     const [showModal, setShowModal] = useState(false);
     // const { userData } = useUserContext();
     const [glCodeId, setGLCodeId] = useState('');
-    //debouncing the search
-    // const [debouncedSearchValue] = useDebounce(glcodeValue, 500)
-    // const queryParams = { glCode: glcodeValue }
 
     const {
-      register,
       handleSubmit,
       setValue,
       watch,
-      setFocus,
       reset,
-      clearErrors,
-      getValues,
       control,
-      formState: { errors }
+      formState: { errors, isDirty }
     } = useForm({
       resolver: yupResolver(BranchWiseGlValidationSchema),
       defaultValues: {
+        glCode: '',
+        glName: '',
+        virtualAccountId: '',
+        virtualAccountNo: '',
+        branchName: '',
+        branchValue: '',
         accStatus: true,
+        accLevel: '',
+        accCurrCode: '',
         allowAutoTransaction: true,
         allowManualTransaction: true
       }
@@ -71,10 +72,8 @@ export const CreateorUpdateGlMapping = () =>
     const onSuccess = (message) => {
       notifySuccess(message);
       reset();
-      // refetch();
-      // closebtn()
       setTableData([]);
-      setGLCodeId('')
+      setGLCodeId('');
     };
 
     //post GlCodeMapping
@@ -82,7 +81,6 @@ export const CreateorUpdateGlMapping = () =>
     const { mutate, isLoading } = usePost(AddGlCodeMapping, onSuccess);
 
     const onSubmit = async (data) => {
-      // console.log(data);
       const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
 
       if (
@@ -142,7 +140,6 @@ export const CreateorUpdateGlMapping = () =>
       );
 
       mutate(preparedData);
-      // clear storage data
       localStorage.removeItem('tableData');
       setTableData([]);
       setAddSameData(false);
@@ -163,11 +160,15 @@ export const CreateorUpdateGlMapping = () =>
         : '';
 
       // Set the value of the input field
-      setValue('glName', selectedGLName);
-      setValue('virtualAccountId', selectedVirtualAccountId);
-      setValue('virtualAccountNo', selectedVirtualAccountNo);
-      setValue('accLevel', selectedAccLevel);
-      setValue('accCurrCode', selectedAccCurrCode);
+      setValue('glName', selectedGLName, { shouldDirty: true });
+      setValue('virtualAccountId', selectedVirtualAccountId, {
+        shouldDirty: true
+      });
+      setValue('virtualAccountNo', selectedVirtualAccountNo, {
+        shouldDirty: true
+      });
+      setValue('accLevel', selectedAccLevel, { shouldDirty: true });
+      setValue('accCurrCode', selectedAccCurrCode, { shouldDirty: true });
 
       const selectedGLCodeID = selectedOption?.id ?? '';
       setGLCodeId(selectedGLCodeID);
@@ -179,15 +180,19 @@ export const CreateorUpdateGlMapping = () =>
     };
 
     const getItemFromParentGlTable = (item) => {
-      setValue('glCode', item?.accountNo);
-      setValue('virtualAccountNo', item?.accountNo);
-      setValue('virtualAccountId', item?.id);
-      setValue('glName', item?.accName);
-      setValue('accCurrCode', item?.currencyCode);
-      setValue('accLevel', item?.accLevel);
-      setValue('accStatus', item?.accStatus);
-      setValue('allowManualTransaction', item?.allowManualTransaction);
-      setValue('allowAutoTransaction', item?.allowAutoTransaction);
+      setValue('glCode', item?.accountNo, { shouldDirty: true });
+      setValue('virtualAccountNo', item?.accountNo, { shouldDirty: true });
+      setValue('virtualAccountId', item?.id, { shouldDirty: true });
+      setValue('glName', item?.accName, { shouldDirty: true });
+      setValue('accCurrCode', item?.currencyCode, { shouldDirty: true });
+      setValue('accLevel', item?.accLevel, { shouldDirty: true });
+      setValue('accStatus', item?.accStatus, { shouldDirty: true });
+      setValue('allowManualTransaction', item?.allowManualTransaction, {
+        shouldDirty: true
+      });
+      setValue('allowAutoTransaction', item?.allowAutoTransaction, {
+        shouldDirty: true
+      });
 
       const selectedGLCodeID = item?.id ?? '';
       setGLCodeId(selectedGLCodeID);
@@ -206,7 +211,7 @@ export const CreateorUpdateGlMapping = () =>
     );
 
     const getSelectedValue = (obj) => {
-      setValue('branchValue', obj);
+      setValue('branchValue', obj, { shouldDirty: true });
       setAddSameData(false);
     };
 
@@ -237,16 +242,12 @@ export const CreateorUpdateGlMapping = () =>
       }
     }
 
-  // side-effects
-  useEffect(() => {
-    const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
+    // side-effects
+    useEffect(() => {
+      const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
 
-    setTableData(cTableData);
-  }, []);
-
-  // useEffect(() => {
-  //   if (!watch('glCode')) setGLCodeId(null)
-  // }, [watch('glCode')]);
+      setTableData(cTableData);
+    }, []);
 
     return (
       <div className="card">
@@ -305,15 +306,6 @@ export const CreateorUpdateGlMapping = () =>
                       GL Name
                     </label>
                     <div className="col-lg-8">
-                      {/* <input
-                      disabled
-                      type="text"
-                      className="form-control"
-                      id="glName"
-                      name="glName"
-                      placeholder="GL Name "
-                      {...register('glName')}
-                    /> */}
                       <CommonInputFields
                         type="text"
                         name="glName"
@@ -376,46 +368,6 @@ export const CreateorUpdateGlMapping = () =>
                       fnCustomLabel={fnCustomLabel}
                       placeholder={branchPlaceholder(glCodeId, branchList)}
                     />
-
-                    {/* <label
-                    className="col-lg-4 col-form-label"
-                    htmlFor="val-rateAtBuy"
-                  >
-                    Branch
-                    <span className="text-danger">&nbsp;*</span>
-                  </label> */}
-
-                    {/* <div className="col-lg-8">
-                    <Controller
-                      control={control}
-                      name="branchName"
-                      render={({ field }) => {
-                        return (
-                          <div>
-                            <Typeahead
-                              id={Math.random()}
-                              labelKey={'label'}
-                              options={
-                                branchNameData?.map((option) => ({
-                                  label: option['name'] ?? '',
-                                  value: option ?? '',
-                                })) ?? []
-                              }
-                              isLoading={branchIsLoading}
-                              onChange={(val) => {
-                                setValue('branchValue', val[0]?.value)
-                              }}
-                            />
-                          </div>
-                        );
-                      }}
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.branchName?.message}
-                      </p>
-                    )}
-                  </div> */}
                   </div>
 
                   {/* ----------- GL Level ----------- */}
@@ -426,15 +378,6 @@ export const CreateorUpdateGlMapping = () =>
                       GL Level
                     </label>
                     <div className="col-lg-8">
-                      {/* <input
-                      disabled
-                      type="text"
-                      className="form-control"
-                      id="accLevel"
-                      name="accLevel"
-                      placeholder="GL Level"
-                      {...register('accLevel')}
-                    /> */}
                       <CommonInputFields
                         type="text"
                         name="accLevel"
@@ -460,15 +403,6 @@ export const CreateorUpdateGlMapping = () =>
                         control={control}
                         disabled
                       />
-                      {/* <input
-                      disabled
-                      type="text"
-                      className="form-control"
-                      id="accCurrCode"
-                      name="accCurrCode"
-                      placeholder="Currency Code"
-                      {...register('accCurrCode')}
-                    /> */}
                     </div>
                   </div>
 
@@ -493,26 +427,24 @@ export const CreateorUpdateGlMapping = () =>
 
                 <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                   <button
-                    type="submit"
-                    className="btn btn-primary mt-2"
-                    disabled={isFieldEmpty === undefined}>
-                    {ADD}
-                  </button>
-                  <button
                     type="reset"
                     className="btn btn-danger mt-2"
                     onClick={() => {
                       setAddSameData(false);
-                      reset({
-                        accStatus: true,
-                        allowAutoTransaction: true,
-                        allowManualTransaction: true
-                      });
+                      reset();
                       localStorage.removeItem('tableData');
                       setTableData([]);
                       setGLCodeId(null);
-                    }}>
+                    }}
+                    disabled={!isDirty}>
                     {CLEAR}
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="btn btn-primary mt-2"
+                    disabled={!isFieldEmpty || !isDirty}>
+                    {ADD}
                   </button>
                 </div>
 
@@ -621,4 +553,3 @@ export const CreateorUpdateGlMapping = () =>
       </div>
     );
   };
-

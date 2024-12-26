@@ -38,21 +38,31 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     reset,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
     setError
   } = useForm({
     resolver: yupResolver(
       editItem ? ParentGlValidationSchemaEdit : ParentGlValidationSchemaAdd
     ),
     defaultValues: {
-      accStatus: true
+      accParent: '',
+      accParentName: '',
+      accParentId: '',
+      accountNo: '',
+      accName: '',
+      accTypeId: '',
+      accTypeName: '',
+      accLevel: '',
+      currencyCode: '',
+      accStatus: true,
+      currencyInformationId: ''
     },
     values: editItem || null
   });
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset({accParent: ''});
+    reset({ accParent: '', accountNo: '' });
     refetch();
     closebtn();
   };
@@ -85,17 +95,19 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
 
   // set values for common input fields
   function setCommonInputFieldValues(obj) {
-    setValue('accParent', obj?.accountNo);
-    setValue('accParentName', obj?.accName);
-    setValue('accParentId', obj?.id);
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+    setValue('accParent', obj?.accountNo, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
+    setValue('accParentId', obj?.id, { shouldDirty: true });
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1, {
+      shouldDirty: true
+    });
   }
 
   // autocomplete value from select
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, value);
+        setValue(key, value, { shouldDirty: true });
       });
   };
 
@@ -103,10 +115,12 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     if (!obj) return;
 
     setCommonInputFieldValues(obj);
-    setValue('accTypeId', obj?.accTypeId);
-    setValue('accTypeName', obj?.accTypeName);
-    setValue('currencyCode', obj?.currencyCode);
-    setValue('currencyInformationId', obj?.currencyInformationId);
+    setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
+    setValue('accTypeName', obj?.accTypeName, { shouldDirty: true });
+    setValue('currencyCode', obj?.currencyCode, { shouldDirty: true });
+    setValue('currencyInformationId', obj?.currencyInformationId, {
+      shouldDirty: true
+    });
   };
 
   // autocomplete value from modal-search
@@ -117,27 +131,29 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
 
     obj &&
       Object.entries(obj).map(([key, value]) => {
-        setValue(key, value);
+        setValue(key, value, { shouldDirty: true });
       });
 
     setCommonInputFieldValues(obj);
-    setValue('accName', '');
-    setValue('accountNo', '');
+    setValue('accName', '', { shouldDirty: true });
+    setValue('accountNo', '', { shouldDirty: true });
   };
 
   // form clear action
   const fnClear = () => {
     if (editItem?.id) {
-      setValue('accountNo', editItem?.accountNo);
-      setValue('accLevel', editItem?.accLevel);
-      setValue('accName', editItem?.accName);
-      setValue('accParent', editItem?.accParent);
-      setValue('accParentId', editItem?.accParentId);
-      setValue('accTypeId', editItem?.accTypeId);
-      setValue('currencyCode', editItem?.currencyCode);
-      setValue('accStatus', editItem?.accStatus);
+      setValue('accountNo', editItem?.accountNo, { shouldDirty: true });
+      setValue('accLevel', editItem?.accLevel, { shouldDirty: true });
+      setValue('accName', editItem?.accName, { shouldDirty: true });
+      setValue('accParent', editItem?.accParent, { shouldDirty: true });
+      setValue('accParentId', editItem?.accParentId, { shouldDirty: true });
+      setValue('accParentName', editItem?.accParentName, { shouldDirty: true });
+      setValue('accTypeId', editItem?.accTypeId, { shouldDirty: true });
+      setValue('accTypeName', editItem?.accTypeName, { shouldDirty: true });
+      setValue('currencyCode', editItem?.currencyCode, { shouldDirty: true });
+      setValue('accStatus', editItem?.accStatus, { shouldDirty: true });
     } else {
-      reset({accParent: ''});
+      reset();
     }
   };
 
@@ -241,15 +257,21 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? UPDATE : SUBMIT}
-            </Button>
             <button
-              type="button"
+              type="reset"
               className="btn btn-danger mt-2"
-              onClick={fnClear}>
+              onClick={fnClear}
+              disabled={!isDirty}>
               {CLEAR}
             </button>
+
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2"
+              disabled={!isDirty}>
+              {editItem?.id ? UPDATE : SUBMIT}
+            </Button>
           </div>
         </form>
         <SearchModal

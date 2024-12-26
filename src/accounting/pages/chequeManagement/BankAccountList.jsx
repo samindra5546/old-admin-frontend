@@ -1,27 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import { MdModeEditOutline, MdDelete } from 'react-icons/md';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import React, { useEffect, useState } from 'react';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
 import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE
 } from '../../utilities/pathName';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 //CRUD HOOKS
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { API } from '../../api/endpoints';
+import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import useDelete from '../../hooks/use-delete';
 import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import useIsSearching from '../../hooks/useIsSearching';
 
 const BankAccountList = () => {
   const {
@@ -39,6 +39,7 @@ const BankAccountList = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const externalFilter = location.state?.filtering;
+  const callbackRoute = location.state?.route;
   // console.log(externalFilter);
 
   const [isAdd, setIsAdd] = useState(false);
@@ -91,7 +92,7 @@ const BankAccountList = () => {
   };
 
   const handleExport = () => {
-    const fileName = 'Bank Accounts';
+    const fileName = 'Bank Account';
     downloadExcel(API.EXCEL_ACCOUNT, searchValues, fileName);
   };
 
@@ -112,13 +113,15 @@ const BankAccountList = () => {
   const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH);
 
   const headings = [
-    { label: 'Account Name', className: '', key: 'bankAccountName' },
-    { label: 'Account Number', className: '', key: 'bankAccountNo' },
     { label: 'Bank Name', className: '', key: 'bankName' },
     { label: 'Branch Name', className: '', key: 'bankBranchName' },
     { label: 'Account Type', className: '', key: 'bankAccountTypeName' },
-    { label: 'COA Account', className: '', key: 'chartofAccountName' },
-    { label: 'COA Acc No', className: '', key: 'accountNo' }
+    { label: 'Account Name', className: '', key: 'bankAccountName' },
+    { label: 'Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Recon GL Code', className: '', key: 'reconGLCode' },
+    { label: 'GL Name', className: '', key: 'glName' }
+    // { label: 'COA Account', className: '', key: 'chartofAccountName' },
+    // { label: 'COA Acc No', className: '', key: 'accountNo' }
   ];
 
   const actionIcons = [
@@ -177,7 +180,14 @@ const BankAccountList = () => {
 
   return (
     <>
-      <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_ACC} />
+      <PageTitle
+        motherMenu={MOTHER_MENU}
+        activeMenu={BANK_ACC}
+        isBack={!!callbackRoute}
+        isBackCallback={
+          !!callbackRoute ? () => navigate(`/${callbackRoute}`) : null
+        }
+      />
 
       <div className="row">
         <div className="col-lg-12">

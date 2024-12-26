@@ -6,6 +6,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 // import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
+import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { API } from '../../api/endpoints';
 import { CreateOrUpdateCashFlow } from '../../components/centralconfiguration/cashFlowStatement/create-or-update-cashFlow.component';
@@ -16,13 +18,10 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
+import useAccessPermission from '../../hooks/useAccessPermission';
 import useIsSearching from '../../hooks/useIsSearching';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 
 const {
   CONFIG_TITLE_TXT,
@@ -176,7 +175,7 @@ function CashFlowStatement() {
     isSearching ? setPage(1) : setSearchPage(1);
   }, [isSearching, searchValues]);
 
-  const fields = [
+  const searchFields = [
     {
       label: 'Code',
       name: 'code',
@@ -255,13 +254,12 @@ function CashFlowStatement() {
                 editItem={editData}
                 title={title}
                 refetch={refetch}
-                fields={fields}
               />
             )}
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={fields
+                fields={searchFields
                   .filter(({ name }) => name !== 'order' && name !== 'level')
                   .map(({ isRequired, ...rest }) => ({ ...rest }))}
                 getSearchFieldsValue={setSearchValues}
@@ -296,4 +294,3 @@ function CashFlowStatement() {
 }
 
 export default CashFlowStatement;
-

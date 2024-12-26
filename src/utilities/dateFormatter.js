@@ -75,6 +75,10 @@ export const getCurrentDate = () => {
   return moment().format('YYYY-MM-DD');
 };
 
+export const getLastWeekDate = () => {
+  return moment().subtract(7, 'days').format('YYYY-MM-DD');
+};
+
 export const getSubtractedDate = (days) => {
   const today = new Date();
   return today.setDate(today.getDate() - days + 1); // +1 for today
