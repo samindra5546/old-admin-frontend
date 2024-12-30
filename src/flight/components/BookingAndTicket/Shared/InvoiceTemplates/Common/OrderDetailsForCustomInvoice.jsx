@@ -2,6 +2,9 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 
 const OrderDetailsForCustomInvoice = ({
+  emiMonth = '',
+  totalEMIFeesAmount = '',
+  emiCustomerChargeRate = '',
   otherCharge = '',
   amount = '',
   remarks = '',
@@ -36,18 +39,37 @@ const OrderDetailsForCustomInvoice = ({
 
           <tr>
             <td></td>
-            <td colSpan={3}></td>
+            <td></td>
+            <td>
+              {!!totalEMIFeesAmount && (
+                <p>
+                  EMI{' '}
+                  {`(${emiCustomerChargeRate || 0}% for ${emiMonth || 0} Month${emiMonth > 1 ? 's' : ''})`}{' '}
+                </p>
+              )}
+            </td>
+            <td className="text-end ps-0 pe-4">
+              {!!totalEMIFeesAmount && (
+                <p className="pe-4">
+                  {(totalEMIFeesAmount || 0)?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+            </td>
           </tr>
 
           <tr>
             <td>
               <p className="font-w600">Form of Payment</p>
             </td>
+
             <td className={`font-w600 ${isPaid ? 'paid-invoice-icon' : ''}`}>
               {paymentMode}
             </td>
+
             <td className="font-w600 pe-0 ps-0">
-              <p className='colored-cell ps-2'>Total Amount</p>
+              <p className="colored-cell ps-2">Total Amount</p>
             </td>
 
             <td className="text-end ps-0 pe-4">

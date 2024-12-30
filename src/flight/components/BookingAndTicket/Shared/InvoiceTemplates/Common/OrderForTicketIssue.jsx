@@ -87,7 +87,15 @@ const OrderForTicketIssue = ({
                   </strong>
                 </p>
               )}
+
+              {!!orderDetailsInfo?.totalEMIFeesAmount && (
+                <p>
+                  EMI{' '}
+                  {`(${orderDetailsInfo?.emiCustomerChargeRate || 0}% for ${orderDetailsInfo?.emiMonth || 0} Month${orderDetailsInfo?.emiMonth > 1 ? 's' : ''})`}{' '}
+                </p>
+              )}
             </td>
+
             <td className="text-end pe-5">
               <p>{orderDetailsInfo?.subTotal?.toLocaleString('en-IN')}</p>
               <p>
@@ -108,6 +116,14 @@ const OrderForTicketIssue = ({
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>
                   {orderDetailsInfo?.totalSpecialCouponAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+
+              {!!orderDetailsInfo?.totalEMIFeesAmount && (
+                <p>
+                  {orderDetailsInfo?.totalEMIFeesAmount?.toLocaleString(
                     'en-IN'
                   )}
                 </p>

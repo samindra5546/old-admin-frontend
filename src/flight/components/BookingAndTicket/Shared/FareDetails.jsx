@@ -80,8 +80,8 @@ const FareDetails = ({ ticket = {} }) => {
             <td colSpan={6}></td>
             <td>
               EMI
-              {ticket?.emiCustomerChargeRate &&
-                ` (${ticket.emiCustomerChargeRate}% for ${ticket.emiMonth} Month)`}
+              {!!ticket?.emiCustomerChargeRate &&
+                ` (${ticket?.emiCustomerChargeRate}% for ${ticket?.emiMonth} Month)`}
             </td>
             <td className="text-end">
               {ticket?.totalEMIFeesAmount?.toLocaleString('en-IN') ?? 0}

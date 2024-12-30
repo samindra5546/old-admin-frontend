@@ -48,9 +48,20 @@ const OrderForTicketReIssue = ({
             <td></td>
             <td>
               <p className="font-w600">FirstTrip Service Charge</p>
+
+              {!!orderDetails?.totalEMIFeesAmount && (
+                <p>
+                  EMI{' '}
+                  {`(${orderDetails?.emiCustomerChargeRate || 0}% for ${orderDetails?.emiMonth || 0} Month${orderDetails?.emiMonth > 1 ? 's' : ''})`}{' '}
+                </p>
+              )}
             </td>
             <td className="text-end pe-5">
-              {orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}
+              <p>{orderDetails?.firstTripServiceCharge?.toLocaleString('en-IN')}</p>
+
+              {!!orderDetails?.totalEMIFeesAmount &&  <p>
+              {(orderDetails?.totalEMIFeesAmount || 0)?.toLocaleString('en-IN')}
+              </p>}
             </td>
           </tr>
 
