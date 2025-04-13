@@ -178,6 +178,12 @@ function FinancialReportCaption() {
 
   const searchFields = [
     {
+      label: 'Report Type',
+      name: 'ReportType',
+      type: 'reactInputDropDown',
+      options: reportTypeData || []
+    },
+    {
       label: 'Code',
       name: 'code',
       type: 'text',
@@ -214,12 +220,6 @@ function FinancialReportCaption() {
       type: 'number',
       placeholder: 'Eg: 1 or 2 or 3',
       isRequired: true
-    },
-    {
-      label: 'Report Type',
-      name: 'ReportType',
-      type: 'reactInputDropDown',
-      options: reportTypeData || []
     },
     {
       label: 'Status',
@@ -273,6 +273,7 @@ function FinancialReportCaption() {
                   .map(({ isRequired, ...rest }) => ({ ...rest }))}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 

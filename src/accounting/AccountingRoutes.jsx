@@ -107,6 +107,9 @@ const CreateOrUpdatePeriod = lazy(
 const GenericEntry = lazy(
   () => import('./pages/centralconfiguration/GenericEntry')
 );
+const GenericFunction = lazy(
+  () => import('./pages/centralconfiguration/GenericFunction')
+);
 //#endregion
 
 //--------------------  ota integration --------------------
@@ -380,6 +383,10 @@ const AccountingRoutes = [
   {
     path: 'generic-entry',
     element: <GenericEntry />
+  },
+  {
+    path: 'generic-function',
+    element: <GenericFunction />
   },
   //#endregion
 

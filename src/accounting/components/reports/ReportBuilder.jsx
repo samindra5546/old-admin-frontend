@@ -779,6 +779,10 @@ const ReportBuilder = () => {
                       {
                         id: ReportType.Income,
                         name: 'Income Statement Report'
+                      },
+                      {
+                        id: ReportType.CashFlow,
+                        name: 'Cash Flow Report'
                       }
                     ]}
                     name={`reportType`}

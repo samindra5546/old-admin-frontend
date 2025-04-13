@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Table } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -17,6 +17,7 @@ import usePost from '../../hooks/use-post.hook';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { isEmptyObject } from '../../utils/commonFunc';
 import { parseToIntOrNull } from '../../utils/other-text';
+import { postingKeyTypes } from '../../utils/constants';
 // import get from 'lodash/get';
 
 const VoucherTypeParticularMapCreate = () => {
@@ -25,22 +26,55 @@ const VoucherTypeParticularMapCreate = () => {
   const { VOUCHER_TYPE_PARTICULAR, INTEGRATION_TITLE_TXT } =
     BREADCRUMB_TEXT.otaIntegration;
 
-  const voucherTypeParticularItemSchema = yup.object().shape({
-    voucherParticularId: yup
-      .string()
-      .trim()
-      .required('Select a voucher particular'),
-    glIndicatorId: yup
-      .string()
-      .trim()
-      .when('isSPGL', {
-        is: true,
-        then: (schema) => schema.required('Select a SPGL'),
-        otherwise: (schema) => schema.notRequired()
-      }),
-    postingKeyId: yup.string().trim().required('Select a posting key'),
-    isSPGL: yup.boolean().required()
-  });
+  const voucherTypeParticularItemSchema = yup
+    .object()
+    .shape({
+      voucherParticularId: yup
+        .string()
+        .trim()
+        .required('Select a voucher particular'),
+      glIndicatorId: yup
+        .string()
+        .trim()
+        .when('isSPGL', {
+          is: true,
+          then: (schema) => schema.required('Select a SPGL'),
+          otherwise: (schema) => schema.notRequired()
+        }),
+      postingKeyId: yup.string().trim().required('Select a posting key'),
+      isSPGL: yup.boolean().required(),
+      isUsingDefault: yup.boolean().required(),
+      isReceivedFromPayload: yup.boolean().required(),
+
+      defaultValue: yup
+        .string()
+        .trim()
+        .when(
+          ['isUsingDefault', 'spglTypeId'],
+          ([isUsingDefault, spglTypeId], schema) => {
+            if (spglTypeId === 4) {
+              return schema.notRequired();
+            }
+            return isUsingDefault
+              ? schema.required('Select Default')
+              : schema.notRequired();
+          }
+        )
+
+      // defaultValue: yup
+      //   .string()
+      //   .trim()
+      //   .when('isUsingDefault', {
+      //     is: true,
+      //     then: (schema) => schema.required('Select Default'),
+      //     otherwise: (schema) => schema.notRequired()
+      //   })
+    })
+    .test(
+      'isReceivedFromPayload-or-isUsingDefault',
+      'Either "Received From Payload" or "Using Default" must be selected',
+      (values) => values.isReceivedFromPayload || values.isUsingDefault
+    );
 
   const voucherTypeParticularSchema = yup
     .object({
@@ -61,7 +95,8 @@ const VoucherTypeParticularMapCreate = () => {
     getValues,
     reset,
     watch,
-    formState: { errors, isDirty }
+    formState: { errors, isDirty },
+    clearErrors
   } = useForm({
     resolver: yupResolver(voucherTypeParticularSchema),
     defaultValues: {
@@ -75,7 +110,11 @@ const VoucherTypeParticularMapCreate = () => {
           spglTypeId: '',
           isSPGL: false,
           spglOptions: [],
-          particularOptions: []
+          particularOptions: [],
+          defaultValueOptions: [],
+          isReceivedFromPayload: false,
+          isUsingDefault: false,
+          defaultValue: ''
         }
       ]
     }
@@ -89,7 +128,11 @@ const VoucherTypeParticularMapCreate = () => {
       spglTypeId: '',
       isSPGL: false,
       spglOptions: [],
-      particularOptions: []
+      particularOptions: [],
+      defaultValueOptions: [],
+      isReceivedFromPayload: false,
+      isUsingDefault: false,
+      defaultValue: ''
     });
   };
 
@@ -138,7 +181,10 @@ const VoucherTypeParticularMapCreate = () => {
         (item) => ({
           voucherParticularId: parseToIntOrNull(item.voucherParticularId),
           glIndicatorId: parseToIntOrNull(item.glIndicatorId),
-          postingKeyId: parseToIntOrNull(item.postingKeyId)
+          postingKeyId: parseToIntOrNull(item.postingKeyId),
+          isReceivedFromPayload: item.isReceivedFromPayload,
+          isUsingDefault: item.isUsingDefault,
+          defaultValue: parseToIntOrNull(item.defaultValue)
         })
       )
     };
@@ -168,15 +214,31 @@ const VoucherTypeParticularMapCreate = () => {
   const fieldsInsideTable = [
     {
       name: 'postingKeyId',
-      options: postingKeyList?.data
+      options: postingKeyList?.data,
+      type: 'searchableDropdown'
     },
     {
-      name: 'voucherParticularId'
+      name: 'voucherParticularId',
+      type: 'searchableDropdown'
       // options: ParticularTypeOptions
     },
     {
-      name: 'glIndicatorId'
+      name: 'glIndicatorId',
+      type: 'searchableDropdown'
       // options: SPGLoptions
+    },
+    {
+      name: 'isReceivedFromPayload',
+      type: 'checkbox'
+    },
+    {
+      name: 'isUsingDefault',
+      type: 'checkbox'
+    },
+    {
+      name: 'defaultValue',
+      type: 'searchableDropdown',
+      options: []
     }
   ];
 
@@ -191,7 +253,11 @@ const VoucherTypeParticularMapCreate = () => {
       spglTypeId: `voucherParticularListDtos[${index}].spglTypeId`,
       isSPGL: `voucherParticularListDtos[${index}].isSPGL`,
       spglOptions: `voucherParticularListDtos[${index}].spglOptions`,
-      particularOptions: `voucherParticularListDtos[${index}].particularOptions`
+      particularOptions: `voucherParticularListDtos[${index}].particularOptions`,
+      defaultValueOptions: `voucherParticularListDtos[${index}].defaultValueOptions`,
+      isReceivedFromPayload: `voucherParticularListDtos[${index}].isReceivedFromPayload`,
+      isUsingDefault: `voucherParticularListDtos[${index}].isUsingDefault`,
+      defaultValue: `voucherParticularListDtos[${index}].defaultValue`
     };
 
     if (isEmptyObject(data)) {
@@ -251,6 +317,21 @@ const VoucherTypeParticularMapCreate = () => {
         { shouldDirty: true }
       );
 
+      setValue(`voucherParticularListDtos[${index}].defaultValue`, '', {
+        shouldDirty: true
+      });
+      setValue(
+        `voucherParticularListDtos[${index}].isReceivedFromPayload`,
+        false,
+        { shouldDirty: true }
+      );
+      setValue(`voucherParticularListDtos[${index}].isUsingDefault`, false, {
+        shouldDirty: true
+      });
+      setValue(`voucherParticularListDtos[${index}].defaultValueOptions`, [], {
+        shouldDirty: true
+      });
+
       // ============== Particular Lists ==============
       const voucherParticularDropdownList = await accountingAxiosInstance.get(
         `${API.DROPDOWN_VOUCHER_PARTICULAR}?type=${data?.type}`
@@ -297,6 +378,115 @@ const VoucherTypeParticularMapCreate = () => {
     }
   };
 
+  const [apiCache, setApiCache] = useState(new Map());
+
+  const setDynamicAccountList = (respData, index, __TYPE) => {
+    const dynamicAccountList =
+      respData?.length > 0
+        ? respData.map((item) => {
+            if (__TYPE === postingKeyTypes?.Vendor) {
+              return {
+                code: `${item?.supplierNumber} ${item?.supplierName}`,
+                name: `${item?.supplierName}`,
+                id: item?.id,
+                indicatorDropdown: item?.indicatorDropdown,
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.Customer) {
+              return {
+                code: `${item?.customerNumber} ${item?.customerName}`,
+                name: `${item?.customerName}`,
+                id: item?.id,
+                indicatorDropdown: item?.indicatorDropdown,
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.Bank) {
+              return {
+                code: `${item?.code} ${item?.name}`,
+                name: `${item?.name}`,
+                id: item?.id,
+                indicatorDropdown: [],
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.Gateway) {
+              return {
+                code: `${item?.code} ${item?.name}`,
+                name: `${item?.name}`,
+                id: item?.id,
+                indicatorDropdown: [],
+                type: __TYPE
+              };
+            }
+          })
+        : [];
+
+    setValue(
+      `voucherParticularListDtos[${index}].defaultValueOptions`,
+      dynamicAccountList
+    );
+  };
+
+  const handleCheckboxField = async (data, field, index = null) => {
+    clearErrors(`voucherParticularListDtos[${index}]`);
+    setValue(`voucherParticularListDtos[${index}].defaultValue`, null);
+
+    if (field !== 'isUsingDefault' || !data) return;
+
+    const selectedPostingKey = postingKeyList?.data?.find(
+      (item) =>
+        parseInt(item?.id) ===
+        parseInt(getValues(`voucherParticularListDtos[${index}].postingKeyId`))
+    );
+
+    if (
+      selectedPostingKey &&
+      selectedPostingKey?.type !== postingKeyTypes?.GL
+    ) {
+      let reqURL = '';
+
+      if (selectedPostingKey?.type === postingKeyTypes?.Bank) {
+        reqURL = `${API.DROPDOWN_ACCOUNT}`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Gateway) {
+        reqURL = `${API.GATEWAY_DD}`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Vendor) {
+        reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Customer) {
+        reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
+      }
+
+      if (apiCache.has(reqURL)) {
+        const cachedData = apiCache.get(reqURL);
+        setDynamicAccountList(cachedData, index, selectedPostingKey?.type);
+        return;
+      }
+
+      try {
+        const response = await accountingAxiosInstance.get(reqURL);
+        const respData = response?.data?.data || [];
+
+        setApiCache((prevCache) => {
+          const newCache = new Map(prevCache);
+          newCache.set(reqURL, respData);
+          return newCache;
+        });
+
+        setDynamicAccountList(respData, index, selectedPostingKey?.type);
+      } catch (error) {
+        console.error('Error from API:', error);
+        throw new Error('Error from API');
+      }
+    }
+  };
+
   return (
     <>
       <PageTitle
@@ -332,96 +522,161 @@ const VoucherTypeParticularMapCreate = () => {
                 ))}
               </div>
 
-              <div className="row ps-4 mt-3">
+              <div className="row ps-2 pe-2 mt-3">
                 <Table
                   responsive
-                  className="primary-table-bordered table-bordered row">
+                  className="primary-table-bordered table-bordered">
                   <thead className="thead-primary">
-                    <tr className="row bg-primary">
-                      <th className="col-md-1">SL</th>
-                      <th className="col-md-3">Posting Key</th>
-                      <th className="col-md-3">Particular </th>
-                      <th className="col-md-3">SPGL</th>
-                      <th className="col-md-2"></th>
+                    <tr className="bg-primary">
+                      <th className="text-wrap">SL</th>
+                      <th className="text-wrap">Posting Key</th>
+                      <th className="text-wrap">Particular</th>
+                      <th className="text-wrap">SPGL</th>
+                      <th className="text-wrap">From Payload</th>
+                      <th className="text-wrap">Is Default</th>
+                      <th className="text-wrap">Default Value</th>
+                      <th
+                        className="text-wrap text-center"
+                        style={{ width: '40px' }}>
+                        Remove
+                      </th>
                     </tr>
                   </thead>
+                  <tbody>
+                    {fields.map((item, index) => (
+                      <React.Fragment key={item.id}>
+                        <tr>
+                          {/* ----------------- SL ----------------- */}
+                          <td>{index + 1}</td>
+
+                          {/* ----------------- Particular / Posting Key / SPGL ----------------- */}
+                          {fieldsInsideTable.map((field, locIndex) => (
+                            <td key={locIndex}>
+                              <CommonInputFields
+                                name={`voucherParticularListDtos[${index}].${field?.name}`}
+                                nestedData
+                                errors={errors}
+                                control={control}
+                                type={field?.type}
+                                noBottomMargin
+                                {...(field?.type === 'searchableDropdown'
+                                  ? {
+                                      options:
+                                        field?.name === 'glIndicatorId'
+                                          ? watch(
+                                              `voucherParticularListDtos[${index}].spglOptions`
+                                            )
+                                          : field?.name ===
+                                              'voucherParticularId'
+                                            ? watch(
+                                                `voucherParticularListDtos[${index}].particularOptions`
+                                              )
+                                            : field?.name === 'defaultValue'
+                                              ? watch(
+                                                  `voucherParticularListDtos[${index}].defaultValueOptions`
+                                                )
+                                              : field?.options,
+                                      onChangeHandler: (data) =>
+                                        handleChange(data, field, index),
+                                      labelKey: 'name',
+                                      valueKey: 'id',
+                                      isClearable: true,
+                                      optionMaxWidth: '400px',
+                                      ...(field?.name === 'glIndicatorId'
+                                        ? {
+                                            readOnly: !watch(
+                                              `voucherParticularListDtos[${index}].isSPGL`
+                                            )
+                                          }
+                                        : {}),
+                                      ...(field?.name === 'defaultValue'
+                                        ? {
+                                            readOnly:
+                                              !watch(
+                                                `voucherParticularListDtos[${index}].isUsingDefault`
+                                              ) ||
+                                              watch(
+                                                `voucherParticularListDtos[${index}].spglTypeId`
+                                              ) === 4
+                                          }
+                                        : {})
+                                    }
+                                  : {
+                                      disabled: !watch(
+                                        `voucherParticularListDtos[${index}].postingKeyId`
+                                      ),
+                                      onChange: (fieldValue) =>
+                                        handleCheckboxField(
+                                          fieldValue,
+                                          field?.name,
+                                          index
+                                        ),
+                                      text:
+                                        field?.name === 'isUsingDefault'
+                                          ? watch(
+                                              `voucherParticularListDtos[${index}].isUsingDefault`
+                                            )
+                                            ? 'Yes'
+                                            : 'No'
+                                          : watch(
+                                                `voucherParticularListDtos[${index}].isReceivedFromPayload`
+                                              )
+                                            ? 'Yes'
+                                            : 'No'
+                                    })}
+                              />
+                            </td>
+                          ))}
+
+                          {/* ----------------- Remove Button ----------------- */}
+                          <td className="d-flex justify-content-center">
+                            <Button
+                              onClick={() => remove(index)}
+                              style={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                display: 'flex'
+                              }}
+                              variant="none"
+                              disabled={fields.length < 2}>
+                              <MdRemoveCircle
+                                style={{
+                                  fontSize: '30px',
+                                  color: fields.length < 2 ? 'gray' : 'red'
+                                }}
+                              />
+                            </Button>
+                          </td>
+                        </tr>
+
+                        {/* -------- Error Row (only appears if there is an error for this row) -------- */}
+                        {errors?.voucherParticularListDtos?.[index]?.root && (
+                          <tr>
+                            <td colSpan={8}>
+                              <p className="text-danger m-0 ps-2">
+                                {
+                                  errors.voucherParticularListDtos[index].root
+                                    .message
+                                }
+                              </p>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
                 </Table>
 
-                {/* <div className="row"> */}
-                {fields.map((item, index) => {
-                  return (
-                    <div key={item.id} className="row mt-2">
-                      {/* ----------------- SL ----------------- */}
-                      <div className="col-md-1">{index + 1}</div>
-
-                      {/* ----------------- Particular / Posting Key / SPGL ----------------- */}
-                      {fieldsInsideTable.map((field, locIndex) => (
-                        <div className="col-md-3" key={locIndex}>
-                          <CommonInputFields
-                            // name={field?.name}
-                            name={`voucherParticularListDtos[${index}].${field?.name}`}
-                            options={
-                              field?.name === 'glIndicatorId'
-                                ? watch(
-                                    `voucherParticularListDtos[${index}].spglOptions`
-                                  )
-                                : field?.name === 'voucherParticularId'
-                                  ? watch(
-                                      `voucherParticularListDtos[${index}].particularOptions`
-                                    )
-                                  : field?.options
-                            }
-                            onChangeHandler={(data) =>
-                              handleChange(data, field, index)
-                            }
-                            nestedData
-                            errors={errors}
-                            control={control}
-                            type={'searchableDropdown'}
-                            labelKey={'name'}
-                            valueKey={'id'}
-                            // floatingLabel={true}
-                            // required={true}
-                            isClearable={true}
-                            optionMaxWidth={'400px'}
-                            {...(field?.name === 'glIndicatorId' && {
-                              readOnly: !watch(
-                                `voucherParticularListDtos[${index}].isSPGL`
-                              )
-                            })}
-                          />
-                        </div>
-                      ))}
-
-                      <div className="col-md-2">
-                        <div
-                        // className={`${styles.removeBtnPositionStyle} position-absolute`}
-                        >
-                          <Button
-                            onClick={() => remove(index)}
-                            style={{
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              display: 'flex'
-                            }}
-                            variant="none"
-                            disabled={fields.length < 2}>
-                            <MdRemoveCircle
-                              style={{
-                                fontSize: '30px',
-                                color: fields.length < 2 ? 'gray' : 'red'
-                              }}
-                            />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-                {/* </div> */}
-
+                {/* ----------------- Add Button ----------------- */}
                 <div className="row mt-2">
-                  {/* <div > */}
+                  {/* {errors.voucherParticularListDtos?.map(
+                    (error, index) =>
+                      error?.root && (
+                        <p key={index} className="text-danger m-0">
+                          Error in row {index + 1}: {error.root.message}
+                        </p>
+                      )
+                  )} */}
                   <div className="d-flex justify-content-end">
                     <Button
                       type="button"
@@ -442,7 +697,6 @@ const VoucherTypeParticularMapCreate = () => {
                       />
                     </Button>
                   </div>
-                  {/* </div> */}
                 </div>
               </div>
 

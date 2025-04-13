@@ -305,7 +305,8 @@ function CreateOrUpdateFinancialReportCaption({
                         labelKey: field?.labelKey,
                         valueKey: field?.valueKey,
                         options: field?.options,
-                        onChangeHandler: field?.onChangeHandler
+                        onChangeHandler: field?.onChangeHandler,
+                        optionMaxWidth: '400px'
                       })}
                     />
                   </div>

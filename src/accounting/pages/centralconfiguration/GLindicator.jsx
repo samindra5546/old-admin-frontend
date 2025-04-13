@@ -264,13 +264,13 @@ const GLindicator = () => {
       name: 'isSpGl',
       type: 'dropdown',
       options: [
-        { name: 'All', code: null },
+        // { name: 'All', code: null },
         { name: 'Yes', code: true },
         { name: 'No', code: false }
       ],
       dataLabel: 'name',
       dataValue: 'code',
-      placeholder: 'Select One'
+      placeholder: 'All'
     },
     {
       label: 'Recon-GL Number',
@@ -537,3 +537,4 @@ const GLindicator = () => {
 };
 
 export default GLindicator;
+

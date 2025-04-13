@@ -24,6 +24,7 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import formatTransaction from './transactionHelper';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
@@ -141,16 +142,23 @@ const SupplierWiseBalance = () => {
   ];
 
   const handleAmountButtonClick = (item, indicator) => {
-    const indicatorID = item?.indicatorWiseBalances?.find(
-      (item) => item?.indicator === indicator
-    )?.glIndicatorId;
+    let indicatorID = [];
+    if (indicator?.toLowerCase()?.startsWith('total')) {
+      const match = indicator?.match(/\[(.*?)\]/);
+      indicatorID = match ? match[1].split(',').map(Number) : [];
+    } else {
+      const foundIndicator = item?.indicatorWiseBalances?.find(
+        (item) => item?.indicator === indicator
+      )?.glIndicatorId;
+      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+    }
 
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
-      accountNumber: item?.accountNumber,
+      supplierNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: [indicatorID],
+      indicatorIds: indicatorID,
       fromDate: formatDate(fromDate.current),
       toDate: params?.toDate
     };
@@ -165,16 +173,41 @@ const SupplierWiseBalance = () => {
     // console.log(formData);
   };
 
-  const HoverButton = ({ value, row, item }) => {
-    const [isHovered, setIsHovered] = useState(false);
+  // const HoverButton = ({ value, row, item }) => {
+  //   const [isHovered, setIsHovered] = useState(false);
 
+  //   return value !== '-' ? (
+  //     <button
+  //       className="btn btn-outline-primary"
+  //       onMouseEnter={() => setIsHovered(true)}
+  //       onMouseLeave={() => setIsHovered(false)}
+  //       onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+  //       <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
+  //     </button>
+  //   ) : (
+  //     <span>{value}</span>
+  //   );
+  // };
+
+  const HoverButton = ({ value, row, item }) => {
     return value !== '-' ? (
       <button
-        className="btn btn-outline-primary"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        className="border-0 bg-transparent p-0"
+        style={{
+          textDecoration: 'underline',
+          cursor: 'pointer',
+          color: '#0056b3'
+        }}
+        // onMouseEnter={(e) => {
+        //   e.target.style.color = '#0056b3';
+        //   e.target.style.textDecoration = 'underline';
+        // }}
+        // onMouseLeave={(e) => {
+        //   e.target.style.textDecoration = 'none';
+        //   e.target.style.color = '#000';
+        // }}
         onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
-        <span style={{ color: isHovered ? '#fff' : '#000' }}>{value}</span>
+        {value}
       </button>
     ) : (
       <span>{value}</span>
@@ -199,94 +232,87 @@ const SupplierWiseBalance = () => {
     ];
 
     const filteredGrandTotal =
-      apiData?.grandTotalBalance?.filter((item) =>
-        params?.indicatorIds?.find((id) => id === item?.glIndicatorId)
+      apiData?.grandTotalBalance?.filter(
+        (item) =>
+          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
+          item?.indicator?.toLowerCase()?.startsWith('total')
       ) || [];
 
-    const grandTotalKeys = filteredGrandTotal.map((item) =>
-      item?.isSpGl ? `${item?.indicator}Balance` : 'balance'
-    );
+    const getKeyForIndicator = (item) =>
+      item?.glIndicatorId > 0
+        ? item?.isSpGl
+          ? `${item?.indicator}Balance`
+          : 'balance'
+        : 'totalBalance';
 
-    const dynamicColumns =
-      filteredGrandTotal.map((item) => {
-        if (!item?.isSpGl) {
-          return {
-            label: 'Balance',
-            key: 'balance',
-            value: item?.balance,
-            className: 'text-end',
-            render: (value, row) => (
-              <HoverButton value={value} row={row} item={item} />
-            )
-          };
-        } else {
-          return {
-            label: `${getLabelByCode(item?.indicator)}`,
-            key: `${item?.indicator}Balance`,
-            value: item?.balance,
-            className: 'text-end',
-            render: (value, row) => (
-              <HoverButton value={value} row={row} item={item} />
-            )
-          };
-        }
-      }) || [];
+    const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
-    const sortedDynamicColumns = [...dynamicColumns].sort((a, b) => {
-      return a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0;
+    const createColumn = (item) => ({
+      label:
+        item?.glIndicatorId > 0
+          ? item?.isSpGl
+            ? getLabelByCode(item?.indicator)
+            : 'Balance'
+          : 'Total',
+      key: getKeyForIndicator(item),
+      value: item?.balance,
+      className: 'text-end',
+      render: (value, row) => (
+        <HoverButton value={value} row={row} item={item} />
+      )
     });
+
+    const sortedDynamicColumns = filteredGrandTotal
+      .map(createColumn)
+      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
 
     //------------------------------ Page total calculation ------------------------------
     const pageWiseMap = new Map(
       apiData?.pageWiseBalance?.map((item) => [
-        item?.isSpGl ? `${item?.indicator}Balance` : 'balance',
+        getKeyForIndicator(item),
         item?.balance
       ]) || []
     );
 
-    const dynamicPageTotal = grandTotalKeys.map((key) => ({
-      label:
-        key === 'balance'
-          ? 'Balance'
-          : `SPGL ${key.replace('Balance', '')} Balance`,
-      key,
-      value: pageWiseMap.get(key) || '',
-      className: 'text-end'
-    }));
+    const sortedPageTotal = grandTotalKeys
+      .map((key) => ({
+        label:
+          key === 'balance'
+            ? 'Balance'
+            : key === 'totalBalance'
+              ? 'Total'
+              : `SPGL ${key.replace('Balance', '')} Balance`,
+        key,
+        value: pageWiseMap.get(key) || '',
+        className: 'text-end'
+      }))
+      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
 
-    const sortedPageTotal = [...dynamicPageTotal].sort((a, b) => {
-      return a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0;
-    });
-
-    setPageTotal([...sortedPageTotal]);
+    setPageTotal(sortedPageTotal);
 
     //------------------------------ Creating rows ------------------------------
-    const dynamicRows = apiData?.accountWiseBalanceDetails?.map((item) => {
-      const temp = {
-        ...item,
-        supplierNumber: item?.accountNumber,
-        supplierName: item?.accountName,
-        agencyCode: item?.code
-      };
+    const dynamicRows =
+      apiData?.accountWiseBalanceDetails?.map((item) => {
+        const temp = {
+          ...item,
+          supplierNumber: item?.accountNumber,
+          supplierName: item?.accountName,
+          agencyCode: item?.code
+        };
 
-      if (item?.indicatorWiseBalances?.length > 0) {
-        item.indicatorWiseBalances.forEach((itemBalance) => {
-          if (!itemBalance?.isSpGl) {
-            temp.balance = displayAmount(itemBalance?.balance);
-          } else {
-            temp[`${itemBalance?.indicator}Balance`] = displayAmount(
-              itemBalance?.balance
-            );
-          }
-        });
-      }
-      return temp;
-    });
+        if (item?.indicatorWiseBalances?.length > 0) {
+          item?.indicatorWiseBalances?.forEach((itemBalance) => {
+            const balanceValue = displayAmount(itemBalance?.balance);
+            temp[getKeyForIndicator(itemBalance)] = balanceValue;
+          });
+        }
+        return temp;
+      }) || [];
 
     setTableRows({
-      data: dynamicRows || [],
+      data: dynamicRows,
       totalPages: data?.totalPages || 1
     });
 
@@ -303,8 +329,8 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = amountFormatter(Math.abs(amount));
-    return amount > 0 ? formattedAmount : `(${formattedAmount})`;
+    const formattedAmount = formatTransaction(2, amount);
+    return formattedAmount?.amount;
   };
 
   useEffect(() => {
@@ -322,10 +348,12 @@ const SupplierWiseBalance = () => {
       toDate: formatDate(tillDate),
       accountIds: accountIds?.map((item) => item.value),
       indicatorIds: indicatorIds?.map((item) => item.value),
-      pageSize: size,
-      pageNumber: page
+      pageSize: 20,
+      pageNumber: 1
     };
 
+    setPage(1);
+    setSize(20);
     setParams(formData);
   };
 

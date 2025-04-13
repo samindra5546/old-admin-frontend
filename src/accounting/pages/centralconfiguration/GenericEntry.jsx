@@ -3,7 +3,7 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { Button, Col, Row } from 'react-bootstrap';
 import CommonInputFields from '../../components/common/CommonInputFields';
-import CommonTable from '../../components/common/CommonTable';
+// import CommonTable from '../../components/common/CommonTable';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -13,13 +13,33 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { API } from '../../api/endpoints';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import SortingCommonTable from '../../components/common/SortingCommonTable';
+import {
+  MdClose,
+  MdDelete,
+  MdModeEditOutline,
+  MdContentCopy
+} from 'react-icons/md';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useDelete from '../../hooks/use-delete';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import Swal from 'sweetalert2';
+import CommonModal from '../../components/common/CommonModal';
+import styles from '../../pages/chequeManagement/common.module.css';
+import usePost from '../../hooks/use-post.hook';
+import usePut from '../../hooks/use-put.hook';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  const [editableItem, setEditableItem] = useState({});
   const [tableName, setTableName] = useState(null);
+
+  const [enableCreateForm, setEnableCreateForm] = useState(false);
+  const [enableUpdateForm, setEnableUpdateForm] = useState(false);
+  const [selectedFunction, setSelectedFunction] = useState({});
 
   const { GEN_MENU, CONFIG_TITLE_TXT, GEN_MENU_LIST } = BREADCRUMB_TEXT.config;
 
@@ -43,13 +63,29 @@ const GenericEntry = () => {
     }
   ];
 
+  const handleEdit = (item) => {
+    setEnableUpdateForm(true);
+    setEditableItem(item);
+  };
+
+  const handleAdd = () => {
+    handleResetForm();
+    setEnableCreateForm(true);
+  };
+
+  const modalClose = () => {
+    setEditableItem({});
+    setEnableCreateForm(false);
+    setEnableUpdateForm(false);
+  };
+
   const {
     handleSubmit,
-    reset,
-    watch,
+    // reset,
+    // watch,
     control,
-    setValue,
-    clearErrors,
+    // setValue,
+    // clearErrors,
     formState: { errors, isDirty }
   } = useForm({
     resolver: yupResolver(
@@ -98,6 +134,83 @@ const GenericEntry = () => {
     console.log(data);
   };
 
+  const onSuccess = (message) => {
+    refetch();
+    notifySuccess(message);
+    modalClose();
+  };
+
+  const onError = (error) => {
+    Swal.fire({
+      text:
+        error.response?.data?.message || 'An error occurred. Please try again.',
+      icon: 'error'
+    });
+  };
+
+  const addEndPoint = `${API.INSERT_INTO_TAB}/${tableName}`;
+  const { mutate: createMutate } = usePost(addEndPoint, onSuccess, onError);
+
+  const updateEndPoint = `${API.UPDATE_TAB}/${tableName}/${editableItem?.id}`;
+  const { mutate: updateMutate } = usePut(updateEndPoint, onSuccess);
+
+  const formSubmit = (data) => {
+    const nonEmptyData = Object.fromEntries(
+      Object.entries(data || {})?.filter(
+        ([_, value]) => value !== '' && value !== null && value !== undefined
+      )
+    );
+    if (enableCreateForm) createMutate(nonEmptyData);
+    if (enableUpdateForm && editableItem?.id) updateMutate(nonEmptyData);
+  };
+
+  const { mutate: deleteMutate } = useDelete(
+    API.DELETE_TAB,
+    onSuccess,
+    onError
+  );
+
+  const handleDelete = (item) => {
+    let itemId = item?.id;
+    if (itemId) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          deleteMutate({
+            id: itemId,
+            params: {
+              entityName: tableName
+            }
+          });
+        }
+      });
+    }
+  };
+
+  const tableActionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
+  ];
+
+  const {
+    handleSubmit: handleDataMutation,
+    reset: resetDataMutation,
+    control: mutationControl
+  } = useForm({ values: editableItem });
+
+  const handleResetForm = () => {
+    enableUpdateForm ? resetDataMutation(editableItem) : resetDataMutation();
+  };
+
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_MENU} />
@@ -108,7 +221,8 @@ const GenericEntry = () => {
             <CommonCardHeader
               title={GEN_MENU_LIST}
               refetch={refetch}
-              disabledAdd={true}
+              disabledAdd={!tableName}
+              handleAdd={handleAdd}
               disabledFilter={true}
             />
 
@@ -180,6 +294,8 @@ const GenericEntry = () => {
               {hasViewPermission ? (
                 <SortingCommonTable
                   columns={columns}
+                  actionIcons={tableActionIcons}
+                  isActionSticky={true}
                   data={tableData}
                   page={page}
                   setPage={setPage}
@@ -193,6 +309,71 @@ const GenericEntry = () => {
                 <UnauthorizedError />
               )}
             </div>
+
+            <CommonModal
+              show={enableCreateForm || enableUpdateForm}
+              size={'xl'}>
+              <div className="form-validation">
+                <form
+                  className="form-valide"
+                  action="#"
+                  method="post"
+                  onSubmit={handleDataMutation(formSubmit)}>
+                  <div className="d-flex justify-content-between">
+                    <h3 className="mb-3">{`${enableUpdateForm ? 'UPDATE' : 'INSERT INTO'} ${tableName}`}</h3>
+                    <div
+                      onClick={modalClose}
+                      className={styles.hoverEffectPointer}>
+                      <MdClose size={20} />
+                    </div>
+                  </div>
+                  <div
+                    className="mt-3"
+                    // style={{ border: '1px solid red' }}
+                  >
+                    <Row>
+                      {columns
+                        ?.filter(
+                          (item) =>
+                            item?.accessorKey !== 'slNo' &&
+                            item?.accessorKey !== 'id'
+                        )
+                        ?.map((field, fieldIndex) => (
+                          <Col
+                            xs={12}
+                            sm={12}
+                            md={12}
+                            lg={columns.length > 10 ? 6 : 12}
+                            xl={columns.length > 10 ? 6 : 12}
+                            key={fieldIndex}>
+                            <CommonInputFields
+                              type={'text'}
+                              name={field?.accessorKey}
+                              label={field?.accessorKey}
+                              placeholder={`Enter value of ${field?.accessorKey}`}
+                              control={mutationControl}
+                              // errors={errors}
+                            />
+                          </Col>
+                        ))}
+                    </Row>
+                  </div>
+                  <div className="d-flex align-items-center justify-content-end mt-3 gap-3">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      className="mt-2"
+                      onClick={handleResetForm}>
+                      {enableUpdateForm ? `Reset` : `Clear`}
+                    </Button>
+
+                    <Button type="submit" variant="primary" className="mt-2">
+                      {enableUpdateForm ? `Update` : `Add`}
+                    </Button>
+                  </div>
+                </form>
+              </div>
+            </CommonModal>
           </div>
         </div>
       </div>

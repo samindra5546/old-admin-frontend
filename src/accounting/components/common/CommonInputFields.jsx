@@ -269,18 +269,30 @@ export const CustomStatusCheckbox = ({ name, control, ...props }) => {
   );
 };
 
-export const CustomCheckbox = ({ name, control, text, ...props }) => {
+export const CustomCheckbox = ({
+  name,
+  control,
+  text,
+  onChange: externalOnChange,
+  ...props
+}) => {
   return (
     <Controller
       name={name}
       control={control}
-      render={({ field: { value, ...rest } }) => (
+      render={({ field: { value, onChange, ...rest } }) => (
         <Form.Check
           className="fw-none fs-5"
           label={text}
           id={name}
           checked={value || false}
           style={{ fontWeight: 'normal', marginBottom: 0 }}
+          onChange={(e) => {
+            onChange(e.target.checked);
+            if (externalOnChange) {
+              externalOnChange(e.target.checked);
+            }
+          }}
           {...props}
           {...rest}
         />

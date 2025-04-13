@@ -14,7 +14,8 @@ export const ParticularType = {
 
 export const ReportType = {
   Balance: 1,
-  Income: 2
+  Income: 2,
+  CashFlow: 3
 };
 
 export const postingKeyTypesMap = new Map([

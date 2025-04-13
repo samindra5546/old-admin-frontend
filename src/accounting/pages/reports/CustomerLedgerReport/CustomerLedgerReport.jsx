@@ -167,7 +167,8 @@ const CustomerLedgerReport = () => {
         ...filteringParams,
         documentTypeIds: documentTypesList,
         indicatorIds: TransactionTypeDropDown?.filter(
-          (item) => item?.value === filteringParams?.indicatorIds[0]
+          (item) => filteringParams?.indicatorIds?.includes(item?.value)
+          // item?.value === filteringParams?.indicatorIds[0]
         )
       };
       setParams(transformedFilteringParams);

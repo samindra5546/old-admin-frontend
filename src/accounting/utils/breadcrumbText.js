@@ -57,7 +57,10 @@ export const BREADCRUMB_TEXT = {
     CONSUMER_USER_LIST: 'Consumer With User List',
 
     GEN_MENU: 'Generic Entry',
-    GEN_MENU_LIST: 'Table List'
+    GEN_MENU_LIST: 'Table List',
+
+    GEN_FUNC_MENU: 'Generic Function',
+    GEN_MENU_FUNC_LIST: 'Function List',
   },
 
   // ota integration

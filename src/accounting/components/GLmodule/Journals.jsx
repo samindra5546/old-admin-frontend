@@ -1484,6 +1484,9 @@ const Journals = ({
     if (__TYPE === postingKeyCategoryTypes?.Bank) {
       reqURL = `${API.DROPDOWN_ACCOUNT}`;
     }
+    if (__TYPE === postingKeyCategoryTypes?.Gateway) {
+      reqURL = `${API.GATEWAY_DD}`;
+    }
     if (__TYPE === postingKeyCategoryTypes?.Vendor) {
       reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${__TYPE}`;
     }
@@ -1539,6 +1542,16 @@ const Journals = ({
             }
 
             if (__TYPE === postingKeyCategoryTypes?.Bank) {
+              return {
+                code: `${item?.code} ${item?.name}`,
+                name: `${item?.name}`,
+                id: item?.id,
+                indicatorDropdown: [],
+                type: __TYPE
+              };
+            }
+
+            if (__TYPE === postingKeyCategoryTypes?.Gateway) {
               return {
                 code: `${item?.code} ${item?.name}`,
                 name: `${item?.name}`,
