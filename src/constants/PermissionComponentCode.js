@@ -82,6 +82,13 @@ export class FlightComponentCode extends CommonComponentCode {
   static PaymentReverseInvoicePrint = '1038';
   static PaymentReverseInvoiceMail = '1039';
   static MarkAsPaymentReversal = '1040';
+
+  static CouponPhoneView = '1041';
+  static CouponPhoneAdd = '1042';
+  static CouponPhoneDelete = '1043';
+  static CouponEmailView = '1044';
+  static CouponEmailAdd = '1045';
+  static CouponEmailDelete = '1046';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {

@@ -91,7 +91,19 @@ const locationSetupSchema = yup
         // .number().transform((_, val) => (val === '' ? null : Number(val)))
       })
     ),
-    countryId: yup.string().required('Country is required'),
+    countryId: yup
+      .mixed()
+      .required('Country is required')
+      .test('is-valid-country', 'Country is required', (value) => {
+        // reject empty strings and empty objects
+        if (
+          value === '' ||
+          (typeof value === 'object' && Object.keys(value).length === 0)
+        ) {
+          return false;
+        }
+        return true;
+      }),
     cityId: yup.mixed().required('City is required'),
     locationImage: yup
       .object({
@@ -103,7 +115,11 @@ const locationSetupSchema = yup
           })
       })
       .required('Location image object is required'),
-    pointsOfInterests: yup.array().of(pointOfInterestSchema).nullable().default([])
+    pointsOfInterests: yup
+      .array()
+      .of(pointOfInterestSchema)
+      .nullable()
+      .default([])
   })
   .required();
 

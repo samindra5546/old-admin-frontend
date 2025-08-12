@@ -8,20 +8,22 @@ import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import formatDate from '../../utils/formatDate';
 import { FORM_TEXTS } from '../../utils/formText';
-import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
+import TrialBalanceReportSchema from '../centralconfiguration/validation/trialBalanceValidationSchema';
 import AccDatePickerController from '../common/AccDatePickerController';
 import CommonInputFields from '../common/CommonInputFields';
+import { isEmptyObject } from '../../utils/commonFunc';
 
-const { PREVIEW, CLEAR } = FORM_TEXTS;
+const { GEN_REP, CLEAR } = FORM_TEXTS;
 
-const CreateTrailbalanceReport = ({ fields, setFields }) => {
+const CreateTrialBalanceReport = ({ fields, setFields, filtering = {} }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
 
   const { data: branchData } = useGET(API.Branchdropdownyear);
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
     // register,
@@ -34,7 +36,7 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
     watch,
     formState: { errors, isDirty, dirtyFields }
   } = useForm({
-    resolver: yupResolver(TrailBalanceReportSchema),
+    resolver: yupResolver(TrialBalanceReportSchema),
     defaultValues: {
       accType: '',
       branchId: branchData?.data?.[0]?.id || 2,
@@ -47,6 +49,13 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
       toDate: initialDate
     }
   });
+
+  useEffect(() => {
+    !isEmptyObject(filtering) &&
+      Object.entries(filtering).forEach(([key, value]) => {
+        setValue(key, value);
+      });
+  }, [filtering]);
 
   const _handleSubmit = (data) => {
     const filterFields = {
@@ -63,19 +72,19 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
     return fLabel;
   };
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   return (
     <div className="card-body">
@@ -150,11 +159,11 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
                                 name={field?.name}
                                 dateOnly
                                 canEdit
-                                min={
-                                  field.name === 'toDate'
-                                    ? new Date(fromDate)
-                                    : ''
-                                }
+                                // min={
+                                //   field.name === 'toDate'
+                                //     ? new Date(fromDate)
+                                //     : ''
+                                // }
                               />
                             </div>
                           </div>
@@ -193,11 +202,17 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
             ))}
           </Row>
 
+          {errors?.['']?.message && (
+            <p className="text-danger m-0 ps-2 text-center">
+              {errors?.['']?.message}
+            </p>
+          )}
+
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button
               type="reset"
               className="btn btn-danger mt-2"
-              onClick={() =>  reset()}
+              onClick={() => reset()}
               disabled={!isDirty}>
               {CLEAR}
             </button>
@@ -206,8 +221,10 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={isDisable || !fromDate || !toDate}>
-              {PREVIEW}
+              disabled={isDisable}
+              // disabled={isDisable || !fromDate || !toDate}
+            >
+              {GEN_REP}
             </Button>
           </div>
         </form>
@@ -216,4 +233,5 @@ const CreateTrailbalanceReport = ({ fields, setFields }) => {
   );
 };
 
-export default CreateTrailbalanceReport;
+export default CreateTrialBalanceReport;
+

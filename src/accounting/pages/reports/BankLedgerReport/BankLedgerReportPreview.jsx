@@ -18,7 +18,7 @@ import General from '../Details/General';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
-import { isEmptyObject } from '../../../utils/commonFunc';
+import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
 import usePost from '../../../hooks/use-post.hook';
 
 const { BANK_LEDGER_TXT } = BREADCRUMB_TEXT.report;
@@ -478,10 +478,9 @@ const BankLedgerReportPreview = ({ params }) => {
   };
 
   const printPDF = (content, fileName) => {
-    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const actionIcons = [
@@ -510,10 +509,7 @@ const BankLedgerReportPreview = ({ params }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
-                  printPDFprint(docDef, BANK_LEDGER_TXT)
-                }
+                onClick={() => printPDFprint(docDef, BANK_LEDGER_TXT)}
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />

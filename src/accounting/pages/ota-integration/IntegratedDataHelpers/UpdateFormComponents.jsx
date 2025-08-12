@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { API } from '../../../api/endpoints';
 import CommonInputFields from '../../../components/common/CommonInputFields';
 import AccReactSelectInputController from '../../../components/common/FormController/AccReactSelectInputController';
@@ -6,6 +6,8 @@ import useGET from '../../../hooks/use-get.hook';
 import { Button } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../../components/common/SearchModal';
+import { postingKeyTypes } from '../../../utils/constants';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
 
 export const UpdateOperationForm = ({
   handleSubmit,
@@ -301,6 +303,119 @@ export const UpdateVoucherTypeParticularForm = ({
   //   }
   // ];
 
+  const [apiCache, setApiCache] = useState(new Map());
+  const [defaultValueOptions, setDefaultValueOptions] = useState([]);
+
+  const setDynamicAccountList = (respData, __TYPE) => {
+    const dynamicAccountList =
+      respData?.length > 0
+        ? respData.map((item) => {
+            if (__TYPE === postingKeyTypes?.Vendor) {
+              return {
+                name: `${item?.supplierNumber} ${item?.supplierName}`,
+                id: item?.id
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.Customer) {
+              return {
+                name: `${item?.customerNumber} ${item?.customerName}`,
+                id: item?.id
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.Bank) {
+              return {
+                name: `${item?.code} ${item?.name}`,
+                id: item?.id
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.Gateway) {
+              return {
+                name: `${item?.code} ${item?.name}`,
+                id: item?.id
+              };
+            }
+
+            if (__TYPE === postingKeyTypes?.GL) {
+              return {
+                name: `${item?.accountNo} ${item?.accName}`,
+                id: item?.id
+              };
+            }
+          })
+        : [];
+
+    setDefaultValueOptions(dynamicAccountList);
+  };
+
+  const handleCheckboxField = async (data, field, preload = false) => {
+    if (!preload) setValue(`defaultValue`, null);
+
+    if (field !== 'isUsingDefault' || !data) return;
+
+    const selectedPostingKey = {
+      type: watch('type'),
+      isSPGL: watch('isSPGL')
+    };
+
+    if (
+      selectedPostingKey
+      // && selectedPostingKey?.type !== postingKeyTypes?.GL
+    ) {
+      let reqURL = '';
+
+      if (selectedPostingKey?.type === postingKeyTypes?.GL) {
+        reqURL = `${API.GlCode}?allowedTransaction=A&getAll=true&isActive=true&isReconGL=false`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Bank) {
+        reqURL = `${API.DROPDOWN_ACCOUNT}`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Gateway) {
+        reqURL = `${API.GATEWAY_DD}`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Vendor) {
+        reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
+      }
+      if (selectedPostingKey?.type === postingKeyTypes?.Customer) {
+        reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedPostingKey?.isSPGL}&type=${selectedPostingKey?.type}`;
+      }
+
+      if (apiCache.has(reqURL)) {
+        const cachedData = apiCache.get(reqURL);
+        setDynamicAccountList(cachedData, selectedPostingKey?.type);
+        return;
+      }
+
+      try {
+        const response = await accountingAxiosInstance.get(reqURL);
+        const respData = response?.data?.data || [];
+
+        setApiCache((prevCache) => {
+          const newCache = new Map(prevCache);
+          newCache.set(reqURL, respData);
+          return newCache;
+        });
+
+        setDynamicAccountList(respData, selectedPostingKey?.type);
+      } catch (error) {
+        console.error('Error from API:', error);
+        throw new Error('Error from API');
+      }
+    }
+  };
+
+  const hasInitialized = useRef(false);
+  useEffect(() => {
+    if (!hasInitialized.current) {
+      if (watch('isUsingDefault')) {
+        handleCheckboxField(true, 'isUsingDefault', true);
+      }
+      hasInitialized.current = true;
+    }
+  }, []);
+
   return (
     <div
       style={{ border: '1px solid white', borderRadius: '5px' }}
@@ -380,6 +495,9 @@ export const UpdateVoucherTypeParticularForm = ({
                     setValue('type', data?.type);
                     setValue('isSPGL', data?.isSPGL);
                     setValue('glIndicatorId', null);
+                    setValue('isReceivedFromPayload', false);
+                    setValue('isUsingDefault', false);
+                    setValue('defaultValue', null);
                   }}
                 />
               </div>
@@ -400,6 +518,67 @@ export const UpdateVoucherTypeParticularForm = ({
                   options={SpglOptions}
                   name="glIndicatorId"
                   readOnly={!!!watch('isSPGL')}
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-isReceivedFromPayload`}>
+                  From Payload:
+                </label>
+              </div>
+              <div className="col-8">
+                <CommonInputFields
+                  name={'isReceivedFromPayload'}
+                  type={'checkbox'}
+                  control={control}
+                  text={watch('isReceivedFromPayload') ? 'Yes' : 'No'}
+                  disabled={!watch('postingKeyId')}
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-isUsingDefault`}>
+                  Is Default:
+                </label>
+              </div>
+              <div className="col-8">
+                <CommonInputFields
+                  name={'isUsingDefault'}
+                  type={'checkbox'}
+                  control={control}
+                  text={watch('isUsingDefault') ? 'Yes' : 'No'}
+                  disabled={!watch('postingKeyId')}
+                  onChange={(fieldValue) =>
+                    handleCheckboxField(fieldValue, 'isUsingDefault', false)
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="row mt-3">
+              <div className="col-4">
+                <label
+                  className="col-form-label fs-5"
+                  htmlFor={`input-defaultValue`}>
+                  Default Value:
+                </label>
+              </div>
+
+              <div className="col-8">
+                <AccReactSelectInputController
+                  control={control}
+                  options={defaultValueOptions}
+                  name="defaultValue"
+                  readOnly={!!!watch('isUsingDefault')}
+                  optionMaxWidth="400px"
                 />
               </div>
             </div>

@@ -40,20 +40,20 @@
     "content": [
       "Due to Covid-19, airlines have the authority to cancel and/or reschedule flights at any time.",
       "The destination you are traveling to might be under Covid-19 travel restrictions. Please check health advisories before you travel.",
-      "Clients can book tickets worldwide using the FirstTrip app and website. Clients can use local debit or credit cards to pay for the flight booked from FirstTrip.",
+      "Clients can book tickets worldwide using the Firsttrip app and website. Clients can use local debit or credit cards to pay for the flight booked from Firsttrip.",
       "In case of fare increase by the airline, the client has to pay the additional amount during booking or can take a refund.",
-      "FirstTrip does not issue one-way tickets for Air India, Saudi Airlines, Malaysia, and Middle Eastern countries (labor tickets).",
-      "FirstTrip convenience fee is non-refundable for online purchases.",
+      "Firsttrip does not issue one-way tickets for Air India, Saudi Airlines, Malaysia, and Middle Eastern countries (labor tickets).",
+      "Firsttrip convenience fee is non-refundable for online purchases.",
       {
         "text": "A mandatory health declaration form should be filled out within 72 hours before the departure time for all passengers entering Bangladesh as part of health screening at the port of entry - ",
         "linkText": "Health Declaration Form.",
         "url": "https://healthdeclaration.dghs.gov.bd/"
       },
-      "Any service or carriage provided is subject to the terms and conditions specified by FirstTrip and the respective service providers. Any deviation from these terms and conditions releases FirstTrip from liability."
+      "Any service or carriage provided is subject to the terms and conditions specified by Firsttrip and the respective service providers. Any deviation from these terms and conditions releases Firsttrip from liability."
     ]
   },
   "importantNotice": {
     "title": "Important",
-    "content": "For more detailed terms and conditions, which include important information about your booking, rights, and responsibilities, please refer to the full terms and conditions on FirstTrip website."
+    "content": "For more detailed terms and conditions, which include important information about your booking, rights, and responsibilities, please refer to the full terms and conditions on Firsttrip website."
   }
 }

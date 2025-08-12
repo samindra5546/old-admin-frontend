@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
@@ -129,6 +130,7 @@ const GatewayChannel = () => {
     setValue('code', data?.code);
     setValue('gatewayChargeRate', data?.gatewayChargeRate);
     setValue('convenienceChargeRate', data?.convenienceChargeRate);
+    setValue('isPciDssEnabled', data?.isPciDssEnabled);
   };
 
   const formInputs = [
@@ -167,6 +169,15 @@ const GatewayChannel = () => {
       inputProps: {
         type: 'number'
       }
+    },
+    {
+      controller: SwitchInputController,
+      name: 'isPciDssEnabled',
+      label: "PCI DSS Enabled?",
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
+      }
     }
   ];
 
@@ -195,6 +206,10 @@ const GatewayChannel = () => {
     },
     {
       field: 'convenienceChargeRate'
+    },
+    {
+      field: 'isPciDssEnabled',
+      renderCell: ({ value }) => (value ? 'Yes' : 'No')
     },
     {
       filed: 'Action',

@@ -2,7 +2,6 @@ import { formatNum } from '../../../utilities/helperUtils';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import useLocalPagination from '../../../shared/hooks/useLocallPagination';
 
 export const PropertySummary = ({ queryData }) => {

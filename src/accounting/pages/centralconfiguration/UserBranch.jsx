@@ -111,14 +111,12 @@ const UserBranch = () => {
   const branches = branchDropdown?.data;
 
   // Get all user dropdown list
-  const { data: userDropdown } = RequisitionUseGet({
-    apiEndpoint: API.GetDropdownForUsers
-  });
+  const { data: userDropdown } = useGET(API.GetDropdownForUsers);
 
   const users = userDropdown?.data
     ?.map((user) => ({
       ...user,
-      label: `${user?.name} <${user?.email}>`,
+      label: `${user?.name} <${user?.code}>`,
       value: user?.id
     }))
     ?.filter((item) => item?.value !== userData?.id);

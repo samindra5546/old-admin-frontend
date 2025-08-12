@@ -1,85 +1,136 @@
-import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { convertToTitleCase } from '../../utilities/helperUtils';
-import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import InsuranceRequestTable from '../components/Flight/InsuranceRequestTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import flightAPI from '../helpers/flightAPI';
 
 const InsuranceRequest = () => {
-  const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [status, setStatus] = useState(1);
+  const [searchQueryFilters, setSearchQueryFilter] = useState('');
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForInsuranceRequestStatus',
-    status
+    '/api/CommonDropdown/DropdownForInsuranceRequestStatus'
   ]);
 
+  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInsuranceCommonSuppliers'
+  ]);
+
+  const { data: { data: insuranceTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForInsuranceType'
+  ]);
+
+  const { data: { data: requestTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForRequestType'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'insuranceType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: insuranceTypes,
+        isClearable: true
+      }
+    },
+    {
+      name: 'requestType',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: requestTypes,
+        isClearable: true
+      }
+    },
+    {
+      name: 'CommonSupplierId',
+      label: 'Common Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: commonSuppliers,
+        isClearable: true
+      }
+    },
+    {
+      name: 'status',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: transactionPostingStatusData
+      }
+    },
+    {
+      name: 'bookingCode'
+    }
+  ];
+
+  const submitActionButtons = [
+    {
+      id: 1,
+      title: ' Search',
+      name: 'view',
+      className: 'btn btn-primary px-3',
+      permissionCode: FlightComponentCode.View
+    }
+  ];
+
   const {
-    data: { data: insuranceRequestData = {} } = {},
-    isLoading: insuranceRequestLoading,
-    refetch: refetchInsuranceRequest
-  } = useQuery(
-    [
-      `/api/Insurance/GetAllTravelInsuranceRequest?PageNumber=${page}&PageSize=${size}&bookingCode=${searchParam}&Status=${status}`
-    ],
+    mutate,
+    data: { data: { data: insuranceRequestData = {} } = {} } = {},
+    isLoading: insuranceRequestLoading
+  } = useMutation(
+    () =>
+      flightAPI.get(
+        `/api/Insurance/GetAllTravelInsuranceRequest?PageNumber=${page}&PageSize=${size}&${searchQueryFilters}`
+      ),
     {
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
       }
     }
   );
+
+  useEffect(() => {
+    mutate();
+  }, [searchQueryFilters, page, size]);
+
   return (
     <>
-      <PageTitle activeMenu="Insurance Request" motherMenu="Payment" />
+      <PageTitle activeMenu="Insurance Request" motherMenu="Action Center" />
 
       <PermissionWrapper componentCode={FlightComponentCode?.View}>
-      <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Insurance Request List</h4>
-          <div className="d-flex gap-2 align-items-center flex-wrap">
-            <div>
-              <select
-                className="form-select"
-                id="val-status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}>
-                {transactionPostingStatusData?.length ? (
-                  transactionPostingStatusData.map(
-                    ({ name = '', id = 0, hidden = false }) => (
-                      <option value={id} key={id} hidden={hidden}>
-                        {convertToTitleCase(name)}
-                      </option>
-                    )
-                  )
-                ) : (
-                  <option value="" disabled className="text-center">
-                    No options available
-                  </option>
-                )}
-              </select>
-            </div>
-            <TableSearchBar placeholderText={'Enter booking code'} />
+        <div className="card">
+          <div className="card-header d-block">
+            <h4 className="card-title">Insurance Request List</h4>
+            <FilterFormBuilder
+              show
+              setQueryFilters={setSearchQueryFilter}
+              searchFields={searchFields}
+              filterButtonText="Search"
+              submitActionButtons={submitActionButtons}
+              mutate={mutate}
+              disableButtons={insuranceRequestLoading}
+            />
+          </div>
+
+          <div className="card-body table-container">
+            <InsuranceRequestTable
+              data={insuranceRequestData}
+              dataLoading={insuranceRequestLoading}
+              page={page}
+              setPage={setPage}
+              size={size}
+              setSize={setSize}
+              refetch={mutate}
+            />
           </div>
         </div>
-
-        <div className="card-body table-container">
-          <InsuranceRequestTable
-            data={insuranceRequestData}
-            dataLoading={insuranceRequestLoading}
-            page={page}
-            setPage={setPage}
-            size={size}
-            setSize={setSize}
-            refetch={refetchInsuranceRequest}
-          />
-        </div>
-      </div>
       </PermissionWrapper>
     </>
   );

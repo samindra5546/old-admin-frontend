@@ -1,155 +1,261 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import * as yup from 'yup';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Button,
+  Col,
+  Row
+} from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import formatDate from '../../utils/formatDate';
-import { FORM_TEXTS } from '../../utils/formText';
 import amountFormatter from '../../utils/other-text';
-import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
-import AccDatePickerController from '../common/AccDatePickerController';
+
 import CommonTooltip from '../common/CommonTooltip';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-
-const displayAmount = (amount) => {
-  let finalValue = 0;
-  if (amount > 0) finalValue = `${amountFormatter(amount)}`;
-  else {
-    finalValue = `(${amountFormatter(Math.abs(amount))})`;
-  }
-  return finalValue;
-};
-
-const CashFlowTable = ({ cashFlowCaptions }) => {
-  const renderTableRows = (items) => {
-    return items?.map((item, index) => (
-      <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
-        {item?.level === 1 && (
-          <tr>
-            <td className="p-3 text-wrap">
-              <strong>{item?.caption}</strong>
-            </td>
-            <td></td>
-            <td></td>
-            <td className="px-3">
-              <strong>{displayAmount(item?.balance)}</strong>
-            </td>
-          </tr>
-        )}
-
-        {item?.level === 2 && (
-          <tr>
-            <td></td>
-            <td className="py-3 text-wrap">
-              <strong>{item?.caption}</strong>
-            </td>
-            <td></td>
-            <td className="px-3">
-              <strong>{displayAmount(item?.balance)}</strong>
-            </td>
-          </tr>
-        )}
-
-        {item?.level === 3 && (
-          <tr>
-            <td></td>
-            <td></td>
-            <td className="text-end">
-              <span>{item?.caption}</span>
-            </td>
-
-            <td className="text-end px-3">{displayAmount(item?.balance)}</td>
-          </tr>
-        )}
-
-        {item?.cashFlowCaptions?.length > 0 &&
-          renderTableRows(item?.cashFlowCaptions)}
-      </Fragment>
-    ));
-  };
-
-  return <>{renderTableRows(cashFlowCaptions)}</>;
-};
-
-// form texts
-const { PREVIEW, CLEAR } = FORM_TEXTS;
+import CommonInputFields from '../common/CommonInputFields';
+import { ReportType } from '../../utils/constants';
+import { getFormattedFileName } from '../../utils/commonFunc';
+import { FORM_TEXTS } from '../../utils/formText';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 const CreateCashFlowReport = () => {
-  const [queryParams, setQueryParams] = useState({});
-  const { data } = useGET(API.GetCashFlowReport, queryParams);
+  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  const [searchParam, setSearchParam] = useState({});
+  const [reportData, setReportData] = useState([]);
+  const [lastItemId, setLastItemId] = useState(null);
+
+  const { CLEAR, GEN_REP } = FORM_TEXTS;
+
+  const handleAccordion0Toggle = () => {
+    setIsAccordion0Open(!isAccordion0Open);
+  };
+
+  const handleAccordion1Toggle = () => {
+    if (reportData?.length > 0) setIsAccordion1Open(!isAccordion1Open);
+    else return;
+  };
+
+  const onSubmit = (data) => {
+    const searchData = {
+      toDate: formatDate(data.toDate)
+    };
+
+    setSearchParam(searchData);
+  };
+
+  const { data, isSuccess } = useGET(
+    API.CustomizedCashFlow,
+    searchParam,
+    Object.keys(searchParam)?.length > 0
+  );
 
   const {
     handleSubmit,
+    setValue,
+    // getValues,
     reset,
     control,
-    setValue,
     watch,
-    formState: { isDirty }
+    formState: { errors, isDirty }
   } = useForm({
-    resolver: yupResolver(CashFlowReportValidationSchema),
+    resolver: yupResolver(
+      yup
+        .object({
+          reportType: yup.string().trim().required('Report Type is required'),
+          toDate: yup.string().trim().required('To Date is required')
+        })
+        .required()
+    ),
     defaultValues: {
-      branchId: 2,
-      toDate: new Date(new Date().setHours(0, 0, 0, 0))
+      reportType: ReportType.CashFlow,
+      toDate: ''
     }
   });
 
-  const _handleSubmit = (data) => {
-    const formData = {
-      ...data,
-      toDate: formatDate(data?.toDate)
-    };
-
-    setQueryParams(formData);
-
-    console.log(formData);
+  const handleReset = () => {
+    reset();
   };
 
-  const pdfTableDataRows = (items = []) => {
+  const fields = [
+    {
+      id: 1,
+      title: 'Date Selection',
+      fields: [
+        {
+          label: 'As on Date',
+          name: 'toDate',
+          type: 'datePicker',
+          isRequired: true
+        }
+      ]
+    }
+  ];
+
+  const handleDatePickerChange = (date, name) => {
+    setValue(name, date, { shouldDirty: true });
+    // setValue(name, formatDate(date), { shouldDirty: true });
+  };
+
+  useEffect(() => {
+    setReportData(data?.data);
+  }, [data]);
+
+  useEffect(() => {
+    if (Object.keys(searchParam)?.length > 0) {
+      setIsAccordion0Open(false);
+      setIsAccordion1Open(true);
+    }
+  }, [searchParam]);
+
+  const getDateRange = () => {
+    const currentYearDateRange = searchParam?.toDate
+      ? `${formatDateWithMonth(searchParam?.toDate)}`
+      : '';
+    const previousYearDateRange = searchParam?.previousToDate
+      ? `${formatDateWithMonth(searchParam?.previousToDate)}`
+      : '';
+    return {
+      currentYearDateRange,
+      previousYearDateRange
+    };
+  };
+
+  const getMaxLevel = useMemo(() => {
+    if (!data?.data) return 0;
+
+    let maxLevel = 0;
+
+    const traverse = (nodes) => {
+      for (const node of nodes) {
+        maxLevel = Math.max(maxLevel, node.clickSequence);
+        if (node.financialReportCaptions?.length > 0) {
+          traverse(node.financialReportCaptions);
+        }
+      }
+    };
+
+    traverse(data.data);
+    return maxLevel;
+  }, [data]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (isSuccess) setActiveIndex(getMaxLevel);
+  }, [isSuccess === true]);
+
+  function filterDataByLevel(data, level) {
+    return data
+      .filter((item) => item?.clickSequence <= level)
+      .map((item) => {
+        // Recursively filter the children as well
+        if (
+          item.financialReportCaptions &&
+          item.financialReportCaptions.length > 0
+        ) {
+          return {
+            ...item,
+            financialReportCaptions: filterDataByLevel(
+              item.financialReportCaptions,
+              level
+            )
+          };
+        }
+        return item;
+      });
+  }
+
+  const handleClick = (sequence) => {
+    setActiveIndex(sequence);
+    const filteredData = filterDataByLevel(data?.data, sequence);
+    // console.log(filteredData);
+    setReportData(filteredData);
+  };
+
+  const pdfTableDataRows = (items = [], level) => {
     if (!Array.isArray(items)) {
       console.error('Expected an array for items');
       return [];
     }
 
     const dataRow = items?.map(
-      ({ caption, level, balance, cashFlowCaptions }) => {
+      ({
+        caption = '',
+        level = 1,
+        order = '',
+        amount = '',
+        comparableAmount = '',
+        financialReportCaptions = [],
+        backgroundColor = '',
+        isBold = false,
+        textAlignment = 'left',
+        id = ''
+      }) => {
         const currentRow = [
           {
-            text: level === 1 && caption ? `${caption}` : '',
-            bold: level === 1 || level === 2 ? true : false,
-            alignment: ''
-            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
-            // margin: [level * 7 + (level === 0 ? 0 : level * 5), 0, 0, 0]
+            text: level === 1 ? caption : '',
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
+            border: [true, false, false, id === lastItemId],
+            margin: [0, -3]
           },
           {
-            text: level === 2 && caption ? `${caption}` : '',
-            bold: level === 1 || level === 2 ? true : false,
-            alignment: '',
-            border: [true, true, false, true]
-            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
+            text: level === 2 ? caption : '',
+            bold: isBold ? true : false,
+            alignment: textAlignment || 'left',
+            fillColor: backgroundColor || '',
+            border: [false, false, false, id === lastItemId],
+            margin: [0, -3]
+          },
+          // {
+          //   text: level === 3 ? caption : '',
+          //   bold: isBold ? true : false,
+          //   alignment: textAlignment || 'left',
+          //   fillColor: backgroundColor || '',
+          //   border: [false, false, false, id === lastItemId],
+          //   margin: [0, -3]
+          // },
+          // {
+          //   text: level === 4 ? caption : '',
+          //   bold: isBold ? true : false,
+          //   alignment: textAlignment || 'left',
+          //   fillColor: backgroundColor || '',
+          //   border: [false, false, false, id === lastItemId],
+          //   margin: [0, -3]
+          // },
+          {
+            text: displayAmount(amount),
+            bold: isBold ? true : false,
+            alignment: 'right',
+            fillColor: backgroundColor || '',
+            border: [true, false, true, id === lastItemId],
+            margin: [0, -3]
           },
           {
-            text: level === 3 && caption ? `${caption}` : '',
-            bold: level === 1 || level === 2 ? true : false,
-            alignment: '',
-            border: [false, true, true, true]
-            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
-          },
-          {
-            text: displayAmount(balance),
-            bold: level === 1 || level === 2 ? true : false,
-            alignment: level === 1 || level === 2 ? 'left' : 'right'
-            // fillColor: level === 1 || level === 2 ? '#e1e1e3' : ''
+            text: displayAmount(comparableAmount),
+            bold: isBold ? true : false,
+            alignment: 'right',
+            fillColor: backgroundColor || '',
+            border: [true, false, true, id === lastItemId],
+            margin: [0, -3]
           }
         ];
 
         const subRows =
-          cashFlowCaptions?.length > 0
-            ? pdfTableDataRows(cashFlowCaptions)
+          financialReportCaptions?.length > 0
+            ? pdfTableDataRows(financialReportCaptions, level + 1)
             : [];
 
         return [currentRow, ...subRows];
@@ -165,45 +271,67 @@ const CreateCashFlowReport = () => {
       text: 'Particular',
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff'
-      // border: [true, false, false, false]
-    },
-    {
-      text: 'Details',
-      bold: true,
-      alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff',
-      // border: [true, false, false, false],
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true],
       colSpan: 2
+      // colSpan: 4
     },
     {},
+    // {},
+    // {},
     {
-      text: 'Balance',
+      text: [
+        `Amount (BDT)\n`,
+        { text: `${getDateRange()?.currentYearDateRange}`, fontSize: 7 }
+      ],
       bold: true,
       alignment: 'center',
-      color: '#fff',
-      fillColor: '#9568ff'
-      // border: [true, false, false, false]
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true]
+    },
+    {
+      text: [
+        `Comparable Amount (BDT) \n`,
+        { text: `${getDateRange()?.previousYearDateRange}`, fontSize: 7 }
+      ],
+      bold: true,
+      alignment: 'center',
+      color: '#000',
+      fillColor: '#d9d9d9',
+      border: [true, true, true, true]
     }
   ];
 
-  const tableBody = [tableColumns, ...pdfTableDataRows(data?.data, 0)];
+  const tableBody = [
+    tableColumns,
+    ...pdfTableDataRows(reportData, activeIndex)
+  ];
 
-  const titleText = 'Cash Flow Report';
+  const printPDF = (fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+    // console.log(pdfTableDataRows(reportData, activeIndex));
+
+    pdfMake
+      .createPdf(docDef, undefined, undefined, vfs_fonts)
+      .download(`${getFormattedFileName(fileName)}.pdf`);
+  };
+
+  const reportHeader = `Statement of Financial Position As on to ${getDateRange()?.currentYearDateRange}`;
 
   const docDef = createDocDef(
     {
+      pageOrientation: 'landscape',
       content: [
         {
-          fontSize: 8,
+          fontSize: 10,
           table: {
-            widths: ['*', 85, 85],
+            widths: ['*', 70, 70],
             body: [
               [
                 {
-                  text: titleText,
+                  text: reportHeader,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header',
@@ -212,15 +340,6 @@ const CreateCashFlowReport = () => {
                 {},
                 {}
               ]
-              // [
-              //   {
-              //     text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
-              //     colSpan: 3,
-              //     alignment: 'center'
-              //   },
-              //   {},
-              //   {}
-              // ]
             ]
           }
           // layout: {
@@ -232,135 +351,421 @@ const CreateCashFlowReport = () => {
           //   }
           // }
         },
-        // { text: '.', color: '#fff' },
+        { text: '.', color: '#fff' },
         {
-          fontSize: 8,
+          fontSize: 9,
           table: {
             headerRows: 1,
-            widths: ['*', '*', '*', 75],
+            widths: [
+              '*',
+              '*',
+              // '*', '*',
+              90,
+              90
+            ],
             body: tableBody
-          },
-          layout: {
-            hLineColor: 'gray',
-            vLineColor: 'gray',
-            fillColor: function (rowIndex, node, columnIndex) {
-              return rowIndex % 2 === 0 ? '#e1e1e3' : null;
-            }
           }
+          // layout: {
+          //   hLineColor: 'gray',
+          //   vLineColor: 'gray'
+          // }
         }
       ]
     },
-    titleText
+    'Cash Flow Statement'
   );
 
-  const printPDFprint = (content) => {
-    pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
-    // .download(`${fileName + Date.now()}.pdf`);
-  };
+  // const printPDFprint = (content) => {
+  //   pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
+  //   // .download(`${fileName + Date.now()}.pdf`);
+  // };
 
-  const printPDF = (content, fileName) => {
-    pdfMake
-      .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
-  };
+  // const printPDF = (content, fileName) => {
+  //   pdfMake
+  //     .createPdf(content, undefined, undefined, vfs_fonts)
+  //     .download(`${fileName + Date.now()}.pdf`);
+  // };
+
+  //------------------------------------------------
 
   return (
-    <div className="card-body">
-      <div className="form-validation ">
-        <form onSubmit={handleSubmit(_handleSubmit)}>
-          <Row>
-            <Col xs={6} md={6} lg={6}>
-              <div className="form-group row mb-3">
-                <label
-                  className="col-lg-4 col-form-label"
-                  htmlFor="val-validFrom">
-                  As on Date
-                  <span className="text-danger">&nbsp;*</span>
-                </label>
-                <div className="col-lg-8">
-                  <AccDatePickerController
-                    control={control}
-                    name={'toDate'}
-                    dateOnly
-                    canEdit
-                  />
-                </div>
-              </div>
-            </Col>
-          </Row>
+    <>
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion0Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion0Toggle}>
+                  <span className="fs-5 fw-bold">
+                    Cash Flow Statement Filters
+                  </span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="form-validation">
+                    <form
+                      className="form-valide"
+                      onSubmit={handleSubmit(onSubmit)}>
+                      <Row>
+                        {fields?.map((item) => (
+                          <Col
+                            key={item?.id}
+                            xs={12}
+                            sm={12}
+                            lg={6}
+                            xl={6}
+                            xxl={6}>
+                            <fieldset
+                              className="border border-2 rounded"
+                              style={{
+                                marginBottom: '2%',
+                                paddingLeft: '2%',
+                                paddingRight: '2%'
+                              }}>
+                              <legend className="float-none w-auto fs-4 fw-bold">
+                                {item?.title}
+                              </legend>
 
-          <div className="d-flex align-items-center justify-content-center pt-2 gap-3">
-            <button
-              type="reset"
-              disabled={!isDirty}
-              className="btn btn-danger mt-2"
-              onClick={() => reset()}>
-              {CLEAR}
-            </button>
+                              {/* Ensure `item.fields` is an array */}
+                              {Array.isArray(item?.fields) &&
+                                item.fields.map((field) => (
+                                  <CommonInputFields
+                                    key={field?.name}
+                                    control={control}
+                                    type={field?.type}
+                                    name={field?.name}
+                                    label={field?.label}
+                                    placeholder={field?.placeholder}
+                                    required={field?.isRequired}
+                                    errors={errors}
+                                    {...(field?.type === 'datePicker' && {
+                                      canEdit: true,
+                                      // min:
+                                      //   field?.name === 'toDate'
+                                      //     ? new Date(fromDate)
+                                      //     : '',
+                                      onDateSelect: (e) =>
+                                        handleDatePickerChange(e, field?.name)
+                                    })}
+                                  />
+                                ))}
+                            </fieldset>
+                          </Col>
+                        ))}
+                      </Row>
 
-            <Button type="submit" variant="primary" className="mt-2">
-              {PREVIEW}
-            </Button>
+                      {/* action button  */}
+                      <div className="col-xl-12 form-group mb-3">
+                        <div className="d-flex align-items-center flex-wrap gap-2 justify-content-center mt-3">
+                          <button
+                            type="reset"
+                            className="btn btn-danger px-3"
+                            onClick={handleReset}
+                            disabled={!isDirty}>
+                            {CLEAR}
+                          </button>
+
+                          <button
+                            type="submit"
+                            className="btn btn-primary px-3"
+                            disabled={!isDirty}>
+                            {GEN_REP}
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
           </div>
-        </form>
-      </div>
-
-      <div className="mt-5">
-        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={'Print'}>
-            <button
-              // onClick={() => console.log(tableBody)}
-              onClick={() => printPDFprint(docDef, titleText)}
-              className={`btn btn-primary shadow sharp me-1`}
-              // disabled={isLoading || trialBalanceDataLoading}
-            >
-              <BsPrinter className="fs-3" />
-            </button>
-          </CommonTooltip>
-          <CommonTooltip text={'PDF'}>
-            <button
-              onClick={() => printPDF(docDef, titleText)}
-              className={`btn btn-success shadow sharp me-1`}
-              // disabled={isLoading || trialBalanceDataLoading}
-            >
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
-
-          {/* <CommonTooltip text={'Excel'}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading || trialBalanceDataLoading}
-            >
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip> */}
         </div>
 
-        <table
-          className="table table-responsive table-striped mt-5"
-          // style={tableStyle}
-        >
-          <thead className="text-center thead-primary">
-            <tr>
-              <th className="p-2 text-white text-wrap">Particular</th>
-              <th className="p-2 text-white text-wrap" colSpan={2}>
-                Details
-              </th>
-              <th className="p-2 text-white w-25">Balance</th>
-            </tr>
-          </thead>
+        <div className="col-lg-12">
+          <div className="card p-2 mb-3">
+            <Accordion activeKey={isAccordion1Open ? '0' : null}>
+              <AccordionItem eventKey="0">
+                <AccordionHeader onClick={handleAccordion1Toggle}>
+                  <span className="fs-5 fw-bold">Report Details</span>
+                </AccordionHeader>
+                <AccordionBody>
+                  <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
+                    {/* <CommonTooltip text={'Excel'}>
+                        <button
+                          onClick={handleExport}
+                          className={`btn btn-info shadow sharp me-1`}
+                          disabled={excelLoading}
+                          >
+                          <SiMicrosoftexcel className="fs-3" />
+                        </button>
+                      </CommonTooltip> */}
 
-          <tbody
-            // style={tBodyStyle}
-            valign="middle">
-            <CashFlowTable cashFlowCaptions={data?.data} control={control} />
-          </tbody>
-        </table>
+                    <CommonTooltip text={'PDF'}>
+                      <button
+                        onClick={() => printPDF(`Cash Flow Statement`)}
+                        className={`btn btn-success shadow sharp me-1`}
+                        disabled={!data?.data?.length > 0}>
+                        <BsFiletypePdf className="fs-3" />
+                      </button>
+                    </CommonTooltip>
+
+                    {/* <select
+                        className="form-select"
+                        style={{ maxWidth: '230px' }}
+                        id="is-all-content-in-single-page"
+                        name="is-all-content-in-single-page"
+                        onChange={(e) => setShowInSinglePage(e?.target?.value)}
+                        value={showInSinglePage}
+                        disabled={!data?.data?.length > 0}>
+                        <option value={'yes'}>One report per page</option>
+                        <option value={'no'}>Multiple report per page</option>
+                      </select> */}
+                  </div>
+
+                  <div
+                    className="card"
+                    style={{ overflowX: 'auto', minWidth: '300px' }}>
+                    <p
+                      className="text-center fs-5"
+                      //   style={{ border: '1px solid red' }}
+                    >
+                      {reportHeader}
+                    </p>
+
+                    <div className="d-flex gap-3">
+                      {Array.from({ length: getMaxLevel }).map((_, index) => (
+                        <Button
+                          key={index}
+                          variant={
+                            index + 1 <= activeIndex
+                              ? 'primary'
+                              : 'outline-primary'
+                          }
+                          onClick={() => handleClick(index + 1)}
+                          className="m-1">
+                          {index + 1}
+                        </Button>
+                      ))}
+                    </div>
+
+                    <table
+                      className="table table-responsive mt-2"
+                      // style={tableStyle}
+                      //   style={{
+                      //     borderCollapse: 'collapse'
+                      //   }}
+                    >
+                      <thead
+                        className="text-center "
+                        style={{
+                          backgroundColor: '#d9d9d9',
+                          border: '1px solid #000'
+                        }}>
+                        <tr>
+                          <th
+                            className="p-2 text-wrap"
+                            colSpan={4}
+                            style={{ border: 'none' }}>
+                            Particular
+                          </th>
+
+                          <th
+                            className="p-2 w-[15%]"
+                            style={{
+                              border: 'none'
+                            }}>
+                            Amount (BDT) <br />{' '}
+                            <small>
+                              {getDateRange()?.currentYearDateRange}
+                            </small>
+                          </th>
+                          <th
+                            className="p-2 w-[15%]"
+                            style={{
+                              border: 'none'
+                            }}>
+                            Comparable Amount (BDT) <br />{' '}
+                            <small>
+                              {getDateRange()?.previousYearDateRange}
+                            </small>
+                          </th>
+                        </tr>
+                      </thead>
+
+                      <tbody
+                        // style={tBodyStyle}
+                        valign="middle">
+                        <CashFlowTable
+                          financialReportCaptions={reportData}
+                          //   control={control}
+                          setLastItemId={setLastItemId}
+                        />
+                      </tbody>
+                    </table>
+                  </div>
+                </AccordionBody>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
+};
+
+const displayAmount = (amount) => {
+  if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
+    return '-';
+  }
+  const formattedAmount = amountFormatter(Math.abs(amount));
+
+  return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
+};
+
+const getCommonTableDataStyle = (item, col, isLastRow) => {
+  const commonCSS = {
+    backgroundColor: item?.backgroundColor || 'transparent',
+    paddingLeft: '2rem',
+    fontWeight: item?.isBold ? '600' : 'normal',
+    textAlign: parseInt(col) > 3 ? 'right' : item?.textAlignment || 'left',
+    borderTop: 'none',
+    borderBottom: isLastRow ? '1px solid #000' : 'none'
+  };
+
+  return parseInt(col) === 1
+    ? { ...commonCSS, borderLeft: '1px solid #000' }
+    : parseInt(col) > 3
+      ? {
+          ...commonCSS,
+          borderLeft: '1px solid #000',
+          borderRight: '1px solid #000'
+        }
+      : commonCSS;
+};
+
+const CashFlowTable = ({ financialReportCaptions, setLastItemId }) => {
+  const flattenData = (items) => {
+    let result = [];
+    items?.forEach((item) => {
+      result?.push(item?.id);
+      if (item?.financialReportCaptions?.length > 0) {
+        result = result?.concat(flattenData(item.financialReportCaptions));
+      }
+    });
+    return result;
+  };
+
+  const flatList = flattenData(financialReportCaptions);
+  const lastItemId =
+    flatList?.length > 0 ? flatList[flatList?.length - 1] : null;
+
+  useEffect(() => {
+    setLastItemId(lastItemId);
+  }, [lastItemId, setLastItemId]);
+
+  const renderTableRows = (items) => {
+    return items?.map((item) => {
+      const isLastRow = item?.id === lastItemId;
+      // setLastItemId(lastItemId);
+
+      return (
+        <Fragment key={item?.id + Math.random().toString(36).substr(2, 9)}>
+          {item?.level === 1 && (
+            <tr>
+              <td
+                colSpan={4}
+                style={getCommonTableDataStyle(item, 1, isLastRow)}
+                className={`text-wrap py-3 `}>
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
+
+          {item?.level === 2 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td
+                colSpan={3}
+                style={getCommonTableDataStyle(item, 2, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
+
+          {item?.level === 3 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td style={getCommonTableDataStyle(item, 2, isLastRow)}></td>
+              <td
+                colSpan={2}
+                style={getCommonTableDataStyle(item, 3, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
+
+          {item?.level === 4 && (
+            <tr>
+              <td style={getCommonTableDataStyle(item, 1, isLastRow)}></td>
+              <td style={getCommonTableDataStyle(item, 2, isLastRow)}></td>
+              <td style={getCommonTableDataStyle(item, 2, isLastRow)}></td>
+              <td
+                style={getCommonTableDataStyle(item, 3, isLastRow)}
+                className="text-wrap">
+                {item?.caption}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 4, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.amount)}
+              </td>
+              <td
+                style={getCommonTableDataStyle(item, 5, isLastRow)}
+                className="px-3 ">
+                {displayAmount(item?.comparableAmount)}
+              </td>
+            </tr>
+          )}
+
+          {item?.financialReportCaptions?.length > 0 &&
+            renderTableRows(item?.financialReportCaptions)}
+        </Fragment>
+      );
+    });
+  };
+
+  return <>{renderTableRows(financialReportCaptions)}</>;
 };
 
 export default CreateCashFlowReport;

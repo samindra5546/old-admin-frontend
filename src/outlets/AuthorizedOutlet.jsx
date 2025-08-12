@@ -1,4 +1,4 @@
-import React, { Suspense, useContext } from 'react';
+import { Suspense, useContext } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import NavigationPanels from '../common/components/NavigationPanels';
@@ -36,7 +36,7 @@ const AuthorizedOutlet = () => {
   return (
     <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>
       <Helmet>
-        <title>FirstTrip - Admin</title>
+        <title>Firsttrip - Admin</title>
       </Helmet>
       <NavigationPanels />
       <div className="content-body">

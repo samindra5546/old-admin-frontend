@@ -4,7 +4,7 @@ export const handleOnErrorValidationMessage = (error) => {
   const {
     data: {
       data = [],
-      message = 'We have encountered an unexpected error. Please contact the help desk.'
+      message = "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk."
     } = {}
   } = error?.response || {};
 

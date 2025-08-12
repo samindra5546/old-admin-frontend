@@ -26,11 +26,14 @@ import useAccessPermission from '../../hooks/useAccessPermission';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { allowOnlyIntegerNumber, isEmptyObject } from '../../utils/commonFunc';
 import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
+import { FaEye } from 'react-icons/fa';
 
 const VoucherCategory = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
   const [isAdd, setIsAdd] = useState(false);
+  const [isView, setIsView] = useState(false);
+  const [currentFinancialData, setCurrentFinancialData] = useState([]);
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -230,6 +233,15 @@ const VoucherCategory = () => {
   //actions
   const actionIcons = [
     {
+      icon: <FaEye color="white" size={16} />,
+      handler: (item) => {
+        setIsView(true);
+        setCurrentFinancialData(item);
+      },
+      bgColor: 'btn-primary',
+      tooltip: 'View'
+    },
+    {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
@@ -285,7 +297,7 @@ const VoucherCategory = () => {
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
               <CommonModal show={true}>
-                <div>
+                <>
                   <div className="d-flex justify-content-between">
                     <h3>
                       {isUpdating ? 'Update' : 'Add'} Voucher Category Info
@@ -449,7 +461,7 @@ const VoucherCategory = () => {
                       </div>
                     </>{' '}
                   </form>
-                </div>
+                </>
               </CommonModal>
             )}
 
@@ -480,6 +492,41 @@ const VoucherCategory = () => {
                 <UnauthorizedError />
               )}
             </div>
+
+            {/*...................... Modal For View Financial Years ......................*/}
+            {isView && (
+              <CommonModal show={true}>
+                <>
+                  <div className="d-flex justify-content-between">
+                    <h3>{currentFinancialData?.name}</h3>
+                    <div
+                      onClick={() => {
+                        setIsView(false);
+                        setCurrentFinancialData([]);
+                      }}>
+                      <MdClose style={{ cursor: 'pointer' }} size={16} />
+                    </div>
+                  </div>
+                  <CommonTable
+                    headings={[
+                      {
+                        label: 'Financial Year Name',
+                        className: '',
+                        key: 'name'
+                      },
+                      {
+                        label: 'Last Generated Number',
+                        className: '',
+                        key: 'lastGeneratedNumber'
+                      }
+                    ]}
+                    data={currentFinancialData?.financialYears || []}
+                    page={0}
+                    size={0}
+                  />
+                </>
+              </CommonModal>
+            )}
           </div>
         </div>
       </div>
@@ -488,3 +535,4 @@ const VoucherCategory = () => {
 };
 
 export default VoucherCategory;
+

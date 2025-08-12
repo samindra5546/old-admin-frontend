@@ -20,6 +20,7 @@ import {
   getCurrentDate,
   getLastWeekDate
 } from '../../../utilities/dateFormatter';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 // import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -27,7 +28,7 @@ import CommonModal from '../../components/common/CommonModal';
 import CommonTable from '../../components/common/CommonTable';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import errorMessageHandler from '../../hooks/errorMessageHandler';
-import useDelete from '../../hooks/use-delete';
+// import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
@@ -42,90 +43,136 @@ import {
   supplier_invoice_list__path,
   supplier_journal_create__path,
   voucher_entry_route__path,
+  general_entry_path,
+  general_list_path,
   voucher_list_route__path
 } from '../../utilities/pathName';
-import { postingKeyTypes } from '../../utils/constants';
+import {
+  accountNameNumberMapOnView,
+  postingKeyTypes
+} from '../../utils/constants';
 // import formatDate from '../../utils/formatDate';
-import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
+// import TransactionReportFilter from '../../components/reports/TransactionFilter/TransactionReportFilter';
 import amountFormatter, { checkForConfirmation } from '../../utils/other-text';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import InvoiceListFilters from '../../components/reports/TransactionFilter/InvoiceListFilters';
 
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
 
+const {
+  glModule: { CONFIG_TITLE_TXT },
+  accPayable: { TITLE_TEXT, SUPPLIER_TITLE_TEXT },
+  accReceivable: { TITLE_TEXT: CUSTOMER_TITLE, CUSTOMER_TITLE_TEXT },
+  chequeManagement: { MOTHER_MENU },
+  voucher: { VOUCHER_TITLE_TXT, VOUCHER_LIST }
+} = BREADCRUMB_TEXT;
+const JOURNAL = 'Journal';
+const INVOICE_LIST = 'Invoice List';
+
+const postingKeyConfig = {
+  [supplier_invoice_list__path]: {
+    type: postingKeyTypes?.Vendor,
+    createPath: supplier_journal_create__path,
+    excelFileName: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`,
+    parentMenu: TITLE_TEXT,
+    activeMenu: `${SUPPLIER_TITLE_TEXT} ${INVOICE_LIST}`
+  },
+  [customer_invoice_list__path]: {
+    type: postingKeyTypes?.Customer,
+    createPath: customer_journal_create__path,
+    excelFileName: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`,
+    parentMenu: CUSTOMER_TITLE,
+    activeMenu: `${CUSTOMER_TITLE_TEXT} ${INVOICE_LIST}`
+  },
+  [bank_payment_list__path]: {
+    type: postingKeyTypes?.Bank,
+    createPath: bank_payment_create__path,
+    excelFileName: `${MOTHER_MENU} ${INVOICE_LIST}`,
+    parentMenu: MOTHER_MENU,
+    activeMenu: `${MOTHER_MENU} ${INVOICE_LIST}`
+  },
+  [journal_invoice_list__path]: {
+    type: postingKeyTypes?.GL,
+    createPath: gl_journal_create__path,
+    excelFileName: `${JOURNAL} ${INVOICE_LIST}`,
+    parentMenu: CONFIG_TITLE_TXT,
+    activeMenu: `${JOURNAL} ${INVOICE_LIST}`
+  },
+  [voucher_list_route__path]: {
+    type: null,
+    createPath: voucher_entry_route__path,
+    excelFileName: `${VOUCHER_LIST}`,
+    parentMenu: VOUCHER_TITLE_TXT,
+    activeMenu: VOUCHER_LIST
+  },
+  [general_list_path]: {
+    type: null,
+    createPath: general_entry_path,
+    excelFileName: `${VOUCHER_LIST}`,
+    parentMenu: VOUCHER_TITLE_TXT,
+    activeMenu: VOUCHER_LIST
+  }
+};
+
 export default function InvoiceList() {
-  const postingKeyCategoryTypesMap = new Map([
-    [supplier_invoice_list__path, postingKeyTypes?.Vendor],
-    [customer_invoice_list__path, postingKeyTypes?.Customer],
-    [bank_payment_list__path, postingKeyTypes?.Bank],
-    [journal_invoice_list__path, postingKeyTypes?.GL]
-  ]);
+  // const {
+  //   accReceivable: { TITLE_TEXT: CUST_MODULE },
+  //   accPayable: { TITLE_TEXT: SUP_MODULE }
+  // } = BREADCRUMB_TEXT;
 
-  const postingKeyInvoiceCreateMap = new Map([
-    [postingKeyTypes?.Vendor, supplier_journal_create__path],
-    [postingKeyTypes?.Customer, customer_journal_create__path],
-    [postingKeyTypes?.Bank, bank_payment_create__path],
-    [postingKeyTypes?.GL, gl_journal_create__path],
-    ['voucher', voucher_entry_route__path]
-  ]);
+  // const postingKeyCategoryTypesMap = new Map([
+  //   [supplier_invoice_list__path, postingKeyTypes?.Vendor],
+  //   [customer_invoice_list__path, postingKeyTypes?.Customer],
+  //   [bank_payment_list__path, postingKeyTypes?.Bank],
+  //   [journal_invoice_list__path, postingKeyTypes?.GL]
+  // ]);
 
-  const parentNActiveMenuTitleMap = new Map([
-    [
-      supplier_invoice_list__path,
-      { parentMenu: 'Account Payable', activeMenu: 'Supplier Invoice List' }
-    ],
-    [
-      customer_invoice_list__path,
-      { parentMenu: 'Account Receivable', activeMenu: 'Customer Invoice List' }
-    ],
-    [
-      bank_payment_list__path,
-      { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
-    ],
-    [
-      journal_invoice_list__path,
-      { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
-    ],
-    [
-      voucher_list_route__path,
-      { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
-    ]
-  ]);
+  // const postingKeyInvoiceCreateMap = new Map([
+  //   [postingKeyTypes?.Vendor, supplier_journal_create__path],
+  //   [postingKeyTypes?.Customer, customer_journal_create__path],
+  //   [postingKeyTypes?.Bank, bank_payment_create__path],
+  //   [postingKeyTypes?.GL, gl_journal_create__path],
+  //   ['voucher', voucher_entry_route__path]
+  // ]);
 
-  const accountNameNumberMapOnView = new Map([
-    [
-      postingKeyTypes?.Bank,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Customer,
-      { accNo: 'customerCode', accName: 'customerName' }
-    ],
-    [
-      postingKeyTypes?.GL,
-      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
-    ],
-    [
-      postingKeyTypes?.Vendor,
-      { accNo: 'supplierCode', accName: 'supplierName' }
-    ]
-  ]);
+  // const parentNActiveMenuTitleMap = new Map([
+  //   [
+  //     supplier_invoice_list__path,
+  //     { parentMenu: SUP_MODULE, activeMenu: 'Supplier Invoice List' }
+  //   ],
+  //   [
+  //     customer_invoice_list__path,
+  //     { parentMenu: CUST_MODULE, activeMenu: 'Customer Invoice List' }
+  //   ],
+  //   [
+  //     bank_payment_list__path,
+  //     { parentMenu: 'Bank', activeMenu: 'Bank Payment List' }
+  //   ],
+  //   [
+  //     journal_invoice_list__path,
+  //     { parentMenu: 'Gl Module', activeMenu: 'Journal Invoice List' }
+  //   ],
+  //   [
+  //     voucher_list_route__path,
+  //     { parentMenu: 'Voucher', activeMenu: 'Voucher List' }
+  //   ]
+  // ]);
 
-  const postingKeyWiseExcelFileNameMap = new Map([
-    [postingKeyTypes?.GL, 'Journal Invoice List'],
-    [postingKeyTypes?.Vendor, 'Supplier Invoice List'],
-    [postingKeyTypes?.Customer, 'Customer Invoice List'],
-    [postingKeyTypes?.Bank, 'Bank Invoice List']
-  ]);
+  // const postingKeyWiseExcelFileNameMap = new Map([
+  //   [postingKeyTypes?.GL, 'Journal Invoice List'],
+  //   [postingKeyTypes?.Vendor, 'Supplier Invoice List'],
+  //   [postingKeyTypes?.Customer, 'Customer Invoice List'],
+  //   [postingKeyTypes?.Bank, 'Bank Invoice List']
+  // ]);
 
   const location = useLocation();
   const { pathname } = location || {};
 
-  const currentPostingKeyCategoryId = postingKeyCategoryTypesMap?.get(pathname);
-  const { parentMenu, activeMenu } =
-    parentNActiveMenuTitleMap?.get(pathname) || {};
+  const currentPostingKeyCategoryId = postingKeyConfig[pathname]?.type;
 
   const stringListRemover = (input) => {
     return input
@@ -179,10 +226,14 @@ export default function InvoiceList() {
     {
       label: 'Document Date',
       key: 'transDate',
-      render: (value) => formatDatewithMonth(value)
+      render: (value) => formatDateWithMonth(value)
     },
-    { label: 'Reference No', key: 'referenceNumber' },
-
+    { label: 'Reference No', key: 'referenceCode' },
+    {
+      label: 'Particular',
+      key: 'accName',
+      render: (value, row) => `${value} (${row?.accountNo})`
+    },
     {
       label: 'Amount',
       key: 'total',
@@ -251,10 +302,14 @@ export default function InvoiceList() {
       label: 'Document Date',
       className: 'w-25',
       key: 'transDate',
-      render: (value) => formatDatewithMonth(value)
+      render: (value) => formatDateWithMonth(value)
     },
-    { label: 'Reference No', key: 'referenceNumber' },
-
+    {
+      label: 'Particular',
+      key: 'accName',
+      render: (value, row) => `${value} (${row?.accountNo})`
+    },
+    { label: 'Reference No', key: 'referenceCode' },
     {
       label: 'Amount',
       className: 'w-25',
@@ -358,11 +413,21 @@ export default function InvoiceList() {
 
   useEffect(() => {
     if (!isInitialized.current && voucherIdList?.length > 0) {
-      const initialReqURL = `${baseURL}?fromDate=${getLastWeekDate()}&toDate=${getCurrentDate()}`;
-      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+      const initialReqURL = `${baseURL}`;
+      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
       isInitialized.current = true;
     }
   }, [voucherIdList]);
+
+  useEffect(() => {
+    if (key === postedTab) {
+      const initialReqURL = `${baseURL}?fromDate=${getCurrentDate()}&toDate=${getCurrentDate()}`;
+      setSearchURL(`${initialReqURL}&${allVoucherIDs}`);
+    } else {
+      const initialReqURL = `${baseURL}`;
+      setSearchURL(`${initialReqURL}?${allVoucherIDs}`);
+    }
+  }, [key]);
 
   // const { data: { data: usersData = [] } = {} } = useQuery([
   //   '/api/User/DropdownForUsers'
@@ -402,9 +467,8 @@ export default function InvoiceList() {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const fileName = () => {
-    const baseFileNameArray = postingKeyWiseExcelFileNameMap
-      ?.get(currentPostingKeyCategoryId)
-      ?.split(' ');
+    const baseFileNameArray =
+      postingKeyConfig[pathname]?.excelFileName?.split(' ');
 
     baseFileNameArray?.splice(
       1,
@@ -433,7 +497,7 @@ export default function InvoiceList() {
       fromDate: null,
       toDate: null,
       dataSource: null,
-      referenceNumber: null
+      referenceCode: null
     };
 
     urlParams.forEach((value, key) => {
@@ -470,10 +534,7 @@ export default function InvoiceList() {
   };
 
   function handleAddBtn() {
-    navigate(
-      postingKeyInvoiceCreateMap?.get(currentPostingKeyCategoryId) ||
-        voucher_entry_route__path
-    );
+    navigate(postingKeyConfig[pathname]?.createPath);
   }
 
   // get and show view info
@@ -490,12 +551,17 @@ export default function InvoiceList() {
       setVoucherDetails(
         response?.data?.data?.moduleWiseTransactionDetails?.map((item) => ({
           ...item,
-          accNo:
-            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
-          accName:
-            item[
-              accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
-            ],
+          indicator: `${
+            item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName]
+          } (${item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo]})`,
+
+          accNo: item?.chartOfAccountNo,
+          // item[accountNameNumberMapOnView?.get(item?.postingKeyType)?.accNo],
+          accName: item?.chartofAccountName,
+          // item[
+          //   accountNameNumberMapOnView?.get(item?.postingKeyType)?.accName
+          // ],
+
           drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
           crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
         }))
@@ -511,11 +577,12 @@ export default function InvoiceList() {
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
         voucherCategory: response?.data?.data?.voucherCategoryName,
-        prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
-        transactionMasterId: response?.data?.data?.transactionMasterId,
+        postingStatus: response?.data?.data?.postingStatus,
+        // prePostingTransactionId: response?.data?.data?.prePostingTrnsactionId,
+        // transactionMasterId: response?.data?.data?.transactionMasterId,
         genParticular: response?.data?.data?.genParticular,
         totalDrCrAmount: response?.data?.data?.total,
-        postedVoucherId: response?.data?.data?.id,
+        postedVoucherId: response?.data?.data?.id
       });
 
       setCreatedById(response?.data?.data?.createdBy);
@@ -525,12 +592,12 @@ export default function InvoiceList() {
   }
 
   function editHandler(item) {
-    const path = postingKeyInvoiceCreateMap.get(currentPostingKeyCategoryId);
+    const path = postingKeyConfig[pathname]?.createPath;
     // return navigate(`${path}/${item?.id}`);
     // return;
     // navigate()
     if (key === unPostedTab) {
-      navigate(`${path || voucher_entry_route__path}/${item?.id}`, {
+      navigate(`${path}/${item?.id}`, {
         state: { id: item?.id, name: key }
       });
     } else {
@@ -753,13 +820,16 @@ export default function InvoiceList() {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={activeMenu} motherMenu={parentMenu} />
+      <PageTitle
+        activeMenu={postingKeyConfig[pathname]?.activeMenu}
+        motherMenu={postingKeyConfig[pathname]?.parentMenu}
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={activeMenu}
+              title={postingKeyConfig[pathname]?.activeMenu}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               handleExport={handleExport}
@@ -777,7 +847,11 @@ export default function InvoiceList() {
               //   refetch={refetch}
               // />
               <div className="card-body">
-                <TransactionReportFilter setQuery={getSearchValues} />
+                {/* <TransactionReportFilter setQuery={getSearchValues} /> */}
+                <InvoiceListFilters
+                  currentTab={key}
+                  getSearchValues={getSearchValues}
+                />
               </div>
             )}
 
@@ -786,13 +860,13 @@ export default function InvoiceList() {
               {hasViewPermission ? (
                 <div>
                   {/* {hasPostingPermission && ( */}
-                  <div className="position-relative d-flex justify-content-end gap-3">
+                  <div className="position-relative d-flex justify-content-between mb-3">
                     {key === unPostedTab && hasBulkDeletePermission && (
                       <Button
                         disabled={!isUserAllowedToDelete()}
                         // disabled={invoicePostLoading}
                         variant="danger"
-                        // className={'position-absolute'}
+                        className={'ms-2'}
                         // style={{ right: '5rem', top: -3 }}
                         onClick={handleBulkDeleteTransaction}>
                         Delete
@@ -868,7 +942,8 @@ export default function InvoiceList() {
               className={'modal-width-2xl'}>
               <Modal.Header closeButton>
                 <Modal.Title>
-                  {stringListRemover(activeMenu)} Details
+                  {stringListRemover(postingKeyConfig[pathname]?.activeMenu)}{' '}
+                  Details
                 </Modal.Title>
               </Modal.Header>
 

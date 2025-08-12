@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -36,7 +36,7 @@ const PaymentReversalInvoice = ({
     )
   });
 
-  const defaultValues = React.useMemo(() => {
+  const defaultValues = useMemo(() => {
     if (!invoiceData) return { remarks: '', passengersInfo: [] };
 
     return {
@@ -48,7 +48,7 @@ const PaymentReversalInvoice = ({
     };
   }, [invoiceData]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (invoiceData) {
       setFormValues({
         remarks: invoiceData?.remarks ?? '',

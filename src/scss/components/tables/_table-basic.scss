@@ -781,12 +781,12 @@ table.dataTable.display tbody td {
     background-color: var(--primary);
   }
 }
+
 .custom-tour-table-container.no-sticky {
   .table {
     thead tr th:last-child,
     tbody tr td:last-child {
-      position: unset;
-      left: auto;
+      right: unset;
     }
   }
 }

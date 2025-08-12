@@ -1,55 +1,64 @@
 .hoverEffectPointer:hover {
-    cursor: pointer;
-  }
-  
-  .bdrInactive {
-    border-bottom: 1px solid rgb(213, 212, 212);
-  }
-  
-  .bdrActive {
-    border-bottom: 2px solid rgb(255, 183, 0);
-  }
-  
+  cursor: pointer;
+}
 
-  .subject-tooltip {
-    position: absolute;
-    /* Change the background color #9568ff*/ 
-    background-color: rgb(93,109,126);
-    /* Change the text color */
-    color: #fff;
-    padding: 5px 10px;
-    border-radius: 4px;
-    top: -35px;
-    /* Adjust the tooltip position as needed */
-    left: 50%;
-    transform: translateX(-50%);
-    opacity: 0;
-    transition: opacity 0.2s;
-    pointer-events: none;
-    margin-bottom: 10px;
-    /* border: 1px solid #fff; */
-  }
+.bdrInactive {
+  border-bottom: 1px solid rgb(213, 212, 212);
+}
 
-  .change-opacity{
-    cursor: pointer;
-    position: relative;
-  }
-  
-  .change-opacity:hover .subject-tooltip {
-    opacity: 1;
-  }
+.bdrActive {
+  border-bottom: 2px solid rgb(255, 183, 0);
+}
 
-  .subject-tooltip::before {
-    content: "";
-    position: absolute;
-    bottom: -5px;
-    /* Change 'top' to 'bottom' to place the arrow at the bottom */
-    left: 50%;
-    margin-left: -5px;
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid rgb(93,109,126);
-    /* Change 'border-bottom' to 'border-top' */
-  }
+.subject-tooltip {
+  position: absolute;
+  /* Change the background color #9568ff*/
+  background-color: rgb(93, 109, 126);
+  /* Change the text color */
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 4px;
+  top: -35px;
+  /* Adjust the tooltip position as needed */
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  margin-bottom: 10px;
+  /* border: 1px solid #fff; */
+}
+
+.change-opacity {
+  cursor: pointer;
+  position: relative;
+}
+
+.change-opacity:hover .subject-tooltip {
+  opacity: 1;
+}
+
+.subject-tooltip::before {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  /* Change 'top' to 'bottom' to place the arrow at the bottom */
+  left: 50%;
+  margin-left: -5px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid rgb(93, 109, 126);
+  /* Change 'border-bottom' to 'border-top' */
+}
+
+.customPopoverBox {
+  min-width: 160px;
+  padding: 8px;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.75rem 0.75rem rgba(0, 0, 0, 0.1);
+}
+

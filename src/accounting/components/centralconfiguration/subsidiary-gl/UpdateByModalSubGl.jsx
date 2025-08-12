@@ -47,6 +47,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
       openingBalance: editData?.openingBalance ?? '',
       openingBalanceDate: editData?.openingBalanceDate ?? '',
       reconGLFor: editData?.reconGLFor || '',
+      cfsparentId: editData?.cfsparentId || null,
+      accountCategoryId: editData?.accountCategoryId || null
     }
   });
 
@@ -60,7 +62,8 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
     } else {
       setValue(
         'allowManualTransaction',
-        editData?.allowManualTransaction ?? true, { shouldDirty: true }
+        editData?.allowManualTransaction ?? true,
+        { shouldDirty: true }
       );
       setValue('reconGLFor', '', { shouldDirty: true });
       setShowReconFor(false);
@@ -94,20 +97,43 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
   const getSelectedValueParentGlName = (obj) => {
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
-    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
+    obj?.accLevel &&
+      setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   const getItemFromParentGlTable = (obj) => {
     setValue('accParent', obj?.accountNo, { shouldDirty: true });
+    setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
+    setValue('accParentName', obj?.accName, { shouldDirty: true });
+    obj?.accLevel &&
+      setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   const fields = [
+    {
+      label: 'Parent GL Code',
+      name: 'accParent',
+      type: 'autocomplete',
+      inputDisable: true,
+      dataLabel: 'accountNo',
+      dataValue: 'accountNo',
+      placeholder: 'Enter Parent GL code',
+      required: true
+    },
     {
       label: 'GL Name',
       name: 'accName',
       type: 'text',
       placeholder: 'Enter GL Name',
       // disabled: true,
+      required: true
+    },
+    {
+      label: 'Parent Name',
+      name: 'accParentName',
+      type: 'text',
+      placeholder: 'Enter GL Name',
+      disabled: true,
       required: true
     },
     {
@@ -314,3 +340,4 @@ function UpdateByModalSubGl({ editData, onClose, refetch }) {
 }
 
 export default UpdateByModalSubGl;
+

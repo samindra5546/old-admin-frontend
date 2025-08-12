@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaText } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const RefundReport = () => {
@@ -29,11 +29,12 @@ const RefundReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+
   const reportDownloadHandler = (downloadType, apiUrl) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
-      fileName: 'RefundReport',
+      fallbackFileName: 'RefundReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -119,7 +120,7 @@ const RefundReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
@@ -186,7 +187,7 @@ const RefundReport = () => {
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
-                        <th>FirstTrip Service Charge for Refund</th>
+                        <th>Firsttrip Service Charge for Refund</th>
                         <th> Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Refund Type</th>

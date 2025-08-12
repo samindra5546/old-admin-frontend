@@ -280,9 +280,9 @@ export const TravellerStatusSetup = () => {
 
   const isValidInquirySearchOption = (value) => {
     const valueIndex = inquiryNumbers?.filter((item) =>
-      item.label.toLowerCase().match(value.toLowerCase())
+      item?.label?.toLowerCase()?.match(value?.toLowerCase())
     );
-    return value.trim() !== '' && valueIndex.length <= 0;
+    return value?.trim() !== '' && valueIndex?.length <= 0;
   };
 
   return (

@@ -1002,6 +1002,11 @@ label {
   background: var(--primary) !important;
 }
 
+.powerBIReportClass {
+  height: 100dvh;
+  width: 100%;
+}
+
 @keyframes gXGDoR {
   from {
     -webkit-transform: translateY(5px) scale(0.8);

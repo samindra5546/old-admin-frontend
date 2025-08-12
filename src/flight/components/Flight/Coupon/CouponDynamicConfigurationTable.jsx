@@ -71,7 +71,13 @@ const CouponDynamicConfigurationTable = ({
       renderCell: ({ value }) => value ?? 'All'
     },
     {
-      field: 'discountRate'
+      field: 'discountType',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'discountValue',
+      renderCell: ({ row }) =>
+        row?.discountValue + (row?.discountType === 'Percentage' && '%')
     },
     {
       field: 'actions',

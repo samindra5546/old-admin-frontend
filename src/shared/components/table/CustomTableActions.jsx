@@ -31,6 +31,10 @@ export const BookingAction = ({ onCLick }) => {
 export const DeclineAction = ({ onCLick }) => {
   return <ActionButton type="decline" label="Decline" onCLick={onCLick} />;
 };
+
+export const DefaultAction = ({ onCLick }) => {
+  return <ActionButton type="action" label="Actions" onCLick={onCLick} />;
+};
 export const ViewAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
@@ -53,6 +57,17 @@ export const RefundAction = ({ onCLick, label, disabled }) => {
   );
 };
 
+export const VoidAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="void"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
 export const DownloadAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
@@ -68,6 +83,17 @@ export const ViewBookingCycleAction = ({ onCLick, label, disabled }) => {
   return (
     <ActionButton
       type="view-booking-cycle"
+      label={label}
+      onCLick={onCLick}
+      disabled={disabled}
+    />
+  );
+};
+
+export const FetchAction = ({ onCLick, label, disabled }) => {
+  return (
+    <ActionButton
+      type="fetch"
       label={label}
       onCLick={onCLick}
       disabled={disabled}

@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { getFormattedFileName } from './commonFunc';
 
 const flattenNestedData = (data, transformProperties, disableSequence) => {
   const flattenedData = [];
@@ -70,7 +71,7 @@ export const exportToExcel = (
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 
     // Save the workbook as an Excel file
-    XLSX.writeFile(wb, `${filename}.xlsx`);
+    XLSX.writeFile(wb, `${getFormattedFileName(filename)}.xlsx`);
 
     setIsLoadingCallback(false); // Set loading to false when done
   }, 1000); // Simulate a delay for demonstration purposes

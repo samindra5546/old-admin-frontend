@@ -12,7 +12,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonInputFields from '../../components/common/CommonInputFields';
 import ViewPostedUnPostedInvoiceDetails from '../../components/invoice/ViewPostedUnPostedInvoiceDetails';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { postingKeyTypes } from '../../utils/constants';
+import { accountNameNumberMapOnView } from '../../utils/constants';
 import { ErrorResponseHandler } from '../../utils/error-handler';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
@@ -113,9 +113,10 @@ function FiscalYearReopen() {
         transDate: txnResponse?.data?.data?.transDate,
         clearingDate: txnResponse?.data?.data?.clearingDate,
         voucherCategory: txnResponse?.data?.data?.voucherCategoryName,
-        prePostingTransactionId:
-          txnResponse?.data?.data?.prePostingTrnsactionId,
-        transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
+        postingStatus: txnResponse?.data?.data?.postingStatus,
+        // prePostingTransactionId:
+        //   txnResponse?.data?.data?.prePostingTrnsactionId,
+        // transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
         genParticular: txnResponse?.data?.data?.genParticular,
         totalDrCrAmount: txnResponse?.data?.data?.total
       };
@@ -237,25 +238,6 @@ function FiscalYearReopen() {
     }
     // }
   };
-
-  const accountNameNumberMapOnView = new Map([
-    [
-      postingKeyTypes?.Bank,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Customer,
-      { accNo: 'customerCode', accName: 'customerName' }
-    ],
-    [
-      postingKeyTypes?.GL,
-      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
-    ],
-    [
-      postingKeyTypes?.Vendor,
-      { accNo: 'supplierCode', accName: 'supplierName' }
-    ]
-  ]);
 
   useEffect(() => {
     setDisableFiscalYearBtn(fiscalYearData?.data?.isProcessCompleted);

@@ -8,7 +8,7 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../../../constants/PermissionComponentCode';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
-import useDownloadExcelCSVFileForCRM from '../../../hooks/useDownloadExcelCSVFileForCRM';
+import useCRMReportDownloader from '../../../hooks/useCRMReportDownloader';
 
 const CRMAllCustomers = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -80,8 +80,7 @@ const CRMAllCustomers = () => {
   );
 
   // download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForCRM();
+  const { isDownloadingReport, reportDownloaderFn } = useCRMReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -91,9 +90,9 @@ const CRMAllCustomers = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetAllCustomerExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'Customer Report',
+      fallbackFileName: 'Customer Report',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -115,7 +114,7 @@ const CRMAllCustomers = () => {
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
               reportDownloadHandler={reportDownloadHandler}
-              disableButtons={isFileDownloading}
+              disableButtons={isDownloadingReport}
               defaultValues={defaultValues}
             />
           </div>

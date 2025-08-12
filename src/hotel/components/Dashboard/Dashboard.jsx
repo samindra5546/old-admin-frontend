@@ -44,6 +44,7 @@ export const Dashboard = () => {
     useGetQuery(
       ['bookingSummaryData', queryData?.fromDate, queryData?.toDate],
       `/dashboard/bookingSummary`,
+      {},
       {
         fromDate: queryData?.fromDate ?? '',
         toDate: queryData?.toDate ?? ''
@@ -89,15 +90,15 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span
-                    className="shadow-sm p-3 rounded"
-                    style={{ backgroundColor: '#E6FAEE' }}>
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-success">
                     <LuCalendarCheck color="#1F9854" size={25} />
                   </span>
                 </div>
                 <div>
                   <p className="mb-1">Total Booking</p>
-                  <p className="mb-0 fs-2">{bookingSummaryData?.totalCount}</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.totalCount ?? 0}
+                  </p>
                 </div>
               </div>
             </Card.Body>
@@ -109,14 +110,14 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span className="shadow-sm p-3 bg-white rounded">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-warning">
                     <LuCalendarX color="#FF6229" size={25} />
                   </span>
                 </div>
                 <div>
                   <p className="mb-1">Cancelled Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.cancelledBookingCount}
+                    {bookingSummaryData?.cancelledBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -129,14 +130,14 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span className="shadow-sm p-3 bg-white rounded">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-danger">
                     <LuCalendarX color="#E5102E" size={25} />
                   </span>
                 </div>
                 <div>
                   <p className="mb-1">Unpaid Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.unpaidBookingCount}
+                    {bookingSummaryData?.unpaidBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -149,14 +150,76 @@ export const Dashboard = () => {
             <Card.Body>
               <div className="d-flex align-items-center gap-3">
                 <div className="d-flex justify-content-center align-items-center">
-                  <span className="shadow-sm p-3 bg-white rounded">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-primary">
                     <LuCalendarCheck color="#0d6efd" size={25} />
                   </span>
                 </div>
                 <div>
                   <p className="mb-1">Paid Booking</p>
                   <p className="mb-0 fs-2">
-                    {bookingSummaryData?.paidBookingCount}
+                    {bookingSummaryData?.paidBookingCount ?? 0}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row className="gy-4 mb-4">
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-yellow">
+                    <LuCalendarX color="#FFC107" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Void Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.voidBookingCount ?? 0}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-secondary">
+                    <LuCalendarX color="#6c757d" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Payment Failed Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.failedBookingCount ?? 0}
+                  </p>
+                </div>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+
+        <Col xs={12} sm={6} lg={3}>
+          <Card className="h-100 shadow-sm">
+            <Card.Body>
+              <div className="d-flex align-items-center gap-3">
+                <div className="d-flex justify-content-center align-items-center">
+                  <span className="shadow-sm dashboard-icon-bg dashboard-icon-bg-info">
+                    <LuCalendarCheck color="#17a2b8" size={25} />
+                  </span>
+                </div>
+                <div>
+                  <p className="mb-1">Completed Booking</p>
+                  <p className="mb-0 fs-2">
+                    {bookingSummaryData?.completedBookingCount ?? 0}
                   </p>
                 </div>
               </div>
@@ -167,7 +230,7 @@ export const Dashboard = () => {
 
       <Row className="gy-4 gx-4 mb-4">
         <Col lg={6}>
-          <Card className="h-100 shadow-">
+          <Card className="h-100 shadow-sm">
             <Card.Body>
               <PropertySummary queryData={queryData} />
             </Card.Body>

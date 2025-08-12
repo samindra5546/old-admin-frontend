@@ -15,7 +15,7 @@ const RetainedList = ({ tableData, show, setShow }) => {
   };
 
   const { data, isLoading } = useGET(
-    API.GetAllRetaindedGL +
+    API.GetAllRetainedGL +
       `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
     null,
     tableData?.id ? true : false

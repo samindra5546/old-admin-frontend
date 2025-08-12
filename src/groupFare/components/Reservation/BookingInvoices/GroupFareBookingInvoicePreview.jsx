@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import ContactUser from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/ContactUser';
 import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/FlightDetailsForGroupFare';
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
@@ -34,7 +34,7 @@ const noticeData = [
     title: 'Booking Conditions',
     contents: [
       'Changes to group fare bookings are subject to availability and may incur additional charges. Cancellation policies vary by airline and may involve penalties.',
-      'Any service or carriage provided is subject to the terms and conditions specified by FirstTrip and the respective service providers. Any deviation from these terms and conditions releases FirstTrip from liability.'
+      'Any service or carriage provided is subject to the terms and conditions specified by Firsttrip and the respective service providers. Any deviation from these terms and conditions releases Firsttrip from liability.'
     ]
   }
 ];

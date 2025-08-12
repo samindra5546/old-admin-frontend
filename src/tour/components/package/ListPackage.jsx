@@ -181,6 +181,12 @@ const ListPackage = () => {
       type: 'input'
     },
     {
+      name: 'country',
+      label: 'Country',
+      placeholder: 'Enter country',
+      type: 'input'
+    },
+    {
       name: 'tourDirection',
       options: dataTourDirectionDropdown,
       label: 'Holiday Direction',

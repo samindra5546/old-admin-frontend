@@ -37,7 +37,7 @@ const OrderForTicketPaymentReversel = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">FirstTrip Service Charge (-)</p>
+              <p className="font-w600">Firsttrip Service Charge (-)</p>
               {!!orderDetails?.totalEMIFeesAmount && (
                 <p>
                   EMI{' '}

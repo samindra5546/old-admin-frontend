@@ -3,7 +3,6 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
 import usePost from '../../hooks/use-post.hook';
@@ -14,6 +13,7 @@ import { BREADCRUMB_TEXT } from './../../utils/breadcrumbText';
 import { FORM_TEXTS } from './../../utils/formText';
 import DayOpenCloseSchema from './validation/DayOpenSchema';
 import { parseToIntOrNull } from '../../utils/other-text';
+// import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
@@ -27,9 +27,9 @@ const CreateDayOpenClose = ({ refetch }) => {
   const fnSetDefaultOpenDate = (openDate) => {
     if (openDate) {
       if (openDate.toString() !== initDate) {
-        return dateFormatter(openDate);
+        return formatDate(openDate);
       } else {
-        return dateFormatter(new Date());
+        return formatDate(new Date());
       }
     } else {
       return null;
@@ -39,7 +39,7 @@ const CreateDayOpenClose = ({ refetch }) => {
   const fnSetDefaultCloseDate = (closeDate) => {
     if (closeDate) {
       if (closeDate.toString() !== initDate) {
-        return dateFormatter(closeDate);
+        return formatDate(closeDate);
       } else {
         return null;
       }
@@ -158,11 +158,11 @@ const CreateDayOpenClose = ({ refetch }) => {
                       <CommonInputFields
                         label="Day To Close"
                         errors={errors}
-                        type="date"
+                        type="datePicker"
                         placeholder="Close Date"
                         name="closeDate"
                         control={control}
-                        disabled={true}
+                        readOnly={true}
                         // {...field}
                       />
                     </div>
@@ -171,11 +171,11 @@ const CreateDayOpenClose = ({ refetch }) => {
                       <CommonInputFields
                         label="Day To Open "
                         errors={errors}
-                        type="date"
+                        type="datePicker"
                         placeholder="Open Date"
                         name={'openDate'}
                         control={control}
-                        disabled={true}
+                        readOnly={true}
                         // {...field}
                       />
                     </div>

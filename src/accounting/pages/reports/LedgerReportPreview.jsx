@@ -21,10 +21,11 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../utils/commonFunc';
 
 const { LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
-const LedgerReportPreview = ({ params }) => {
+const LedgerReportPreview = ({ params = {} }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [transactionId, setTransactionId] = useState('');
 
@@ -594,10 +595,9 @@ const LedgerReportPreview = ({ params }) => {
   };
 
   const printPDF = (content, fileName) => {
-    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   const actionIcons = [
@@ -633,7 +633,7 @@ const LedgerReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
                   printPDFprint(docDef, LEDGER_TXT)
                 }
                 className={`btn btn-primary shadow sharp me-1`}

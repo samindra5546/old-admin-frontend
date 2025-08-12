@@ -3,7 +3,6 @@ import React, { Fragment, useState } from 'react';
 // Inner Import
 import CommonTable from '../../components/common/CommonTable';
 
-// Icons Import
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';

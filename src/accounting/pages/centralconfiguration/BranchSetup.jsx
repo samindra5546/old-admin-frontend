@@ -1,20 +1,11 @@
-// import { yupResolver } from '@hookform/resolvers/yup';
-// import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
-// import { useForm } from 'react-hook-form';
-
-// import { toast } from 'react-toastify';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-// import {
-//   notifyError,
-//   notifySuccess
-// } from '../../../flight/components/SharedLayouts/Toaster';
-// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
-// import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -31,7 +22,6 @@ const BranchSetup = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
 
-  // const { UPDATE, UPDATING, SAVE, SAVING, CLEAR } = FORM_TEXTS;
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
@@ -112,8 +102,6 @@ const BranchSetup = () => {
   const {
     data: allBranches,
     isLoading,
-    // isError,
-    // error,
     refetch
   } = useGET(
     '/api/Branch/GetAll?' + `PageNumber=${page}&PageSize=${size}`,
@@ -147,7 +135,6 @@ const BranchSetup = () => {
               enableExport={hasDownloadPermission}
             />
 
-            {/* Searching Component  ......................*/}
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
                 fields={searchFields}

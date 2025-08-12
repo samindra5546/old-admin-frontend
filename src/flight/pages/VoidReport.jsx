@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 const VoidReport = () => {
@@ -29,11 +29,11 @@ const VoidReport = () => {
   };
 
   //download excel/CSV file handler
-  const { downloadExcelCSVFile, isFileDownloading } = useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
   const reportDownloadHandler = (downloadType, apiUrl) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
-      fileName: 'VoidReport',
+      fallbackFileName: 'VoidReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -118,7 +118,7 @@ const VoidReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
@@ -185,7 +185,7 @@ const VoidReport = () => {
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
-                        <th>FirstTrip Service Charge for Refund</th>
+                        <th>Firsttrip Service Charge for Refund</th>
                         <th>Other Charges for Refund</th>
                         <th>Total Refund Value</th>
                         <th>Ticket Status</th>

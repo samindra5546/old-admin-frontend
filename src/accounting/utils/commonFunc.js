@@ -9,6 +9,62 @@ export const allowOnlyNumber = (e) => {
   }
 };
 
+export const allowOnlyIntegerNumberWithPasting = (e) => {
+  const isKeyboardEvent = e.type === 'keydown';
+  const isPasteEvent = e.type === 'paste';
+
+  let nextValue = e.target.value;
+
+  if (isKeyboardEvent) {
+    const allowedKeys = [
+      'Backspace',
+      'ArrowLeft',
+      'ArrowRight',
+      'Tab',
+      'Delete'
+    ];
+    if (allowedKeys.includes(e.key)) return;
+
+    // Handle Ctrl+V / Cmd+V explicitly
+    const isPasteCombo =
+      (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
+
+    if (isPasteCombo) {
+      return;
+    }
+
+    if (!/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      return;
+    }
+
+    const { selectionStart, selectionEnd } = e.target;
+    nextValue =
+      nextValue.slice(0, selectionStart) +
+      e.key +
+      nextValue.slice(selectionEnd);
+  }
+
+  if (isPasteEvent) {
+    const paste = e.clipboardData.getData('text');
+    if (!/^\d+$/.test(paste)) {
+      e.preventDefault();
+      return;
+    }
+
+    const { selectionStart, selectionEnd } = e.target;
+    nextValue =
+      nextValue.slice(0, selectionStart) +
+      paste +
+      nextValue.slice(selectionEnd);
+  }
+
+  const isValid = /^\d*$/.test(nextValue);
+  if (!isValid) {
+    e.preventDefault();
+  }
+};
+
 export const allowOnlyIntegerNumber = (e) => {
   const isValidKey = /^[0-9]$/.test(e.key);
 
@@ -32,7 +88,6 @@ export const allowOnlyFaxNumber = (e) => {
     e.preventDefault();
   }
 };
-
 
 // filtering column value
 export const searchValueInColumn = (obj, key, value) => {
@@ -86,3 +141,17 @@ export function onChangeSelectInput({
     setValue(name, value, { shouldDirty: true });
   }
 }
+
+export function getFormattedFileName(fileName) {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+
+  return `${fileName} ${year}-${month}-${day} ${hours}_${minutes}`;
+}
+

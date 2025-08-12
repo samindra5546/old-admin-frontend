@@ -5,29 +5,117 @@ import {
   getFilteredRowModel,
   useReactTable
 } from '@tanstack/react-table';
-import React, { memo, useMemo, useState, Fragment, useEffect } from 'react';
+import React, {
+  memo,
+  useMemo,
+  useState,
+  Fragment,
+  useEffect,
+  useRef
+} from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 import TableLoaderSkeleton from '../../shared/components/table/TableLoaderSkeleton';
 import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+import popOverStyle from './common.module.css';
+
+// function CActionButton({ action, index, item }) {
+//   return (
+//     <CommonTooltip text={action?.tooltip}>
+//       <button
+//         key={index}
+//         onClick={() => {
+//           action?.handler(item);
+//           // scrollToTopOnAction();
+//         }}
+//         className={`btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
+//         style={{
+//           backgroundColor: action?.bgColor
+//         }} // Set the background color
+//         disabled={action?.disableHandler && action?.disableHandler(item)}>
+//         {action?.icon}
+//       </button>
+//     </CommonTooltip>
+//   );
+// }
 
 function CActionButton({ action, index, item }) {
+  const [showPopover, setShowPopover] = useState(false);
+  // const [position, setPosition] = useState({ top: 0, left: 0 });
+  const buttonRef = useRef(null);
+  const popoverRef = useRef(null);
+
+  const handleLeftClick = () => {
+    if (!showPopover) {
+      action?.handler(item);
+    }
+  };
+
+  const handleRightClick = (e) => {
+    e.preventDefault();
+
+    // const rect = buttonRef.current.getBoundingClientRect();
+    // console.log(rect);
+    // setPosition({ top: rect.bottom + 5, left: rect.left });
+    setShowPopover(true);
+  };
+
+  const handleOpenInNewTab = () => {
+    action?.handler(item, true);
+    setShowPopover(false);
+
+    // window.open(`/ledger-report-summary`, '_blank');
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target) &&
+        !buttonRef.current.contains(e.target)
+      ) {
+        setShowPopover(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
-    <CommonTooltip text={action?.tooltip}>
-      <button
-        key={index}
-        onClick={() => {
-          action?.handler(item);
-          // scrollToTopOnAction();
-        }}
-        className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
-        style={{
-          backgroundColor: action?.bgColor
-        }} // Set the background color
-        disabled={action?.disableHandler && action?.disableHandler(item)}>
-        {action?.icon}
-      </button>
-    </CommonTooltip>
+    <div style={{ position: 'relative' }}>
+      <CommonTooltip text={action?.tooltip}>
+        <button
+          key={index}
+          ref={buttonRef}
+          onClick={handleLeftClick}
+          onContextMenu={!!action?.isPopOver ? handleRightClick : null}
+          className={`btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
+          style={{
+            backgroundColor: action?.bgColor
+          }}
+          disabled={action?.disableHandler && action?.disableHandler(item)}>
+          {action?.icon}
+        </button>
+      </CommonTooltip>
+
+      {showPopover && (
+        <div
+          ref={popoverRef}
+          className={`${popOverStyle.customPopoverBox} border rounded p-2 bg-white shadow`}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 30,
+            // top: position.top,
+            // left: position.left,
+            zIndex: 9999
+          }}>
+          <button className="btn btn-link p-0" onClick={handleOpenInNewTab}>
+            Open in New Tab
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

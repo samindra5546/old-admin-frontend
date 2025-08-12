@@ -14,10 +14,12 @@ import styles from '../../pages/chequeManagement/common.module.css';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import useIsSearching from '../../hooks/useIsSearching';
+import CommonTooltip from '../../components/common/CommonTooltip';
 
 function GenericFunction() {
   const { hasViewPermission } = useAccessPermission();
 
+  const [selectedTheme, setSelectedTheme] = useState('dracula');
   const [selectedFunction, setSelectedFunction] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -86,6 +88,29 @@ function GenericFunction() {
     }
   ];
 
+  const allThemes = [
+    { name: 'Dracula', value: 'dracula' },
+    { name: 'Duotone Dark', value: 'duotoneDark' },
+    { name: 'Duotone Light', value: 'duotoneLight' },
+    { name: 'GitHub', value: 'github' },
+    { name: 'Gruvbox Material Dark', value: 'gruvboxMaterialDark' },
+    { name: 'Gruvbox Material Light', value: 'gruvboxMaterialLight' },
+    { name: 'Jettwave Dark', value: 'jettwaveDark' },
+    { name: 'Jettwave Light', value: 'jettwaveLight' },
+    { name: 'Night Owl', value: 'nightOwl' },
+    { name: 'Night Owl Light', value: 'nightOwlLight' },
+    { name: 'Oceanic Next', value: 'oceanicNext' },
+    { name: 'Okaidia', value: 'okaidia' },
+    { name: 'One Dark', value: 'oneDark' },
+    { name: 'One Light', value: 'oneLight' },
+    { name: 'Palenight', value: 'palenight' },
+    { name: 'Shades of Purple', value: 'shadesOfPurple' },
+    { name: 'Synthwave 84', value: 'synthwave84' },
+    { name: 'Ultramin', value: 'ultramin' },
+    { name: 'VS Dark', value: 'vsDark' },
+    { name: 'VS Light', value: 'vsLight' }
+  ];
+
   return (
     <>
       <PageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={GEN_FUNC_MENU} />
@@ -131,23 +156,46 @@ function GenericFunction() {
               <div className="form-validation">
                 <div className="d-flex justify-content-between">
                   <h3 className="mb-3">{`${selectedFunction?.schemaName}.${selectedFunction?.functionName}`}</h3>
-                  <div className="d-flex justify-content-end gap-3">
+                  <div className="d-flex justify-content-end align-items-center gap-3 mb-3">
+                    <div>
+                      <CommonTooltip text="Theme">
+                        <select
+                          value={selectedTheme}
+                          style={{ lineHeight: '100%' }}
+                          className="form-select px-3 p-1"
+                          name="theme"
+                          onChange={(e) => {
+                            setSelectedTheme(e.target.value);
+                          }}>
+                          {allThemes.map((item, index) => (
+                            <option value={item.value} key={index}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </select>{' '}
+                      </CommonTooltip>
+                    </div>
+
                     <div
                       className={styles.hoverEffectPointer}
                       onClick={() => handleCopy(selectedFunction)}>
-                      <MdContentCopy size={20} />
+                      <CommonTooltip text="Copy">
+                        <MdContentCopy size={20} />
+                      </CommonTooltip>
                     </div>
 
                     <div
                       onClick={() => setSelectedFunction({})}
                       className={styles.hoverEffectPointer}>
-                      <MdClose size={20} />
+                      <CommonTooltip text="Close">
+                        <MdClose size={20} />
+                      </CommonTooltip>
                     </div>
                   </div>
                 </div>
 
                 <Highlight
-                  theme={themes.nightOwl}
+                  theme={themes[selectedTheme]}
                   code={selectedFunction?.functionDefinition || ''}
                   language="sql">
                   {({
@@ -158,7 +206,7 @@ function GenericFunction() {
                     getTokenProps
                   }) => (
                     <pre
-                      className="text-white rounded px-3"
+                      className="rounded px-3"
                       style={{
                         ...style,
                         fontSize: '0.875rem',

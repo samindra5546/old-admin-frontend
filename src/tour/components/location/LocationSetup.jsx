@@ -49,7 +49,7 @@ export const LocationSetup = () => {
     isActive: true,
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }],
     cityId: null,
-    countryId: {},
+    countryId: '',
     locationImage: null,
     pointsOfInterests: []
   };

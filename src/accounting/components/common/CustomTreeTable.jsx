@@ -205,7 +205,7 @@ function CustomTreeTable({
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
     enableFilters: true,
-    enableColumnFilters: true,
+    // enableColumnFilters: true,
     // globalFilterFn: fuzzyFilter,
     // filterFns: {
     //   myCustomFilter: (rows, columnIds, filterValue) => {

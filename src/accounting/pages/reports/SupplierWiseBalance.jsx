@@ -12,26 +12,36 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import CommonTable from '../../components/common/CommonTable';
-import amountFormatter from '../../utils/other-text';
-import GeneralFilters from './FilterComponents/GeneralFilters';
-import { isEmptyObject } from '../../utils/commonFunc';
+// import GeneralFilters from './FilterComponents/GeneralFilters';
+import { getFormattedFileName, isEmptyObject } from '../../utils/commonFunc';
 import formatDate from '../../utils/formatDate';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../utilities/acc_dateFormatter';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import formatTransaction from './transactionHelper';
+// import formatTransaction from './transactionHelper';
+import amountFormatter from '../../utils/other-text';
+import ActivityReportFilter from './FilterComponents/ActivityReportFilter';
 
 const SupplierWiseBalance = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const hostFilterParams = location.state?.hostFilterParams;
 
-  const { REPORT_TITLE_TXT, SUPPLIER_BAL_TXT } = BREADCRUMB_TEXT.report;
+  const locationState = useRef(location.state ?? {});
+  const allFilters = locationState.current?.allFilters;
+  const stepCounter = locationState.current?.stepCounter ?? 0;
+  const goBackRoute = locationState.current?.goBackRoute ?? [];
+  const hostFilterParams = allFilters?.supplierWiseBalanceFilter;
+  console.log(locationState);
+
+  const {
+    report: { SUPPLIER_BAL_TXT },
+    accPayable: { TITLE_TEXT }
+  } = BREADCRUMB_TEXT;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -56,7 +66,7 @@ const SupplierWiseBalance = () => {
     totalPages: 1
   });
 
-  const titleText = 'Suppler Wise Balance';
+  const titleText = 'Suppler Wise Activity';
 
   const handleAccordion0Toggle = () => {
     if (dataLoading) return;
@@ -68,105 +78,55 @@ const SupplierWiseBalance = () => {
     setIsAccordion1Open(!isAccordion1Open);
   };
 
-  const { data: SuppliersList } = useGET(API.SUPPLIER_DD);
-  const SuppliersDropDown = useMemo(() => {
-    return (
-      SuppliersList?.data?.map((item) => ({
-        label: `${item?.name} (${item?.code})`,
-        value: item?.id
-      })) ?? []
-    );
-  }, [SuppliersList]);
-
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
+    `${API.SP_CODE_DD}?reconGlFor=1`,
   );
   const TransactionTypeDropDown = useMemo(() => {
     return (
       spglDropDown?.data?.map((item) => ({
-        label: `${item?.name} (${item?.indicator})`,
+        label: `${item?.name} (${item?.code})`,
         value: item?.id,
-        code: item?.indicator
+        code: item?.code
       })) ?? []
     );
   }, [spglDropDown]);
 
-  const filterSection = [
-    {
-      id: 1,
-      name: 'generalInfo',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'indicatorIds',
-          label: 'Transaction Type',
-          required: true,
-          options: TransactionTypeDropDown,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'generalInfo2',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          label: 'As On Date',
-          name: 'tillDate',
-          type: 'datePicker',
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'generalInfo3',
-      title: 'General Selection',
-      showLegend: false,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'accountIds',
-          label: 'Suppliers',
-          options: SuppliersDropDown,
-          required: true,
-          floatingLabel: true
-        }
-      ]
-    }
-  ];
 
-  const handleAmountButtonClick = (item, indicator) => {
-    let indicatorID = [];
-    if (indicator?.toLowerCase()?.startsWith('total')) {
-      const match = indicator?.match(/\[(.*?)\]/);
-      indicatorID = match ? match[1].split(',').map(Number) : [];
+  const handleAmountButtonClick = (item, reconGlName) => {
+    let reconGlId = [];
+    if (reconGlName?.toLowerCase()?.startsWith('total')) {
+      const match = reconGlName?.match(/\[(.*?)\]/);
+      reconGlId = match ? match[1].split(',').map(Number) : [];
     } else {
-      const foundIndicator = item?.indicatorWiseBalances?.find(
-        (item) => item?.indicator === indicator
-      )?.glIndicatorId;
-      indicatorID = foundIndicator !== undefined ? [foundIndicator] : [];
+      const foundIndicator = item?.reconGlWiseBalances?.find(
+        (item) => item?.reconGlName === reconGlName
+      )?.reconGlId;
+      reconGlId = foundIndicator !== undefined ? [foundIndicator] : [];
     }
-
+    //console.log("item", item, "indicator", reconGlName);
     const formData = {
       supplierId: item?.accountId,
       supplierName: item?.accountName,
       supplierNumber: item?.accountNumber,
+      accountNumber: item?.accountNumber,
       documentTypeIds: [],
-      indicatorIds: indicatorID,
-      fromDate: formatDate(fromDate.current),
-      toDate: params?.toDate
+      reconGlIds: reconGlId,
+      fromDate: params?.fromDate,
+      toDate: params?.toDate,
+      filteringAccountType: 1
     };
 
-    navigate('/supplier-ledger', {
+    navigate('/general-ledger-report', {
+      // navigate('/supplier-ledger', {
       state: {
-        filteringParams: formData,
-        hostFilterParams: params
+        allFilters: {
+          ...allFilters,
+          generalLedgerReportFilter: formData,
+          // supplierLedgerFilter: formData,
+          supplierWiseBalanceFilter: params
+        },
+        stepCounter: stepCounter + 1,
+        goBackRoute: [...goBackRoute, location.pathname]
       }
     });
 
@@ -189,8 +149,10 @@ const SupplierWiseBalance = () => {
   //   );
   // };
 
-  const HoverButton = ({ value, row, item }) => {
-    return value !== '-' ? (
+  const HoverButton = ({ value, row, item, isBS }) => {
+    if (value === '-') return <span>{value}</span>;
+
+    return isBS ? (
       <button
         className="border-0 bg-transparent p-0"
         style={{
@@ -206,7 +168,7 @@ const SupplierWiseBalance = () => {
         //   e.target.style.textDecoration = 'none';
         //   e.target.style.color = '#000';
         // }}
-        onClick={() => handleAmountButtonClick(row, `${item?.indicator}`)}>
+        onClick={() => handleAmountButtonClick(row, `${item?.reconGlName}`)}>
         {value}
       </button>
     ) : (
@@ -219,10 +181,8 @@ const SupplierWiseBalance = () => {
     return item ? item?.label : null;
   };
 
-  const fromDate = useRef(null);
   const onSuccess = (message, data) => {
     const apiData = data?.data;
-    fromDate.current = data?.data?.fromDate || '';
 
     //------------------------------ Creating columns ------------------------------
     const fixedColumns = [
@@ -234,37 +194,62 @@ const SupplierWiseBalance = () => {
     const filteredGrandTotal =
       apiData?.grandTotalBalance?.filter(
         (item) =>
-          params?.indicatorIds?.find((id) => id === item?.glIndicatorId) ||
-          item?.indicator?.toLowerCase()?.startsWith('total')
+          params?.reconGlIds?.find((id) => id === item?.reconGlId) ||
+          item?.reconGlName?.toLowerCase()?.startsWith('total')
       ) || [];
 
+    // const getKeyForIndicator = (item) =>
+    //   item?.glIndicatorId > 0
+    //     ? item?.isSpGl
+    //       ? `${item?.indicator}Balance`
+    //       : 'balance'
+    //     : 'totalBalance';
+
     const getKeyForIndicator = (item) =>
-      item?.glIndicatorId > 0
-        ? item?.isSpGl
-          ? `${item?.indicator}Balance`
-          : 'balance'
-        : 'totalBalance';
+      item?.reconGlId > 0
+        ? `${item?.reconGlName}Balance`
+        : item?.reconGlName?.substring(0, 7);
 
     const grandTotalKeys = filteredGrandTotal.map(getKeyForIndicator);
 
-    const createColumn = (item) => ({
+    const createColumn = (item) => {
+      console.log("item here", item);
+      return {
+      // label:
+      //   item?.glIndicatorId > 0
+      //     ? item?.isSpGl
+      //       ? getLabelByCode(item?.indicator)
+      //       : 'Balance'
+      //     : 'Total',
       label:
-        item?.glIndicatorId > 0
-          ? item?.isSpGl
-            ? getLabelByCode(item?.indicator)
-            : 'Balance'
-          : 'Total',
+        item?.reconGlId > 0
+          ? getLabelByCode(item?.reconGlNo)
+          : item?.reconGlName?.substring(0, 7) === 'TotalCr'
+            ? 'Total Cr'
+            : 'Total Dr',
       key: getKeyForIndicator(item),
       value: item?.balance,
       className: 'text-end',
-      render: (value, row) => (
-        <HoverButton value={value} row={row} item={item} />
-      )
-    });
+      render: (value, row) => {
+        const isBS =
+          row?.reconGlWiseBalances?.filter(
+            (rowItem) =>
+              parseInt(rowItem?.reconGlId) === parseInt(item?.reconGlId)
+          )[0]?.statementType === 'BS';
+
+        return <HoverButton value={value} row={row} item={item} isBS={isBS} />;
+      }
+    }};
 
     const sortedDynamicColumns = filteredGrandTotal
-      .map(createColumn)
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.map(createColumn)
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setTableColumn([...fixedColumns, ...sortedDynamicColumns]);
 
@@ -281,14 +266,22 @@ const SupplierWiseBalance = () => {
         label:
           key === 'balance'
             ? 'Balance'
-            : key === 'totalBalance'
-              ? 'Total'
-              : `SPGL ${key.replace('Balance', '')} Balance`,
+            : key === 'TotalCr'
+              ? 'Total Cr'
+              : key === 'TotalDr'
+                ? 'Total Dr'
+                : `SPGL ${key.replace('Balance', '')} Balance`,
         key,
         value: pageWiseMap.get(key) || '',
         className: 'text-end'
       }))
-      .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      // .sort((a, b) => (a.key === 'balance' ? -1 : b.key === 'balance' ? 1 : 0));
+      ?.sort((a, b) => {
+        if (a.key === 'TotalCr' && b.key === 'TotalDr') return 1;
+        if (a.key === 'TotalDr' && b.key === 'TotalCr') return -1;
+
+        return 0;
+      });
 
     setPageTotal(sortedPageTotal);
 
@@ -302,9 +295,12 @@ const SupplierWiseBalance = () => {
           agencyCode: item?.code
         };
 
-        if (item?.indicatorWiseBalances?.length > 0) {
-          item?.indicatorWiseBalances?.forEach((itemBalance) => {
-            const balanceValue = displayAmount(itemBalance?.balance);
+        if (item?.reconGlWiseBalances?.length > 0) {
+          item?.reconGlWiseBalances?.forEach((itemBalance) => {
+            const balanceValue =
+              itemBalance?.glIndicatorId > 0
+                ? displayAmount(itemBalance?.balance)
+                : amountFormatter(Math.abs(itemBalance?.balance));
             temp[getKeyForIndicator(itemBalance)] = balanceValue;
           });
         }
@@ -329,8 +325,12 @@ const SupplierWiseBalance = () => {
     if (!amount || isNaN(amount) || parseFloat(amount) === 0) {
       return '-';
     }
-    const formattedAmount = formatTransaction(2, amount);
-    return formattedAmount?.amount;
+    // const formattedAmount = formatTransaction(2, amount);
+    // return formattedAmount?.amount;
+
+    const formattedAmount = amountFormatter(Math.abs(amount));
+    // return formattedAmount;
+    return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
   };
 
   useEffect(() => {
@@ -342,12 +342,20 @@ const SupplierWiseBalance = () => {
   }, [hostFilterParams]);
 
   const setQuery = (searchParam) => {
-    const { tillDate = '', accountIds = [], indicatorIds = [] } = searchParam;
+    const {
+      toDate = '',
+      fromDate = '',
+      accountIds = [],
+      reconGlIds = [],
+      isIgnoreZero = true
+    } = searchParam;
 
     const formData = {
-      toDate: formatDate(tillDate),
+      toDate: formatDate(toDate),
+      fromDate: formatDate(fromDate),
       accountIds: accountIds?.map((item) => item.value),
-      indicatorIds: indicatorIds?.map((item) => item.value),
+      reconGlIds: reconGlIds?.map((item) => item.value),
+      isIgnoreZero,
       pageSize: 20,
       pageNumber: 1
     };
@@ -379,7 +387,11 @@ const SupplierWiseBalance = () => {
     const pageTotals = matchingKeys.map((key) => {
       const foundItem = totalsArr.find((item) => item.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right'
       };
     });
@@ -387,7 +399,11 @@ const SupplierWiseBalance = () => {
     const grandTotals = matchingKeys.map((key) => {
       const foundItem = columnsArr.find((item) => item.key === key);
       return {
-        text: foundItem ? displayAmount(foundItem.value) : '',
+        text: foundItem
+          ? foundItem?.key === 'TotalCr' || foundItem?.key === 'TotalDr'
+            ? amountFormatter(Math.abs(foundItem.value))
+            : displayAmount(foundItem.value)
+          : '',
         alignment: 'right',
         bold: true
       };
@@ -430,14 +446,15 @@ const SupplierWiseBalance = () => {
       alignment: 'center',
       // alignment: /^.*balance.*$/i.test(item?.label) ? 'right' : 'center',
       color: '#fff',
-      fillColor: '#9568ff',
+      fillColor: '#14a5ab',
       border: [false, false, false, false]
     }));
 
     const tempPDFrow = tableRows?.data?.map((row) => {
       const eachRow = tempPDFcol?.map((col) => ({
         text: row[col?.key],
-        alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        // alignment: /^.*balance.*$/i.test(col?.key) ? 'right' : 'left'
+        alignment: /balance|total/i.test(col?.key) ? 'right' : 'left'
       }));
       return eachRow;
     });
@@ -460,7 +477,7 @@ const SupplierWiseBalance = () => {
             body: [
               [
                 {
-                  text: 'Supplier Wise Balance Report',
+                  text: `${titleText} Report`,
                   colSpan: 3,
                   alignment: 'center',
                   style: 'header'
@@ -470,7 +487,7 @@ const SupplierWiseBalance = () => {
               ],
               [
                 {
-                  text: `As on date: ${dateFormatter(params?.toDate) || ''}`,
+                  text: `Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`,
                   colSpan: 3,
                   alignment: 'right'
                 },
@@ -497,7 +514,7 @@ const SupplierWiseBalance = () => {
             headerRows: 1,
             widths: Array.from({ length: pdfColumn?.length }, (_, index) =>
               // index === 0 ? '*' : 60
-              index > 2 ? 80 : '*'
+              index > 2 ? 70 : '*'
             ),
             body: [pdfColumn, ...pdfRow, ...pdfTotal]
           },
@@ -514,15 +531,27 @@ const SupplierWiseBalance = () => {
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return (
     <>
       <PageTitle
         activeMenu={SUPPLIER_BAL_TXT}
-        motherMenu={REPORT_TITLE_TXT}
+        motherMenu={TITLE_TEXT}
         pageContent={SUPPLIER_BAL_TXT}
+        {...(stepCounter > 0
+          ? {
+              isBackCallback: () =>
+                navigate(goBackRoute?.[stepCounter - 1], {
+                  state: {
+                    allFilters,
+                    stepCounter: stepCounter - 1,
+                    goBackRoute: goBackRoute?.slice(0, -1)
+                  }
+                })
+            }
+          : {})}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -533,13 +562,14 @@ const SupplierWiseBalance = () => {
                   <span className="fs-5 fw-bold">{titleText} Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <GeneralFilters
-                    sections={filterSection}
+                  <ActivityReportFilter
                     setFields={setQuery}
+                    TransactionTypeDropDown={TransactionTypeDropDown}
                     {...(!isEmptyObject(hostFilterParams) && {
                       filteringParams: {
                         ...hostFilterParams,
-                        tillDate: hostFilterParams?.toDate || ''
+                        fromDate: hostFilterParams?.fromDate || '',
+                        toDate: hostFilterParams?.toDate || ''
                       }
                     })}
                   />
@@ -557,15 +587,6 @@ const SupplierWiseBalance = () => {
                 </AccordionHeader>
                 <AccordionBody>
                   <div className="w-[90%] d-flex justify-content-end gap-2 mb-3">
-                    {/* <CommonTooltip text={'Excel'}>
-                      <button
-                        onClick={handleExport}
-                        className={`btn btn-info shadow sharp me-1`}
-                        disabled={excelLoading}>
-                        <SiMicrosoftexcel className="fs-3" />
-                      </button>
-                    </CommonTooltip> */}
-
                     {!isEmptyObject(params) && (
                       <CommonTooltip text={'PDF'}>
                         <button
@@ -576,22 +597,10 @@ const SupplierWiseBalance = () => {
                         </button>
                       </CommonTooltip>
                     )}
-
-                    {/* 
-                    <select
-                      className="form-select"
-                      style={{ maxWidth: '230px' }}
-                      id="is-all-content-in-single-page"
-                      name="is-all-content-in-single-page"
-                      onChange={(e) => setShowInSinglePage(e?.target?.value)}
-                      value={showInSinglePage}
-                      disabled={!data?.data?.length > 0}>
-                      <option value={'yes'}>One report per page</option>
-                      <option value={'no'}>Multiple report per page</option>
-                    </select> */}
                   </div>
 
                   <div className="card">
+                    <div className="my-3 text-end pe-1">{`Date Range: ${dateFormatter(params?.fromDate) || ''} - ${dateFormatter(params?.toDate) || ''}`}</div>
                     <CommonTable
                       headings={tableColumn}
                       data={tableRows}
@@ -600,30 +609,36 @@ const SupplierWiseBalance = () => {
                       setPage={handlePageChange}
                       size={size}
                       setSize={handlePageSizeChange}
-                      showTopRow={
-                        tableRows?.data?.length > 0 && (
-                          <tr>
-                            <td
-                              className="text-end"
-                              colSpan="4"
-                              style={{ background: '#d9d9d9' }}>
-                              <strong>Grand Total :</strong>
-                            </td>
-                            {tableColumn?.map((heading, colIndex) =>
-                              heading?.className === 'text-end' ? (
-                                <td
-                                  key={colIndex}
-                                  className="text-end"
-                                  style={{ background: '#d9d9d9' }}>
-                                  <strong>
-                                    {displayAmount(heading?.value)}
-                                  </strong>
-                                </td>
-                              ) : null
-                            )}
-                          </tr>
-                        )
-                      }>
+                      // showTopRow={
+                      //   tableRows?.data?.length > 0 && (
+                      //     <tr>
+                      //       <td
+                      //         className="text-end"
+                      //         colSpan="4"
+                      //         style={{ background: '#d9d9d9' }}>
+                      //         <strong>Grand Total :</strong>
+                      //       </td>
+                      //       {tableColumn?.map((heading, colIndex) =>
+                      //         heading?.className === 'text-end' ? (
+                      //           <td
+                      //             key={colIndex}
+                      //             className="text-end"
+                      //             style={{ background: '#d9d9d9' }}>
+                      //             <strong>
+                      //               {heading?.key === 'TotalCr' ||
+                      //               heading?.key === 'TotalDr'
+                      //                 ? amountFormatter(
+                      //                     Math.abs(heading?.value)
+                      //                   )
+                      //                 : displayAmount(heading?.value)}
+                      //             </strong>
+                      //           </td>
+                      //         ) : null
+                      //       )}
+                      //     </tr>
+                      //   )
+                      // }
+                    >
                       {tableRows?.data?.length > 0 && (
                         <tr>
                           <td
@@ -638,7 +653,35 @@ const SupplierWiseBalance = () => {
                                 key={colIndex}
                                 className="text-end"
                                 style={{ background: '#d9d9d9' }}>
-                                {displayAmount(heading?.value)}
+                                {heading?.key === 'TotalCr' ||
+                                heading?.key === 'TotalDr'
+                                  ? amountFormatter(Math.abs(heading?.value))
+                                  : displayAmount(heading?.value)}
+                              </td>
+                            ) : null
+                          )}
+                        </tr>
+                      )}
+                      {tableRows?.data?.length > 0 && (
+                        <tr>
+                          <td
+                            className="text-end"
+                            colSpan="4"
+                            style={{ background: '#d9d9d9' }}>
+                            <strong>Grand Total :</strong>
+                          </td>
+                          {tableColumn?.map((heading, colIndex) =>
+                            heading?.className === 'text-end' ? (
+                              <td
+                                key={colIndex}
+                                className="text-end"
+                                style={{ background: '#d9d9d9' }}>
+                                <strong>
+                                  {heading?.key === 'TotalCr' ||
+                                  heading?.key === 'TotalDr'
+                                    ? amountFormatter(Math.abs(heading?.value))
+                                    : displayAmount(heading?.value)}
+                                </strong>
                               </td>
                             ) : null
                           )}
@@ -657,4 +700,3 @@ const SupplierWiseBalance = () => {
 };
 
 export default SupplierWiseBalance;
-

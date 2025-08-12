@@ -8,7 +8,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { CrmComponentCode } from '../../constants/PermissionComponentCode';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import CRMContactInquiryTable from '../components/CRMContactInquiryTable';
-import useDownloadExcelCSVFileForCRM from '../hooks/useDownloadExcelCSVFileForCRM';
+import useCRMReportDownloader from '../hooks/useCRMReportDownloader';
 const CRMContactInquiry = () => {
   const [queryFilters, setQueryFilters] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -71,8 +71,7 @@ const CRMContactInquiry = () => {
   );
 
   // download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForCRM();
+  const { isDownloadingReport, reportDownloaderFn } = useCRMReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -82,11 +81,10 @@ const CRMContactInquiry = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetContactInquiryExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'Contact Inquiry Report',
+      fallbackFileName: 'Contact Inquiry Report',
       fileType: downloadType,
-      setIsLoading,
       requestType: 'GET'
     });
   };
@@ -107,7 +105,7 @@ const CRMContactInquiry = () => {
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}
               reportDownloadHandler={reportDownloadHandler}
-              disableButtons={isLoading || isFileDownloading}
+              disableButtons={isLoading || isDownloadingReport}
               defaultValues={defaultValues}
             />
           </div>

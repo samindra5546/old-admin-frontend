@@ -1,13 +1,16 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { BsEnvelopePlusFill, BsFillTelephonePlusFill } from 'react-icons/bs';
+import { Link, useNavigate } from 'react-router-dom';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import CustomTable from '../../Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../Common/TableComponents/TablePagination';
+
+const GENERIC = 1;
 
 const CouponTable = ({
   data,
@@ -18,6 +21,8 @@ const CouponTable = ({
   couponId: couponIdFromParent,
   setCouponId: setCouponIdFromParent
 }) => {
+  const navigate = useNavigate();
+
   // coupon Delete mutation
   const { mutate: deleteMutate } = useFlightDelete({
     endpoint: '/api/Coupon/Delete',
@@ -57,8 +62,24 @@ const CouponTable = ({
         ))
     },
     {
-      field: 'discountRate',
-      renderCell: ({ value }) => value + '%'
+      field: 'couponTypeName',
+      headerName: 'Coupon Type'
+    },
+    {
+      field: 'targetedUserName',
+      headerName: 'Targeted User',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'discountTypeName',
+      headerName: 'Discount Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'discountValue',
+      headerName: 'Discount Value',
+      renderCell: ({ row }) =>
+        row?.discountValue + (row?.discountType === 'P' && '%')
     },
     {
       field: 'maximumDiscountAmount',
@@ -142,8 +163,38 @@ const CouponTable = ({
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
+        const isPhoneOrMailExist = !row?.hasPhone && !row?.hasEmail;
+        const isOnlyPhone = row?.hasPhone && !row?.hasEmail;
+        const isOnlyEmail = row?.hasEmail && !row?.hasPhone;
+
         return (
           <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponPhoneView}>
+              <button
+                className="btn btn-info shadow btn-xs sharp me-1"
+                title="Add Phone Numbers"
+                onClick={() => navigate(`/coupon/${row?.id}/phone-number`)}
+                disabled={
+                  row?.couponType === GENERIC ||
+                  (!isPhoneOrMailExist && isOnlyEmail)
+                }>
+                <BsFillTelephonePlusFill />
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponEmailView}>
+              <button
+                className="btn btn-warning shadow btn-xs sharp me-1"
+                title="Add Emails"
+                onClick={() => navigate(`/coupon/${row?.id}/email`)}
+                disabled={
+                  row?.couponType === GENERIC ||
+                  (!isPhoneOrMailExist && isOnlyPhone)
+                }>
+                <BsEnvelopePlusFill />
+              </button>
+            </PermissionWrapper>
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
               <Link to={`/coupon/${row?.id}/dynamic-configuration`}>

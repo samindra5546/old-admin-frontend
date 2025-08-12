@@ -7,9 +7,9 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-    prettyDateTime,
-    reportDateFormatter,
-    timeFormatter
+  prettyDateTime,
+  reportDateFormatter,
+  timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -21,7 +21,7 @@ import { notifyError } from '../components/SharedLayouts/Toaster';
 import copyToClipboard from '../helpers/copyToClipboard';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaTime } from '../helpers/utilities';
-import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
+import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
 import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
@@ -36,11 +36,12 @@ function TicketRefundReport() {
   };
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    downloadExcelCSVFile({
+    reportDownloaderFn({
       apiEndpoint: `/api/Report/GetTicketRefundReportExport?Type=${downloadType}&${searchQuery}`,
-      fileName: 'TicketRefundReport',
+      fallbackFileName: 'TicketRefundReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -192,7 +193,7 @@ function TicketRefundReport() {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isFileDownloading}
+                  isFileDownloading={isDownloadingReport}
                 />
               </div>
               {/* new filter end  */}
@@ -212,7 +213,7 @@ function TicketRefundReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={14}>Booking Info</td>
+                        <td colSpan={16}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={19}>Refund Info</td>
@@ -241,6 +242,8 @@ function TicketRefundReport() {
                         <th colSpan={2}>Booking</th>
                         <th colSpan={2}>Ticket Issue</th>
                         <th rowSpan={2}>Trip Type</th>
+                        <th rowSpan={2}>Special Fare Type</th>
+                        <th rowSpan={2}>Branded Fare</th>
                         <th rowSpan={2}>Platform Type</th>
                         <th colSpan={2}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
@@ -374,6 +377,12 @@ function TicketRefundReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.tripType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.fareType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isBrandedFare ? 'Yes' : 'No'}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.platformType}

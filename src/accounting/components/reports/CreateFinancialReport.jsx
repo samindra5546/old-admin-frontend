@@ -13,7 +13,7 @@ import CommonInputFields from '../common/CommonInputFields';
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import AccDatePickerController from '../common/AccDatePickerController';
 
-const { CLEAR, PREVIEW } = FORM_TEXTS;
+const { CLEAR, GEN_REP } = FORM_TEXTS;
 
 const CreateFinancialReport = ({
   BSfields = [],
@@ -36,7 +36,7 @@ const CreateFinancialReport = ({
       currentToDate: '',
       // dateFilter: 'vd',
       isIgnoreClosingYear: false,
-      isIgnoreZero: false,
+      isIgnoreZero: true,
       previousToDate: '',
       reportType: 'BS'
     }
@@ -55,7 +55,7 @@ const CreateFinancialReport = ({
       currentFromDate: '',
       // dateFilter: 'vd',
       isIgnoreClosingYear: false,
-      isIgnoreZero: false,
+      isIgnoreZero: true,
       previousToDate: '',
       previousFromDate: '',
       reportType: 'IS'
@@ -98,11 +98,52 @@ const CreateFinancialReport = ({
       notifyError('Current year as on date is required');
       return;
     }
+
+    if (
+      preparedData?.reportType === 'BS' &&
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('Comparative Year as on date must be less than current year');
+      return;
+    }
+
+    if (
+      preparedData?.reportType === 'IS' &&
+      new Date(preparedData?.currentFromDate) >
+        new Date(preparedData?.currentToDate)
+    ) {
+      notifyError('Current Year "From Date" is greater than "To Date"');
+      return;
+    }
+
+    if (
+      preparedData?.reportType === 'IS' &&
+      new Date(preparedData?.previousFromDate) >
+        new Date(preparedData?.previousToDate)
+    ) {
+      notifyError('Comparative Year "From Date" is greater than "To Date"');
+      return;
+    }
+
+    if (
+      (preparedData?.reportType === 'IS' &&
+        new Date(preparedData?.previousFromDate) >=
+          new Date(preparedData?.currentFromDate)) ||
+      new Date(preparedData?.previousToDate) >=
+        new Date(preparedData?.currentFromDate)
+    ) {
+      notifyError(
+        '"Comparative Year Dates" must be less than Current Year "From Date"'
+      );
+      return;
+    }
+
     if (
       preparedData?.reportType === 'IS' &&
       (!preparedData?.currentToDate || !preparedData?.currentFromDate)
     ) {
-      notifyError('Current year date is required');
+      notifyError('Current year dates are required');
       return;
     }
     setFields(preparedData);
@@ -111,7 +152,7 @@ const CreateFinancialReport = ({
   const setISinitialValue = () => {
     // setValueIS('dateFilter', 'vd', { shouldDirty: true });
     setValueIS('reportType', 'IS', { shouldDirty: true });
-    setValueIS('isIgnoreZero', false, { shouldDirty: true });
+    setValueIS('isIgnoreZero', true, { shouldDirty: true });
     setValueIS('isIgnoreClosingYear', false, { shouldDirty: true });
     setValueIS('branchId', 2, { shouldDirty: true });
   };
@@ -119,7 +160,7 @@ const CreateFinancialReport = ({
   const setBSinitialValue = () => {
     // setValueBS('dateFilter', 'vd', { shouldDirty: true });
     setValueBS('reportType', 'BS', { shouldDirty: true });
-    setValueBS('isIgnoreZero', false, { shouldDirty: true });
+    setValueBS('isIgnoreZero', true, { shouldDirty: true });
     setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
     setValueBS('branchId', 2, { shouldDirty: true });
   };
@@ -288,7 +329,7 @@ const CreateFinancialReport = ({
                 variant="primary"
                 className="mt-2"
                 disabled={!isDirtyBS}>
-                {PREVIEW}
+                {GEN_REP}
               </Button>
             </div>
           </form>
@@ -386,7 +427,7 @@ const CreateFinancialReport = ({
                   variant="primary"
                   className="mt-2"
                   disabled={!isDirtyIS}>
-                  {PREVIEW}
+                  {GEN_REP}
                 </Button>
               </div>
             </form>
@@ -398,3 +439,4 @@ const CreateFinancialReport = ({
 };
 
 export default CreateFinancialReport;
+

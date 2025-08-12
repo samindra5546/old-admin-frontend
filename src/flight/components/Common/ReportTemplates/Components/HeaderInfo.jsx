@@ -23,7 +23,7 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
               <img src={FanLogo} alt="Fan" />
             </div>
             <div className="information-text-container">
-              <p>FirstTrip Ltd</p>
+              <p>Firsttrip Ltd</p>
             </div>
           </div>
           <div className="company-information-container">

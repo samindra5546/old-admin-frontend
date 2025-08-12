@@ -95,29 +95,12 @@ const Customer = () => {
   const { data: SPGLdata } = useGET(
     `${API.SP_CODE_DD}`,
     {
-      spglTypeId: postingKeyTypes?.Customer,
-      withRegular: isAdd || searchLayout ? true : false
+      reconGLFor:2
     },
     isAdd || searchLayout ? true : false
   );
 
-  const SPGLdataList = SPGLdata?.data?.map((item) => {
-    const customerMapItem = editableItem?.customerMaps?.find(
-      (mapItem) => mapItem.indicatorId === item?.id
-    );
-
-    let option = {
-      value: Boolean(customerMapItem !== undefined),
-      label: `${item?.name} (${item?.indicator})`,
-      title: `${item?.reconGlNo} - ${item?.reconGlName}`,
-      id: item?.id,
-      disabled: Boolean(
-        customerMapItem !== undefined && customerMapItem.isEditable === false
-      )
-    };
-
-    return option;
-  });
+  const SPGLdataList = SPGLdata?.data.map(item=> ({label: item.name, value: item.id}));
 
   const handleView = (data) => {
     // console.log(data);
@@ -220,7 +203,7 @@ const Customer = () => {
     customerName: '',
     customerNumber: '',
     emailAddress: '',
-    indicatorIds: initialIndicatorIds,
+    reconGlIds: [],
     isReverseEntry: false,
     mobileNumber: '',
     paymentTermId: '',
@@ -253,7 +236,7 @@ const Customer = () => {
           address: editableItem?.address ?? '',
           emailAddress: editableItem?.emailAddress || '',
           mobileNumber: editableItem?.mobileNumber || '',
-          indicatorIds: initialIndicatorIds,
+          reconGlIds: editableItem.customerMaps.map(i=> ({label: i.reconGlName, value: i.reconGlId})),
 
           chartOfParentAccountId: editableItem?.reconGlId || '',
           accName: editableItem?.reconGlName || '',
@@ -289,9 +272,7 @@ const Customer = () => {
 
   const onSubmit = (data) => {
     const formData = {
-      indicatorIds: Object.values(data?.indicatorIds)
-        ?.map((item) => (item?.value === true ? item?.id : null))
-        ?.filter((id) => id !== null),
+      reconGlIds: data?.reconGlIds.map(i=> i.value),
       customerName: data?.customerName ?? '',
       reconGlId:
         parseInt(data?.chartOfParentAccountId) > 0
@@ -482,10 +463,10 @@ const Customer = () => {
       title: 'Recon GL Map',
       fields: [
         {
-          type: 'checkboxGroup',
-          name: 'indicatorIds',
-          dataLabel: 'label',
-          dataValue: 'value',
+          type: 'searchableMultiselectDropdown',
+          name: 'reconGlIds',
+          dataLabel: 'name',
+          dataValue: 'id',
           options: SPGLdataList
         }
         // {
@@ -723,6 +704,12 @@ const Customer = () => {
                                         //     ? true
                                         //     : false
                                       })}
+                                      {...(field?.type ===
+                                        'searchableMultiselectDropdown' && {
+                                        dataLabel: field?.dataLabel,
+                                        dataValue: field?.dataValue,
+                                        options: field?.options,
+                                      })}
                                       {...(field?.type === 'dropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
@@ -861,15 +848,12 @@ const Customer = () => {
                           )
                           ?.map((field, ind) => (
                             <Fragment key={ind}>
-                              {field?.type === 'checkboxGroup' ? (
+                              {field?.type === 'searchableMultiselectDropdown'? (
                                 <table
                                   className="table table-responsive table-hover"
                                   style={{ marginBottom: '-2px' }}>
                                   <thead className="text-center thead-primary">
                                     <tr>
-                                      <th className="p-2 text-white text-wrap w-25">
-                                        Indicator
-                                      </th>
                                       <th className="p-2 text-white text-wrap w-25">
                                         Recon GL No
                                       </th>
@@ -884,7 +868,6 @@ const Customer = () => {
                                       editableItem?.customerMaps?.map(
                                         (item, index) => (
                                           <tr key={index}>
-                                            <td>{`${item?.indicatorName} (${item?.indicator})`}</td>
                                             <td>{`${item?.reconGlNo}`}</td>
                                             <td>{`${item?.reconGlName}`}</td>
                                           </tr>

@@ -1,6 +1,6 @@
 import amountFormatter from '../../utils/other-text';
 
-const formatTransaction = (accTypeID = 0, amount = 0) => {
+const formatTransaction_backup = (accTypeID = 0, amount = 0) => {
   // const accNoStr = accNo.toString();
   // const accNoLength = accNoStr.length;
 
@@ -57,6 +57,16 @@ const formatTransaction = (accTypeID = 0, amount = 0) => {
   }
 
   // console.log(`${accTypeID}-> ${amount}-> ${formattedAmount}-> ${transactionType}`);
+  return { amount: formattedAmount, transactionType: transactionType };
+};
+
+const formatTransaction = (accTypeID = 0, amount = 0) => {
+  let transactionType = '';
+  if (amount > 0) transactionType = 'Dr.';
+  else if (amount < 0) transactionType = 'Cr.';
+  else transactionType = '';
+
+  const formattedAmount = amountFormatter(Math.abs(amount));
   return { amount: formattedAmount, transactionType: transactionType };
 };
 

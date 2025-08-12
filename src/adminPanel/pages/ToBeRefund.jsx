@@ -16,7 +16,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import adminPanelAPI from '../helpers/adminPanelAPI';
-import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const ToBeRefund = () => {
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -46,8 +46,7 @@ const ToBeRefund = () => {
   ]);
 
   //download excel/CSV file handler
-  const { downloadExcelCSVFile, isFileDownloading } =
-    useDownloadExcelCSVFileForAdmin();
+  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -57,10 +56,10 @@ const ToBeRefund = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    downloadExcelCSVFile({
-      payload: { ...resultObject, type: downloadType },
+    reportDownloaderFn({
+      payload: resultObject,
       apiEndpoint: '/api/Report/GetPaymentToBeRefundReportNExport',
-      fileName: 'ToBeRefundReport',
+      fallbackFileName: 'ToBeRefundReport',
       fileType: downloadType
     });
   };
@@ -264,7 +263,7 @@ const ToBeRefund = () => {
             submitActionButtons={submitActionButtons}
             reportDownloadHandler={reportDownloadHandler}
             mutate={mutate}
-            disableButtons={isFileDownloading}
+            disableButtons={isDownloadingReport}
           />
         </div>
       </div>

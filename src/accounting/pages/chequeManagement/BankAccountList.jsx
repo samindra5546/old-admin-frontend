@@ -49,6 +49,19 @@ const BankAccountList = () => {
   const [size, setSize] = useState(20);
   const [selectedBankId, setSelectedBankId] = useState(null);
 
+  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
+  const { data: accountForDropdown } = useGET(API.DROPDOWN_ACCOUNT_FOR);
+  const { data: accountTypeDropdown } = useGET(API.DROPDOWN_ACCOUNT_TYPES);
+
+  // Get all bank branch dropdown list
+  const { data: bankBranchDropdown } = useGET(
+    API.DROPDOWN_BANK_BRANCH,
+    {
+      bankId: selectedBankId
+    },
+    !!selectedBankId
+  );
+
   const onSuccess = (message) => {
     notifySuccess(message);
     refetch();
@@ -62,7 +75,14 @@ const BankAccountList = () => {
   const handleAddBtn = () => {
     setIsAdd(true);
     navigate(`${CHEQUE_MODIFY_CREATE}`, {
-      state: { data: {}, mode: 'create' }
+      state: {
+        data: {
+          BankDropDown: bankDropdown,
+          AccountForDropDown: accountForDropdown,
+          AccountDropDown: accountTypeDropdown
+        },
+        mode: 'create'
+      }
     });
   };
 
@@ -70,8 +90,18 @@ const BankAccountList = () => {
     setIsAdd(false);
   };
 
-  const handleEdit = (data) => {
-    navigate(`${CHEQUE_MODIFY_UPDATE}`, { state: { data, mode: 'update' } });
+  const handleEdit = (formData) => {
+    navigate(`${CHEQUE_MODIFY_UPDATE}`, {
+      state: {
+        data: {
+          ...formData,
+          BankDropDown: bankDropdown,
+          AccountForDropDown: accountForDropdown,
+          AccountDropDown: accountTypeDropdown
+        },
+        mode: 'update'
+      }
+    });
   };
 
   //Delete Account
@@ -108,13 +138,6 @@ const BankAccountList = () => {
     hasViewPermission
   );
 
-  // Get all bank dropdown list
-  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
-  // Get all bank branch dropdown list
-  const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH, {
-    bankId: selectedBankId
-  });
-
   const getSelectedValue = (data) => {
     if (data?.id) {
       setSelectedBankId(data?.id);
@@ -129,6 +152,7 @@ const BankAccountList = () => {
     { label: 'Account Type', className: '', key: 'bankAccountTypeName' },
     { label: 'Account Name', className: '', key: 'bankAccountName' },
     { label: 'Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Account For', className: '', key: 'accountForName' },
     { label: 'Recon GL Code', className: '', key: 'accountNo' },
     { label: 'GL Name', className: '', key: 'chartofAccountName' }
     // { label: 'COA Account', className: '', key: 'chartofAccountName' },
@@ -178,14 +202,37 @@ const BankAccountList = () => {
       onChangeHandler: getSelectedValue
     },
     {
+      label: 'Account For',
+      placeholder: 'Select One',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'accountFor',
+      type: 'dropdown',
+      // asyncOptionsUrl: API.DROPDOWN_BANK,
+      options: accountForDropdown?.data,
+      isSearchable: true
+      // onChangeHandler: getSelectedValue
+    },
+    {
       label: 'Branch Name',
-      placeholder: 'Choose a Branch',
+      placeholder: !!selectedBankId ? 'Select Branch' : 'Select Bank First',
       dataLabel: 'name',
       dataValue: 'id',
       name: 'bankBranchId',
       type: 'dropdown',
       // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
       options: bankBranchDropdown?.data,
+      isSearchable: true
+    },
+    {
+      label: 'Account Type',
+      placeholder: 'Select One',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'bankAccountTypeId',
+      type: 'dropdown',
+      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
+      options: accountTypeDropdown?.data,
       isSearchable: true
     }
   ];
@@ -255,3 +302,4 @@ const BankAccountList = () => {
 };
 
 export default BankAccountList;
+

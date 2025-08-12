@@ -152,6 +152,16 @@ export const BREADCRUMB_TEXT = {
       name: 'Visa Service / Visa Service Booking List / Visa Service Booking Setup',
       listPath: 'visa-booking-list'
     },
+    VISA_SERVICE_BOOKING_MANUAL_SETUP: {
+      path: '/visa-booking-list/manual-create',
+      name: 'Visa Service / Visa Service Booking List / Visa Service Booking Manual Setup',
+      listPath: 'visa-booking-list'
+    },
+    VISA_SERVICE_BOOKING_UPDATE: {
+      path: '/visa-booking-list/update',
+      name: 'Visa Service / Visa Service Booking List / Visa Service Booking Update',
+      listPath: 'visa-booking-list'
+    },
     TRAVELER_WISE_SERVICE_UPDATE: {
       path: '/traveller-status',
       name: 'Visa Service / Traveler Wise Status Update'
@@ -196,6 +206,10 @@ export const BREADCRUMB_TEXT = {
       path: '/hotel-booking-report',
       name: 'Booking / Booking Report'
     },
+    HOTEL_VOID_REPORT: {
+      path: '/hotel-void-report',
+      name: 'Booking / Void Report'
+    },
     TOUR_WISE_SUPPLIER: {
       path: '/tour-wise-supplier',
       name: 'Holidays Configuration / Holidays Wise Supplier List & Setup'
@@ -203,6 +217,14 @@ export const BREADCRUMB_TEXT = {
     PROPERTY_WISE_SUPPLIER: {
       path: '/property-wise-supplier',
       name: 'Hotel Configurations / Property Wise Supplier List & Setup'
+    },
+    PROPERTY_SEARCH_CONFIG: {
+      path: '/property-search-configuration',
+      name: 'Property Configuration / Search Restriction'
+    },
+    HOTEL_REFUND_REPORT: {
+      path: '/hotel-refund-report',
+      name: 'Refund / Refund Report'
     }
   }
 };

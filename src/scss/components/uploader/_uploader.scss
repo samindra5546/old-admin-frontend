@@ -50,6 +50,9 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 
+    text-overflow: ellipsis;
+    word-break: break-word;
+
     &:hover {
       color: var(--primary-hover);
     }

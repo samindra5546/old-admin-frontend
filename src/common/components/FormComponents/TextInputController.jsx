@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 
@@ -11,7 +11,8 @@ const TextInputController = ({
   readOnly = false,
   hideErrorMessage = false,
   min = null,
-  max = null
+  max = null,
+  isPhoneNumber = false
 }) => {
   return (
     <Controller
@@ -31,7 +32,7 @@ const TextInputController = ({
             max={type === 'number' ? max : null}
             maxLength={type === 'text' ? max : null}
             readOnly={readOnly}
-            onKeyDown={(e) => handleOnKeyDown(e, type)}
+            onKeyDown={(e) => handleOnKeyDown(e, type, isPhoneNumber)}
           />
 
           {!hideErrorMessage && !!error && (
@@ -50,8 +51,29 @@ const getPlaceholderTextFromName = (name) => {
   return lastName ? `Enter ${convertToTitleCase(lastName)}` : '';
 };
 
-const handleOnKeyDown = (event, type = 'text') => {
+const handleOnKeyDown = (event, type = 'text', isPhoneNumber = false) => {
   if (type === 'number') {
+    if (event?.key === 'e' || event?.key === 'E') {
+      event?.preventDefault();
+    }
+  }
+
+  if (isPhoneNumber) {
+    const allowedKeys = [
+      'Backspace',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'Tab',
+      'Delete',
+      'Enter'
+    ];
+
+    if (!allowedKeys.includes(event.key) && !/^[0-9+-]$/.test(event.key)) {
+      event.preventDefault();
+    }
+
     if (event?.key === 'e' || event?.key === 'E') {
       event?.preventDefault();
     }

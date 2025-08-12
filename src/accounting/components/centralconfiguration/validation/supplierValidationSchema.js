@@ -27,11 +27,11 @@ const SupplierValidationSchema = yup
       }),
     address: yup.string().trim().max(500, 'Maximum 500 characters allowed'),
     // .required('This field is mandatory')
-    chequeName: yup
-      .string()
-      .trim()
-      .max(100, 'Maximum 100 characters allowed')
-      .required('This field is mandatory'),
+    // chequeName: yup
+    //   .string()
+    //   .trim()
+    //   .max(100, 'Maximum 100 characters allowed')
+    //   .required('This field is mandatory'),
     supplierCode: yup.string().required('Supplier Code is mandatory')
   })
   .required();

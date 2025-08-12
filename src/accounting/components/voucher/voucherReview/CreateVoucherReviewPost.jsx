@@ -19,6 +19,7 @@ import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
+import { getFormattedFileName } from '../../../utils/commonFunc';
 
 function CreateVoucherReviewPost({
   closebtn,
@@ -380,7 +381,7 @@ function CreateVoucherReviewPost({
     // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${fileName + Date.now()}.pdf`);
+      .download(`${getFormattedFileName(fileName)}.pdf`);
   };
 
   return (

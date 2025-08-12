@@ -1,7 +1,6 @@
 import React, { Fragment, useState, startTransition } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 
-// Inner Import
 import { API } from '../../api/endpoints';
 import {
   CreateHoliday,
@@ -10,15 +9,11 @@ import {
 import CommonTable from '../../components/common/CommonTable';
 import useGET from '../../hooks/use-get.hook';
 
-// Icons Import
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-// import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-// import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonModal from '../../components/common/CommonModal';
-// import useDelete from '../../hooks/use-delete';
+
 import useExcelDownload from '../../hooks/use-download-excel';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
@@ -26,6 +21,7 @@ import formatDate from '../../utils/formatDate';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 const { CONFIG_TITLE_TXT, HOLIDAY_TXT, HOLIDAY_LIST_TXT, HOLIDAY_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -89,7 +85,7 @@ const HolidaySetup = () => {
       key: 'holidayStartDate',
       render: (value) => {
         if (value) {
-          return formatDatewithMonth(value);
+          return formatDateWithMonth(value);
         }
       }
     },
@@ -99,7 +95,7 @@ const HolidaySetup = () => {
       key: 'holidayEndDate',
       render: (value) => {
         if (value) {
-          return formatDatewithMonth(value);
+          return formatDateWithMonth(value);
         }
       }
     },

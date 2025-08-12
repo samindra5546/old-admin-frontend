@@ -6,12 +6,15 @@ const SimpleFormActions = ({
   isUpdating = false,
   isLoading = false,
   isSingleColumn = false,
+  isNoColumn = false,
   disableActions = false,
   saveText = 'Save'
 }) => {
   return (
-    <div className={`form-group my-2 row ${isSingleColumn ? 'col-xl-8' : ''}`}>
-      <div className={`col-lg-${isSingleColumn ? '8' : '10'} ps-1 ms-auto`}>
+    <div
+      className={`form-group my-2 row ${isNoColumn ? 'col-xl-12' : isSingleColumn ? 'col-xl-8' : ''}`}>
+      <div
+        className={`col-lg-${isNoColumn ? '12' : isSingleColumn ? '8' : '10'} ${isNoColumn ? 'ps-4' : 'ps-1'} ms-auto`}>
         {!isUpdating ? (
           <button
             type="submit"

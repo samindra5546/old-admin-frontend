@@ -121,9 +121,10 @@ function FiscalYearClosing() {
         transDate: txnResponse?.data?.data?.transDate,
         clearingDate: txnResponse?.data?.data?.clearingDate,
         voucherCategory: txnResponse?.data?.data?.voucherCategoryName,
-        prePostingTransactionId:
-          txnResponse?.data?.data?.prePostingTrnsactionId,
-        transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
+        postingStatus: txnResponse?.data?.data?.postingStatus,
+        // prePostingTransactionId:
+        //   txnResponse?.data?.data?.prePostingTrnsactionId,
+        // transactionMasterId: txnResponse?.data?.data?.transactionMasterId,
         genParticular: txnResponse?.data?.data?.genParticular,
         totalDrCrAmount: txnResponse?.data?.data?.total
       };

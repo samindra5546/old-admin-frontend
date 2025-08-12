@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -22,6 +22,7 @@ function CreateOrUpdateFinancialReportCaption({
   reportTypeData
 }) {
   const isEdit = !isEmptyObject(editItem);
+  const [selectedParentId, setSelectedParentId] = useState(0);
 
   const initialValues = {
     code: '',
@@ -95,10 +96,30 @@ function CreateOrUpdateFinancialReportCaption({
     }
   };
 
+  //get initial data
+  const { data: InitialData } = useGET(
+    API?.GetInitialDataByParentId,
+    {
+      parentId: parseInt(selectedParentId)
+    },
+    parseInt(selectedParentId) > 0
+  );
+
   const getSelectedValue = (obj) => {
     if (isEmptyObject(obj)) return;
     setValue('parentId', obj?.id, { shouldDirty: true });
+    setSelectedParentId(obj?.id);
   };
+
+  useEffect(() => {
+    const { code, level, order, sequence } = InitialData?.data || {};
+    if (InitialData?.data) {
+      setValue('code', code);
+      setValue('level', level);
+      setValue('order', order);
+      setValue('clickSequence', sequence);
+    }
+  }, [InitialData?.data]);
 
   const getSelectedValueForReportType = (obj) => {
     if (isEdit) {
@@ -118,18 +139,21 @@ function CreateOrUpdateFinancialReportCaption({
   const { data: parentData } = useGET(
     captionParent,
     {
-      level,
-      reportType
+      // level,
+      reportType: editItem?.id > 0 ? editItem?.reportTypeId : reportType
     },
-    !!(level > 1) && !!reportType
+    // !!(level > 1) && !!reportType
+    !!(editItem?.id > 0 && editItem?.reportTypeId > 0) || reportType > 0
   );
 
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset();
+    const prevReportType = reportType;
+    reset({ ...initialValues, reportType: prevReportType });
+    setSelectedParentId(0);
     refetch();
-    closeBtn();
+    // closeBtn();
   };
 
   //Add caption
@@ -174,10 +198,16 @@ function CreateOrUpdateFinancialReportCaption({
     }
   };
 
+  const handleFormReset = () => {
+    reset();
+    setSelectedParentId(0);
+  };
+
   // form texts
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
+  const hasReportType = editItem?.reportTypeId > 0 || reportType > 0;
+  const hasParentId = editItem?.parentId > 0 || selectedParentId > 0;
 
-  // fields
   const fields = [
     {
       label: 'Report Type',
@@ -188,29 +218,8 @@ function CreateOrUpdateFinancialReportCaption({
       labelKey: 'name',
       valueKey: 'id',
       options: reportTypeData || [],
-      onChangeHandler: getSelectedValueForReportType
-    },
-    {
-      label: 'Code',
-      name: 'code',
-      type: 'text',
-      placeholder: 'Enter Code',
-      isRequired: true
-    },
-    {
-      label: 'Caption',
-      name: 'caption',
-      type: 'text',
-      placeholder: 'Enter Caption',
-      isRequired: true
-    },
-    {
-      label: 'Level',
-      name: 'level',
-      type: 'number',
-      placeholder: 'Eg: 1 or 2 or 3',
-      isRequired: true,
-      onChangeCustom: onChangeCustom
+      onChangeHandler: getSelectedValueForReportType,
+      disabled: false
     },
     {
       label: 'Parent',
@@ -221,21 +230,49 @@ function CreateOrUpdateFinancialReportCaption({
       labelKey: 'name',
       valueKey: 'id',
       options: parentData?.data ?? [],
-      onChangeHandler: getSelectedValue
+      onChangeHandler: getSelectedValue,
+      disabled: !hasReportType
+    },
+    {
+      label: 'Code',
+      name: 'code',
+      type: 'text',
+      placeholder: 'Enter Code',
+      isRequired: true,
+      disabled: !hasParentId
+    },
+    {
+      label: 'Caption',
+      name: 'caption',
+      type: 'text',
+      placeholder: 'Enter Caption',
+      isRequired: true,
+      disabled: !hasParentId
+    },
+    {
+      label: 'Level',
+      name: 'level',
+      type: 'number',
+      placeholder: 'Eg: 1 or 2 or 3',
+      isRequired: true,
+      onChangeCustom: onChangeCustom,
+      disabled: !hasParentId
     },
     {
       label: 'Order',
       name: 'order',
       type: 'number',
       placeholder: 'Eg: 1 or 2 or 3',
-      isRequired: true
+      isRequired: true,
+      disabled: !hasParentId
     },
     {
       label: 'Sequence',
       name: 'clickSequence',
       type: 'number',
       placeholder: 'Eg: 1 or 2 or 3',
-      isRequired: true
+      isRequired: true,
+      disabled: !hasParentId
     },
     {
       label: 'Text Alignment',
@@ -249,28 +286,32 @@ function CreateOrUpdateFinancialReportCaption({
         { name: 'Left', id: 'left' },
         { name: 'Center', id: 'center' },
         { name: 'Right', id: 'right' }
-      ]
+      ],
+      disabled: !hasParentId
     },
     {
       label: 'Background Color',
       name: 'backgroundColor',
       type: 'color',
       placeholder: 'Enter Code',
-      isRequired: false
+      isRequired: false,
+      disabled: !hasParentId
     },
     {
       label: 'Status',
       name: 'isActive',
       placeholder: 'Status',
       type: 'status',
-      isRequired: false
+      isRequired: false,
+      disabled: !hasParentId
     },
     {
       label: 'Bold',
       text: 'Yes',
       name: 'isBold',
       type: 'checkbox',
-      isRequired: false
+      isRequired: false,
+      disabled: !hasParentId
     }
   ];
 
@@ -295,6 +336,7 @@ function CreateOrUpdateFinancialReportCaption({
                       type={field?.type}
                       errors={errors}
                       control={control}
+                      disabled={field?.disabled}
                       {...(field?.type === 'checkbox' && {
                         text: field?.text
                       })}
@@ -306,7 +348,8 @@ function CreateOrUpdateFinancialReportCaption({
                         valueKey: field?.valueKey,
                         options: field?.options,
                         onChangeHandler: field?.onChangeHandler,
-                        optionMaxWidth: '400px'
+                        optionMaxWidth: '400px',
+                        readOnly: field?.disabled
                       })}
                     />
                   </div>
@@ -317,7 +360,7 @@ function CreateOrUpdateFinancialReportCaption({
               <button
                 type="reset"
                 className="btn btn-danger mt-2"
-                onClick={() => reset()}
+                onClick={handleFormReset}
                 disabled={createIsLoading || updateIsLoading || !isDirty}>
                 {CLEAR}
               </button>

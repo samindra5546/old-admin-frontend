@@ -3,10 +3,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
-// import { dateFormatter } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import formatDate from '../../utils/formatDate';
-import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
+import LedgerReportSchema from '../centralconfiguration/validation/ledger-report-validation-schema';
 import AccDatePickerController from '../common/AccDatePickerController';
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
@@ -19,7 +18,8 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     setShowModal(false);
   };
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const initialValues = {
     accTypeId: '',
@@ -29,7 +29,7 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     // dateFilter: 'vd',
     glType: 'c',
     fromDate: initialDate,
-    toDate: initialDate,
+    toDate: initialDate
   };
 
   const {
@@ -90,16 +90,21 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
       setValue('chartOfAccountId', '', { shouldDirty: true });
     }
   }, [accountNumber]);
-  
 
   // side effects
   useEffect(() => {
     if (filtering) {
       setValue('accTypeId', filtering?.accTypeId || '', { shouldDirty: true });
-      setValue('chartOfAccountId', filtering?.chartOfAccountId || '', { shouldDirty: true });
+      setValue('chartOfAccountId', filtering?.chartOfAccountId || '', {
+        shouldDirty: true
+      });
       // setValue('glType', 'c');
-      setValue('accountName', filtering?.accountName || '', { shouldDirty: true });
-      setValue('accountNumber', filtering?.accountNumber || '', { shouldDirty: true });
+      setValue('accountName', filtering?.accountName || '', {
+        shouldDirty: true
+      });
+      setValue('accountNumber', filtering?.accountNumber || '', {
+        shouldDirty: true
+      });
       // setValue('dateFilter', filtering?.dateFilter || '', { shouldDirty: true });
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
@@ -111,19 +116,19 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
     }
   }, [GLType, filtering]);
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   return (
     <div>
@@ -247,11 +252,11 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
                                   // }
                                   // min={fnMinValueDate(transectiondate?.data)}
                                   // max={fnMaxValueDate()}
-                                  min={
-                                    field.name === 'toDate'
-                                      ? new Date(fromDate)
-                                      : ''
-                                  }
+                                  // min={
+                                  //   field.name === 'toDate'
+                                  //     ? new Date(fromDate)
+                                  //     : ''
+                                  // }
                                 />
                               </div>
                             </div>
@@ -274,6 +279,11 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
               ))}
             </Row>
 
+            {errors?.['']?.message && (
+              <p className="text-danger m-0 ps-2 text-center">
+                {errors?.['']?.message}
+              </p>
+            )}
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button
                 type="reset"
@@ -307,3 +317,4 @@ const CreateLedgerReport = ({ fields, setFields, filtering }) => {
 };
 
 export default CreateLedgerReport;
+

@@ -23,6 +23,8 @@
       &-inside {
         border-radius: 0.6rem;
       }
+      &-disabled {
+        background-color: $input-disabled-bg !important;}
 
       .rs-input-group-addon {
         z-index: inherit;

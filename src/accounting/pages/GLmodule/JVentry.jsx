@@ -10,30 +10,34 @@ import { useEffect, useState } from 'react';
 const JVentry = () => {
   const {
     glModule: { CONFIG_TITLE_TXT },
-    accPayable: { TITLE_TEXT },
-    accReceivable: { TITLE_TEXT: CUSTOMER_TITLE },
-    chequeManagement: { MOTHER_MENU }
+    accPayable: { TITLE_TEXT, SUPPLIER_TITLE_TEXT },
+    accReceivable: { TITLE_TEXT: CUSTOMER_TITLE, CUSTOMER_TITLE_TEXT },
+    chequeManagement: { MOTHER_MENU },
+    voucher: { VOUCHER_ENTRY_TXT, VOUCHER_TITLE_TXT }
   } = BREADCRUMB_TEXT;
 
   const locationMenuMap = new Map([
-    ['/jv-entry', 'JV Entry'],
-    ['/customer-invoice', 'Customer Invoice'],
-    ['/supplier-invoice', 'Supplier Invoice'],
-    ['/bank-payment', 'Bank Payment']
+    ['/jv-entry', 'JV Invoice'],
+    ['/customer-invoice', `${CUSTOMER_TITLE_TEXT} Invoice`],
+    ['/supplier-invoice', `${SUPPLIER_TITLE_TEXT} Invoice`],
+    ['/bank-payment', 'Bank Invoice'],
+    ['/voucher-entry', VOUCHER_ENTRY_TXT]
   ]);
 
   const titleMenuMap = new Map([
     ['/jv-entry', CONFIG_TITLE_TXT],
     ['/customer-invoice', CUSTOMER_TITLE],
     ['/supplier-invoice', TITLE_TEXT],
-    ['/bank-payment', MOTHER_MENU]
+    ['/bank-payment', MOTHER_MENU],
+    ['/voucher-entry', VOUCHER_TITLE_TXT]
   ]);
 
-  function getMenuName({ pathname, MapToCheck }) {
-    const basePath = pathname.replace(/\/\d+$/, '');
+  const whatIsMyPath = (pathname) => pathname.replace(/\/\d+$/, '');
 
+  const getMenuName = ({ pathname, MapToCheck }) => {
+    const basePath = whatIsMyPath(pathname);
     return MapToCheck.get(basePath) || null;
-  }
+  };
 
   const location = useLocation();
   const { id: invoiceId } = useParams();
@@ -55,7 +59,7 @@ const JVentry = () => {
 
   const resetInvoiceData = () => {
     setInitialData({});
-    navigate('/jv-entry');
+    navigate(whatIsMyPath(pathname));
   };
 
   return (

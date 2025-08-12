@@ -1,4 +1,3 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import { getPassengerType } from '../../../../../helpers/utilities';
 
@@ -12,7 +11,9 @@ const OrderForTicketIssue = ({
     0 + orderDetailsInfo?.totalCouponAmount ||
     0;
   const totalSavingAmount =
-    totalDiscountOfferAmount + orderDetailsInfo?.totalSpecialCouponAmount || 0;
+    totalDiscountOfferAmount +
+      orderDetailsInfo?.totalSpecialCouponAmount +
+      orderDetailsInfo?.totalLoyaltyRedemptionAmount || 0;
 
   const travellerCount = orderDetailsInfo?.orderDetails?.reduce(
     (acc, item) => acc + item?.count || 0,
@@ -87,6 +88,9 @@ const OrderForTicketIssue = ({
                   </strong>
                 </p>
               )}
+              {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
+                <p>Loyalty</p>
+              )}
 
               {!!orderDetailsInfo?.totalEMIFeesAmount && (
                 <p>
@@ -116,6 +120,13 @@ const OrderForTicketIssue = ({
               {!!orderDetailsInfo?.totalSpecialCouponAmount && (
                 <p>
                   {orderDetailsInfo?.totalSpecialCouponAmount?.toLocaleString(
+                    'en-IN'
+                  )}
+                </p>
+              )}
+              {!!orderDetailsInfo?.totalLoyaltyRedemptionAmount && (
+                <p>
+                  {orderDetailsInfo?.totalLoyaltyRedemptionAmount?.toLocaleString(
                     'en-IN'
                   )}
                 </p>

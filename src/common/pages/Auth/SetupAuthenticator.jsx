@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import logo from '../../../images/logo/logo-new.svg';
@@ -20,7 +19,7 @@ const otpSchema = yup
       .string()
       .trim()
       .required('Please enter the verification code.')
-      .min(6, 'Verification code must be exaxt 6 characters')
+      .min(6, 'Verification code must be exact 6 characters')
       .max(6, 'Verification code must be exact 6 characters')
   })
   .required();
@@ -150,7 +149,7 @@ const SetupAuthenticator = () => {
             <div className="col-lg-12 text-center copyright-notice">
               <span>
                 © Copyright by&nbsp;{' '}
-                <strong className="text-primary">FirstTrip 2023</strong>. All
+                <strong className="text-primary">Firsttrip 2023</strong>. All
                 rights reserved.
               </span>
             </div>

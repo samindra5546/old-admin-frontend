@@ -88,7 +88,7 @@ const ChartofAccount = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <CommonCardHeader title={'Chart of Account'} />
+            <CommonCardHeader title={'Chart of Accounts'} />
           </div>
         </div>
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Helmet } from 'react-helmet-async';
 // import { IoMdArrowRoundBack } from 'react-icons/io';
 import { Link, useLocation } from 'react-router-dom';
@@ -37,7 +36,7 @@ const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
   return (
     <>
       <Helmet>
-        <title>{headerTitle} - FirstTrip - Admin</title>
+        <title>{headerTitle} - Firsttrip - Admin</title>
       </Helmet>
 
       <div className="row page-titles mx-0">

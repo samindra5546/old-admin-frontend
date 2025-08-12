@@ -195,7 +195,7 @@ const ChangeDefaultPassword = () => {
             <div className="col-lg-12 text-center copyright-notice">
               <span>
                 © Copyright by&nbsp;{' '}
-                <strong className="text-primary">FirstTrip 2023</strong>. All
+                <strong className="text-primary">Firsttrip 2023</strong>. All
                 rights reserved.
               </span>
             </div>

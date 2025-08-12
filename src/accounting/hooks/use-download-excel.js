@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
+import { getFormattedFileName } from '../utils/commonFunc';
 
 const useExcelDownload = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -35,7 +36,7 @@ const useExcelDownload = () => {
       const url = window.URL.createObjectURL(excelBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${fileName}.xlsx`;
+      a.download = `${getFormattedFileName(fileName)}.xlsx`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -51,3 +52,4 @@ const useExcelDownload = () => {
 };
 
 export default useExcelDownload;
+

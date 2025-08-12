@@ -1,22 +1,3 @@
-.subject-tooltip {
-  position: absolute;
-  /* Change the background color #9568ff*/
-  background-color: rgb(93, 109, 126);
-  /* Change the text color */
-  color: #fff;
-  padding: 5px 10px;
-  border-radius: 4px;
-  top: -35px;
-  /* Adjust the tooltip position as needed */
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0;
-  transition: opacity 0.2s;
-  pointer-events: none;
-  margin-bottom: 10px;
-  /* border: 1px solid #fff; */
-}
-
 .change-opacity {
   cursor: pointer;
   position: relative;
@@ -26,17 +7,37 @@
   opacity: 1;
 }
 
+.subject-tooltip {
+  position: absolute;
+  background-color: rgb(93, 109, 126);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 4px;
+  top: 1.5rem;
+  /* Adjust the tooltip position as needed */
+  /* left: 50%; */
+  /* transform: translateX(-50%); */
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  /* margin-bottom: 10px; */
+  /* border: 1px solid #fff; */
+  white-space: normal;
+  word-wrap: break-word;
+  z-index: 1000;
+}
+
 .subject-tooltip::before {
   content: '';
   position: absolute;
-  bottom: -5px;
-  /* Change 'top' to 'bottom' to place the arrow at the bottom */
+  transform: rotate(180deg);
+  top: -5px;
   left: 50%;
-  margin-left: -5px;
+  /* margin-left: -5px; */
   width: 0;
   height: 0;
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
   border-top: 5px solid rgb(93, 109, 126);
-  /* Change 'border-bottom' to 'border-top' */
 }
+

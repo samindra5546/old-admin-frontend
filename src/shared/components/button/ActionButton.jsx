@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const ACTION_BTN_INIT_DATA = {
@@ -71,6 +71,21 @@ const ACTION_BTN_INIT_DATA = {
     label: 'View Booking Cycle',
     iconClass: 'fas fa-list-alt',
     btnClass: 'btn-info'
+  },
+  void: {
+    label: 'Void',
+    iconClass: 'fas fa-crosshairs',
+    btnClass: 'btn-warning text-black'
+  },
+  action: {
+    label: 'Action(s)',
+    iconClass: 'fa-solid fa-ellipsis-vertical',
+    btnClass: 'btn-secondary '
+  },
+  fetch: {
+    label: 'Fetch',
+    iconClass: 'fas fa-sync',
+    btnClass: 'btn-secondary'
   }
 };
 
@@ -82,6 +97,8 @@ const ActionButton = ({
   btnClass = '',
   disabled = false
 }) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+
   if (!type) return <button className="btn btn-primary">Select type</button>;
   const btnData = new Map(Object.entries(ACTION_BTN_INIT_DATA));
 
@@ -95,10 +112,20 @@ const ActionButton = ({
       });
     }
   }, []);
+
+  const handleWheel = () => {
+    if (showTooltip) setShowTooltip(false);
+  };
+
   return (
-    <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
+    <div
+      className="d-flex gap-1 justify-content-center"
+      onClick={onCLick}
+      onWheel={handleWheel}>
       <OverlayTrigger
         placement="top"
+        show={showTooltip}
+        onToggle={setShowTooltip}
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
             {label || data?.label}

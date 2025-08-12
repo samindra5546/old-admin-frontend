@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import PowerBI from './pages/PowerBI.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -66,6 +67,10 @@ const AdminPanelRoutes = [
   {
     path: 'overview',
     element: <Overview />
+  },
+  {
+    path: 'power-bi',
+    element: <PowerBI />
   },
   {
     path: 'organization',

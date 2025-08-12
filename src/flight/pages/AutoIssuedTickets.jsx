@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -46,6 +46,13 @@ const AutoIssuedTickets = () => {
     },
     {
       field: 'platformType'
+    },
+    {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
     },
     {
       field: 'supplierName'
@@ -127,6 +134,10 @@ const AutoIssuedTickets = () => {
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',

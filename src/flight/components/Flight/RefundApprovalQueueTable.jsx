@@ -1,4 +1,3 @@
-import React from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -34,6 +33,13 @@ const RefundApprovalQueueTable = ({
     },
     {
       field: 'platformType'
+    },
+    {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
     },
     {
       field: 'supplierName'
@@ -112,6 +118,10 @@ const RefundApprovalQueueTable = ({
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
+    },
+    {
+      field: 'hasBaggageProtection',
+      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',

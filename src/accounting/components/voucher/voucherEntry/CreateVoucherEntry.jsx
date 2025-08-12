@@ -75,7 +75,7 @@ function CreateVoucherEntry({
     data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch
   } = useGET(API.DropDownListAccountingTemplate) ?? {};
-  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
+  const { data: transDate } = useGET(API.GetValidTransactionDate);
 
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(`${API.GlCode}?allowedTransaction=M&getAll=true`) ?? {};

@@ -31,7 +31,7 @@ function FinancialReportCaption() {
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [addBtn, setAddBtn] = useState(false);
-  const [editId, setEditId] = useState(null);
+  const [editableItem, setEditableItem] = useState(null);
   const [page, setPage] = useState(1);
   const [searchPage, setSearchPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -87,7 +87,7 @@ function FinancialReportCaption() {
 
   const handleCloseForm = () => {
     setAddBtn(false);
-    setEditId(null);
+    setEditableItem(null);
     setTitle('');
   };
 
@@ -107,18 +107,18 @@ function FinancialReportCaption() {
     hasViewPermission
   );
 
-  const { data: { data: financialReportItem } = {} } = useGET(
-    `${API.get_by_id_financial_report_caption__api}/${editId}`,
-    {},
-    !!editId
-  );
+  // const { data: { data: financialReportItem } = {} } = useGET(
+  //   `${API.get_by_id_financial_report_caption__api}/${editableItem?.id}`,
+  //   {},
+  //   editableItem?.id > 0
+  // );
 
   // Get Valid Caption Parent
   const captionParent = API.frc_dropdown_for_captions__api;
   const { data: parentData } = useGET(captionParent);
 
   const handleEdit = (item) => {
-    setEditId(item?.id);
+    setEditableItem(item);
     setAddBtn(true);
     setTitle(CRUD_ACTION_TYPE.UPDATE);
     setSearchLayout(false);
@@ -207,7 +207,8 @@ function FinancialReportCaption() {
     {
       label: 'Parent',
       name: 'parentId',
-      type: 'dropdown',
+      // type: 'dropdown',
+      isSearchable: true,
       placeholder: 'Select one',
       isRequired: false,
       dataLabel: 'name',
@@ -231,7 +232,7 @@ function FinancialReportCaption() {
   ];
 
   const pageTitle = 'Financial Report Caption';
-  const createUpdateText = (id) => (id ? 'Update' : 'Create');
+  const createUpdateText = (id) => (id > 0 ? 'Update' : 'Create');
 
   return (
     <Fragment>
@@ -245,7 +246,7 @@ function FinancialReportCaption() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={`${pageTitle} / ${addBtn ? createUpdateText(financialReportItem?.id) : 'List'}`}
+              title={`${pageTitle} / ${addBtn ? createUpdateText(editableItem?.id) : 'List'}`}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}
@@ -259,7 +260,8 @@ function FinancialReportCaption() {
             {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <CreateOrUpdateFinancialReportCaption
                 closeBtn={handleCloseForm}
-                editItem={financialReportItem}
+                editItem={editableItem}
+                // editItem={financialReportItem}
                 title={title}
                 refetch={refetch}
                 reportTypeData={reportTypeData}

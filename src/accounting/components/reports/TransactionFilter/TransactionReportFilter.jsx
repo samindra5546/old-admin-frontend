@@ -10,7 +10,7 @@ import {
   getLastWeekDate
 } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
-
+import { FORM_TEXTS } from '../../../utils/formText';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Col, Row } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
@@ -26,6 +26,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   const isInitialized = useRef(false);
 
   const [selected, setSelected] = useState([]);
+  const { GEN_REP, RESET } = FORM_TEXTS;
 
   const postingKeyCategoryTypesMap = new Map([
     ['/supplier-invoice-list', 1],
@@ -81,7 +82,8 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
   }, [voucherTypesData, voucherTypeDropDown]);
 
   const initialValues = {
-    fromDate: getLastWeekDate(),
+    // fromDate: getLastWeekDate(),
+    fromDate: getCurrentDate(),
     toDate: getCurrentDate(),
     isPosted: null,
     postingStatus: null,
@@ -266,6 +268,12 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
     },
     {
       type: 'text',
+      name: 'narration',
+      label: 'Narration',
+      placeholder: 'Enter Narration'
+    },
+    {
+      type: 'text',
       name: 'paymentGatewayTrackingId',
       label: 'Gateway Tracking ID',
       placeholder: 'Enter Tracking ID'
@@ -414,7 +422,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
               onClick={handleReset}
               // disabled={!isDirty}
             >
-              Reset
+              {RESET}
             </button>
 
             <button
@@ -422,7 +430,7 @@ const TransactionReportFilter = ({ setQuery, isEnabled = () => {} }) => {
               className="btn btn-primary px-3"
               // disabled={!isDirty}
             >
-              Filter
+              {GEN_REP}
             </button>
           </div>
         </div>

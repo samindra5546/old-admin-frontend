@@ -491,7 +491,7 @@ const CFScoaMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Cash Flow Statement - Chart of Account Map'}
+              title={'Cash Flow Statement - Chart of Accounts Map'}
               disabledFilter
               disabledAdd
               enableExport={false}

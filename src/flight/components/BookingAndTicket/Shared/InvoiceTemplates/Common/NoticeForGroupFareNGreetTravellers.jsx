@@ -20,7 +20,7 @@ export default function NoticeForGroupFareNGreetTravellers({noticeData = []}) {
           <span className="font-w600 lh-base">Important:</span> For more
           detailed terms and conditions, which include important information
           about your booking, rights, and responsibilities, please refer to the
-          full terms and conditions on FirstTrip website.
+          full terms and conditions on Firsttrip website.
         </p>
       </article>
     </div>

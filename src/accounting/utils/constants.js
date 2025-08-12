@@ -26,6 +26,26 @@ export const postingKeyTypesMap = new Map([
   [5, 'Gateway']
 ]);
 
+export const accountNameNumberMapOnView = new Map([
+  [
+    postingKeyTypes?.Bank,
+    { accNo: 'bankAccountNo', accName: 'bankAccountName' }
+  ],
+  [
+    postingKeyTypes?.Customer,
+    { accNo: 'customerCode', accName: 'customerName' }
+  ],
+  [
+    postingKeyTypes?.GL,
+    { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
+  ],
+  [
+    postingKeyTypes?.Vendor,
+    { accNo: 'supplierCode', accName: 'supplierName' }
+  ]
+]);
+
+
 export const booleanOptions = (isStatus = false) => [
   {
     name: isStatus ? 'Active' : 'Yes',

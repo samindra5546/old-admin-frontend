@@ -10,7 +10,7 @@ import ReportFilter from '../../flight/pages/ReportFilter';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import adminPanelAPI from '../helpers/adminPanelAPI';
-import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('');
@@ -24,8 +24,7 @@ const PaymentSummaryReport = () => {
   ]);
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForAdmin();
+  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -35,10 +34,10 @@ const PaymentSummaryReport = () => {
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
 
-    downloadExcelCSVFile({
-      payload: { ...resultObject, type: downloadType },
+    reportDownloaderFn({
+      payload: resultObject,
       apiEndpoint: '/api/Report/GetPaymentSummaryReportNExport',
-      fileName: 'PaymentSummaryReport',
+      fallbackFileName: 'PaymentSummaryReport',
       fileType: downloadType
     });
   };
@@ -191,7 +190,7 @@ const PaymentSummaryReport = () => {
             reportDownloadHandler={reportDownloadHandler}
             setApiUrl={setQueryFilters}
             mutate={mutate}
-            isFileDownloading={isFileDownloading}
+            isFileDownloading={isDownloadingReport}
           />
         </div>
         {queryFilters && (

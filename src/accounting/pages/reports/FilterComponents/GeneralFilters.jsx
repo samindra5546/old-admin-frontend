@@ -6,7 +6,15 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
+import {
+  Accordion,
+  AccordionBody,
+  AccordionHeader,
+  AccordionItem,
+  Button,
+  Col,
+  Row
+} from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { API } from '../../../api/endpoints';
@@ -15,8 +23,15 @@ import useGET from '../../../hooks/use-get.hook';
 import { isEmptyObject } from '../../../utils/commonFunc';
 import formatDate from '../../../utils/formatDate';
 import { useLocation } from 'react-router-dom';
+import { postingKeyTypes } from '../../../utils/constants';
 
-const GeneralFilters = ({ sections, setFields, filteringParams }) => {
+const GeneralFilters = ({
+  sections,
+  setFields,
+  filteringParams,
+  onFormValueChange,
+  resetFormKeys = []
+}) => {
   // const [showModal, setShowModal] = useState(false);
   const location = useLocation();
   const { pathname } = location || {};
@@ -40,7 +55,8 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
               break;
             case 'datePicker':
               schemaFields[field.name] = yup
-                .date()
+                // .date()
+                .string()
                 .required(`${field.label} is required`);
               break;
             case 'searchableMultiselectDropdown':
@@ -60,12 +76,20 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       });
     });
 
-    return yup.object().shape(schemaFields);
+    return yup
+      .object()
+      .shape(schemaFields)
+      .test(
+        'dateValidation',
+        '"From Date" is greater than "To Date"',
+        (values) => !(new Date(values.fromDate) > new Date(values.toDate))
+      );
   };
 
   const validationSchema = generateValidationSchema(sections);
 
-  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = '';
+  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const initialValues = useMemo(
     () => ({
@@ -80,7 +104,9 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       isSPGL: '',
       supplierId: '',
       supplierName: '',
-      toDate: initialDate
+      toDate: initialDate,
+      filteringAccountType: postingKeyTypes.GL,
+      isIgnoreZero: true
     }),
     []
   );
@@ -175,19 +201,19 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
     }
   }, [filteringParams]);
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
+  // const fromDate = watch('fromDate');
+  // const toDate = watch('toDate');
 
-  const handleDateChange = useCallback(() => {
-    if (new Date(fromDate) > new Date(toDate)) {
-      setValue('toDate', fromDate, { shouldDirty: true });
-      clearErrors('toDate');
-    }
-  }, [fromDate, toDate, setValue, clearErrors]);
+  // const handleDateChange = useCallback(() => {
+  //   if (new Date(fromDate) > new Date(toDate)) {
+  //     setValue('toDate', fromDate, { shouldDirty: true });
+  //     clearErrors('toDate');
+  //   }
+  // }, [fromDate, toDate, setValue, clearErrors]);
 
-  useEffect(() => {
-    handleDateChange();
-  }, [fromDate, handleDateChange]);
+  // useEffect(() => {
+  //   handleDateChange();
+  // }, [fromDate, handleDateChange]);
 
   // const handleCloseModal = () => {
   //   setShowModal(false);
@@ -196,6 +222,9 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
   const handleFormReset = () => {
     reset({ ...initialValues });
     formRef.current = getValues();
+
+    if (pathname === '/general-ledger-report')
+      onFormValueChange(postingKeyTypes.GL);
   };
 
   const convertStringToBoolean = (val) => {
@@ -247,6 +276,23 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       return;
     }
 
+    //-------------for summary report in customer/supplier/bank-------------
+    const isSummaryReport =
+      location.pathname === '/supplier-wise-summary-report' ||
+      location.pathname === '/customer-wise-summary-report' ||
+      location.pathname === '/bank-account-wise-summary-report';
+
+    if (resetFormKeys?.length > 0 && isSummaryReport) {
+      onFormValueChange(data);
+      resetFormKeys?.map((key) => setValue(key, []));
+      if (field?.name === 'reconGlId') {
+        setValue('statementType', data?.statementType);
+        setValue('coaName', data?.name);
+        setValue('coaNumber', data?.code)
+      }
+    }
+    //-------------for summary report in customer/supplier/bank-------------
+
     if (field?.name === 'customerId') {
       setValue('customerName', data?.name || '', { shouldDirty: true });
       setValue('accountNumber', data?.number || '', { shouldDirty: true });
@@ -263,12 +309,28 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
       setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
       setValue('accNumber', data?.number || '', { shouldDirty: true });
     }
+
+    if (field?.name === 'chartOfAccountId') {
+      setValue('chartOfAccountName', data?.name || '', { shouldDirty: true });
+      setValue('chartOfAccountNumber', data?.number || '', {
+        shouldDirty: true
+      });
+      clearErrors('chartOfAccountName');
+    }
   };
 
   // const handleSearchableMultiselectDropdown = (data, field) => {
   //   console.log(data);
   //   // console.log(field);
   // };
+
+  //only for path : general-ledger-report
+  const handleRadioGroupChange = (data) => {
+    if (pathname === '/general-ledger-report' && resetFormKeys?.length > 0) {
+      onFormValueChange(data);
+      resetFormKeys?.map((key) => setValue(key, []));
+    }
+  };
 
   const { data: AccountDropDown } = useGET(
     API.DROPDOWN_ACCOUNT,
@@ -299,95 +361,128 @@ const GeneralFilters = ({ sections, setFields, filteringParams }) => {
     <div className="p-3">
       <form onSubmit={handleSubmit(submitForm)}>
         <Row>
-          {sections?.map((section) => (
-            <Col key={section?.name} xs={12} sm={12} lg={6} xl={6} xxl={4}>
-              <fieldset
+          {sections?.map((section) => {
+            const dynamicInputFields = (
+              <Row>
+                {section?.fields?.map((field) => (
+                  <Col
+                    key={field?.name}
+                    xs={12}
+                    sm={12}
+                    lg={12}
+                    xl={12}
+                    xxl={12}>
+                    {/* <div className="position-relative"> */}
+                    <CommonInputFields
+                      errors={errors}
+                      control={control}
+                      type={field?.type}
+                      name={field?.name}
+                      label={field?.label}
+                      placeholder={field?.placeholder}
+                      disabled={field?.disabled}
+                      required={field?.required}
+                      floatingLabel={field?.floatingLabel}
+                      noBottomMargin={field?.noBottomMargin}
+                      {...(field?.type === 'datePicker' && {
+                        readOnly: field?.disabled,
+                        canEdit: true
+                        // min:
+                        //   field?.name === 'toDate' ? new Date(fromDate) : ''
+                      })}
+                      {...(field?.type === 'checkbox' && {
+                        text: field?.text
+                      })}
+                      {...(field?.type === 'dropdown' && {
+                        dataLabel: field?.dataLabel,
+                        dataValue: field?.dataValue,
+                        options: field?.options,
+                        getSelectedValue: (data) => {
+                          setValue(
+                            'isSPGL',
+                            data?.id?.toString()?.toLowerCase() || '',
+                            { shouldDirty: true }
+                          );
+                        }
+                      })}
+                      {...(field?.type === 'radioGroup' && {
+                        dataLabel: field?.dataLabel,
+                        dataValue: field?.dataValue,
+                        options: field?.options,
+                        onChangeCallback: handleRadioGroupChange
+                      })}
+                      {...(field?.type === 'searchableDropdown' && {
+                        isClearable: field?.isClearable,
+                        labelKey: field?.dataLabel,
+                        valueKey: field?.dataValue,
+                        optionMaxWidth: '400px',
+                        options:
+                          field?.options?.length > 0
+                            ? field?.options
+                            : optionsDecider(field?.name),
+                        onChangeHandler: (data) =>
+                          handleSearchableDropdown(data, field)
+                      })}
+                      {...(field?.type === 'searchableMultiselectDropdown' && {
+                        options:
+                          field?.options?.length > 0 ? field?.options : []
+                        // : optionsDecider(field?.name),
+                        // onChangeCustom: (data) =>
+                        //   handleSearchableMultiselectDropdown(data, field)
+                      })}
+                    />
+                  </Col>
+                ))}
+              </Row>
+            );
+            return (
+              <Col
                 key={section?.name}
-                className={`${section?.showLegend ? 'border rounded' : null}`}
-                // option 1
-                style={
-                  section?.showLegend
-                    ? {
-                        padding: '0.825rem',
-                        marginBottom: '0.825rem'
-                      }
-                    : undefined
-                }>
-                {section?.showLegend && (
-                  <legend className="float-none w-auto fs-4 fw-bold">
-                    {section?.title}
-                  </legend>
-                )}
-                <Row>
-                  {section?.fields?.map((field) => (
-                    <Col
-                      key={field?.name}
-                      xs={12}
-                      sm={12}
-                      lg={12}
-                      xl={12}
-                      xxl={12}>
-                      {/* <div className="position-relative"> */}
-                      <CommonInputFields
-                        errors={errors}
-                        control={control}
-                        type={field?.type}
-                        name={field?.name}
-                        label={field?.label}
-                        placeholder={field?.placeholder}
-                        disabled={field?.disabled}
-                        required={field?.required}
-                        floatingLabel={field?.floatingLabel}
-                        noBottomMargin={field?.noBottomMargin}
-                        {...(field?.type === 'datePicker' && {
-                          readOnly: field?.disabled,
-                          canEdit: true,
-                          min:
-                            field?.name === 'toDate' ? new Date(fromDate) : ''
-                        })}
-                        {...(field?.type === 'checkbox' && {
-                          text: field?.text
-                        })}
-                        {...(field?.type === 'dropdown' && {
-                          dataLabel: field?.dataLabel,
-                          dataValue: field?.dataValue,
-                          options: field?.options,
-                          getSelectedValue: (data) => {
-                            setValue(
-                              'isSPGL',
-                              data?.id?.toString()?.toLowerCase() || '',
-                              { shouldDirty: true }
-                            );
+                xs={section?.expand || 12}
+                sm={section?.expand || 12}
+                lg={section?.expand || 6}
+                xl={section?.expand || 6}
+                xxl={section?.expand || 4}>
+                {section?.isAccordion ? (
+                  <Accordion defaultActiveKey={['0']}>
+                    <AccordionItem eventKey="0">
+                      <AccordionHeader>
+                        <span className="fs-5 fw-bold">{section?.title}</span>
+                      </AccordionHeader>
+                      <AccordionBody>{dynamicInputFields}</AccordionBody>
+                    </AccordionItem>
+                  </Accordion>
+                ) : (
+                  <fieldset
+                    key={section?.name}
+                    className={`${section?.showLegend ? 'border rounded' : null}`}
+                    // option 1
+                    style={
+                      section?.showLegend
+                        ? {
+                            padding: '0.825rem',
+                            marginBottom: '0.825rem'
                           }
-                        })}
-                        {...(field?.type === 'searchableDropdown' && {
-                          isClearable: field?.isClearable,
-                          labelKey: field?.dataLabel,
-                          valueKey: field?.dataValue,
-                          optionMaxWidth: '400px',
-                          options:
-                            field?.options?.length > 0
-                              ? field?.options
-                              : optionsDecider(field?.name),
-                          onChangeHandler: (data) =>
-                            handleSearchableDropdown(data, field)
-                        })}
-                        {...(field?.type ===
-                          'searchableMultiselectDropdown' && {
-                          options:
-                            field?.options?.length > 0 ? field?.options : []
-                          // : optionsDecider(field?.name),
-                          // onChangeCustom: (data) =>
-                          //   handleSearchableMultiselectDropdown(data, field)
-                        })}
-                      />
-                    </Col>
-                  ))}
-                </Row>
-              </fieldset>
-            </Col>
-          ))}
+                        : undefined
+                    }>
+                    {section?.showLegend && (
+                      <legend className="float-none w-auto fs-4 fw-bold">
+                        {section?.title}
+                      </legend>
+                    )}
+                    {dynamicInputFields}
+                  </fieldset>
+                )}
+              </Col>
+            );
+          })}
         </Row>
+
+        {errors?.['']?.message && (
+          <p className="text-danger m-0 ps-2 text-center">
+            {errors?.['']?.message}
+          </p>
+        )}
 
         <div className="d-flex align-items-center justify-content-center pt-3 gap-3">
           <button

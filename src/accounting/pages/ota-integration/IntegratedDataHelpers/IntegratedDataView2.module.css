@@ -1,0 +1,49 @@
+.customPath {
+  stroke: #777 !important;
+  stroke-width: 1px;
+  opacity: 0.2 !important;
+}
+
+.printableOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Don't block interaction */
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.printableOverlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 841.89pt; /* Printable area width */
+  height: 595.28pt; /* Printable area height */
+  border-radius: 0.75rem;
+  border: 1px dashed #777; /* Highlight the printable area */
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.printableOverlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 841.89pt; /* Printable area width */
+  height: 595.28pt; /* Printable area height */
+  /* backdrop-filter: blur(4px);  */
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 0.75rem;
+  /* clip-path: polygon(10% 10%, 90% 10%, 90% 90%, 10% 90%, 10% 10%); */
+  z-index: 1;
+}
+
+/* Show overlay on hover */
+div:hover .printableOverlay {
+  opacity: 1;
+}
+

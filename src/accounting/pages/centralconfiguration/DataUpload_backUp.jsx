@@ -17,9 +17,9 @@ import useGET from '../../hooks/use-get.hook';
 // import usePost from '../../hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 // import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
-import { PROD_ACCOUNTING_BASE_URL } from '../../../constants/prodVariables';
 import customFetch from '../../utilities/customFetch';
 import Swal from 'sweetalert2';
+import { ACCOUNTING_BASE_URL } from '../../utils/accountingAxiosInstance';
 
 export default function DataUpload() {
   const [fileError, setFileError] = useState(null);
@@ -51,17 +51,35 @@ export default function DataUpload() {
     name: 'excelTypeId'
   });
 
-  const { data: { data: excelTypes = [] } = {} } = useGET(
+  const { data: { data: apiExcelTypes = [] } = {} } = useGET(
     'api/DataUpload/GetDropdownForExcel'
   );
+
+  const excelTypes = [
+    ...apiExcelTypes,
+    ...[
+      {
+        name: 'Any',
+        id: 99999
+      }
+    ]
+  ];
 
   const { data: { data: selectedExcelColumnHeader } = {} } = useGET(
     'api/DataUpload/GetColumnHeader',
     { fileId: selectedExcelTypeId },
-    !!selectedExcelTypeId
+    !!selectedExcelTypeId && parseInt(selectedExcelTypeId) !== 99999
   );
 
   const checkColumns = (header) => {
+    if (!Array.isArray(selectedExcelColumnHeader) || !Array.isArray(header)) {
+      return false;
+    }
+
+    if (selectedExcelColumnHeader.length !== header.length) {
+      return false;
+    }
+
     const isValid = selectedExcelColumnHeader?.every((col, index) => {
       return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
     });
@@ -106,7 +124,8 @@ export default function DataUpload() {
 
       // Match Heading
       const headerRow = sheetData[0];
-      const isValid = checkColumns(headerRow);
+      const isValid =
+        checkColumns(headerRow) || parseInt(selectedExcelTypeId) === 99999;
 
       if (isValid) {
         setFileError(null);
@@ -145,7 +164,7 @@ export default function DataUpload() {
 
         try {
           const response = await customFetch(
-            `${PROD_ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFile?fieldType=${selectedExcelTypeId}`,
+            `${ACCOUNTING_BASE_URL}/api/DataUpload/UploadExcelFile?fieldType=${parseInt(selectedExcelTypeId) === 99999 ? 8 : selectedExcelTypeId}`,
             {
               method: 'POST',
               body: formData,
@@ -256,8 +275,10 @@ export default function DataUpload() {
           }
           // setDataUploadLoading(false);
         } catch (error) {
+          setIsPreparing(false);
           setDataUploadLoading(false);
-          // console.error('Error uploading file:', error);
+          setFileError('Network error, please try again later');
+          console.error('Error uploading file:', error);
         }
       } else {
         setIsPreparing(false);
@@ -611,16 +632,18 @@ export default function DataUpload() {
                           </div>
 
                           <div className="col-12 mt-3">
-                            {!!selectedExcelTypeId && (
-                              <button
-                                type="button"
-                                disabled={excelDownloading}
-                                onClick={handleDownloadExcel}
-                                className="text-decoration-underline text-primary px-3 py-2 rounded">
-                                <BsFileEarmarkExcel /> Download this [{fileName}
-                                ] excel file to get the correct file format
-                              </button>
-                            )}
+                            {!!selectedExcelTypeId &&
+                              parseInt(selectedExcelTypeId) !== 99999 && (
+                                <button
+                                  type="button"
+                                  disabled={excelDownloading}
+                                  onClick={handleDownloadExcel}
+                                  className="text-decoration-underline text-primary px-3 py-2 rounded">
+                                  <BsFileEarmarkExcel /> Download this [
+                                  {fileName}] excel file to get the correct file
+                                  format
+                                </button>
+                              )}
                           </div>
                         </div>
                       </div>
@@ -646,6 +669,7 @@ export default function DataUpload() {
                           aspectRatioInfo={'100/100'}
                           registerName={'files'}
                           disableClearAddBtn={dataUploadLoading}
+                          isClearDisabled
                         />
                       </div>
                     </div>

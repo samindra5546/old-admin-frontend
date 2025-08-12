@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { SupplierSettlement } from '../common/supplier-settlement/supplier-settlement.component';
 import { BookingFormBody } from './booking-form-body.component';
 import { BookingFormHead } from './booking-form-head.component';
 import { BookingPayment } from './booking-payment.component';
@@ -27,7 +28,6 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
 
   const [selectedBooking, setSelectedBooking] = useState();
   const [selectedPackage, setSelectedPackage] = useState(); // value from api response, or from booking form input
-
   return (
     <div>
       <PageTitle motherMenu="Holiday Package" activeMenu="Package Booking" />
@@ -61,6 +61,20 @@ const BookingForm = ({ inquiryId, bookingId, listPath }) => {
               <BookingPayment
                 bookingInfo={selectedBooking}
                 selectedPackage={selectedPackage}
+              />
+            </Tab>
+            <Tab
+              title="Supplier Settlement"
+              eventKey="settlement"
+              disabled={fetchedFormData?.totalDue > 0}
+              mountOnEnter>
+              <SupplierSettlement
+                bookingId={bookingId}
+                bookingNumber={fetchedFormData?.bookingNumber}
+                bookingDate={fetchedFormData?.bookingDate}
+                bookingStatus={fetchedFormData?.bookingStatus}
+                paymentStatus={fetchedFormData?.paymentStatus}
+                totalAmount={fetchedFormData?.packageNetPrice}
               />
             </Tab>
           </Tabs>

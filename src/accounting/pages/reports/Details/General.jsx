@@ -6,9 +6,11 @@ import CommonTooltip from '../../../components/common/CommonTooltip';
 import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
 import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
 import useGET from '../../../hooks/use-get.hook';
-import { postingKeyTypes } from '../../../utils/constants';
+import { accountNameNumberMapOnView } from '../../../utils/constants';
+import { orderTransactionDataWithSorting } from '../../ota-integration/VoucherTypeParticularMapCreate';
+import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
 
-const General = ({ show, handleClose, id, status, isTotal = false }) => {
+const General = ({ show, handleClose, id }) => {
   const reportRef = useRef();
 
   const { data: { data: transactionReportDetailsData = {} } = {}, isLoading } =
@@ -17,8 +19,8 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
   let {
     documentNumber,
     // clearingDate,
-    transactionMasterId,
-    prePostingTrnsactionId,
+    // transactionMasterId,
+    // prePostingTrnsactionId,
     genParticular,
     moduleWiseTransactionDetails,
     transDate,
@@ -26,7 +28,7 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     // branchName,
     // transactionDetails,
     // genAdditionalInfo,
-    // postingStatus,
+    postingStatus,
     entryBy,
     postingBy,
     entryDate,
@@ -35,37 +37,21 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     total
   } = transactionReportDetailsData ?? {};
 
-  const accountNameNumberMapOnView = new Map([
-    [
-      postingKeyTypes?.Bank,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Gateway,
-      { accNo: 'bankAccountNo', accName: 'bankAccountName' }
-    ],
-    [
-      postingKeyTypes?.Customer,
-      { accNo: 'customerCode', accName: 'customerName' }
-    ],
-    [
-      postingKeyTypes?.GL,
-      { accNo: 'chartOfAccountNo', accName: 'chartofAccountName' }
-    ],
-    [
-      postingKeyTypes?.Vendor,
-      { accNo: 'supplierCode', accName: 'supplierName' }
-    ]
-  ]);
+  const sortedTransactionTableData = orderTransactionDataWithSorting(
+    moduleWiseTransactionDetails
+  );
 
-  const voucherDetails = moduleWiseTransactionDetails?.map((details) => ({
+  const voucherDetails = sortedTransactionTableData?.map((details) => ({
     ...details,
-    accNo:
-      details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
-    accName:
-      details[
-        accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
-      ],
+    indicator: `${
+      details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName]
+    } (${details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo]})`,
+    accNo: details?.chartOfAccountNo,
+    // details[accountNameNumberMapOnView?.get(details?.postingKeyType)?.accNo],
+    accName: details?.chartofAccountName,
+    // details[
+    //   accountNameNumberMapOnView?.get(details?.postingKeyType)?.accName
+    // ],
     drAmount: details?.drCrAmount > 0 ? details?.drCrAmount : 0,
     crAmount: details?.drCrAmount < 0 ? Math.abs(details?.drCrAmount) : 0
   }));
@@ -80,8 +66,9 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
     entryDate,
     postingBy,
     postingDate: postedDate,
-    prePostingTransactionId: prePostingTrnsactionId,
-    transactionMasterId,
+    // prePostingTransactionId: prePostingTrnsactionId,
+    // transactionMasterId,
+    postingStatus,
     voucherCategory: voucherCategoryName
   });
 
@@ -133,9 +120,10 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
               isReport={true}
               transNo={documentNumber}
               transDate={transDate}
-              prePostingTransactionId={prePostingTrnsactionId}
-              transactionMasterId={transactionMasterId}
-              cModuleWiseTransactionDetails={moduleWiseTransactionDetails}
+              // prePostingTransactionId={prePostingTrnsactionId}
+              // transactionMasterId={transactionMasterId}
+              cModuleWiseTransactionDetails={sortedTransactionTableData}
+              postingStatus={postingStatus}
               totalDrCrAmount={total}
               entryUser={entryBy}
               entryDate={entryDate}
@@ -144,6 +132,13 @@ const General = ({ show, handleClose, id, status, isTotal = false }) => {
               genParticularValue={genParticular}
               voucherCategoryName={voucherCategoryName}
             />
+
+            {transactionReportDetailsData?.voucherAttachments?.length > 0 && (
+              <PreviewInvoiceAttachments
+                hideDeleteBtn={true}
+                files={transactionReportDetailsData?.voucherAttachments}
+              />
+            )}
           </Modal.Body>
         </Fragment>
       )}

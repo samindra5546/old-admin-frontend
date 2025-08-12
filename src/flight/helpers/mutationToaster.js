@@ -21,7 +21,7 @@ const renderErrorMessage = ({ data = {} }) => {
 
   return (
     responseMessage ??
-    'We have encountered an unexpected error. Please contact the help desk.'
+    "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk."
   );
 };
 

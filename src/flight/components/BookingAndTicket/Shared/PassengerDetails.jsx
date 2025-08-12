@@ -29,9 +29,10 @@ const PassengerDetails = ({ passengers = [] }) => {
             <th>Type</th>
             <th>Contact Number</th>
             <th>E-mail</th>
+            <th>Student ID</th>
             <th>Passenger Key</th>
             <th>E-ticket Number</th>
-            <th>Attachment</th>
+            <th className='text-center'>Attachment</th>
             <th>Ticket Issue Date</th>
           </tr>
           {passengers?.map((passenger) => {
@@ -42,10 +43,11 @@ const PassengerDetails = ({ passengers = [] }) => {
                 <td>{passenger?.type || 'N/A'}</td>
                 <td>{passenger?.phone || 'N/A'}</td>
                 <td>{passenger?.email || 'N/A'}</td>
+                <td>{passenger?.studentId || 'N/A'}</td>
                 <td>{passenger?.uniquePassengerCode || 'N/A'}</td>
                 <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>
-                  {!(passenger?.passportFileUrl || passenger?.visaFileUrl) &&
+                  {!(passenger?.passportFileUrl || passenger?.visaFileUrl || passenger?.studentAttachmentFileName) &&
                     'N/A'}
                   {passenger?.passportFileUrl && (
                     <button
@@ -63,6 +65,14 @@ const PassengerDetails = ({ passengers = [] }) => {
                       title="Click to see Visa"
                       onClick={() => showData(passenger?.visaFileUrl, 'Visa')}>
                       <u>Visa</u>
+                    </button>
+                  )}
+                  {(passenger?.studentAttachmentFileURL && passenger?.studentAttachmentFileName) && (
+                    <button
+                      className="ms-3 bg-transparent"
+                      title="Click to see Student"
+                      onClick={() => showData(passenger?.studentAttachmentFileURL, 'Student')}>
+                      <u>Student</u>
                     </button>
                   )}
                 </td>

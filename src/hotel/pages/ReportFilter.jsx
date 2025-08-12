@@ -5,28 +5,19 @@ import { MdFileDownload } from 'react-icons/md';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import useHookForm from '../../../src/shared/hooks/useHookForm';
+
 const ReportFilter = ({
   searchFields = [],
-  schema,
-  defaultValues,
   onSubmit,
   reportDownloadHandler,
   setApiUrl,
   postReport,
   downloadOption = [],
-  isBank = false
+  isBank = false,
+  control,
+  handleSubmit,
+  onFormReset
 }) => {
-  const { control, handleSubmit, reset } = useHookForm({
-    defaultValues,
-    schema
-  });
-
-  const onFormReset = () => {
-    reset(defaultValues);
-    setApiUrl('');
-  };
-
   if (!searchFields?.length) {
     return;
   }
@@ -95,7 +86,11 @@ const ReportFilter = ({
 ReportFilter.propTypes = {
   searchFields: PropTypes.array,
   reportDownloadHandler: PropTypes.func,
-  setApiUrl: PropTypes.func
+  setApiUrl: PropTypes.func,
+  // Added new prop types
+  control: PropTypes.object,
+  handleSubmit: PropTypes.func,
+  onFormReset: PropTypes.func
 };
 
 export default ReportFilter;
