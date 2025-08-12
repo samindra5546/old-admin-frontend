@@ -2286,17 +2286,17 @@ const Journals = ({
                         <th className="text-center" style={{ width: '2%' }}>
                           SL
                         </th>
-                        {/* <th className="text-center" style={{ width: '15%' }}>
+                        <th className="text-center" style={{ width: '15%' }}>
                           Posting Key
-                        </th> */}
-                        <th className="text-center" style={{ width: '20%' }}>
-                          Account Number
-                        </th>
-                        <th className="text-center" style={{ width: '20%' }}>
-                          Account Name
                         </th>
                         <th className="text-center" style={{ width: '15%' }}>
-                          S/C/B
+                          Account Number
+                        </th>
+                        <th className="text-center" style={{ width: '15%' }}>
+                          Account Name
+                        </th>
+                        <th className="text-center" style={{ width: '10%' }}>
+                          Recon GL
                         </th>
                         <th className="text-center d-none">CPC</th>
                         <th className="text-center" style={{ width: '10%' }}>
@@ -2327,7 +2327,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Posting Key -------------*/}
-                            {/* <td style={{padding: "2px"}}>
+                            <td style={{padding: "2px"}}>
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
@@ -2341,7 +2341,7 @@ const Journals = ({
                                   handlePostingKey(data, index)
                                 }
                                 nestedData
-                              /> */}
+                              />
                               {/* {errors?.transactionDetailsGlobals && (
                               <div className="text-danger">
                                 {
@@ -2351,7 +2351,7 @@ const Journals = ({
                               </div>
                             )} */}
                               {/* </div> */}
-                            {/* </td> */}
+                            </td>
 
                             {/*------------- Account Number -------------*/}
                             <td style={{padding: "2px"}}>
@@ -2704,7 +2704,7 @@ const Journals = ({
 
                       {/*------------- total amount -------------*/}
                       <tr>
-                        <td colSpan={4}>
+                        <td colSpan={5}>
                           <div className="text-end fs-4 fw-bold">
                             Total Amount:
                           </div>
@@ -2738,7 +2738,7 @@ const Journals = ({
 
                       {/*------------- remaining amount -------------*/}
                       <tr>
-                        <td colSpan={4}>
+                        <td colSpan={5}>
                           <div className="text-end fs-4 fw-bold">
                             Remaining Amount:
                           </div>
@@ -2807,7 +2807,7 @@ const Journals = ({
                             Amount In Words:
                           </div>
                         </td>
-                        <td colSpan={6}>
+                        <td colSpan={7}>
                           <div
                             style={{
                               overflow: 'hidden'
@@ -2835,7 +2835,7 @@ const Journals = ({
                             <span className="text-danger">&nbsp;*</span>
                           </div>
                         </td>
-                        <td colSpan={6}>
+                        <td colSpan={7}>
                           <div
                             style={{
                               overflow: 'hidden'
