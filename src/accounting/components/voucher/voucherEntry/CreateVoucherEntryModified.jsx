@@ -106,7 +106,7 @@ const CreateVoucherEntryModified = ({
   };
 
   //valid transaction date
-  const { data: transDate } = useGET(API.GetValidTransactionDate);
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
   //posting key list
@@ -743,7 +743,7 @@ const CreateVoucherEntryModified = ({
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId,
         // paymentMode: data?.paymentMode,
-        // referenceCode: data?.referenceCode,
+        // referenceNumber: data?.referenceNumber,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,

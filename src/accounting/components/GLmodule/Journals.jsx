@@ -91,7 +91,7 @@ const Journals = ({
 
   const journalDetailSingleRow = {
     postingKeyId: '',
-    reconGlId: '',
+    glIndicatorId: '',
     cpc: '',
     drAmount: '',
     crAmount: '',
@@ -120,7 +120,7 @@ const Journals = ({
   };
 
   //valid transaction date
-  // const { data: transDate } = useGET(API.GetValidTransactionDate);
+  const { data: transDate } = useGET(API.GetSetupDateOfParentGL);
   //financial year info
   const { data: yearInfo } = useGET(API.FinancialDateTransaction);
 
@@ -155,8 +155,8 @@ const Journals = ({
     requisitionId: '',
     templateId: '',
     voucherCategoryId: '',
-    transDate: formatDate(new Date())
-    // !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
+    transDate:
+      !!transDate?.data?.lastOpenDate && new Date(transDate?.data?.lastOpenDate)
   };
 
   const {
@@ -253,7 +253,7 @@ const Journals = ({
                 then: (schema) => schema.required('Required Field'),
                 otherwise: (schema) => schema.notRequired()
               }),
-              reconGlId: yup.string().when('isSPGL', {
+              glIndicatorId: yup.string().when('isSPGL', {
                 is: (val) => Boolean(val),
                 then: (schema) => schema.required('Required field'),
                 otherwise: (schema) => schema.notRequired()
@@ -295,8 +295,8 @@ const Journals = ({
                 item?.bankAccountName,
 
               type: item?.postingKeyType || '',
-              reconGlId: item?.reconGlId || '',
-              isSPGL: !!(item?.reconGlId && item?.indicator),
+              glIndicatorId: item?.glIndicatorId || '',
+              isSPGL: !!(item?.glIndicatorId && item?.indicator),
               // isSPGL: false,
 
               isDebit: postingKeyList?.data?.find(
@@ -509,10 +509,9 @@ const Journals = ({
       setShouldResetForm((prev) => !prev);
     } else {
       reset({
-        transDate: formatDate(new Date()),
-        // transDate: transDate?.data?.lastOpenDate
-        //   ? new Date(transDate?.data?.lastOpenDate)
-        //   : '',
+        transDate: transDate?.data?.lastOpenDate
+          ? new Date(transDate?.data?.lastOpenDate)
+          : '',
         transactionDetailsGlobals: [
           {
             ...journalDetailSingleRow,
@@ -536,10 +535,9 @@ const Journals = ({
     setReqAttachments([]);
     setTempName('');
     reset({
-      transDate: formatDate(new Date()),
-      // transDate: transDate?.data?.lastOpenDate
-      //   ? new Date(transDate?.data?.lastOpenDate)
-      //   : '',
+      transDate: transDate?.data?.lastOpenDate
+        ? new Date(transDate?.data?.lastOpenDate)
+        : '',
       transactionDetailsGlobals: [
         {
           ...journalDetailSingleRow,
@@ -663,7 +661,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: parseInt(row?.reconGlId),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Customer) {
@@ -680,7 +678,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: parseInt(row?.reconGlId),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
       } else if (row?.type === postingKeyCategoryTypes.Bank) {
@@ -697,7 +695,7 @@ const Journals = ({
           chartofAccountId: null,
 
           postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: null,
+          glIndicatorId: null,
           postingKeyTypeId: row?.type
         };
       } else
@@ -705,7 +703,7 @@ const Journals = ({
           ...row,
           validationID: row?.chartofAccountId,
           postingKeyId: parseInt(row?.postingKeyId),
-          reconGlId: parseInt(row?.reconGlId),
+          glIndicatorId: parseInt(row?.glIndicatorId),
           postingKeyTypeId: row?.type
         };
     });
@@ -890,9 +888,7 @@ const Journals = ({
   };
 
   const submitJournal = (data) => {
-    console.log("data-->", data);
     function submitHandler(data) {
-      console.log("data-->",data);
       if (!checkAccountNames(data)) return;
 
       const total = totalDrCrAmount();
@@ -917,7 +913,7 @@ const Journals = ({
         periodId: parseInt(data?.periodId),
         requisitionNo: data?.requisitionId ? data?.requisitionId : null,
         paymentMode: data?.paymentMode,
-        referenceCode: data?.referenceCode,
+        referenceNumber: data?.referenceNumber,
         moduleWiseTransactionDetails: data?.transactionDetailsGlobals?.map(
           (details) => ({
             serialNo: details?.serialNo,
@@ -943,11 +939,11 @@ const Journals = ({
               actualId: details?.chartofAccountId
             }),
             // reconGlId: null,
-            reconGlId:
-              details?.reconGlId &&
-              !isNaN(parseInt(details?.reconGlId)) &&
-              parseInt(details?.reconGlId) >= 1
-                ? parseInt(details?.reconGlId)
+            glIndicatorId:
+              details?.glIndicatorId &&
+              !isNaN(parseInt(details?.glIndicatorId)) &&
+              parseInt(details?.glIndicatorId) >= 1
+                ? parseInt(details?.glIndicatorId)
                 : null,
             cpc: details?.cpc,
             drCrAmount: checkCrDrAmount({
@@ -972,7 +968,6 @@ const Journals = ({
         ? (formattedPayload = payload)
         : (formattedPayload = rest);
 
-      // console.log(formattedPayload);
       if (hasInvoiceId) return journalUpdateMutation(formattedPayload);
       else return journalSubmitMutation(formattedPayload);
     }
@@ -1039,16 +1034,6 @@ const Journals = ({
 
   // -------------------- Page Configuration --------------------
   //#region
-
-  const { data: allRefList } = useGET(API.REF_DD);
-  const allRefOptions =
-    allRefList?.data?.map((item) => ({
-      label: `${item?.name}`,
-      value: `${item?.name}`
-    })) || [];
-
-  const [refOptions, setRefOptions] = useState(allRefOptions);
-
   const generalSection = [
     {
       id: 1,
@@ -1123,9 +1108,11 @@ const Journals = ({
         },
         {
           label: 'Reference Number',
-          name: 'referenceCode',
-          type: 'creatableSearchableDropdown',
-          required: false,
+          name: 'referenceNumber',
+          type: 'text',
+          placeholder: 'Enter Payment Ref.',
+          // required: true,
+          disabled: false,
           floatingLabel: true
         },
         {
@@ -1347,9 +1334,9 @@ const Journals = ({
   };
 
   const fnMaxValueDate = () => {
-    // if (transDate?.data?.lastOpenDate) {
-    //   return new Date(transDate?.data?.lastOpenDate);
-    // }
+    if (transDate?.data?.lastOpenDate) {
+      return new Date(transDate?.data?.lastOpenDate);
+    }
     return new Date();
   };
 
@@ -1501,10 +1488,10 @@ const Journals = ({
       reqURL = `${API.GATEWAY_DD}`;
     }
     if (__TYPE === postingKeyCategoryTypes?.Vendor) {
-      reqURL = `${API.SUPPLIER_INDICATOR_LIST}`;
+      reqURL = `${API.SUPPLIER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${__TYPE}`;
     }
     if (__TYPE === postingKeyCategoryTypes?.Customer) {
-      reqURL = `${API.CUSTOMER_INDICATOR_LIST}`;
+      reqURL = `${API.CUSTOMER_INDICATOR_LIST}?isSpgl=${selectedKey?.isSPGL}&type=${__TYPE}`;
     }
 
     if (apiCache.has(reqURL)) {
@@ -1536,40 +1523,40 @@ const Journals = ({
         ? respData.map((item) => {
             if (__TYPE === postingKeyCategoryTypes?.Vendor) {
               return {
-                code: `(${item?.supplierNumber}) ${item?.supplierName}`,
+                code: `${item?.supplierNumber} ${item?.supplierName}`,
                 name: `${item?.supplierName}`,
                 id: item?.id,
-                reconGlDropdown: item?.reconGlDropdown,
+                indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
               };
             }
 
             if (__TYPE === postingKeyCategoryTypes?.Customer) {
               return {
-                code: `(${item?.customerNumber}) ${item?.customerName}`,
+                code: `${item?.customerNumber} ${item?.customerName}`,
                 name: `${item?.customerName}`,
                 id: item?.id,
-                reconGlDropdown: item?.reconGlDropdown,
+                indicatorDropdown: item?.indicatorDropdown,
                 type: __TYPE
               };
             }
 
             if (__TYPE === postingKeyCategoryTypes?.Bank) {
               return {
-                code: `(${item?.code}) ${item?.name}`,
+                code: `${item?.code} ${item?.name}`,
                 name: `${item?.name}`,
                 id: item?.id,
-                reconGlDropdown: [],
+                indicatorDropdown: [],
                 type: __TYPE
               };
             }
 
             if (__TYPE === postingKeyCategoryTypes?.Gateway) {
               return {
-                code: `(${item?.code}) ${item?.name}`,
+                code: `${item?.code} ${item?.name}`,
                 name: `${item?.name}`,
                 id: item?.id,
-                reconGlDropdown: [],
+                indicatorDropdown: [],
                 type: __TYPE
               };
             }
@@ -1588,27 +1575,24 @@ const Journals = ({
 
   const getSPGLbasedOnPostingKey = async (selectedAccount, index) => {
     const dynamicSPGLlist =
-      selectedAccount?.reconGlDropdown?.length > 0
-        ? selectedAccount?.reconGlDropdown
+      selectedAccount?.indicatorDropdown?.length > 0
+        ? selectedAccount?.indicatorDropdown
         : [];
     setValue(
-      `transactionDetailsGlobals.${index}.reconGlDropdown`,
+      `transactionDetailsGlobals.${index}.spglDropDown`,
       dynamicSPGLlist || [],
       { shouldDirty: true }
     );
   };
 
   const handlePostingKey = async (data = {}, index) => {
-
     setValue(`transactionDetailsGlobals.${index}.accountDropDown`, [], {
       shouldDirty: true
     });
     setValue(`transactionDetailsGlobals.${index}.spglDropDown`, [], {
       shouldDirty: true
     });
-    setValue(`transactionDetailsGlobals.${index}.reconGlDropdown`, [], {
-      shouldDirty: true
-    });
+
     setValue(`transactionDetailsGlobals.${index}.type`, data?.type || '', {
       shouldDirty: true
     });
@@ -1668,7 +1652,7 @@ const Journals = ({
       shouldDirty: true
     });
 
-    setValue(`transactionDetailsGlobals.${index}.reconGlId`, '', {
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, '', {
       shouldDirty: true
     });
     setValue(`transactionDetailsGlobals.${index}.cpc`, '', {
@@ -1700,7 +1684,7 @@ const Journals = ({
       data?.id || '',
       { shouldDirty: true }
     );
-    setValue(`transactionDetailsGlobals.${index}.reconGlId`, '', {
+    setValue(`transactionDetailsGlobals.${index}.glIndicatorId`, '', {
       shouldDirty: true
     });
   };
@@ -1724,7 +1708,7 @@ const Journals = ({
 
       //generalInfo
       setValue('voucherCategoryCode', data?.code || '', { shouldDirty: true });
-      setValue('referenceCode', '', { shouldDirty: true });
+      setValue('referenceNumber', '', { shouldDirty: true });
       setValue('paymentMode', '', { shouldDirty: true });
       setValue('templateId', '', { shouldDirty: true });
       setValue(
@@ -1788,7 +1772,7 @@ const Journals = ({
             chartofAccountId,
 
             postingKeyId: item?.postingKeyId,
-            reconGlId: item?.reconGlId,
+            glIndicatorId: item?.glIndicatorId,
             cpc: item?.cpc,
             accParticular: item?.accParticular,
             currentAccTypeId: item?.currentAccTypeId,
@@ -1839,11 +1823,11 @@ const Journals = ({
   ) => {
     const hasInvalidField = templateDetails.some((item) => {
       if (spglCondition && !item?.isSPGL) {
-        // If isSPGL is true, ensure reconGlId field is not null
+        // If isSPGL is true, ensure glIndicatorId field is not null
         return (
-          item?.reconGlId === '' ||
-          item?.reconGlId === null ||
-          item?.reconGlId === undefined
+          item?.glIndicatorId === '' ||
+          item?.glIndicatorId === null ||
+          item?.glIndicatorId === undefined
         );
       }
 
@@ -1918,7 +1902,7 @@ const Journals = ({
     // if (
     //   !validateField(
     //     toSubmit?.accountingTemplateDetails,
-    //     'reconGlId',
+    //     'glIndicatorId',
     //     'SPGL cannot be empty',
     //     true
     //   )
@@ -1938,7 +1922,7 @@ const Journals = ({
       ({
         chartofAccountId,
         postingKeyId,
-        reconGlId,
+        glIndicatorId,
         customerId,
         supplierId,
         bankAccountId,
@@ -1950,7 +1934,7 @@ const Journals = ({
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        reconGlId: reconGlId ? parseInt(reconGlId) : null,
+        glIndicatorId: glIndicatorId ? parseInt(glIndicatorId) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -2013,7 +1997,7 @@ const Journals = ({
     // if (
     //   !validateField(
     //     toSubmit?.accountingTemplateDetails,
-    //     'reconGlId',
+    //     'glIndicatorId',
     //     'SPGL cannot be empty',
     //     true
     //   )
@@ -2033,7 +2017,7 @@ const Journals = ({
       ({
         chartofAccountId,
         postingKeyId,
-        reconGlId,
+        glIndicatorId,
         customerId,
         supplierId,
         bankAccountId,
@@ -2045,7 +2029,7 @@ const Journals = ({
       }) => ({
         chartofAccountId: chartofAccountId ? parseInt(chartofAccountId) : null,
         postingKeyId: postingKeyId ? parseInt(postingKeyId) : null,
-        reconGlId: reconGlId ? parseInt(reconGlId) : null,
+        glIndicatorId: glIndicatorId ? parseInt(glIndicatorId) : null,
         customerId: customerId ? parseInt(customerId) : null,
         supplierId: supplierId ? parseInt(supplierId) : null,
         bankAccountId: bankAccountId ? parseInt(bankAccountId) : null,
@@ -2104,34 +2088,32 @@ const Journals = ({
               key={section?.name}
               className="border rounded"
               style={{
-                padding: '0.25rem',
-                marginBottom: '0.25rem'
+                padding: '0.825rem',
+                marginBottom: '0.825rem'
               }}>
-              {/*{section?.showLegend && (
+              {section?.showLegend && (
                 <legend className="float-none w-auto fs-4 fw-bold">
                   {section?.title}
                 </legend>
-              )}*/}
+              )}
 
               {section?.name === 'generalInfo' && (
-                // <Accordion defaultActiveKey={['0']} alwaysOpen>
-                //   <AccordionItem eventKey="0">
-                //     <AccordionHeader>
-                //       <span className="fs-5">
-                //         Collapse or Expand this section
-                //       </span>
-                //     </AccordionHeader>
-                    // <AccordionBody>
+                <Accordion defaultActiveKey={['0']} alwaysOpen>
+                  <AccordionItem eventKey="0">
+                    <AccordionHeader>
+                      <span className="fs-5">
+                        Collapse or Expand this section
+                      </span>
+                    </AccordionHeader>
+                    <AccordionBody>
                       <Row>
                         {section?.fields
                           ?.filter((field) => {
-                            if(field.name === "periodIdName") return false;
-                            if(field.name === "currencyInformationId") return false;
                             if (selectedDocumentType === 'KZ') {
-                              // Show paymentMode, referenceCode, and common fields for KZ
+                              // Show paymentMode, referenceNumber, and common fields for KZ
                               return (
                                 field?.name === 'paymentMode' ||
-                                // field?.name === 'referenceCode' ||
+                                // field?.name === 'referenceNumber' ||
                                 !['purchaseOrderNumber'].includes(field?.name)
                               );
                             } else if (
@@ -2142,7 +2124,7 @@ const Journals = ({
                               return (
                                 field?.name === 'purchaseOrderNumber' ||
                                 !['paymentMode'].includes(
-                                  // !['paymentMode', 'referenceCode'].includes(
+                                  // !['paymentMode', 'referenceNumber'].includes(
                                   field?.name
                                 )
                               );
@@ -2150,7 +2132,7 @@ const Journals = ({
                               // Show only common fields for other document types
                               return ![
                                 'paymentMode',
-                                // 'referenceCode',
+                                // 'referenceNumber',
                                 'purchaseOrderNumber'
                               ].includes(field?.name);
                             }
@@ -2214,36 +2196,17 @@ const Journals = ({
                                   onChangeHandler: (data) =>
                                     handleVoucherCategoryChange(data, field)
                                 })}
-                                {...(field?.type ===
-                                  'creatableSearchableDropdown' && {
-                                  options: refOptions,
-                                  // onChangeHandler: (data) => {
-                                  //   console.log(data);
-                                  // },
-                                  onCreateOption: (data) => {
-                                    const newOption = {
-                                      value: data,
-                                      label: data
-                                    };
-                                    setRefOptions((prev) => [
-                                      ...prev,
-                                      newOption
-                                    ]);
-                                    // console.log(data);
-                                    setValue(field?.name, data);
-                                  }
-                                })}
                               />
                             </Col>
                           ))}
                       </Row>
-                //     </AccordionBody>
-                //   </AccordionItem>
-                // </Accordion>
+                    </AccordionBody>
+                  </AccordionItem>
+                </Accordion>
               )}
 
               {section?.name === 'templateSelection' && (
-                <div className='d-flex p-0'>
+                <Row>
                   {section?.fields?.map((field) => (
                     <Col
                       key={field?.name}
@@ -2272,7 +2235,7 @@ const Journals = ({
                       />
                     </Col>
                   ))}
-                </div>
+                </Row>
               )}
               {/* ${watch('voucherCategoryId') ? styles['blur'] : ''} */}
               {section?.name === 'journalDetails' && (
@@ -2280,7 +2243,7 @@ const Journals = ({
                   className={`${styles['table-container']} ${
                     watch('voucherCategoryId') ? '' : styles['blur']
                   }`}>
-                  <Table responsive={isResponsive} style={{tableLayout: "fixed"}}>
+                  <Table responsive={isResponsive}>
                     <thead className="thead-primary">
                       <tr>
                         <th className="text-center" style={{ width: '2%' }}>
@@ -2295,8 +2258,8 @@ const Journals = ({
                         <th className="text-center" style={{ width: '15%' }}>
                           Account Name
                         </th>
-                        <th className="text-center" style={{ width: '10%' }}>
-                          Recon GL
+                        <th className="text-center" style={{ width: '3%' }}>
+                          SPGL
                         </th>
                         <th className="text-center d-none">CPC</th>
                         <th className="text-center" style={{ width: '10%' }}>
@@ -2308,11 +2271,16 @@ const Journals = ({
                         <th className="text-center" style={{ width: '15%' }}>
                           Remarks / Note
                         </th>
-                        <th className="text-center"  style={{
-                          width: "2%"
-                        }}>
-                             
-                          </th>
+                        <th
+                          style={{
+                            position: 'sticky',
+                            right: '0',
+                            zIndex: '1',
+                            width: '5%'
+                          }}
+                          className="text-center">
+                          Action
+                        </th>
                       </tr>
                     </thead>
 
@@ -2327,7 +2295,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Posting Key -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               <CommonInputFields
                                 control={control}
                                 type={'searchableDropdown'}
@@ -2354,7 +2322,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Account Number -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               {/*----- COA information -----*/}
                               {watch(
                                 `transactionDetailsGlobals.${index}.type`
@@ -2370,7 +2338,6 @@ const Journals = ({
                                       dataValue="accountNo"
                                       control={control}
                                       getSelectedValue={(obj) => {
-                                      
                                         getSelectedValueGlName(
                                           obj,
                                           `transactionDetailsGlobals.${index}`
@@ -2443,19 +2410,6 @@ const Journals = ({
                                     }
                                   />
 
-                                  {/*<CommonInputFields
-                                    type="autocomplete"
-                                    control={control}
-                                    name={`transactionDetailsGlobals.${index}.chartofAccountId`}
-                                    options={getValues(`transactionDetailsGlobals.${index}.accountDropDown`)}
-                                    dataLabel="code"      // field to display as label
-                                    dataValue="code"        // field to use as value in form
-                                    accName="name"
-                                    onPasteAutoFill
-                                    noBottomMargin
-                                    nestedData
-                                  />*/}
-
                                   {/* {errors?.transactionDetailsGlobals && (
                                   <div
                                     className="text-danger"
@@ -2474,7 +2428,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Account Name -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               <CommonInputFields
                                 errors={errors}
                                 type={'text'}
@@ -2487,15 +2441,13 @@ const Journals = ({
                             </td>
 
                             {/*------------- SPGL -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               <CommonInputFields
                                 control={control}
-                                type={'searchableDropdown'}
-                                name={`transactionDetailsGlobals.${index}.reconGlId`}
+                                type={'dropdown'}
+                                name={`transactionDetailsGlobals.${index}.glIndicatorId`}
                                 errors={errors}
                                 placeholder={'Any'}
-                                showToolTip
-                                toolTipKey="indicatorName"
                                 // options={SPGLlist?.data?.filter(
                                 //   (item) =>
                                 //     item?.type ===
@@ -2504,14 +2456,16 @@ const Journals = ({
                                 //     )
                                 // )}
                                 options={getValues(
-                                  `transactionDetailsGlobals.${index}.reconGlDropdown`
+                                  `transactionDetailsGlobals.${index}.spglDropDown`
                                 )}
-                                dataLabel="name"
+                                dataLabel="indicator"
                                 dataValue="id"
                                 customMinWidth="5rem"
-                                disabled={watch(
-                                  `transactionDetailsGlobals.${index}.type`
-                                ) === postingKeyCategoryTypes.GL}
+                                disabled={
+                                  !watch(
+                                    `transactionDetailsGlobals.${index}.isSPGL`
+                                  )
+                                }
                                 nestedData
                                 noBottomMargin
                                 getSelectedValue={(data) => {
@@ -2523,7 +2477,7 @@ const Journals = ({
                               <div className="text-danger">
                                 {
                                   errors?.transactionDetailsGlobals?.[index]
-                                    ?.reconGlId?.message
+                                    ?.glIndicatorId?.message
                                 }
                               </div>
                             )} */}
@@ -2531,7 +2485,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- CPC -------------*/}
-                            <td className="d-none" style={{padding: "2px"}}>
+                            <td className="d-none">
                               <CommonInputFields
                                 // errors={errors}
                                 type={'text'}
@@ -2547,7 +2501,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Dr. amount -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               <CommonInputFields
                                 noBottomMargin
                                 errors={errors}
@@ -2605,7 +2559,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Cr. amount -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               {/* <div style={{ minWidth: '7rem' }}> */}
                               <CommonInputFields
                                 noBottomMargin
@@ -2659,7 +2613,7 @@ const Journals = ({
                             </td>
 
                             {/*------------- Remarks/Note -------------*/}
-                            <td style={{padding: "2px"}}>
+                            <td>
                               <CommonInputFields
                                 // errors={errors}
                                 type={'text'}
@@ -2680,24 +2634,33 @@ const Journals = ({
 
                             {/*------------- Action Button -------------*/}
                             <td
+                              style={{
+                                position: 'sticky',
+                                right: '0',
+                                zIndex: '1',
+                                background: '#fff',
+                                maxWidth: '100px'
+                              }}>
+                              <Button
+                                onClick={() => remove(index)}
                                 style={{
-                                  zIndex: 1,
-                                  background: '#fff',
-                                  padding: '0', // remove extra padding
-                                  textAlign: 'center',
-                                  whiteSpace: 'nowrap', // prevents cell from expanding
-                                  width: '0%', // hint to browser to shrink
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  display: 'flex'
                                 }}
-                              >
+                                variant="none"
+                                disabled={transactionRow?.length < 3}>
                                 <MdRemoveCircle
-                                  onClick={() => remove(index)}
                                   style={{
-                                    fontSize: '25px',
-                                    color: transactionRow?.length < 3 ? 'gray' : 'red',
-                                    cursor: 'pointer',
+                                    fontSize: '30px',
+                                    color:
+                                      transactionRow?.length < 3
+                                        ? 'gray'
+                                        : 'red'
                                   }}
                                 />
-                              </td>
+                              </Button>
+                            </td>
                           </tr>
                         );
                       })}
@@ -2709,7 +2672,7 @@ const Journals = ({
                             Total Amount:
                           </div>
                         </td>
-                        <td style={{padding: "2px"}}>
+                        <td>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2721,7 +2684,7 @@ const Journals = ({
                           />
                         </td>
 
-                        <td style={{padding: "2px"}}>
+                        <td>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2743,7 +2706,7 @@ const Journals = ({
                             Remaining Amount:
                           </div>
                         </td>
-                        <td style={{padding: "2px"}}>
+                        <td>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2755,7 +2718,7 @@ const Journals = ({
                           />
                         </td>
 
-                        <td style={{padding: "2px"}}>
+                        <td>
                           <CommonInputFields
                             errors={errors}
                             type={'number'}
@@ -2767,6 +2730,7 @@ const Journals = ({
                           />
                         </td>
 
+                        <td></td>
                         <td
                           style={{
                             position: 'sticky',
@@ -2814,9 +2778,8 @@ const Journals = ({
                             }}>
                             <CommonInputFields
                               errors={errors}
-                              type={'htmlTextarea'}
+                              type={'textarea'}
                               name={`amountInWords`}
-                              style={{ maxHeight: '3.5rem' }}
                               control={control}
                               disabled={true}
                               placeholder={'Amount in Words'}
@@ -2843,12 +2806,12 @@ const Journals = ({
                             <CommonInputFields
                               required={true}
                               errors={errors}
-                              type="htmlTextarea"
-                              name="genParticular"
+                              type={'textarea'}
+                              name={`genParticular`}
                               control={control}
-                              placeholder="Narration"
+                              placeholder={'Narration'}
                               noBottomMargin
-                           />
+                            />
                           </div>
                         </td>
                       </tr>

@@ -39,8 +39,6 @@ export const decryptData = (cipherBytes) => {
       cryptoOptions
     ).toString(CryptoJS.enc.Utf8);
 
-    if (!decrypted) return JSON.parse(cipherBytes);
-
     try {
       return JSON.parse(decrypted);
     } catch (_) {

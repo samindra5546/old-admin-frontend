@@ -19,7 +19,7 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 
 const RouteWiseSalesReport = () => {
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
@@ -65,12 +65,12 @@ const RouteWiseSalesReport = () => {
   }, [allRoutesReportsData?.data?.data]);
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, downloadPayload) => {
-    reportDownloaderFn({
-      payload: downloadPayload,
+    downloadExcelCSVFile({
+      payload: { ...downloadPayload, type: downloadType },
       apiEndpoint: '/api/Report/GetRouteWiseSalesReportExport',
-      fallbackFileName: 'Routes_WiseSalesReports',
+      fileName: 'Routes_WiseSalesReports',
       fileType: downloadType
     });
   };
@@ -333,7 +333,7 @@ const RouteWiseSalesReport = () => {
                             type="submit"
                             className="btn btn-primary px-3"
                             disabled={
-                              allRoutesReportsDataLoading || isDownloadingReport
+                              allRoutesReportsDataLoading || isFileDownloading
                             }>
                             <FaEye
                               style={{ fontSize: '17px', marginTop: -3 }}
@@ -348,7 +348,7 @@ const RouteWiseSalesReport = () => {
                             <button
                               type="submit"
                               name="excel"
-                              disabled={isDownloadingReport}
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -359,7 +359,7 @@ const RouteWiseSalesReport = () => {
                             <button
                               type="submit"
                               name="csv"
-                              disabled={isDownloadingReport}
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -370,7 +370,7 @@ const RouteWiseSalesReport = () => {
 
                           <button
                             type="button"
-                            disabled={isDownloadingReport}
+                            disabled={isFileDownloading}
                             className="btn btn-danger px-3"
                             onClick={() => {
                               queryReset();

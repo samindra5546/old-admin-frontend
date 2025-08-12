@@ -1,3 +1,4 @@
+import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -36,7 +37,7 @@ export const Breadcrumb = ({ isBack }) => {
       <Helmet>
         <title>{`${submenuName ? submenuName + ' - ' : ''}${
           parentMenu ? parentMenu + ' - ' : ''
-        }Firsttrip - Admin`}</title>
+        }FirstTrip - Admin`}</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">

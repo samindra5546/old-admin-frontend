@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -27,12 +27,8 @@ const SupplierLedgerReport = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const filteringParams = allFilters?.supplierLedgerFilter;
-  console.log(locationState);
+  const filteringParams = location.state?.filteringParams;
+  const hostFilterParams = location.state?.hostFilterParams;
 
   const handleAccordion0Toggle = () => {
     setIsAccordion0Open(!isAccordion0Open);
@@ -49,7 +45,7 @@ const SupplierLedgerReport = () => {
   }));
 
   const { data: spglDropDown } = useGET(
-    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}&purpose=1&statementType=2`
+    `${API.SP_CODE_DD}?withRegular=true&spglTypeId=${postingKeyTypes.Vendor}`
   );
   const TransactionTypeDropDown = spglDropDown?.data?.map((item) => ({
     label: `${item?.name} (${item?.indicator})`,
@@ -86,7 +82,7 @@ const SupplierLedgerReport = () => {
           // isClearable: true
         },
         {
-          label: 'GL Indicator',
+          label: 'Transaction Type',
           name: 'indicatorIds',
           type: 'searchableMultiselectDropdown',
           options: TransactionTypeDropDown,
@@ -175,29 +171,21 @@ const SupplierLedgerReport = () => {
     }
   }, [filteringParams]);
 
-  const areDropdownOptionsReady =
-    documentTypesList?.length > 0 &&
-    TransactionTypeDropDown?.length > 0 &&
-    allSuppliersList?.length > 0;
-
   return (
     <div>
       <PageTitle
         activeMenu={SUP_LEDGER_TXT}
         motherMenu={TITLE_TEXT}
         pageContent={SUP_LEDGER_TXT}
-        {...(stepCounter > 0
-          ? {
-              isBackCallback: () =>
-                navigate(goBackRoute?.[stepCounter - 1], {
-                  state: {
-                    allFilters,
-                    stepCounter: stepCounter - 1,
-                    goBackRoute: goBackRoute?.slice(0, -1)
-                  }
-                })
-            }
-          : {})}
+        {...(!isEmptyObject(hostFilterParams) && {
+          isBack: true,
+          isBackCallback: () =>
+            navigate('/supplier-wise-balance', {
+              state: {
+                hostFilterParams
+              }
+            })
+        })}
       />
 
       <div className="row">
@@ -212,9 +200,7 @@ const SupplierLedgerReport = () => {
                   <GeneralFilters
                     sections={filterSection}
                     setFields={setParams}
-                    filteringParams={
-                      areDropdownOptionsReady ? filteringParams : {}
-                    }
+                    filteringParams={filteringParams}
                   />
                 </AccordionBody>
               </AccordionItem>

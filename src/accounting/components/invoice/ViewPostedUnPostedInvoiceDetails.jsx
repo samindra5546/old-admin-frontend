@@ -35,10 +35,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingUser,
     postingDate,
-    // prePostingTransactionId: prePostingTrnsactionId,
-    // transactionMasterId,
-    voucherCategory,
-    postingStatus
+    prePostingTransactionId: prePostingTrnsactionId,
+    transactionMasterId,
+    voucherCategory
     // clearingDate
   } = voucherInfo || {};
 
@@ -112,9 +111,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
     entryDate,
     postingBy: postingUser,
     postingDate,
-    postingStatus,
-    // prePostingTransactionId: prePostingTrnsactionId,
-    // transactionMasterId,
+    prePostingTransactionId: prePostingTrnsactionId,
+    transactionMasterId,
     voucherCategory
   });
 
@@ -144,9 +142,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
         <InvoiceCommonDetails
           transNo={transNo}
           transDate={transDate}
-          // prePostingTransactionId={prePostingTrnsactionId}
-          // transactionMasterId={transactionMasterId}
-          postingStatus={postingStatus}
+          prePostingTransactionId={prePostingTrnsactionId}
+          transactionMasterId={transactionMasterId}
           cModuleWiseTransactionDetails={cModuleWiseTransactionDetails}
           totalDrCrAmount={totalDrCrAmount}
           entryUser={entryUser}

@@ -53,6 +53,9 @@ function ParentGL() {
   }, []);
 
   const handleExport = () => {
+    // console.log(filters);
+    // console.log(filterTree(filteredData, filters));
+
     const transformProperties = (obj) => {
       return {
         'GL Name': obj?.accName,
@@ -173,7 +176,7 @@ function ParentGL() {
     const parentGlIdEndpoint = `${API.GetParentGlById}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(parentGlIdEndpoint);
-
+      //  console.log("Response---",response?.data.data);
       setEditData(response?.data?.data);
     } catch (error) {
       throw new Error('Error fetching data from API');
@@ -188,9 +191,7 @@ function ParentGL() {
 
   const handleDelete = (item) => {
     if (item?.id) {
-      deleteConfirmation({
-        text: `Deleting "${item?.accName}", you won't be able to revert this!`
-      }).then((result) => {
+      deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           deleteChartOfParentAccount(item?.id);
         }

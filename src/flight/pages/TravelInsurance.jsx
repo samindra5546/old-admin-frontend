@@ -14,8 +14,6 @@ import ActiveStatusTableCell from '../../common/components/TableComponents/Activ
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import { convertToTitleCase } from '../../utilities/helperUtils';
-import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -43,16 +41,12 @@ const TravelInsurance = () => {
     isLoading: travelInsuranceLoading,
     refetch
   } = useQuery([
-    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&${searchParam}`
   ]);
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCommonSuppliers'
-  ]);
-
-  const { data: { data: insuranceTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForInsuranceType'
   ]);
 
   //POST Add travel insurance
@@ -87,7 +81,7 @@ const TravelInsurance = () => {
     }
   });
 
-  const { data: { data: singleData = {} } = {} } = useQuery(
+  const { data: { data: singleTravelInsurance = {} } = {} } = useQuery(
     [`/api/TravelInsurance/Get/${travelInsuranceId}`],
     {
       enabled: !!travelInsuranceId,
@@ -106,11 +100,6 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
-      productModel: yup
-        .string()
-        .trim()
-        .max(200, "Product Model length can't be greater than 200 Characters")
-        .required('Product Model is required'),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -119,9 +108,7 @@ const TravelInsurance = () => {
         .number()
         .typeError('Fligth Type is required')
         .required('Fligth Type is required'),
-      purchasePrice: yup.string().trim().required('Purchase Price is required'),
-      sellingPrice: yup.string().trim().required('Selling Price is required'),
-      insuranceType: validateNumber().required('Insurance Type is required'),
+      amount: yup.string().trim().required('Amount is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -154,11 +141,6 @@ const TravelInsurance = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Travel Insurance name is required'),
-      productModel: yup
-        .string()
-        .trim()
-        .max(200, "Product Model length can't be greater than 200 Characters")
-        .required('Product Model is required'),
       commonSupplierId: yup
         .number()
         .typeError('Common Supplier is required')
@@ -167,9 +149,7 @@ const TravelInsurance = () => {
         .number()
         .typeError('Fligth Type is required')
         .required('Fligth Type is required'),
-      purchasePrice: yup.string().trim().required('Purchase Price is required'),
-      sellingPrice: yup.string().trim().required('Selling Price is required'),
-      insuranceType: validateNumber().required('Insurance Type is required'),
+      amount: yup.string().trim().required('Amount is required'),
       imageUrl: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -256,8 +236,7 @@ const TravelInsurance = () => {
 
   const formInputs = [
     {
-      name: 'name',
-      required: true
+      name: 'name'
     },
     {
       name: 'commonSupplierId',
@@ -281,38 +260,10 @@ const TravelInsurance = () => {
       }
     },
     {
-      name: 'insuranceType',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: insuranceTypes
-      }
-    },
-    {
-      name: 'purchasePrice',
+      name: 'amount',
       required: true,
       inputProps: {
         type: 'number'
-      }
-    },
-    {
-      name: 'sellingPrice',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'productModel',
-      required: true
-    },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
       }
     },
     {
@@ -340,6 +291,15 @@ const TravelInsurance = () => {
           TravelInsuranceImageUrlWidth / TravelInsuranceImageUrlHeight,
         recommendation: `(Recommended size: Width: ${TravelInsuranceImageUrlWidth}px X Height: ${TravelInsuranceImageUrlHeight}px)`
       }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
@@ -360,11 +320,6 @@ const TravelInsurance = () => {
     {
       field: 'flightTypeName',
       headerName: 'Flight Type'
-    },
-    {
-      field: 'insuranceTypeName',
-      headerName: 'Insurace Type',
-      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'imageUrl',
@@ -393,18 +348,7 @@ const TravelInsurance = () => {
         ) : null
     },
     {
-      field: 'purchasePrice'
-    },
-    {
-      field: 'sellingPrice'
-    },
-    {
-      field: 'productModel',
-      renderCell: ({ value }) => (
-        <p title={value?.toString() || ''}>
-          {`${value?.toString()?.length > 50 ? `${value?.slice(0, 50)}...` : value || ''}`}
-        </p>
-      )
+      field: 'amount'
     },
     {
       field: 'isActive',
@@ -469,7 +413,7 @@ const TravelInsurance = () => {
                     />
                     <SimpleFormActions
                       onFormReset={handleFormReset}
-                      onUpdateReset={() => setFormValues(singleData)}
+                      onUpdateReset={() => setFormValues(singleTravelInsurance)}
                       isUpdating={!!travelInsuranceId}
                       isLoading={
                         addTravelInsurancesLoading ||

@@ -58,7 +58,7 @@ const CouponReport = () => {
   ];
   const { columnData } = useTableColumn({ columnsData });
   const defaultValues = {
-    fromDate: moment().subtract(1, 'days').format('YYYY-MM-DDTHH:mm'),
+    fromDate: moment().format('YYYY-MM-DDTHH:mm'),
     toDate: moment().format('YYYY-MM-DDTHH:mm')
   };
   const schema = yup.object({
@@ -116,7 +116,10 @@ const CouponReport = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu={'Coupon Report'} motherMenu="General Reports" />
+      <PageTitle
+        activeMenu={'/hotel-coupon-report'}
+        motherMenu="General Reports"
+      />
 
       <div className="row">
         <div className="col-lg-12">

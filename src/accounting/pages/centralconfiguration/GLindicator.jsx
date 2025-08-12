@@ -48,12 +48,6 @@ const GLindicator = () => {
       code: pk?.[1]
     })) || [];
 
-  const { data: items } = useGET(`${API.PURPOSE_DD}`);
-  const purposeOptions = items?.data?.map((item) => ({
-    name: item?.name,
-    code: item?.id
-  }));
-
   const {
     hasViewPermission,
     hasAddPermission,
@@ -71,6 +65,7 @@ const GLindicator = () => {
       key: 'isSpGl',
       render: (value) => `${value ? 'Yes' : 'No'}`
     },
+
     {
       label: 'Type',
       className: '',
@@ -78,14 +73,7 @@ const GLindicator = () => {
       render: (value) => `${postingKeyTypesMap?.get(value)} - (${value})`
     },
     { label: 'Recon GL Code', className: '', key: 'reconGlNo' },
-    { label: 'GL Name', className: '', key: 'reconGlName' },
-    {
-      label: 'Purpose',
-      className: '',
-      key: 'purposeName',
-      render: (value, row) =>
-        parseInt(value) === 0 ? null : `${value} - (${row?.purpose})`
-    }
+    { label: 'GL Name', className: '', key: 'reconGlName' }
   ];
 
   const handleEdit = (data) => {
@@ -125,10 +113,6 @@ const GLindicator = () => {
           .number()
           .transform((value) => (isNaN(value) ? undefined : value))
           .required('Type is required'),
-        purpose: yup
-          .number()
-          .transform((value) => (isNaN(value) ? undefined : value))
-          .required('Purpose is required'),
         indicator: yup.string().required('Indicator is required.'),
         accountNo: yup.string().required('Recon GL Code is required.'),
         glName: yup.string().required('GL Name is required.')
@@ -141,8 +125,7 @@ const GLindicator = () => {
       isSpGl: true,
       accountNo: '',
       glName: '',
-      reconGlId: '',
-      purpose: 1
+      reconGlId: ''
     },
     values: !isEmptyObject(editableItem)
       ? {
@@ -152,8 +135,7 @@ const GLindicator = () => {
           isSpGl: editableItem?.isSpGl,
           accountNo: editableItem?.reconGlNo,
           glName: editableItem?.reconGlName,
-          reconGlId: editableItem?.reconGlId,
-          purpose: editableItem?.purpose
+          reconGlId: editableItem?.reconGlId
         }
       : {
           name: '',
@@ -162,8 +144,7 @@ const GLindicator = () => {
           isSpGl: true,
           accountNo: '',
           glName: '',
-          reconGlId: '',
-          purpose: 1
+          reconGlId: ''
         }
   });
 
@@ -358,17 +339,6 @@ const GLindicator = () => {
       text: 'Is SPGL',
       name: 'isSpGl',
       type: 'checkbox',
-      required: true,
-      disabled: false
-    },
-    {
-      label: 'Purpose',
-      name: 'purpose',
-      type: 'dropdown',
-      options: purposeOptions,
-      dataValue: 'code',
-      dataLabel: 'name',
-      placeholder: 'Select a purpose',
       required: true,
       disabled: false
     }

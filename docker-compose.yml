@@ -4,6 +4,4 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - 4500:3000
-    image: admin-frontend-app
-    restart: unless-stopped
+      - 3500:3000

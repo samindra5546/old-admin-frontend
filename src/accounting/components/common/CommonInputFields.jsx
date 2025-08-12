@@ -16,9 +16,7 @@ import formatDate from '../../utils/formatDate';
 import './__datepicker__adjust.css';
 import AccDatePickerController from './AccDatePickerController';
 import styles from './CommonInputFields.module.css';
-import AccReactSelectInputController, {
-  AccCreatableSelectInputController
-} from './FormController/AccReactSelectInputController';
+import AccReactSelectInputController from './FormController/AccReactSelectInputController';
 import Loading from './Loading';
 import { MultiSelect } from 'react-multi-select-component';
 
@@ -74,18 +72,6 @@ function CommonInputFields({
         {...rest}
       />
     ),
-     htmlTextarea: (
-        <CustomTextarea
-          name={name}
-          control={control}
-          placeholder={placeholder}
-          rules={{ required: true }}
-          rows={1}
-          className="w-100 px-2 py-1 rounded-1 border"
-          {...rest}
-          // onChangeCustom={(e) => console.log(e.target.value)}
-        />
-     ),
     status: (
       <CustomStatusCheckbox
         type={'checkbox'}
@@ -161,15 +147,6 @@ function CommonInputFields({
         {...rest}
       />
     ),
-    creatableSearchableDropdown: (
-      <AccCreatableSelectInputController
-        control={control}
-        name={name}
-        hideErrorMessage={true}
-        placeholder={placeholder}
-        {...rest}
-      />
-    ),
     searchableMultiselectDropdown: (
       <CustomMultiSelect control={control} name={name} {...rest} />
     ),
@@ -226,54 +203,10 @@ export const CustomInput = ({
   );
 };
 
-export const CustomTextarea = ({
-  name,
-  control,
-  rules,
-  disabled,
-  onChangeCustom,
-  rows = 1,
-  ...props
-}) => {
-  return (
-    <Controller
-      name={name}
-      control={control}
-      rules={rules}
-      render={({ field: { value, ...rest } }) => (
-        <textarea
-          value={value ?? ''}
-          rows={rows}
-          {...props}
-          {...rest}
-          disabled={disabled}
-          autoComplete="off"
-          onChange={(e) => {
-            onChangeCustom && onChangeCustom(e);
-            rest.onChange(e);
-            control.setError(name, null); // optional: clear error manually
-          }}
-          style={{
-            resize: 'vertical',           //
-            width: '100%',                //
-            padding: '0.5em',
-            borderRadius: '4px',
-            border: '1px solid #ced4da',
-            boxSizing: 'border-box',
-            ...props?.style               // allow style override
-          }}
-        />
-      )}
-    />
-  );
-};
-
-
 export const ColorPickerController = ({
   control,
   name,
-  defaultValue = '#d9d9d9',
-  disabled = false
+  defaultValue = '#d9d9d9'
 }) => {
   return (
     <Controller
@@ -286,7 +219,6 @@ export const ColorPickerController = ({
             type="color"
             className="form-control"
             id={`color-picker-${name}`}
-            disabled={disabled}
             {...rest}
             value={value ?? defaultValue}
           />
@@ -672,8 +604,6 @@ export const CustomDropdown = ({
   dataLabel,
   dataValue,
   fnCustomLabel,
-  showToolTip = false,
-  toolTipKey = '',
   ...props
 }) => {
   // Get fetch dropdown.
@@ -685,7 +615,6 @@ export const CustomDropdown = ({
 
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
-    ...option,
     label: (fnCustomLabel ? option : option[dataLabel]) ?? '',
     value: option[dataValue] ?? ''
   }));
@@ -734,10 +663,7 @@ export const CustomDropdown = ({
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
               _options.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                  title={showToolTip ? option[toolTipKey] : undefined}>
+                <option key={option.value} value={option.value}>
                   {fnCustomLabel ? fnCustomLabel(option.label) : option.label}
                 </option>
               ))}
@@ -829,7 +755,6 @@ export const AutoComplete = ({
   options,
   onChange,
   dataLabel,
-  accName = 'accName',
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
@@ -893,8 +818,9 @@ export const AutoComplete = ({
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? '',
           value: option[dataValue] ?? '',
-          accName: option[accName] ?? ''
+          accName: option['accName'] ?? ''
         }));
+
         // onClick edit account info set to func getSelectedValue
         useMemo(() => {
           if (!onFocus && data?.data?.length === 1 && value) {

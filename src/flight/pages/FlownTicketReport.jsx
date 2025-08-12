@@ -15,7 +15,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const FlownTicketReport = () => {
@@ -29,15 +29,13 @@ const FlownTicketReport = () => {
   };
 
   //download excel/CSV file handler
-  const { reportDownloaderFn, isDownloadingReport } =
-    useFlightReportDownloader();
-
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    reportDownloaderFn({
-      requestType: 'GET',
-      fallbackFileName: 'FlownTicketReport',
+    downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${searchQuery}`,
-      fileType: downloadType
+      fileName: 'FlownTicketReport',
+      fileType: downloadType,
+      requestType: 'GET'
     });
   };
 
@@ -123,7 +121,7 @@ const FlownTicketReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isDownloadingReport}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}

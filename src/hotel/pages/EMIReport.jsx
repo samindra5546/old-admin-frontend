@@ -83,7 +83,7 @@ const EMIReport = () => {
 
   const { columnData } = useTableColumn({ columnsData });
   const defaultValues = {
-    fromDate: moment().subtract(1, 'days').format('YYYY-MM-DDTHH:mm'),
+    fromDate: moment().format('YYYY-MM-DDTHH:mm'),
     toDate: moment().format('YYYY-MM-DDTHH:mm'),
     bankInfoId: ''
   };
@@ -145,7 +145,10 @@ const EMIReport = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="EMI Report" motherMenu="General Reports" />
+      <PageTitle
+        activeMenu={'/hotel-emi-report'}
+        motherMenu="General Reports"
+      />
 
       <div className="row">
         <div className="col-lg-12">

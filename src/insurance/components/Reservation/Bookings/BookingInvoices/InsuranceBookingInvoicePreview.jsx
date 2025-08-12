@@ -1,3 +1,4 @@
+import React from 'react';
 import { Table } from 'react-bootstrap';
 import InvoiceCustomerInfo from './InvoicePreviewFragments/InvoiceCustomerInfo';
 import InvoiceHeaderInfo from './InvoicePreviewFragments/InvoiceHeaderInfo';
@@ -138,7 +139,7 @@ const InsuranceBookingInvoicePreview = ({ invoiceData = {} }) => {
         <div className="mt-2 break-avoid d-flex">
           <p className="notice-text ps-4">-</p>
           <p className="notice-text ps-2">
-            Firsttrip Ltd. reserves the right to change any of the above details
+            FirstTrip Ltd. reserves the right to change any of the above details
             if deemed necessary without prior notice
           </p>
         </div>

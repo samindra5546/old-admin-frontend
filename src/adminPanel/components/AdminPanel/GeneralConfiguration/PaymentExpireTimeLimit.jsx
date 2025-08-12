@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
@@ -51,13 +52,7 @@ const PaymentExpireTimeLimit = () => {
       visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       minimumEligibleEMIAmount: validateAmount()
         .min(1, "Minimum Eligible EMI Amount can't be zero")
-        .required('Minimum Eligible EMI Amount is required.'),
-      userInActiveDurationDay: yup
-        .number()
-        .integer('Enter an Integer number')
-        .typeError('This field is Required')
-        .min(1, 'Enter an Integer number greater than 0')
-        .required('This field is Required')
+        .required('Minimum Eligible EMI Amount is required.')
     })
     .required();
 
@@ -195,18 +190,6 @@ const PaymentExpireTimeLimit = () => {
       label: 'Minimum EMI Amount',
       inputProps: {
         placeholder: 'Enter Minimum Eligible EMI Amount',
-        type: 'number'
-      }
-    },
-    {
-      name: 'userInActiveDurationDay',
-      label: (
-        <>
-          User Inactive Duration <small className="fs-12">(Days)</small>
-        </>
-      ),
-      inputProps: {
-        placeholder: 'Enter User Inactive Duration',
         type: 'number'
       }
     }

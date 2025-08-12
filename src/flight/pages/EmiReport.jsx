@@ -21,7 +21,7 @@ import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 
 const EmiReport = () => {
   const { page, size, setPage } = useUrlPagination();
@@ -63,12 +63,12 @@ const EmiReport = () => {
   }, [page, size, payload]);
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, downloadPayload) => {
-    reportDownloaderFn({
-      payload: downloadPayload,
+    downloadExcelCSVFile({
+      payload: { ...downloadPayload, type: downloadType },
       apiEndpoint: '/api/Report/GetBankEMIReportExport',
-      fallbackFileName: 'BankEMIReport',
+      fileName: 'BankEMIReport',
       fileType: downloadType
     });
   };
@@ -224,7 +224,7 @@ const EmiReport = () => {
                             type="submit"
                             name="view"
                             className="btn btn-primary px-3"
-                            disabled={allDataLoading || isDownloadingReport}>
+                            disabled={allDataLoading || isFileDownloading}>
                             <FaEye
                               style={{ fontSize: '17px', marginTop: -3 }}
                             />
@@ -236,7 +236,7 @@ const EmiReport = () => {
                             <button
                               type="submit"
                               name="excel"
-                              disabled={isDownloadingReport}
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -247,7 +247,7 @@ const EmiReport = () => {
                             <button
                               type="submit"
                               name="csv"
-                              disabled={isDownloadingReport}
+                              disabled={isFileDownloading}
                               className="btn btn-success px-3">
                               <MdFileDownload
                                 style={{ fontSize: '18px', marginTop: -3 }}
@@ -258,7 +258,7 @@ const EmiReport = () => {
 
                           <button
                             type="button"
-                            disabled={isDownloadingReport}
+                            disabled={isFileDownloading}
                             className="btn btn-danger px-3"
                             onClick={() => {
                               setPayload('');

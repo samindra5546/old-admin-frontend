@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 // import { API } from '../../api/endpoints';
 import CreateFinancialReport from '../../components/reports/CreateFinancialReport';
@@ -17,16 +17,15 @@ const { REPORT_TITLE_TXT, FINANCE_TXT } = BREADCRUMB_TEXT.report;
 
 function FinancialReport() {
   const location = useLocation();
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const financialReportPageFilter = allFilters?.financialReportPageFilter;
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+
+  // console.log('Financial report page')
+  // console.log(financialReportPageFilter);
 
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-  const [currentForm, setCurrentForm] = useState(
-    financialReportPageFilter?.reportType
-  );
+  const [currentForm, setCurrentForm] = useState(financialReportPageFilter?.reportType);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -212,4 +211,3 @@ const ISfields = [
 ];
 
 export default FinancialReport;
-

@@ -18,7 +18,7 @@ import { validateEmail } from '../../utilities/validationUtils';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const schema = yup
   .object()
@@ -222,7 +222,8 @@ export default function B2CUserList() {
   const {
     data: { data: { data: b2cUsersList = {} } = {} } = {},
     mutate,
-    isLoading: b2cUsersListLoading
+    isLoading: b2cUsersListLoading,
+    refetch: b2cUsersListRefetch
   } = useMutation(
     () =>
       adminPanelAPI.get(
@@ -241,7 +242,8 @@ export default function B2CUserList() {
   // #endregion
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+  const { isFileDownloading, downloadExcelCSVFile } =
+    useDownloadExcelCSVFileForAdmin();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -251,10 +253,10 @@ export default function B2CUserList() {
       resultObject[key] = value;
     });
 
-    reportDownloaderFn({
-      payload: resultObject,
+    downloadExcelCSVFile({
+      payload: { ...resultObject, type: downloadType },
       apiEndpoint: '/api/Report/GetB2CUserListReportNExport',
-      fallbackFileName: 'B2CUserReport',
+      fileName: 'B2CUserReport',
       fileType: downloadType
     });
   };
@@ -298,7 +300,7 @@ export default function B2CUserList() {
     endpoint: `/api/B2CUser/UpdateB2CUserStatus`,
     useBodyAsParams: true,
     onSuccess: () => {
-      mutate();
+      b2cUsersListRefetch();
     }
   });
 
@@ -355,7 +357,7 @@ export default function B2CUserList() {
             reportDownloadHandler={reportDownloadHandler}
             validationSchema={schema}
             mutate={mutate}
-            disableButtons={isDownloadingReport}
+            disableButtons={isFileDownloading}
           />
         </div>
         <PermissionWrapper componentCode={AdminComponentCode.View}>
@@ -382,7 +384,7 @@ export default function B2CUserList() {
           nationalityOptions={nationalityOptions}
           userId={userId}
           setUserId={setUserId}
-          b2cUsersListRefetch={mutate}
+          b2cUsersListRefetch={b2cUsersListRefetch}
         />
       )}
     </div>

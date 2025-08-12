@@ -9,7 +9,7 @@ import PaymentAdvanceFilter from '../components/AdminPanel/PaymentReceivedAll/Pa
 import PaymentEmailModal from '../components/AdminPanel/PaymentReceivedAll/PaymentEmailModal';
 import PaymentReceivedAllTable from '../components/AdminPanel/PaymentReceivedAll/PaymentReceivedAllTable';
 import adminPanelAPI from '../helpers/adminPanelAPI';
-import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
+import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
 
 const PaymentReceivedAll = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -115,7 +115,8 @@ const PaymentReceivedAll = () => {
   }, [page, size, mutate]);
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+  const { downloadExcelCSVFile, isFileDownloading } =
+    useDownloadExcelCSVFileForAdmin();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -135,10 +136,13 @@ const PaymentReceivedAll = () => {
       )
     };
 
-    reportDownloaderFn({
-      payload: finalObject,
+    downloadExcelCSVFile({
+      payload: {
+        ...finalObject,
+        type: downloadType
+      },
       apiEndpoint: '/api/Report/GetPaymentReceiveDetailsReportNExport',
-      fallbackFileName: 'PaymentReceivedAllReport',
+      fileName: 'PaymentReceivedAllReport',
       fileType: downloadType
     });
   };
@@ -159,7 +163,7 @@ const PaymentReceivedAll = () => {
                 setQueryFilters={setQueryFilters}
                 reportDownloadHandler={reportDownloadHandler}
                 mutate={mutate}
-                isButtonDisabled={isDownloadingReport}
+                isButtonDisabled={isFileDownloading}
               />
             </div>
 

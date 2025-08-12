@@ -42,8 +42,7 @@ const CustomAttachment = ({
   registerName,
   multiple = false,
   disableClearAddBtn = false,
-  customStyle = {},
-  isClearDisabled = false
+  customStyle = {}
 }) => {
   const [duplicateError, setDuplicateError] = useState('');
 
@@ -230,21 +229,19 @@ const CustomAttachment = ({
                     {index + 1}. {val?.name} ({sizeOfFile(val?.size)}){' '}
                     {val?.type.startsWith('image/') ? '🖼️' : '📄'}
                   </p>
-                  {!isClearDisabled && (
-                    <button
-                      type="button"
-                      className={`${styles['material-icons__sm']}`}
-                      onClick={() => {
-                        const _files = value?.filter(
-                          (file) => file?.path !== val?.path
-                        );
-                        onDrop(_files, onChange);
-                      }}>
-                      <i type={'button'} className={`material-icons`}>
-                        close
-                      </i>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className={`${styles['material-icons__sm']}`}
+                    onClick={() => {
+                      const _files = value?.filter(
+                        (file) => file?.path !== val?.path
+                      );
+                      onDrop(_files, onChange);
+                    }}>
+                    <i type={'button'} className={`material-icons`}>
+                      close
+                    </i>
+                  </button>
                 </div>
               ))}
           </div>

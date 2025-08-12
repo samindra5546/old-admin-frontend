@@ -41,7 +41,6 @@ import { RequisitionComponentCode } from '../../constants/PermissionComponentCod
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
-import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -325,7 +324,7 @@ function RequisitionDashboard() {
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   const convertToString = (data) => {

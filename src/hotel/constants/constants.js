@@ -30,9 +30,7 @@ export const HOTEL_REFUND_API_ENDPOINTS = {
   approvalQueueList: ({ page, size }) =>
     `/refund/approval-queue/list?pageNumber=${page}&pageSize=${size}`,
   refundedList: ({ page, size }) =>
-    `/refund/refunded/list?pageNumber=${page}&pageSize=${size}`,
-  checkSupplierInvoice: ({ bookingId }) =>
-    `/refund/check-supplier-invoice/${bookingId}`
+    `/refund/refunded/list?pageNumber=${page}&pageSize=${size}`
 };
 
 // Hotel Booking Status
@@ -42,9 +40,7 @@ export const HOTEL_BOOKING_STATUS = Object.freeze({
   FAILED: 'Failed',
   CANCELLED: 'Cancelled',
   REFUNDED: 'Refunded',
-  CANCEL_REQUESTED: 'Cancel Requested',
-  VOID: 'Void',
-  COMPLETED: 'Completed'
+  CANCEL_REQUESTED: 'Cancel Requested'
 });
 
 export const HOTEL_BOOKING_STATUS_CLASSES = Object.freeze({
@@ -53,9 +49,7 @@ export const HOTEL_BOOKING_STATUS_CLASSES = Object.freeze({
   [HOTEL_BOOKING_STATUS.FAILED]: 'badge rounded-pill bg-secondary',
   [HOTEL_BOOKING_STATUS.CANCELLED]: 'badge rounded-pill bg-danger',
   [HOTEL_BOOKING_STATUS.REFUNDED]: 'badge rounded-pill bg-primary',
-  [HOTEL_BOOKING_STATUS.CANCEL_REQUESTED]: 'badge rounded-pill bg-info',
-  [HOTEL_BOOKING_STATUS.VOID]: 'badge rounded-pill bg-warning text-black',
-  [HOTEL_BOOKING_STATUS.COMPLETED]: 'badge rounded-pill bg-success'
+  [HOTEL_BOOKING_STATUS.CANCEL_REQUESTED]: 'badge rounded-pill bg-info'
 });
 
 // Hotel Payment Status
@@ -85,11 +79,6 @@ export const HOTEL_REFUND_STATUS = Object.freeze({
   REFUNDED: 'Refunded'
 });
 
-// visa settlement status
-export const VISA_SETTLEMENT_STATUS = Object.freeze({
-  FULL_PAID: 'Full Payment'
-});
-
 export const HOTEL_REFUND_STATUS_CLASSES = Object.freeze({
   [HOTEL_REFUND_STATUS.INITIATED]: 'badge rounded-pill bg-secondary',
   [HOTEL_REFUND_STATUS.IN_PROGRESS]: 'badge rounded-pill bg-secondary',
@@ -100,7 +89,7 @@ export const HOTEL_REFUND_STATUS_CLASSES = Object.freeze({
 });
 
 export const REFUND_ACTION_BUTTONS_LABEL = Object.freeze({
-  refundInitiate: 'Initiate Refund',
+  refundInitiate: 'Refund Initiate',
   markAsRefundable: 'Mark as Refundable',
   cancel: 'Cancel Refund',
   approve: 'Approve',
@@ -108,25 +97,9 @@ export const REFUND_ACTION_BUTTONS_LABEL = Object.freeze({
 });
 
 export const REFUND_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
-  reservationToInit: 'Initiate Refund',
+  reservationToInit: 'Refund Initiate',
   initToApprovalQueue: 'Refundable',
   queueToManualRefund: 'Approve',
   manualPendingToRefund: 'Refunded'
 });
-
-export const HOTEL_VOID_ROUTES = {
-  reservationToInit: (id) => `/hotel-reservation-list/void/${id}`
-};
-
-export const VOID_ACTION_BUTTONS_LABEL = Object.freeze({
-  voidInitiate: 'Void'
-});
-
-export const VOID_ACTION_BUTTONS_TOOLTIP_LABEL = Object.freeze({
-  reservationToInit: 'Initiate Void'
-});
-
-export const HOTEL_VOID_API_ENDPOINTS = {
-  voidInitiate: '/void/booking-void'
-};
 

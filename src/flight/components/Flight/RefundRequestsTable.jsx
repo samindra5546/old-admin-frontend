@@ -34,19 +34,6 @@ const RefundRequestsTable = ({
       field: 'platformType'
     },
     {
-      field: 'requestDate',
-      renderCell: ({ value }) => {
-        return value ? prettyDateTime(value, true) : 'N/A';
-      }
-    },
-    {
-      field: 'fareType',
-      headerName: 'Special Fare Type'
-    },
-    {
-      field: 'brandedFare'
-    },
-    {
       field: 'supplierName'
     },
     {
@@ -125,10 +112,6 @@ const RefundRequestsTable = ({
     {
       field: 'travelInsuranceAddOns',
       headerName: 'Travel Insurance'
-    },
-    {
-      field: 'hasBaggageProtection',
-      headerName: 'Baggage Protection'
     },
     {
       field: 'emiAddOns',

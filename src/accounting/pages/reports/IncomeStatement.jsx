@@ -10,7 +10,9 @@ import {
   Row
 } from 'react-bootstrap';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonInputFields, {
+  Label
+} from '../../components/common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import formatDate from '../../utils/formatDate';
 import { API } from '../../api/endpoints';
@@ -18,24 +20,20 @@ import useGET from '../../hooks/use-get.hook';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import CommonTooltip from '../../components/common/CommonTooltip';
-// import { SiMicrosoftexcel } from 'react-icons/si';
+import { SiMicrosoftexcel } from 'react-icons/si';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { Fragment } from 'react';
 import amountFormatter from '../../utils/other-text';
-
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { ReportType } from '../../utils/constants';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { FORM_TEXTS } from '../../utils/formText';
 
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
 
 const IncomeStatement = () => {
   const { REPORT_TITLE_TXT, INCOME_STMT_TXT } = BREADCRUMB_TEXT.report;
-  const { CLEAR, GEN_REP } = FORM_TEXTS;
 
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
@@ -122,41 +120,9 @@ const IncomeStatement = () => {
         .object({
           reportType: yup.string().trim().required('Report Type is required'),
           fromDate: yup.string().trim().required('From Date is required'),
-          toDate: yup.string().trim().required('To Date is required'),
-          previousFromDate: yup.string().trim().nullable(),
-          previousToDate: yup.string().trim().nullable()
+          toDate: yup.string().trim().required('To Date is required')
         })
         .required()
-        .test(
-          'dateValidation',
-          '"From Date" is greater than "To Date"',
-          (values) => !(new Date(values.fromDate) > new Date(values.toDate))
-        )
-        .test(
-          'previousDateValidation',
-          '"Comparative Year From Date" is greater than "To Date"',
-          (values) => {
-            const { previousFromDate, previousToDate } = values;
-            if (previousFromDate && previousToDate) {
-              return !(new Date(previousFromDate) > new Date(previousToDate));
-            }
-            return true;
-          }
-        )
-        .test(
-          'comparativeDatesBeforeMainFromDate',
-          '"Comparative Year Dates" must be less than Current Year "From Date"',
-          (values) => {
-            const { previousFromDate, previousToDate, fromDate } = values;
-            const from = new Date(fromDate);
-            if (previousFromDate && previousToDate) {
-              const prevFrom = new Date(previousFromDate);
-              const prevTo = new Date(previousToDate);
-              return prevFrom < from && prevTo < from;
-            }
-            return true;
-          }
-        )
     ),
     defaultValues: {
       reportType: ReportType.Income,
@@ -167,33 +133,33 @@ const IncomeStatement = () => {
     }
   });
 
-  // const fromDate = watch('fromDate');
-  // const toDate = watch('toDate');
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
 
-  // const handleDatePickerChange = (date, name) => {
-  //   setValue(name, date, { shouldDirty: true });
-  //   // setValue(name, formatDate(date), { shouldDirty: true });
-  // };
+  const handleDatePickerChange = (date, name) => {
+    setValue(name, date, { shouldDirty: true });
+    // setValue(name, formatDate(date), { shouldDirty: true });
+  };
 
-  // const handleDateChange = useCallback(() => {
-  //   if (new Date(fromDate) > new Date(toDate)) {
-  //     setValue('toDate', fromDate, { shouldDirty: true });
-  //   }
-  // }, [fromDate, toDate, setValue]);
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate, { shouldDirty: true });
+    }
+  }, [fromDate, toDate, setValue]);
 
-  // useEffect(() => {
-  //   handleDateChange();
-  // }, [fromDate, handleDateChange]);
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   useEffect(() => {
     setReportData(data?.data);
   }, [data]);
 
-  // useEffect(() => {
-  //   if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
-  //     setValue('toDate', watch('fromDate'), { shouldDirty: true });
-  //   }
-  // }, [watch('fromDate')]);
+  useEffect(() => {
+    if (new Date(watch('fromDate')) > new Date(watch('toDate'))) {
+      setValue('toDate', watch('fromDate'), { shouldDirty: true });
+    }
+  }, [watch('fromDate')]);
 
   useEffect(() => {
     if (Object.keys(searchParam)?.length > 0) {
@@ -215,11 +181,11 @@ const IncomeStatement = () => {
   const getDateRange = () => {
     const currentYearDateRange =
       searchParam?.fromDate && searchParam?.toDate
-        ? `${formatDateWithMonth(searchParam?.fromDate)} to ${formatDateWithMonth(searchParam?.toDate)}`
+        ? `${formatDatewithMonth(searchParam?.fromDate)} to ${formatDatewithMonth(searchParam?.toDate)}`
         : '';
     const previousYearDateRange =
       searchParam?.previousFromDate && searchParam?.previousToDate
-        ? `${formatDateWithMonth(searchParam?.previousFromDate)} to ${formatDateWithMonth(searchParam?.previousToDate)}`
+        ? `${formatDatewithMonth(searchParam?.previousFromDate)} to ${formatDatewithMonth(searchParam?.previousToDate)}`
         : '';
     return {
       currentYearDateRange,
@@ -413,7 +379,7 @@ const IncomeStatement = () => {
 
     pdfMake
       .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   const reportHeader = `Statement of Profit or Loss and Other Comprehensive Income for the period ended ${getDateRange()?.currentYearDateRange}`;
@@ -524,13 +490,13 @@ const IncomeStatement = () => {
                                       isClearable: true
                                     })}
                                     {...(field?.type === 'datePicker' && {
-                                      canEdit: true
-                                      // min:
-                                      //   field?.name === 'toDate'
-                                      //     ? new Date(fromDate)
-                                      //     : '',
-                                      // onDateSelect: (e) =>
-                                      //   handleDatePickerChange(e, field?.name)
+                                      canEdit: true,
+                                      min:
+                                        field?.name === 'toDate'
+                                          ? new Date(fromDate)
+                                          : '',
+                                      onDateSelect: (e) =>
+                                        handleDatePickerChange(e, field?.name)
                                     })}
                                   />
                                 ))}
@@ -538,12 +504,6 @@ const IncomeStatement = () => {
                           </Col>
                         ))}
                       </Row>
-
-                      {errors?.['']?.message && (
-                        <p className="text-danger m-0 ps-2 text-center">
-                          {errors?.['']?.message}
-                        </p>
-                      )}
 
                       {/* action button  */}
                       <div className="col-xl-12 form-group mb-3">
@@ -554,7 +514,7 @@ const IncomeStatement = () => {
                             onClick={handleReset}
                             // disabled={!isDirty}
                           >
-                            {CLEAR}
+                            Reset
                           </button>
 
                           <button
@@ -562,7 +522,7 @@ const IncomeStatement = () => {
                             className="btn btn-primary px-3"
                             // disabled={!isDirty}
                           >
-                            {GEN_REP}
+                            Filter
                           </button>
                         </div>
                       </div>
@@ -711,7 +671,7 @@ const displayAmount = (amount) => {
   }
   const formattedAmount = amountFormatter(Math.abs(amount));
 
-  return amount > 0 ? `${formattedAmount} Dr.` : `${formattedAmount} Cr.`;
+  return amount > 0 ? formattedAmount : `(${formattedAmount})`;
 };
 
 const getCommonTableDataStyle = (item, col, isLastRow) => {

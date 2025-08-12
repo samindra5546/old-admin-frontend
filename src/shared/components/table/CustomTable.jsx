@@ -158,9 +158,7 @@ export const CustomTable = ({
             {!isHidePagination && (
               <CustomTablePagination
                 tableInstance={tableInstance}
-                dataLength={
-                  serverPagination ? serverTotal : (data?.length ?? 0)
-                }
+                dataLength={serverPagination ? serverTotal : data?.length ?? 0}
                 serverPagination={serverPagination}
                 isMinimalTable={isMinimalTable}
                 pagination={{
@@ -207,22 +205,13 @@ function EmptyTable() {
 }
 
 const TableHeader = ({ tableInstance, isMinimalTable }) => {
-  const headerGroups = tableInstance?.getHeaderGroups() || [];
-
   return (
     <thead className="thead-primary">
-      {headerGroups.map((headerGroup, groupIndex) => (
+      {tableInstance?.getHeaderGroups()?.map((headerGroup) => (
         <tr key={headerGroup.id}>
-          {/* only show SL in the last header group row */}
-          {groupIndex === headerGroups.length - 1 && (
-            <th scope="col" className={isMinimalTable ? 'py-0' : ''}>
-              SL
-            </th>
-          )}
-          {/* empty cell for upper header rows to maintain alignment */}
-          {groupIndex !== headerGroups.length - 1 && (
-            <th scope="col" className={isMinimalTable ? 'py-0' : ''}></th>
-          )}
+          <th scope="col" className={isMinimalTable ? 'py-0' : ''}>
+            SL
+          </th>
           {headerGroup?.headers?.map((header) => (
             <th
               colSpan={header.colSpan}

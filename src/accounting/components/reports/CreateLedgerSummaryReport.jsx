@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // import { useUserContext } from '../../../context/UserProvider';
@@ -11,17 +11,12 @@ import AccDatePickerController from '../common/AccDatePickerController';
 import formatDate from '../../utils/formatDate';
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
-import LedgerReportSchema from '../centralconfiguration/validation/ledger-report-validation-schema.js';
+import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
 import { isEmptyObject } from '../../utils/commonFunc.js';
 
-const { GEN_REP, CLEAR } = FORM_TEXTS;
+const { PREVIEW, CLEAR } = FORM_TEXTS;
 
-const CreateLedgerSummaryReport = ({
-  fields,
-  setFields,
-  filtering,
-  setSpecialParams
-}) => {
+const CreateLedgerSummaryReport = ({ fields, setFields, filtering }) => {
   const [showModal, setShowModal] = useState(false);
   const handleCloseModal = () => {
     setShowModal(false);
@@ -35,14 +30,6 @@ const CreateLedgerSummaryReport = ({
     setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
 
     clearErrors('accountNumber');
-
-    setSpecialParams({
-      isReconGL: obj?.isReconGL,
-      reconGLType: obj?.reconGLType,
-      reconGLFor: obj?.reconGLFor,
-      glIndicatorId: obj?.glIndicatorId,
-      statementType: obj?.statementType === 2 ? 'BS' : 'IS'
-    });
   };
 
   useEffect(() => {
@@ -63,17 +50,16 @@ const CreateLedgerSummaryReport = ({
       // });
       setValue('fromDate', filtering?.fromDate || '', { shouldDirty: true });
       setValue('toDate', filtering?.toDate || '', { shouldDirty: true });
-      setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || false, {
+      setValue('isIgnoreClosingYear', filtering?.isIgnoreClosingYear || '', {
         shouldDirty: true
       });
-      setValue('isIgnoreZero', filtering?.isIgnoreZero || false, {
+      setValue('isIgnoreZero', filtering?.isIgnoreZero || '', {
         shouldDirty: true
       });
     }
   }, [filtering]);
 
-  const initialDate = '';
-  // const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
+  const initialDate = new Date(new Date().setHours(0, 0, 0, 0));
 
   const {
     handleSubmit,
@@ -107,34 +93,27 @@ const CreateLedgerSummaryReport = ({
     setFields(filterFields);
   };
 
-  // const fromDate = watch('fromDate');
-  // const toDate = watch('toDate');
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
 
-  // const handleDateChange = useCallback(() => {
-  //   if (new Date(fromDate) > new Date(toDate)) {
-  //     setValue('toDate', fromDate, { shouldDirty: true });
-  //     clearErrors('toDate');
-  //   }
-  // }, [fromDate, toDate, setValue, clearErrors]);
+  const handleDateChange = useCallback(() => {
+    if (new Date(fromDate) > new Date(toDate)) {
+      setValue('toDate', fromDate, { shouldDirty: true });
+      clearErrors('toDate');
+    }
+  }, [fromDate, toDate, setValue, clearErrors]);
 
-  // useEffect(() => {
-  //   handleDateChange();
-  // }, [fromDate, handleDateChange]);
+  useEffect(() => {
+    handleDateChange();
+  }, [fromDate, handleDateChange]);
 
   const getSelectedValueParentGlName = (obj) => {
     if (isEmptyObject(obj)) return;
+
     setValue('accountName', obj?.accName || '', { shouldDirty: true });
     setValue('accTypeId', obj?.accTypeId || '', { shouldDirty: true });
     setValue('chartOfAccountId', obj?.id || '', { shouldDirty: true });
     clearErrors('accountName');
-
-    setSpecialParams({
-      isReconGL: obj?.isReconGL,
-      reconGLType: obj?.reconGLType,
-      reconGLFor: obj?.reconGLFor,
-      reconGlId: obj?.id,
-      statementType: obj?.statementType === 2 ? 'BS' : 'IS'
-    });
   };
 
   const accountNumberValue = watch('accountNumber');
@@ -246,11 +225,11 @@ const CreateLedgerSummaryReport = ({
                                   name={field?.name}
                                   dateOnly
                                   canEdit
-                                  // min={
-                                  //   field.name === 'toDate'
-                                  //     ? new Date(fromDate)
-                                  //     : ''
-                                  // }
+                                  min={
+                                    field.name === 'toDate'
+                                      ? new Date(fromDate)
+                                      : ''
+                                  }
                                 />
                               </div>
                             </div>
@@ -273,12 +252,6 @@ const CreateLedgerSummaryReport = ({
               ))}
             </Row>
 
-            {errors?.['']?.message && (
-              <p className="text-danger m-0 ps-2 text-center">
-                {errors?.['']?.message}
-              </p>
-            )}
-
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button
                 type="reset"
@@ -293,7 +266,7 @@ const CreateLedgerSummaryReport = ({
                 variant="primary"
                 className="mt-2"
                 disabled={!isDirty}>
-                {GEN_REP}
+                {PREVIEW}
               </Button>
             </div>
           </form>
@@ -312,4 +285,3 @@ const CreateLedgerSummaryReport = ({
 };
 
 export default CreateLedgerSummaryReport;
-

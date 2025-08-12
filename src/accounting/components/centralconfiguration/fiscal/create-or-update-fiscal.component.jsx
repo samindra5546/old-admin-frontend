@@ -8,7 +8,7 @@ import FiscalValidationSchema from '../validation/fiscal-validation-schema';
 import { Button, Col, Row } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
-
+import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
@@ -18,9 +18,8 @@ import CommonInputFields, {
 } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import formatDate from '../../../utils/formatDate';
-
+// import AccDatePickerController from '../../common/AccDatePickerController';
 import useAccessPermission from '../../../hooks/useAccessPermission';
-import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const { hasUpdatePermission, hasAddPermission } = useAccessPermission();
@@ -28,6 +27,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const [showModal, setShowModal] = useState(false);
   const [isEffective, setIsEffective] = useState(true);
   const [chartOfId, setChartOfId] = useState(data?.chartofAccountId);
+
+  // useEffect(() => {
+  //   const fDate = watch("fromDate");
+  //   const tDate = watch("toDate");
+  //   const fromDate = formatDatewithMonth(fDate);
+  //   const tooDate = formatDatewithMonth(tDate);
+  //   setName(`${fromDate} to ${tooDate}`);
+  // }, [data]);
 
   useEffect(() => {
     setIsEffective(true);
@@ -44,8 +51,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1); // Subtract 1 day
       setValue('toDate', toDateWithOneYear);
       const StartDate = new Date(date);
-      const formattedFromDate = formatDateWithMonth(StartDate);
-      const formattedToDate = formatDateWithMonth(toDateWithOneYear);
+      const formattedFromDate = formatDatewithMonth(StartDate);
+      const formattedToDate = formatDatewithMonth(toDateWithOneYear);
       setValue('name', `${formattedFromDate} to ${formattedToDate}`);
     } else {
       setValue('toDate', '');
@@ -53,10 +60,12 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
   }, []);
 
+  // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
+  // Initial form values
   const formInitialValues = {
     retainedEarningGlCode: data?.retainedEarningGlCode || '',
     isEffective: data?.isEffective ? true : true,
@@ -92,20 +101,20 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const handleEndDateChange = useCallback((date) => {
     const endDate = new Date(date);
-    const formattedEndDate = formatDateWithMonth(endDate);
+    const formattedEndDate = formatDatewithMonth(endDate);
 
     if (data?.fromDate) {
-      const formattedFromDate = formatDateWithMonth(data?.fromDate);
+      const formattedFromDate = formatDatewithMonth(data?.fromDate);
       setValue('name', `${formattedFromDate} to ${formattedEndDate}`);
     } else if (lastYearData?.fromDate) {
-      const formattedFromDate = formatDateWithMonth(lastYearData?.fromDate);
+      const formattedFromDate = formatDatewithMonth(lastYearData?.fromDate);
       setValue('name', `${formattedFromDate} to ${formattedEndDate}`);
     } else {
       const fromDate = watch('fromDate');
       const endDate = watch('toDate');
       setValue(
         'name',
-        `${formatDateWithMonth(fromDate)} to ${formatDateWithMonth(endDate)}`
+        `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(endDate)}`
       );
     }
   }, []);
@@ -125,8 +134,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       setValue('fromDate', lastYearToDate);
       setValue('toDate', newToDate);
 
-      const formattedFromDate = formatDateWithMonth(lastYearToDate);
-      const formattedToDate = formatDateWithMonth(newToDate);
+      const formattedFromDate = formatDatewithMonth(lastYearToDate);
+      const formattedToDate = formatDatewithMonth(newToDate);
 
       setValue('name', `${formattedFromDate} to ${formattedToDate}`);
       setValue(
@@ -146,7 +155,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       setValue('toDate', data?.toDate);
       setValue(
         'name',
-        `${formatDateWithMonth(data?.fromDate)} to ${formatDateWithMonth(
+        `${formatDatewithMonth(data?.fromDate)} to ${formatDatewithMonth(
           data?.toDate
         )}`
       );

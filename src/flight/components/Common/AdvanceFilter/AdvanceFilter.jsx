@@ -41,9 +41,6 @@ const AdvanceFilter = ({
   const { data: { data: addOnDropdown = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAddOnFilter'
   ]);
-  const { data: { data: specialFareTypeDropdown = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForFareTypes'
-  ]);
 
   const filter_schema = yup.object().shape({
     BookingStartDate: yup.string().trim().notRequired(),
@@ -53,8 +50,7 @@ const AdvanceFilter = ({
     SupplierId: yup.string().trim().notRequired(),
     FlightTypeId: yup.string().trim().notRequired(),
     PlatformTypeId: yup.string().trim().notRequired(),
-    BookingStatus: yup.string().trim().notRequired(),
-    FareTypeId: yup.string().trim().notRequired()
+    BookingStatus: yup.string().trim().notRequired()
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -160,16 +156,6 @@ const AdvanceFilter = ({
         options: addOnDropdown
       },
       isShow: show
-    },
-    {
-      name: 'FareTypeId',
-      label: 'Special Fare Type',
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: specialFareTypeDropdown
-      },
-      isShow: (location?.pathname === '/ticket-moderation' || location?.pathname === '/all-tickets' ) && show
     }
   ];
 
@@ -178,7 +164,7 @@ const AdvanceFilter = ({
   return (
     <div>
       <div className="form-validation">
-        <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
+        <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
             {filtered?.map(
               ({

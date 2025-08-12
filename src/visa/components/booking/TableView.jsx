@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import MailInvoiceContainer from '../../../shared/components/MailInvoiceContainer';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
-import { SupplierSettlementTabContent } from '../common/SupplierSettlementTabContent';
 
 export const TableView = ({ bookingId }) => {
   const [rowId, setRowId] = useState(null);
@@ -14,11 +13,6 @@ export const TableView = ({ bookingId }) => {
       enabled: !!bookingId
     }
   );
-
-  const { data: bookingDetails, isLoading: isLoadingBookingDetails } =
-    useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
-      enabled: !!bookingId
-    });
 
   return (
     <>
@@ -37,10 +31,6 @@ export const TableView = ({ bookingId }) => {
         </p>
       )}
 
-      {bookingDetails && (
-        <SupplierSettlementTabContent bookingDetails={bookingDetails} />
-      )}
-
       {!!rowId && (
         <MailInvoiceContainer
           bookingId={bookingId}
@@ -54,4 +44,3 @@ export const TableView = ({ bookingId }) => {
     </>
   );
 };
-

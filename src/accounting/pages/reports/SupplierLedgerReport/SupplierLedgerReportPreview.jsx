@@ -19,7 +19,7 @@ import formatTransaction from '../transactionHelper';
 import { vfs_fonts } from '../../../utilities/vfs_fonts';
 import { createDocDef } from '../../../utilities/pdfBaseConfiguration';
 import usePost from '../../../hooks/use-post.hook';
-import { getFormattedFileName, isEmptyObject } from '../../../utils/commonFunc';
+import { isEmptyObject } from '../../../utils/commonFunc';
 
 const { SUP_LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -483,9 +483,10 @@ const SupplierLedgerReportPreview = ({ params }) => {
   };
 
   const printPDF = (content, fileName) => {
+    // pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName}.pdf`);
   };
 
   const actionIcons = [
@@ -514,7 +515,10 @@ const SupplierLedgerReportPreview = ({ params }) => {
           <div className="d-flex justify-content-end gap-2 mb-2 me-3">
             <CommonTooltip text={'Print'}>
               <button
-                onClick={() => printPDFprint(docDef, SUP_LEDGER_TXT)}
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                  printPDFprint(docDef, SUP_LEDGER_TXT)
+                }
                 className={`btn btn-primary shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsPrinter className="fs-3" />
@@ -523,7 +527,10 @@ const SupplierLedgerReportPreview = ({ params }) => {
 
             <CommonTooltip text={'PDF'}>
               <button
-                onClick={() => printPDF(docDef, SUP_LEDGER_TXT)}
+                onClick={() =>
+                  // exportPdfAndSaveAsync(reportRef, SUP_LEDGER_TXT)
+                  printPDF(docDef, SUP_LEDGER_TXT)
+                }
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading || ledgerDataLoading}>
                 <BsFiletypePdf className="fs-3" />

@@ -7,8 +7,7 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "lint": "eslint --ext .js .",
-    "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}",
-    "docker-build": "docker compose up -d --build"
+    "format": "prettier --ignore-path .eslintignore --write src/**/*.{js,jsx,scss}"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.0.8",
@@ -53,7 +52,6 @@
     "p-min-delay": "^4.0.1",
     "pdfmake": "^0.2.18",
     "prism-react-renderer": "^2.4.1",
-    "powerbi-client-react": "^2.0.0",
     "rc-tree": "^5.7.5",
     "react": "^18.2.0",
     "react-apexcharts": "^1.4.0",
@@ -63,7 +61,6 @@
     "react-chartjs-2": "^5.0.1",
     "react-color": "^2.19.3",
     "react-confirm-alert": "^3.0.6",
-    "react-d3-tree": "^3.6.6",
     "react-datepicker": "^4.20.0",
     "react-diff-viewer": "^3.1.1",
     "react-dom": "^18.2.0",

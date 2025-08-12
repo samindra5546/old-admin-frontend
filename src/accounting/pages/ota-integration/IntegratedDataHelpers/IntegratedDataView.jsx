@@ -160,7 +160,7 @@ const TreeNode = forwardRef(
         case 3:
           return 'Voucher Types - Particular Map';
         case 4:
-          return 'Default (Component)';
+          return 'Chart of Account - Particular Map';
         default:
           return '';
       }
@@ -246,12 +246,8 @@ const TreeNode = forwardRef(
           setValue('voucherTypeId', node?.voucherTypeId);
           setValue('glIndicatorId', node?.glIndicatorId);
           setValue('postingKeyId', node?.postingKeyId);
-          setValue('type', node?.postingKey?.type);
-          setValue('isSPGL', node?.postingKey?.isSPGL);
+          setValue('type', node?.glIndicator?.type);
           setValue('id', node?.id);
-          setValue('isReceivedFromPayload', node?.isReceivedFromPayload);
-          setValue('isUsingDefault', node?.isUsingDefault);
-          setValue('defaultValue', node?.defaultValue);
 
           break;
 
@@ -333,14 +329,9 @@ const TreeNode = forwardRef(
             glIndicatorId: !!originalData?.glIndicatorId
               ? originalData?.glIndicatorId
               : null,
-            postingKeyId: originalData?.postingKeyId,
-            isReceivedFromPayload: originalData?.isReceivedFromPayload,
-            isUsingDefault: originalData?.isUsingDefault,
-            defaultValue: originalData?.defaultValue,
-            id: 0
+            postingKeyId: originalData?.postingKeyId
           }
         ],
-        deletedItems: [],
         voucherTypeId: originalData?.voucherTypeId,
         operationId: originalData?.operationId
       };
@@ -430,7 +421,6 @@ const TreeNode = forwardRef(
         style={{
           display: 'flex',
           gap: '15px'
-          // alignItems: 'center'
         }}>
         <div
           style={{
@@ -439,7 +429,6 @@ const TreeNode = forwardRef(
             minWidth: level > 2 ? '600px' : '400px',
             maxWidth: level > 2 ? '700px' : '500px',
             marginBottom: '15px'
-            // border: '1px solid red'
           }}
           className={`p-3`}>
           <div className="d-flex justify-content-between align-items-center">
@@ -482,19 +471,17 @@ const TreeNode = forwardRef(
                   </CommonTooltip>
                 )}
 
-                {level !== 4 && (
-                  <CommonTooltip text="Delete" placement={'bottom'}>
-                    <button
-                      onClick={handleDelete}
-                      className={`btn shadow btn-xs sharp me-1`}
-                      disabled={delLoading}
-                      style={{
-                        backgroundColor: '#eb5757'
-                      }}>
-                      <MdDelete color="white" size={16} />
-                    </button>
-                  </CommonTooltip>
-                )}
+                <CommonTooltip text="Delete" placement={'bottom'}>
+                  <button
+                    onClick={handleDelete}
+                    className={`btn shadow btn-xs sharp me-1`}
+                    disabled={delLoading}
+                    style={{
+                      backgroundColor: '#eb5757'
+                    }}>
+                    <MdDelete color="white" size={16} />
+                  </button>
+                </CommonTooltip>
               </div>
             )}
           </div>
@@ -701,33 +688,22 @@ const TreeNode = forwardRef(
                 hasModifyPermission={hasVoucherTypeParticularPermission}
               />
             ))}
-
-            {/* {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
-              (chartMap, index) => ( */}
-
-            {node?.defaultEntity &&
-              Object?.entries(node?.defaultEntity)?.length > 0 && (
+            {node.voucherParticular?.chartOfAccountAndParticularMaps?.map(
+              (chartMap, index) => (
                 <TreeNode
                   level={4}
                   key={getRandomId()}
-                  node={node?.defaultEntity}
-                  // node={chartMap}
-                  cols={Object?.entries(node?.defaultEntity)?.map(
-                    ([key, value], index) => ({ name: key, accessor: key })
-                  )}
-                  // cols={ChartOfAccountAndParticularMapsColumns}
+                  node={chartMap}
+                  cols={ChartOfAccountAndParticularMapsColumns}
                   bgCol={'#ffbd80'}
                   onExpand={onExpand}
                   refetch={refetch}
-                  ref={(el) => (childNodeRefs.current[0] = el)}
-                  // ref={(el) => (childNodeRefs.current[index] = el)}
+                  ref={(el) => (childNodeRefs.current[index] = el)}
                   hasModifyPermission={hasChartOfAccountParticularPermission}
                   canModify={false}
                 />
-              )}
-
-            {/* )
-            )} */}
+              )
+            )}
           </div>
         )}
       </div>

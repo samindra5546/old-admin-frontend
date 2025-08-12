@@ -6,10 +6,7 @@ import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 // import Select from 'react-select';
 import CommonTable from '../../../accounting/components/common/CommonTable';
-import {
-  allowOnlyIntegerNumber,
-  getFormattedFileName
-} from '../../../accounting/utils/commonFunc';
+import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
 import { formatDateWithTime12H } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 // import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
@@ -179,7 +176,7 @@ function RequisitionView({
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   const printPDFprint = (content) => {

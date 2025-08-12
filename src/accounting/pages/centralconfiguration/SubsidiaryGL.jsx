@@ -26,7 +26,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-const { CONFIG_TITLE_TXT, SUB_GL_TXT, SUB_GL_LIST_TXT, SUB_GL_CREATE_TXT } =
+const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } =
   BREADCRUMB_TEXT.glModule;
 
 function SubsidiaryGL() {
@@ -181,9 +181,11 @@ function SubsidiaryGL() {
 
   // delete api call
   const { mutate: deleteChartOfAccount, isLoading: Loading } = useDelete(
-    API.DeleteChartOfAccount,
+    API.DeleteChartofAccount,
     onSuccess
   );
+
+  // All Functionality
 
   const handleExport = () => {
     const transformProperties = (obj) => {
@@ -260,7 +262,7 @@ function SubsidiaryGL() {
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <MdDelete color="white" size={16} />,
+      icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
@@ -271,16 +273,16 @@ function SubsidiaryGL() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu={SUB_GL_TXT}
+        activeMenu={SUBGL_TXT}
         motherMenu={CONFIG_TITLE_TXT}
-        pageContent={SUB_GL_TXT}
+        pageContent={SUBGL_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={addBtn ? SUB_GL_CREATE_TXT : SUB_GL_LIST_TXT}
+              title={addBtn ? SUBGL_CREATE_TXT : SUBGL_LIST_TXT}
               addbtn={addBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
@@ -292,7 +294,7 @@ function SubsidiaryGL() {
               disabledFilter={!hasViewPermission}
               enableExport={hasDownloadPermission}
             />
-            {/*-------------------- only create --------------------*/}
+
             {addBtn && hasAddPermission && (
               <CreateOrUpdateSubsidiaryGL
                 closeBtn={handleCloseBtn}
@@ -303,7 +305,11 @@ function SubsidiaryGL() {
             <div className="card-body">
               {hasViewPermission ? (
                 <>
-                  <div className="d-flex pe-3 align-items-center justify-content-end">
+                  {' '}
+                  <div
+                    className="d-flex pe-3 align-items-center justify-content-end"
+                    // style={{ border: '1px solid red' }}
+                  >
                     <input
                       type="checkbox"
                       className="form-check-input"
@@ -334,8 +340,6 @@ function SubsidiaryGL() {
           </div>
         </div>
       </div>
-
-      {/*-------------------- update --------------------*/}
       <CommonModal show={showModal} onClose={handleCloseModal} size={'xl'}>
         <UpdateByModalSubGl
           refetch={refetch}

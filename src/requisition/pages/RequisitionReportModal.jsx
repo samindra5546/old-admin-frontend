@@ -10,7 +10,6 @@ import amountFormatter from '../../accounting/utils/other-text';
 
 import pdfMake from 'pdfmake/build/pdfmake';
 import { vfs_fonts } from '../helpers/vfs_fonts';
-import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -26,7 +25,9 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
   const downloadPdf = () => {
     pdfMake
       .createPdf(getDefinition(item ?? {}), undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName('Requisition Summary Report')}.pdf`);
+      .download(`Requisition Summary Report_${Date.now()}.pdf`);
+
+    // console.log();
   };
 
   const printPdf = () => {
@@ -196,14 +197,10 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                     <span className="text-white fw-bolder">Unit</span>{' '}
                   </th>
                   <th className="p-2">
-                    <span className="text-white fw-bolder">
-                      Unit Price
-                    </span>{' '}
+                    <span className="text-white fw-bolder">Unit Price</span>{' '}
                   </th>
                   <th className="p-2">
-                    <span className="text-white fw-bolder">
-                      Total Price
-                    </span>{' '}
+                    <span className="text-white fw-bolder">Total Price</span>{' '}
                   </th>
                 </tr>
               </thead>

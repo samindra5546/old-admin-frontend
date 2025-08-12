@@ -68,9 +68,6 @@ export const PackageListColumns = (packageActivationMutation) => [
   columnHelper.accessor('location', {
     header: () => <span>Location</span>
   }),
-  columnHelper.accessor('country', {
-    header: () => <span>Country</span>
-  }),
   columnHelper.accessor('tourDirection', {
     header: () => <span>Holiday Direction</span>
   }),

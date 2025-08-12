@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
@@ -15,24 +15,24 @@ const LedgerReportSummary = () => {
   const { REPORT_TITLE_TXT, LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  const glSummaryReportPageFilter = allFilters?.glSummaryReportPageFilter;
-
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-  const [specialParams, setSpecialParams] = useState({});
+
+  const location = useLocation();
+  const filteringData = location.state?.filtering;
+  const financialReportPageFilter = location.state?.financialReportPageFilter;
+  const summaryPageFilter = location.state?.summaryPageFilter;
+
+  // console.log(summaryPageFilter)
 
   useEffect(() => {
-    if (glSummaryReportPageFilter) {
-      setParams(glSummaryReportPageFilter);
+    if (summaryPageFilter) {
+      setParams(summaryPageFilter);
+    } else if (filteringData) {
+      setParams(filteringData);
     } else setParams({});
-  }, [glSummaryReportPageFilter]);
+  }, [summaryPageFilter, filteringData]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -55,18 +55,14 @@ const LedgerReportSummary = () => {
         activeMenu={LEDGER_SUM_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={LEDGER_SUM_TXT}
-        {...(stepCounter > 0
-          ? {
-              isBackCallback: () =>
-                navigate(goBackRoute?.[stepCounter - 1], {
-                  state: {
-                    allFilters,
-                    stepCounter: stepCounter - 1,
-                    goBackRoute: goBackRoute?.slice(0, -1)
-                  }
-                })
+        isBack
+        isBackCallback={() =>
+          navigate('/financial-report', {
+            state: {
+              financialReportPageFilter
             }
-          : {})}
+          })
+        }
       />
 
       <div className="row">
@@ -75,14 +71,13 @@ const LedgerReportSummary = () => {
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
                 <AccordionHeader onClick={handleAccordion0Toggle}>
-                  <span className="fs-5 fw-bold">General Ledger Summary Filters</span>
+                  <span className="fs-5 fw-bold">GL Summary Filters</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <CreateLedgerSummaryReport
                     fields={fields}
                     setFields={setParams}
-                    filtering={glSummaryReportPageFilter}
-                    setSpecialParams={setSpecialParams}
+                    filtering={summaryPageFilter ? summaryPageFilter : filteringData}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -95,12 +90,12 @@ const LedgerReportSummary = () => {
             <Accordion activeKey={isAccordion1Open ? '1' : null}>
               <AccordionItem eventKey="1">
                 <AccordionHeader onClick={handleAccordion1Toggle}>
-                  <span className="fs-5 fw-bold">General Ledger Summary Preview</span>
+                  <span className="fs-5 fw-bold">GL Summary Preview</span>
                 </AccordionHeader>
                 <AccordionBody>
                   <LedgerReportSummaryPreview
                     params={params}
-                    specialParams={specialParams}
+                    financialReportPageFilter={financialReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>

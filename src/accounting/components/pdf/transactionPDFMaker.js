@@ -1,18 +1,13 @@
-// import {
-//   dateFormatterUTC,
-//   formatDatewithMonth
-// } from '../../../utilities/dateFormatter';
+import {
+  dateFormatterUTC,
+  formatDatewithMonth
+} from '../../../utilities/dateFormatter';
 import toWords from '../../utils/numberToWordsBD';
 import amountFormatter, { parseAmountToNumber } from '../../utils/other-text';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import {
-  dateFormatter,
-  formatDateWithMonth
-} from '../../utilities/acc_dateFormatter';
 
 const transactionPDFMaker = ({
   transNo = '',
@@ -22,9 +17,8 @@ const transactionPDFMaker = ({
   entryDate = '',
   postingBy = '',
   postingDate = '',
-  postingStatus = false,
-  // prePostingTransactionId = '',
-  // transactionMasterId = '',
+  prePostingTransactionId = '',
+  transactionMasterId = '',
   voucherCategory = '',
   voucherDetails = [],
   totalDrCrAmount = ''
@@ -71,8 +65,7 @@ const transactionPDFMaker = ({
       border: [false, false, false, false]
     },
     {
-      text: 'S / C / B',
-      // text: 'SPGL',
+      text: 'SPGL',
       bold: true,
       alignment: 'center',
       color: '#fff',
@@ -210,7 +203,7 @@ const transactionPDFMaker = ({
                 },
 
                 {
-                  text: `Document Date: ${formatDateWithMonth(transDate) || ''}`,
+                  text: `Document Date: ${formatDatewithMonth(transDate) || ''}`,
                   alignment: 'right'
                   // color: '#fff'
                 }
@@ -221,7 +214,13 @@ const transactionPDFMaker = ({
                   alignment: 'left'
                 },
                 {
-                  text: `Posting Status: ${postingStatus ? ' Posted' : ' Unposted'}`,
+                  text: `Posting Status: ${
+                    prePostingTransactionId > 0
+                      ? ' Unposted'
+                      : transactionMasterId > 0
+                        ? ' Posted'
+                        : ''
+                  }`,
                   alignment: 'right'
                 }
               ]
@@ -245,7 +244,7 @@ const transactionPDFMaker = ({
           fontSize: 8,
           table: {
             headerRows: 1,
-            widths: [20, 80, 60, 80, 100, 65, 65, '*'],
+            widths: [20, '*', 60, '*', 20, 65, 65, '*'],
             body: tableBody
           },
           layout: {
@@ -283,10 +282,10 @@ const transactionPDFMaker = ({
               ],
               [
                 {
-                  text: `Entry Date: ${entryDate ? dateFormatter(entryDate) : ''}`
+                  text: `Entry Date: ${entryDate ? dateFormatterUTC(entryDate) : ''}`
                 },
                 {
-                  text: `Posting Date: ${postingDate ? dateFormatter(postingDate) : ''}`
+                  text: `Posting Date: ${postingDate ? dateFormatterUTC(postingDate) : ''}`
                 }
               ]
             ]
@@ -308,7 +307,7 @@ const transactionPDFMaker = ({
   const printPDF = (content, fileName) => {
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   return { docDef, printPDFprint, printPDF };

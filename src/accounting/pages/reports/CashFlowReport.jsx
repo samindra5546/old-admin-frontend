@@ -9,15 +9,22 @@ const { CASHFLOW_TXT, REPORT_TITLE_TXT } = BREADCRUMB_TEXT.report;
 
 function CashFlowReport() {
   return (
-    <>
+    <div>
       <PageTitle
         activeMenu={CASHFLOW_TXT}
         motherMenu={REPORT_TITLE_TXT}
         pageContent={CASHFLOW_TXT}
       />
 
-      <CreateCashFlowReport />
-    </>
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header fs-3">{FORM_TEXTS.CASHFLOW} Report</div>
+            <CreateCashFlowReport />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 export default CashFlowReport;

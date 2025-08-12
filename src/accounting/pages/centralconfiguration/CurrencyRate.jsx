@@ -1,6 +1,9 @@
 import React, { Fragment, useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-
+import {
+  formatDatewithMonth,
+  formatDateWithTime12H
+} from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -13,9 +16,6 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import useAccessPermission from '../../hooks/useAccessPermission';
 import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-
-import { formatDateWithTime12H } from '../../utilities/acc_dateFormatter';
-import formatDate from '../../utils/formatDate';
 
 // const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
 //   name: name,
@@ -128,7 +128,7 @@ const CurrencyRate = () => {
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
-      RateForDate: formatDate(searchValues?.RateForDate)
+      RateForDate: formatDatewithMonth(searchValues?.RateForDate)
     },
     hasViewPermission
   );

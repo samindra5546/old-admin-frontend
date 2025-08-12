@@ -1,3 +1,4 @@
+import React from 'react';
 import { Table } from 'react-bootstrap';
 
 const OrderForTicketReIssue = ({
@@ -46,7 +47,7 @@ const OrderForTicketReIssue = ({
             <td></td>
             <td></td>
             <td>
-              <p className="font-w600">Firsttrip Service Charge</p>
+              <p className="font-w600">FirstTrip Service Charge</p>
 
               {!!orderDetails?.totalEMIFeesAmount && (
                 <p>

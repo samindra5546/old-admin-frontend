@@ -6,8 +6,8 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import {
-  reportDateFormatter,
-  timeFormatter
+    reportDateFormatter,
+    timeFormatter
 } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -18,7 +18,7 @@ import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 import { commaDate, commaText, commaTime } from '../helpers/utilities';
-import useFlightReportDownloader from '../hooks/useFlightReportDownloader';
+import useDownloadExcelCSVFileForFlight from '../hooks/useDownloadExcelCSVFileForFlight';
 import ReportFilter from './ReportFilter';
 
 const TicketIssueReport = () => {
@@ -33,11 +33,11 @@ const TicketIssueReport = () => {
   };
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isFileDownloading, downloadExcelCSVFile } = useDownloadExcelCSVFileForFlight();
   const reportDownloadHandler = (downloadType, searchQuery) => {
-    reportDownloaderFn({
+    downloadExcelCSVFile({
       apiEndpoint: `/api/Report/GetTicketIssueReportExport?Type=${downloadType}&${searchQuery}`,
-      fallbackFileName: 'TicketIssueReport',
+      fileName: 'TicketIssueReport',
       fileType: downloadType,
       requestType: 'GET'
     });
@@ -125,7 +125,7 @@ const TicketIssueReport = () => {
                   setApiUrl={setApiUrl}
                   mutate={mutate}
                   isLoading={allDataLoading}
-                  isFileDownloading={isDownloadingReport}
+                  isFileDownloading={isFileDownloading}
                 />
               </div>
               {/* new filter end  */}

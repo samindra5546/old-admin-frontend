@@ -269,7 +269,6 @@ const Supplier = () => {
       'isAutoTicketForInternational',
       data?.isAutoTicketForInternational
     );
-    setValue('isBrandedFareEnabled', data?.isBrandedFareEnabled);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -407,16 +406,6 @@ const Supplier = () => {
       inputProps: {
         rowNumber: 2
       }
-    },
-    {
-      name: 'isBrandedFareEnabled',
-      label: 'Branded Fare',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No',
-        defaultValue: false
-      }
     }
   ];
 
@@ -477,16 +466,6 @@ const Supplier = () => {
     {
       field: 'isAutoTicketForInternational',
       headerName: 'Auto Ticket For International',
-      renderCell: ({ value }) =>
-        value ? (
-          <span className="text-success">Yes</span>
-        ) : (
-          <span className="text-danger">No</span>
-        )
-    },
-    {
-      field: 'isBrandedFareEnabled',
-      headerName: 'Branded Fare',
       renderCell: ({ value }) =>
         value ? (
           <span className="text-success">Yes</span>

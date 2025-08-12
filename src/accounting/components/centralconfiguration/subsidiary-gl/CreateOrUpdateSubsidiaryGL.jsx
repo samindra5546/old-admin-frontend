@@ -5,6 +5,8 @@ import { Controller, useForm } from 'react-hook-form';
 import usePost from '../../../hooks/use-post.hook';
 import SearchModal from '../../common/SearchModal';
 
+//schema
+
 //components
 import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import CommonInputFields, {
@@ -41,7 +43,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     expense: 5
   };
 
-  const setAccountType = (checkVal) => {
+  function setAccountType(checkVal) {
     const incomeStatementId = 1;
     const balanceSheetId = 2;
 
@@ -57,7 +59,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     ) {
       return incomeStatementId;
     } else return null;
-  };
+  }
 
   const {
     data,
@@ -101,8 +103,6 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       isOpenItem: true,
       reconGLFor: '',
       statementType: null,
-      cfsparentId: null,
-      accountCategoryId: null
     }
   });
 
@@ -113,6 +113,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     closeBtn();
   };
 
+  // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
@@ -129,27 +130,21 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   }, [parentGlCode]);
 
   const getItemFromParentGlTable = (obj) => {
-    setValue('statementType', setAccountType(obj?.accTypeId), {
-      shouldDirty: true
-    });
-    obj?.accountNo &&
-      setValue('accParent', obj?.accountNo, { shouldDirty: true });
+    setValue('statementType', setAccountType(obj?.accTypeId), { shouldDirty: true });
+    obj?.accountNo && setValue('accParent', obj?.accountNo, { shouldDirty: true });
 
     setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
     setValue('accCurrCode', obj?.currencyCode, { shouldDirty: true });
-    setValue('currencyInformationId', obj?.currencyInformationId, {
-      shouldDirty: true
-    });
+    setValue('currencyInformationId', obj?.currencyInformationId, { shouldDirty: true });
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
     setFetchedId(obj?.id);
 
-    obj?.accLevel &&
-      setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   // add sub gl
-  const { mutate, isLoading } = usePost(API.AddChartOfAccount, onSuccess);
+  const { mutate, isLoading } = usePost(API.AddChartofAccount, onSuccess);
 
   // update sub gl
   // const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
@@ -174,12 +169,12 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   }, [isReconAccount]);
 
   const _handleSubmit = (data) => {
+    // console.log(data);
     // editItem?.id ? parentGlUpdatedData(data) :
     const formData = {
       ...data,
       statementType: parseInt(data?.statementType) ?? 0
     };
-    // console.log(formData);
     mutate(formData);
   };
 
@@ -198,20 +193,15 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue('statementType', setAccountType(obj?.accTypeId), {
-      shouldDirty: true
-    });
+    setValue('statementType', setAccountType(obj?.accTypeId), { shouldDirty: true });
     setValue('accTypeId', obj?.accTypeId, { shouldDirty: true });
     setValue('accCurrCode', obj?.currencyCode, { shouldDirty: true });
-    setValue('currencyInformationId', obj?.currencyInformationId, {
-      shouldDirty: true
-    });
+    setValue('currencyInformationId', obj?.currencyInformationId, { shouldDirty: true });
     setValue('chartOfParentAccountId', obj?.id, { shouldDirty: true });
     setValue('accParentName', obj?.accName, { shouldDirty: true });
     setFetchedId(obj?.id);
 
-    obj?.accLevel &&
-      setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1, { shouldDirty: true });
   };
 
   const getSelectedValueCurrency = (obj) => {
@@ -238,13 +228,12 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
     );
 
     if (res?.data) {
-      setValue('accountNo', '000' + accParentWatch + accNoWatch, {
-        shouldDirty: true
-      });
+      setValue('accountNo', '000' + accParentWatch + accNoWatch, { shouldDirty: true });
       setValue('actualAccountNo', res?.data, { shouldDirty: true });
     }
   };
 
+  // useEffect for set actual gl code base on various dependencies
   useEffect(() => {
     getActualGlCode();
   }, [accParentWatch, accNoWatch]);
@@ -269,6 +258,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
       placeholder: 'Enter Parent GL code',
       required: true
     },
+
     {
       label: 'GL Code',
       name: 'accNo',
@@ -580,4 +570,3 @@ const CreateOrUpdateSubsidiaryGL = ({ closeBtn, refetch }) => {
 };
 
 export default CreateOrUpdateSubsidiaryGL;
-

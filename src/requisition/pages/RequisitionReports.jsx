@@ -22,7 +22,6 @@ import formatDate from '../../accounting/utils/formatDate';
 //pdfMake
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../helpers/vfs_fonts';
-import { getFormattedFileName } from '../../accounting/utils/commonFunc';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -151,7 +150,7 @@ const RequisitionReports = () => {
         undefined,
         vfs_fonts
       )
-      .download(`${getFormattedFileName('Bulk Requisition Report')}.pdf`);
+      .download(`Bulk Requisition Report_${Date.now()}.pdf`);
 
     // console.log();
   };

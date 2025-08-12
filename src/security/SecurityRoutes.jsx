@@ -9,6 +9,7 @@ const MenuActionPage = lazy(() => import('./pages/MenuAction/MenuActionPage'));
 const MenuActionPermissionPage = lazy(
   () => import('./pages/MenuActionPermission/MenuActionPermissionPage')
 );
+const RoleWiseMenu = lazy(() => import('./pages/RoleWiseMenu/RoleWiseMenu'));
 const Roles = lazy(() => import('./pages/Role/Roles'));
 const Users = lazy(() => import('./pages/Users/Users'));
 const Modules = lazy(() => import('./pages/Module/Modules'));
@@ -37,6 +38,10 @@ const SecurityRoutes = [
   {
     path: 'user-profile',
     element: <UserProfile />
+  },
+  {
+    path: 'role-wise-menu',
+    element: <RoleWiseMenu />
   },
   {
     path: 'menu',

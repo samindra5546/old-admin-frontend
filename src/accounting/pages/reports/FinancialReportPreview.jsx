@@ -4,6 +4,7 @@ import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate, useLocation } from 'react-router-dom';
 
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
 // import TableDataLoader from '../../components/common/TableDataLoader';
@@ -29,24 +30,18 @@ import { createDocDef } from '../../utilities/pdfBaseConfiguration';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import { gl_summary_report_path } from '../../utilities/pathName';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 // const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
-const FinancialReportPreview = ({ params = {} }) => {
+const FinancialReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
 
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  console.log(locationState);
-
+  // const location = useLocation();
   // const reportRef = useRef();
+
+  // Access search parameters from the location object
+  // const searchParams = new URLSearchParams(location.search);
   const queryParams = params;
   // for (const [key, value] of searchParams.entries()) {
   //   queryParams[key] = value;
@@ -66,34 +61,14 @@ const FinancialReportPreview = ({ params = {} }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const formatRange = (fromDate, toDate) => {
-    if (fromDate && toDate) {
-      return `${formatDateWithMonth(fromDate)} to ${formatDateWithMonth(toDate)}`;
-    } else if (fromDate) {
-      return `As on ${formatDateWithMonth(fromDate)}`;
-    } else if (toDate) {
-      return `As on ${formatDateWithMonth(toDate)}`;
-    }
-    return '';
-  };
+  const currentYearDateRange = `${formatDatewithMonth(queryParams?.currentFromDate)} to ${formatDatewithMonth(queryParams?.currentToDate)}`;
+  const previousYearDateRange = `${formatDatewithMonth(queryParams?.previousFromDate)} to ${formatDatewithMonth(queryParams?.previousToDate)}`;
 
-  const currentYearDateRange = formatRange(
-    queryParams?.currentFromDate,
-    queryParams?.currentToDate
-  );
-  const previousYearDateRange = formatRange(
-    queryParams?.previousFromDate,
-    queryParams?.previousToDate
-  );
-
-  // const currentYearDateRange = `${formatDateWithMonth(queryParams?.currentFromDate)} to ${formatDateWithMonth(queryParams?.currentToDate)}`;
-  // const previousYearDateRange = `${formatDateWithMonth(queryParams?.previousFromDate)} to ${formatDateWithMonth(queryParams?.previousToDate)}`;
-
-  // const transactionDate = formatDateWithMonth(
+  // const transactionDate = formatDatewithMonth(
   //   data?.data?.chartofAccountTree[0]?.transactionDate
   // );
 
-  // const lastYearDate = formatDateWithMonth(
+  // const lastYearDate = formatDatewithMonth(
   //   data?.data?.chartofAccountTree[0]?.lastYearDate
   // );
 
@@ -209,11 +184,11 @@ const FinancialReportPreview = ({ params = {} }) => {
           //   : `(${amountFormatter(Math.abs(obj?.parentAccountBalance))})`,
 
           (() => {
-            const { amount, transactionType } = formatTransaction(
+            const { amount } = formatTransaction(
               obj?.accTypeId,
               obj?.parentAccountBalance
             );
-            return `${amount} ${transactionType}`;
+            return `${amount}`;
           })(),
         [`Amount ${previousYearDateRange}`]:
           // obj?.preParentAccountBalance
@@ -223,11 +198,11 @@ const FinancialReportPreview = ({ params = {} }) => {
           //   : `(${amountFormatter(Math.abs(obj?.preParentAccountBalance))})`
 
           (() => {
-            const { amount, transactionType } = formatTransaction(
+            const { amount } = formatTransaction(
               obj?.accTypeId,
               obj?.preParentAccountBalance
             );
-            return `${amount} ${transactionType}`;
+            return `${amount}`;
           })()
       };
     };
@@ -337,11 +312,11 @@ const FinancialReportPreview = ({ params = {} }) => {
               //   : `(${amountFormatter(Math.abs(parentAccountBalance))})`,
 
               (() => {
-                const { amount, transactionType } = formatTransaction(
+                const { amount } = formatTransaction(
                   accTypeId,
                   parentAccountBalance
                 );
-                return `${amount} ${transactionType}`;
+                return `${amount}`;
               })(),
 
             bold: isParent.toUpperCase() === 'P' ? true : false,
@@ -354,11 +329,11 @@ const FinancialReportPreview = ({ params = {} }) => {
               //   ? amountFormatter(preParentAccountBalance)
               //   : `(${amountFormatter(Math.abs(preParentAccountBalance))})`,
               (() => {
-                const { amount, transactionType } = formatTransaction(
+                const { amount } = formatTransaction(
                   accTypeId,
                   preParentAccountBalance
                 );
-                return `${amount} ${transactionType}`;
+                return `${amount}`;
               })(),
             bold: isParent.toUpperCase() === 'P' ? true : false,
             alignment: 'right',
@@ -396,10 +371,10 @@ const FinancialReportPreview = ({ params = {} }) => {
       {
         text: `${
           data?.data?.presentDifference >= 0
-            ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
-            : `${amountFormatter(
+            ? amountFormatter(data?.data?.presentDifference ?? 0)
+            : `(${amountFormatter(
                 Math.abs(data?.data?.presentDifference ?? 0)
-              )} Cr.`
+              )})`
         }`,
         alignment: 'right',
         bold: true
@@ -407,8 +382,8 @@ const FinancialReportPreview = ({ params = {} }) => {
       {
         text: `${
           data?.data?.pastDifference >= 0
-            ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
-            : `${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)} Cr.`
+            ? amountFormatter(data?.data?.pastDifference ?? 0)
+            : `(${amountFormatter(Math.abs(data?.data?.pastDifference) ?? 0)})`
         }`,
         alignment: 'right',
         bold: true
@@ -430,8 +405,8 @@ const FinancialReportPreview = ({ params = {} }) => {
                 {
                   text: `${
                     (queryParams?.reportType === 'BS'
-                      ? 'Statement of Financial Position '
-                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
+                      ? 'Statement of Financial Position As on '
+                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
                     currentYearDateRange
                   }`,
                   colSpan: 3,
@@ -477,7 +452,7 @@ const FinancialReportPreview = ({ params = {} }) => {
 
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   const printPDFprint = (content) => {
@@ -503,11 +478,8 @@ const FinancialReportPreview = ({ params = {} }) => {
       header: () => `Amount(${currentYearDateRange})`,
       cell: (info) => {
         const { accTypeId, parentAccountBalance } = info.row.original;
-        const { amount, transactionType } = formatTransaction(
-          accTypeId,
-          parentAccountBalance
-        );
-        return `${amount} ${transactionType}`;
+        const { amount } = formatTransaction(accTypeId, parentAccountBalance);
+        return `${amount}`;
       }
       // info.getValue() > 0
       //   ? amountFormatter(info.getValue())
@@ -519,11 +491,11 @@ const FinancialReportPreview = ({ params = {} }) => {
       header: () => `Amount(${previousYearDateRange})`,
       cell: (info) => {
         const { accTypeId, preParentAccountBalance } = info.row.original;
-        const { amount, transactionType } = formatTransaction(
+        const { amount } = formatTransaction(
           accTypeId,
           preParentAccountBalance
         );
-        return `${amount} ${transactionType}`;
+        return `${amount}`;
       }
       // info.getValue() > 0
       //   ? amountFormatter(info.getValue())
@@ -541,30 +513,25 @@ const FinancialReportPreview = ({ params = {} }) => {
         // setStatus(item?.postingStatus ? 'pv' : 'uv');
         // handleShow();
         // console.log(item);
-        navigate(gl_summary_report_path, {
+        navigate('/ledger-report-summary', {
           state: {
-            allFilters: {
-              ...allFilters,
-              glSummaryReportPageFilter: {
-                // dateFilter: queryParams?.dateFilter,
-                isIgnoreZero: queryParams?.isIgnoreZero,
-                IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-                accountNumber: item?.accountNo,
-                accTypeId: item?.accTypeId,
-                accountName: item?.accountName,
-                chartOfAccountId: item?.accountId,
-                fromDate: formatDate(item?.previousStartDate),
-                toDate: formatDate(item?.transactionDate)
-              },
-              financialReportPageFilter: queryParams
+            filtering: {
+              // dateFilter: queryParams?.dateFilter,
+              isIgnoreZero: queryParams?.isIgnoreZero,
+              IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+              accountNumber: item?.accountNo,
+              accTypeId: item?.accTypeId,
+              accountName: item?.accountName,
+              chartOfAccountId: item?.accountId,
+              fromDate: formatDate(item?.previousStartDate),
+              toDate: formatDate(item?.transactionDate)
             },
-            stepCounter: stepCounter + 1,
-            goBackRoute: [...goBackRoute, location.pathname]
+            financialReportPageFilter: queryParams
           }
         });
       },
       bgColor: 'btn-primary',
-      tooltip: 'Summary'
+      tooltip: 'Details'
     }
   ];
 
@@ -581,7 +548,7 @@ const FinancialReportPreview = ({ params = {} }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
                   printPDFprint(docDef, titleText)
                 }
                 className={`btn btn-primary shadow sharp me-1`}
@@ -619,8 +586,8 @@ const FinancialReportPreview = ({ params = {} }) => {
               <tr className="fs-4 fw-bold text-center">
                 <td colSpan={3} className="text-center">
                   {(queryParams?.reportType === 'BS'
-                    ? 'Statement of Financial Position '
-                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
+                    ? 'Statement of Financial Position As on '
+                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
                     transactionDate}
                 </td>
               </tr>
@@ -676,8 +643,8 @@ const FinancialReportPreview = ({ params = {} }) => {
                 <tr className="fs-4 fw-bold text-center">
                   <td className="text-center">
                     {(queryParams?.reportType === 'BS'
-                      ? 'Statement of Financial Position '
-                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period from ') +
+                      ? 'Statement of Financial Position As on '
+                      : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
                       currentYearDateRange}
                   </td>
                 </tr>
@@ -694,19 +661,19 @@ const FinancialReportPreview = ({ params = {} }) => {
                 queryParams?.reportType === 'BS'
                   ? ''
                   : data?.data?.presentDifference >= 0
-                    ? `${amountFormatter(data?.data?.presentDifference ?? 0)} Dr.`
-                    : `${amountFormatter(
+                    ? amountFormatter(data?.data?.presentDifference ?? 0)
+                    : `(${amountFormatter(
                         Math.abs(data?.data?.presentDifference ?? 0)
-                      )} Cr.`
+                      )})`
               }
               totalCr={
                 queryParams?.reportType === 'BS'
                   ? ''
                   : data?.data?.pastDifference >= 0
-                    ? `${amountFormatter(data?.data?.pastDifference ?? 0)} Dr.`
-                    : `${amountFormatter(
+                    ? amountFormatter(data?.data?.pastDifference ?? 0)
+                    : `(${amountFormatter(
                         Math.abs(data?.data?.pastDifference) ?? 0
-                      )} Cr.`
+                      )})`
               }
               isLoading={financialDataLoading}
               actionIcons={actionIcons}

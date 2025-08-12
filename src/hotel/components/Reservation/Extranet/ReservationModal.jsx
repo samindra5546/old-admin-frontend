@@ -2,10 +2,7 @@ import { Button, Col, Container, Row } from 'react-bootstrap';
 import { useHotelPatch } from '../../../api/hotelQueryClient';
 import useHookForm from '../../../../shared/hooks/useHookForm';
 import CustomModal from '../../../../shared/components/CustomModal';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../../../shared/hook-form-components';
+import { CustomInput } from '../../../../shared/hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { hotelReferenceSchema } from './ReservationValidation';
 import { PurchaseValidation } from './PurchaseValidation';
@@ -14,98 +11,81 @@ import { HotelBookingInfo } from '../booking-preview/HotelBookingInfo';
 import { useGetQuery, usePostMutation } from '../../../../shared/api/Mutations';
 import Swal from 'sweetalert2';
 import { FilePreviewItem } from '../../../../shared/components/custom-uploader/custom-file-uploader/FilePreviewItem';
+import { useState } from 'react';
+import { CustomTable } from '../../../../shared/components/table/CustomTable';
+import { createColumnHelper } from '@tanstack/react-table';
 import FormLabel from '../../../../shared/components/FormLabel';
 import CustomFileUploader from '../../../../shared/components/custom-uploader/custom-file-uploader/CustomFileUploader';
 import { HOTEL_PAYMENT_STATUS } from '../../../constants/constants';
-import { useWatch } from 'react-hook-form';
-import Loader from '../../../../flight/components/SharedLayouts/Loader';
-
-/**
- * Good to know:
- * The preview feature is currently not implemented.
- * It is planned for a future update.
- */
 
 export const ReservationModal = ({
-  singleReservationDetailsForEdit,
+  showModal,
   handleCloseModal,
-  fetchSearchResults
+  editData,
+  setShowModal,
+  editDataId,
+  fetchSearchResults,
+  reservationDetailsData = null,
+  setSelectedReservationId
 }) => {
-  const bookingId = singleReservationDetailsForEdit?.id;
-
-  const {
-    handleSubmit: handleSubmitPurchase,
-    control: controlPurchase,
-    setValue: setPurchaseFormValue
-  } = useHookForm({
-    resolver: yupResolver(PurchaseValidation)
-  });
-
-  // Watch for invoiceType changes
-  const watchedInvoiceType = useWatch({
-    control: controlPurchase,
-    name: 'invoiceType'
-  });
-
-  // get hotel reference number by booking id
-  const {
-    data: hotelReferenceData,
-
-    isFetching: isHotelReferenceFetching
-  } = useGetQuery(
-    ['hotelReferenceData', bookingId],
-    `/bookings/reference/${bookingId}`,
-    {
-      enabled: !!bookingId
-    }
+  const [purchaseAmount, setPurchaseAmount] = useState(
+    reservationDetailsData?.amount || null
   );
+  const [showPreview, setShowPreview] = useState(false);
 
+  // fetch reservation details
   const {
-    data: reservationDetailsData,
-    refetch: refetchGetByBookingData,
-    isFetching: isReservationDetailsFetching
+    data: reservationSettlementPreviewData,
+    isFetching: isReservationSettlementPreviewDataFetching
   } = useGetQuery(
-    ['reservationDetailsData', bookingId, watchedInvoiceType],
-    `/supplierSettlements?bookingId=${bookingId}&invoiceType=${watchedInvoiceType}`,
+    ['reservationSettlementPreviewData'],
+    `/supplierSettlement/previewBeforeSubmission?bookingId=${editDataId}&amount=${purchaseAmount}`,
     {
-      enabled: !!bookingId && !!watchedInvoiceType
+      enabled: !!purchaseAmount,
+      onSuccess: () => {
+        setShowPreview(true);
+      }
     }
   );
 
   const { mutate: PutBookingMutation, isLoading: isUpdatingBooking } =
-    useHotelPatch(`/bookings/${bookingId}`, {
+    useHotelPatch(`/bookings/${editDataId}`, {
       onSuccess: () => {
         fetchSearchResults();
-        handleCloseModal();
+        setShowModal(false);
       }
     });
 
   const {
-    mutateAsync: reservationSettlementMutation,
-    isLoading: isUpdatingReservationSettlement
-  } = usePostMutation('/supplierSettlements', {
+    mutate: reservationSettlementMutation,
+    isLoading: isUpdatingReservation
+  } = usePostMutation('/supplierSettlement/create', {
     Content: 'multipart/form-data',
-    onSuccess: () => {
-      refetchGetByBookingData();
+    onSuccess: (data) => {
+      setSelectedReservationId(data?.data?.bookingId);
     }
   });
-
-  const { data: invoiceTypeOptions } = useGetQuery(
-    ['invoiceTypeOptions'],
-    `/supplierSettlements/invoiceTypes`,
-    {
-      select: (data) =>
-        data?.map((item) => ({
-          label: item?.name,
-          value: item?.id
-        }))
-    }
-  );
 
   const { handleSubmit: handleSubmitReference, control: controlReference } =
     useHookForm({
       resolver: yupResolver(hotelReferenceSchema)
     });
+
+  const { handleSubmit: handleSubmitPurchase, control: controlPurchase } =
+    useHookForm({
+      resolver: yupResolver(PurchaseValidation)
+    });
+
+  const fileToBase64 = (file) => {
+    if (!file || !(file instanceof File)) return Promise.resolve(null);
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
 
   const onSubmitReference = (formData) => {
     const payload = {
@@ -114,262 +94,223 @@ export const ReservationModal = ({
     PutBookingMutation(payload);
   };
 
-  const onSubmitReservationSettlement = async (data) => {
-    const formData = new FormData();
+  const onSubmitReservation = async (data) => {
+    setSelectedReservationId(null);
 
-    formData.append('bookingId', bookingId);
-    formData.append('purchaseAmount', parseInt(data?.purchaseAmount));
-    formData.append('commissionAmount', parseInt(data?.commissionAmount));
-    formData.append('purchaseDocument', data?.purchaseDocument);
-    formData.append('invoiceType', watchedInvoiceType);
+    if (!showPreview) {
+      // first submission - show preview
+      setPurchaseAmount(parseInt(data.purchaseAmount));
+      setShowPreview(true);
+      return;
+    }
 
-    // Confirmation dialog
-    const result = await Swal.fire({
-      title: 'Are you sure?',
-      text: 'You want to submit this purchase information',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, proceed'
-    });
+    // second submission - proceed with actual submission
+    try {
+      const base64File = await fileToBase64(data?.file);
+      const formData = new FormData();
+      formData.append('amount', parseInt(data.purchaseAmount));
+      formData.append('document', base64File);
+      formData.append('bookingId', editDataId);
 
-    if (result.isConfirmed) {
-      reservationSettlementMutation(formData);
+      // confirmation dialog
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You want to submit this purchase information',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, proceed'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          reservationSettlementMutation(formData);
+        }
+      });
+    } catch (error) {
+      console.error('Error converting file to Base64:', error);
     }
   };
 
   const bookingInfo = {
-    bookingNumber: singleReservationDetailsForEdit?.bookingNumber,
-    bookingDate: singleReservationDetailsForEdit?.bookingDate,
-    bookingStatus: singleReservationDetailsForEdit?.bookingStatus,
-    totalAmount: singleReservationDetailsForEdit?.totalPaid,
-    paymentStatus: singleReservationDetailsForEdit?.paymentStatus
+    bookingNumber: editData?.bookingNumber,
+    bookingDate: editData?.bookingDate,
+    bookingStatus: editData?.bookingStatus,
+    totalAmount: editData?.totalPaid
   };
 
   const isPaidBooking =
-    singleReservationDetailsForEdit?.paymentStatus ===
-    HOTEL_PAYMENT_STATUS.SUCCESS;
+    editData?.paymentStatus === HOTEL_PAYMENT_STATUS.SUCCESS;
 
-  // const columnHelper = createColumnHelper();
+  const columnHelper = createColumnHelper();
 
   // columns for settlement preview table
-  // const previewColumns = [
-  //   columnHelper.accessor('particularName', {
-  //     header: () => <span>Name</span>,
-  //     cell: (props) => <span>{props.getValue()}</span>
-  //   }),
-  //   columnHelper.accessor('amount', {
-  //     header: () => <span>Debit</span>,
-  //     cell: (props) => (
-  //       <div className="text-right">
-  //         {props.row.original.transactionType === 'DEBIT'
-  //           ? props.getValue()?.toFixed(2)
-  //           : '-'}
-  //       </div>
-  //     )
-  //   }),
-  //   columnHelper.accessor('amount', {
-  //     header: () => <span>Credit</span>,
-  //     cell: (props) => (
-  //       <div className="text-right">
-  //         {props.row.original.transactionType === 'CREDIT'
-  //           ? props.getValue()?.toFixed(2)
-  //           : '-'}
-  //       </div>
-  //     )
-  //   })
-  // ];
-
-  const isReservationNotFound =
-    !reservationDetailsData ||
-    reservationDetailsData?.code === 'RESERVATION_NOT_FOUND';
+  const previewColumns = [
+    columnHelper.accessor('particularName', {
+      header: () => <span>Name</span>,
+      cell: (props) => <span>{props.getValue()}</span>
+    }),
+    columnHelper.accessor('amount', {
+      header: () => <span>Debit</span>,
+      cell: (props) => (
+        <div className="text-right">
+          {props.row.original.transactionType === 'DEBIT'
+            ? props.getValue()?.toFixed(2)
+            : '-'}
+        </div>
+      )
+    }),
+    columnHelper.accessor('amount', {
+      header: () => <span>Credit</span>,
+      cell: (props) => (
+        <div className="text-right">
+          {props.row.original.transactionType === 'CREDIT'
+            ? props.getValue()?.toFixed(2)
+            : '-'}
+        </div>
+      )
+    })
+  ];
 
   return (
     <CustomModal
       title="Update"
-      showModal={!!singleReservationDetailsForEdit}
+      showModal={showModal}
       onClose={handleCloseModal}>
       <Container fluid>
-        {/* Booking info preview */}
-        <div className="booking-info-list mb-4">
-          <div className="booking-info-item">
-            <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
-            <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode />
-          </div>
-        </div>
-
+        {/* booking info preview - only show for paid status */}
         {isPaidBooking && (
-          <>
-            {/* first form - hotel reference */}
-            <form
-              className="form-validation mb-4"
-              onSubmit={handleSubmitReference(onSubmitReference)}>
-              <Row className="mb-4">
-                <h4 className="border-bottom">Reference Information</h4>
-                <div className="form-group mb-3 row">
-                  <div className="col-lg-4">
-                    <FormLabel title="Hotel Reference" />
-                  </div>
-                  <div className="col-lg-6">
-                    {isHotelReferenceFetching ? (
-                      <LoadingUI />
-                    ) : (
-                      <p className="mt-2">
-                        {hotelReferenceData?.data?.hotelReference || 'N/A'}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </Row>
-            </form>
+          <div className="booking-info-list mb-4">
+            <div className="booking-info-item">
+              <HotelBookingPreviewTitle>Booking Info</HotelBookingPreviewTitle>
+              <HotelBookingInfo bookingInfo={bookingInfo} isUpdateMode={true} />
+            </div>
+          </div>
+        )}
 
-            {/* second form - purchase information - only show for paid status */}
-            <form
-              className="form-validation"
-              onSubmit={handleSubmitPurchase(onSubmitReservationSettlement)}>
-              <h4 className="border-bottom">Purchase Information</h4>
-              <div className="form-group mb-3 row">
-                <div className="col-lg-4">
-                  <FormLabel title="Invoice Type" required />
-                </div>
-                <div className="col-lg-6">
-                  <CustomSelect
-                    name="invoiceType"
+        {/* first form - hotel reference */}
+        <form
+          className="form-validation mb-4"
+          onSubmit={handleSubmitReference(onSubmitReference)}>
+          <Row className="mb-4">
+            <h4 className="border-bottom">Reference Information</h4>
+            <div className="form-group mb-3 row">
+              <div className="col-lg-4">
+                <FormLabel title="Hotel Reference" required={true} />
+              </div>
+              <div className="col-lg-6">
+                <CustomInput
+                  name="hotelReference"
+                  control={controlReference}
+                  inlineLabel={false}
+                  hideLabel
+                  isRequired
+                  placeholder="Write Hotel Reference"
+                  defaultValue={editData?.hotelReference}
+                />
+              </div>
+            </div>
+          </Row>
+
+          <Row className="mt-4">
+            <Col className="d-flex justify-content-end gap-4">
+              <Button
+                disabled={isUpdatingBooking}
+                variant="secondary"
+                type="submit">
+                Update Reference
+              </Button>
+            </Col>
+          </Row>
+        </form>
+
+        {/* second form - purchase information - only show for paid status */}
+        {isPaidBooking && (
+          <form
+            className="form-validation"
+            onSubmit={handleSubmitPurchase(onSubmitReservation)}>
+            <h4 className="border-bottom">Purchase Information</h4>
+            <div className="form-group mb-3 row">
+              <div className="col-lg-4">
+                <FormLabel title="Purchase Amount" required={true} />
+              </div>
+              <div className="col-lg-6">
+                {!reservationDetailsData ||
+                reservationDetailsData.code === 'RESERVATION_NOT_FOUND' ? (
+                  <CustomInput
+                    name="purchaseAmount"
+                    type="number"
+                    isNumberLeftAlign
                     control={controlPurchase}
-                    options={invoiceTypeOptions}
-                    handleChange={(e, handler) => {
-                      // Reset other dependent fields
-                      setPurchaseFormValue('purchaseAmount', null);
-                      setPurchaseFormValue('commissionAmount', null);
-                      setPurchaseFormValue('purchaseDocument', null);
-
-                      // This handles setting 'invoiceType'
-                      handler(e);
-                    }}
                     inlineLabel={false}
                     hideLabel
-                    placeholder="Select invoice type"
-                    isClearable
+                    placeholder="Write Purchase Amount"
+                    defaultValue={editData?.purchaseAmount}
                   />
-                </div>
+                ) : (
+                  <div className="form-control-plaintext">
+                    {reservationDetailsData.amount}
+                  </div>
+                )}
               </div>
-
-              {isReservationDetailsFetching ? (
-                <LoadingUI />
-              ) : (
-                <>
-                  <div className="form-group mb-3 row">
-                    <div className="col-lg-4">
-                      <FormLabel title="Purchase Amount" required />
-                    </div>
-                    <div className="col-lg-4">
-                      {isReservationNotFound ? (
-                        <CustomInput
-                          name="purchaseAmount"
-                          type="number"
-                          isNumberLeftAlign
-                          control={controlPurchase}
-                          inlineLabel={false}
-                          hideLabel
-                          placeholder="Enter Purchase Amount"
-                        />
-                      ) : (
-                        <p className="form-control-plaintext">
-                          {reservationDetailsData?.amount}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="form-group mb-3 row">
-                    <div className="col-lg-4">
-                      <FormLabel title="Commission Amount" required />
-                    </div>
-                    <div className="col-lg-4">
-                      {isReservationNotFound ? (
-                        <CustomInput
-                          name="commissionAmount"
-                          type="number"
-                          isNumberLeftAlign
-                          control={controlPurchase}
-                          inlineLabel={false}
-                          hideLabel
-                          placeholder="Enter Commission Amount"
-                        />
-                      ) : (
-                        <p className="form-control-plaintext">
-                          {reservationDetailsData?.commissionAmount}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="form-group mb-3 row">
-                    <div className="col-lg-4">
-                      <FormLabel title="Purchase Document" required />
-                    </div>
-                    <div className="col-lg-6">
-                      {isReservationNotFound ? (
-                        <CustomFileUploader.Single
-                          control={controlPurchase}
-                          name="purchaseDocument"
-                          btnText="Browse"
-                          acceptedFileTypes={{
-                            'application/pdf': [],
-                            'image/png': [],
-                            'image/jpeg': [],
-                            'image/jpg': []
-                          }}
-                          placeholder="Drop your file here or click to browse"
-                        />
-                      ) : (
-                        <div className="form-control-plaintext">
-                          <FilePreviewItem
-                            value={reservationDetailsData?.documentPath}
-                            onDelete={() => {}}
-                            isPreview
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* {showPreview && (
-                  <div className="mt-4">
-                    <h4 className="border-bottom">Settlement Preview</h4>
-                    <CustomTable
-                      columns={previewColumns}
-                      data={reservationSettlementPreviewData || []}
-                      isLoading={isReservationSettlementPreviewDataFetching}
-                      isHideSearch
-                      isHidePagination
+            </div>
+            <div className="form-group mb-3 row">
+              <div className="col-lg-4">
+                <FormLabel title="Purchase Document" required={true} />
+              </div>
+              <div className="col-lg-6">
+                {!reservationDetailsData ||
+                reservationDetailsData.code === 'RESERVATION_NOT_FOUND' ? (
+                  <CustomFileUploader.Single
+                    control={controlPurchase}
+                    name="file"
+                    btnText="Browse"
+                    acceptedFileTypes={{
+                      'image/*': [],
+                      'application/pdf': []
+                    }}
+                    placeholder="Drop your file here or click to browse"
+                  />
+                ) : (
+                  <div className="form-control-plaintext">
+                    <FilePreviewItem
+                      value={reservationDetailsData?.documentPath}
+                      onDelete={() => {}}
+                      isPreview={true}
                     />
                   </div>
-                )} */}
+                )}
+              </div>
+            </div>
 
-                  {isReservationNotFound && (
-                    <Row className="mt-4">
-                      <Col className="d-flex justify-content-end gap-4">
-                        <Button
-                          disabled={isUpdatingReservationSettlement}
-                          variant="secondary"
-                          type="submit">
-                          {'Confirm'}
-                        </Button>
-                      </Col>
-                    </Row>
-                  )}
-                </>
-              )}
-            </form>
-          </>
+            {showPreview && (
+              <div className="mt-4">
+                <h4 className="border-bottom">Settlement Preview</h4>
+                <CustomTable
+                  columns={previewColumns}
+                  data={reservationSettlementPreviewData || []}
+                  isLoading={isReservationSettlementPreviewDataFetching}
+                  isHideSearch={true}
+                  isHidePagination={true}
+                />
+              </div>
+            )}
+
+            <Row className="mt-4">
+              <Col className="d-flex justify-content-end gap-4">
+                {(!reservationDetailsData ||
+                  reservationDetailsData.code === 'RESERVATION_NOT_FOUND') && (
+                  <Button
+                    disabled={isUpdatingReservation}
+                    variant="secondary"
+                    type="submit">
+                    {showPreview ? 'Confirm' : 'Save Purchase'}
+                  </Button>
+                )}
+              </Col>
+            </Row>
+          </form>
         )}
       </Container>
     </CustomModal>
   );
 };
-
-function LoadingUI() {
-  return <Loader size={80} />;
-}

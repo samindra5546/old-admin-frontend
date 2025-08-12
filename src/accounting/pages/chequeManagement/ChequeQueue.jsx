@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { MdBackHand, MdClose, MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -27,7 +27,6 @@ import { AccountingComponentCode } from '../../../constants/PermissionComponentC
 import useAccessPermission from '../../hooks/useAccessPermission';
 import formatDate from '../../utils/formatDate';
 import ChequeQueueUpdate from './ChequeQueueUpdate';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
 
 const ChequeQueue = () => {
   const { hasViewPermission } = useAccessPermission();
@@ -179,7 +178,7 @@ const ChequeQueue = () => {
       key: 'actionDate',
       render: (value) => {
         if (value) {
-          return formatDateWithMonth(value);
+          return formatDatewithMonth(value);
         }
       }
     }
@@ -437,7 +436,7 @@ const ChequeQueue = () => {
                               </div>
                               <div className="col-6">
                                 {field?.type === 'date'
-                                  ? formatDateWithMonth(getValue(field?.label))
+                                  ? formatDatewithMonth(getValue(field?.label))
                                   : getValue(field?.label)}
                               </div>
                             </div>
@@ -653,4 +652,3 @@ const ChequeQueue = () => {
 };
 
 export default ChequeQueue;
-

@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
   CancelAction,
-  DefaultAction,
   EditAction,
   MailAction,
   UpdateAction,
@@ -83,7 +82,6 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
   return (
     <div className="d-flex gap-2">
       <div className="d-flex gap-2">
-        {/* <DefaultAction /> */}
         <ViewAction
           onCLick={() =>
             handleModalOpen?.(props?.original?.id, 'payment_history')
@@ -107,7 +105,7 @@ const VisaBookingActionColumn = (props, handleReset, handleModalOpen) => {
           <div className="d-flex gap-2">
             <EditAction
               onCLick={() => {
-                navigate('/visa-booking-list/update', {
+                navigate('/visa-booking-list/create', {
                   state: {
                     bookingId: props?.original?.id
                   }
@@ -184,26 +182,22 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
     accessorFn: (data) =>
       `${dateFormatter(data?.requestDate)} ${dateFormatter(data?.bookingDate)}`,
     cell: ({ row }) => {
-      const { requestDate, bookingDate } = row.original;
-
       return (
         <div>
-          {requestDate && (
-            <div>
-              <OverlayTrigger
-                placement="top"
-                overlay={
-                  <Tooltip placement="top" className="in" id="tooltip-top">
-                    Request Date
-                  </Tooltip>
-                }>
-                <div className="d-flex gap-2 align-items-center justify-content-center">
-                  <i className="fa-regular fa-calendar text-secondary"></i>
-                  <span>{dateFormatter(requestDate)}</span>
-                </div>
-              </OverlayTrigger>
-            </div>
-          )}
+          <div>
+            <OverlayTrigger
+              placement="top"
+              overlay={
+                <Tooltip placement="top" className="in" id="tooltip-top">
+                  Request Date
+                </Tooltip>
+              }>
+              <div className="d-flex gap-2 align-items-center justify-content-center">
+                <i className="fa-regular fa-calendar text-secondary"></i>
+                <span>{dateFormatter(row.original.requestDate)}</span>
+              </div>
+            </OverlayTrigger>
+          </div>
           <div className="mt-2">
             <OverlayTrigger
               placement="top"
@@ -214,7 +208,7 @@ export const VisaBookingListColumns = (handleReset, handleModalOpen) => [
               }>
               <div className="d-flex gap-2 align-items-center justify-content-center">
                 <i className="text-secondary fa-solid fa-calendar"></i>
-                <span>{dateFormatter(bookingDate)}</span>
+                <span>{dateFormatter(row.original.bookingDate)}</span>
               </div>
             </OverlayTrigger>
           </div>

@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import ReactSelectInput from '../../../common/components/CustomInputComponents/ReactSelectInput';
@@ -40,13 +40,13 @@ const MenuActionPermissionPage = () => {
     isLoading: menuListLoadding
   } = useQuery(
     [
-      `api/RoleWiseMenu/GetAllMenuActionPermissionForUpdate?RoleId=${roleId}&SubModuleId=${submoduleId}`
+      `api/RolewiseMenuActionPermission/GetAllRolewiseMenuActionPermission?RoleId=${roleId}&SubModuleId=${submoduleId}`
     ],
     {
       cacheTime: 0,
       enabled: !!roleId && !!submoduleId,
-      onError: (error) => {
-        notifyError(error || 'No menu action found!');
+      onError: () => {
+        notifyError('No menu action found!');
       }
     }
   );
@@ -94,7 +94,7 @@ const MenuActionPermissionPage = () => {
     mutate: mutateMenuPermission,
     isLoading: mutateMenuPermissionLoading
   } = useSecurityCreate({
-    endpoint: '/api/RoleWiseMenu/UpdateMenuActionPermission',
+    endpoint: '/api/RolewiseMenuActionPermission/Add',
     onSuccess: () => {
       menuListRefetch();
     }

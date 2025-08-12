@@ -196,7 +196,7 @@ const Login = () => {
                           name="val-otp"
                           placeholder="Enter OTP"
                           {...otpRegister('otp')}
-                          onKeyDown={(e) => handleNumberInput(e)}
+                          onKeyDown={() => handleNumberInput()}
                         />
                         <button
                           type="submit"
@@ -229,7 +229,7 @@ const Login = () => {
               <span>
                 © Copyright by{' '}
                 <strong className="text-primary">
-                  Firsttrip {new Date().getFullYear()} .
+                  FirstTrip {new Date().getFullYear()} .
                 </strong>{' '}
                 All rights reserved.
               </span>

@@ -23,10 +23,6 @@ const Organization = () => {
   const [organizationIdForUpdate, setOrganizationIdForUpdate] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
-  const defaultValues = {
-    name: ''
-  };
-
   //#region Organization Forms
   const organizationSchema = yup
     .object()
@@ -39,10 +35,8 @@ const Organization = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
-    organizationSchema,
-    defaultValues
-  );
+  const { control, handleSubmit, setValue, setFocus, reset } =
+    useValidatedForm(organizationSchema);
 
   const formInputs = [
     {

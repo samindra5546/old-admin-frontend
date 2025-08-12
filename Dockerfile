@@ -1,12 +1,8 @@
 # Build stage
 FROM node:20-alpine AS builder
 WORKDIR /app
-
-# Install dependencies
-COPY package.json  ./
-RUN yarn install --frozen-lockfile
-
-# Copy project files and build
+COPY package.json ./
+RUN yarn --no-lockfile
 COPY . .
 RUN yarn build
 

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 // import { API } from '../../api/endpoints';
-import CreateTrialBalanceReport from '../../components/reports/create-trial-balance-report';
+import CreateTrailbalanceReport from '../../components/reports/create-trailbalance-report';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
   Accordion,
@@ -9,26 +9,14 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import TrialBalanceReportPreview from './TrialBalanceReportPreview';
-import { useLocation } from 'react-router-dom';
+import TrailBalanceReportPreview from './TrailBalanceReportPreview';
 
-const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, TRAILBALANCE_TXT } = BREADCRUMB_TEXT.report;
 
-const TrialBalanceReport = () => {
+const TrailBalanceReport = () => {
   const [params, setParams] = useState({});
   const [isAccordion0Open, setIsAccordion0Open] = useState(true);
   const [isAccordion1Open, setIsAccordion1Open] = useState(false);
-
-  const location = useLocation();
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const trialBalanceReportPageFilter = allFilters?.trialBalanceReportPageFilter;
-
-  useEffect(() => {
-    if (trialBalanceReportPageFilter) {
-      setParams(trialBalanceReportPageFilter);
-    }
-  }, [trialBalanceReportPageFilter]);
 
   useEffect(() => {
     if (Object.keys(params).length > 0) {
@@ -48,13 +36,16 @@ const TrialBalanceReport = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={TRIAL_BALANCE_TXT}
+        activeMenu={TRAILBALANCE_TXT}
         motherMenu={REPORT_TITLE_TXT}
-        pageContent={TRIAL_BALANCE_TXT}
+        pageContent={TRAILBALANCE_TXT}
       />
 
       <div className="row">
         <div className="col-lg-12">
+          {/* <div className="card">
+            <div className="card-header fs-3">Trial Balance Report</div>
+            <CreateTrailbalanceReport fields={fields} /> */}
           <div className="card p-2 mb-3">
             <Accordion activeKey={isAccordion0Open ? '0' : null}>
               <AccordionItem eventKey="0">
@@ -64,10 +55,9 @@ const TrialBalanceReport = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <CreateTrialBalanceReport
+                  <CreateTrailbalanceReport
                     fields={fields}
                     setFields={setParams}
-                    filtering={trialBalanceReportPageFilter}
                   />
                 </AccordionBody>
               </AccordionItem>
@@ -85,7 +75,7 @@ const TrialBalanceReport = () => {
                   </span>
                 </AccordionHeader>
                 <AccordionBody>
-                  <TrialBalanceReportPreview params={params} />
+                  <TrailBalanceReportPreview params={params} />
                 </AccordionBody>
               </AccordionItem>
             </Accordion>
@@ -111,7 +101,7 @@ const fields = [
       },
       {
         value: 'c',
-        label: 'General Ledger'
+        label: 'Subsidiary GL'
       },
       {
         value: '',
@@ -221,5 +211,5 @@ const fields = [
   }
 ];
 
-export default TrialBalanceReport;
+export default TrailBalanceReport;
 

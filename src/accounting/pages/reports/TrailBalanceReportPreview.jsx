@@ -1,9 +1,9 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import { dateFormatter } from '../../utilities/acc_dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 // import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
 import { API } from '../../api/endpoints';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -13,17 +13,11 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import amountFormatter from '../../utils/other-text';
 import formatTransaction from './transactionHelper';
 import ReportCustomTreeTable from '../../../requisition/pages/ReportCustomTreeTable';
-// import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
+import ReportCustomTreeTableV2 from '../../../requisition/pages/ReportCustomTreeTableV2';
 
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '../../utilities/vfs_fonts';
 import { createDocDef } from '../../utilities/pdfBaseConfiguration';
-import { getFormattedFileName } from '../../utils/commonFunc';
-import { FaList, FaRegListAlt } from 'react-icons/fa';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { gl_summary_report_path } from '../../utilities/pathName';
-import formatDate from '../../utils/formatDate';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
 //pdfMake
 // import pdfMake from 'pdfmake/build/pdfmake';
@@ -34,30 +28,25 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 // window.pdfMake.vfs['poppinsRegular'] = poppinsRegular;
 // window.pdfMake.vfs['poppinsBold'] = poppinsBold;
 
-const TrialBalanceReportPreview = ({ params }) => {
+const TrailBalanceReportPreview = ({ params }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const locationState = useRef(location.state ?? {});
-  const allFilters = locationState.current?.allFilters;
-  const stepCounter = locationState.current?.stepCounter ?? 0;
-  const goBackRoute = locationState.current?.goBackRoute ?? [];
-  console.log(locationState);
-
+  // const location = useLocation();
   // const reportRef = useRef();
 
+  // Access search parameters from the location object
+  // const searchParams = new URLSearchParams(location.search);
   // const queryParams = {};
   // for (const [key, value] of searchParams.entries()) {
   //   queryParams[key] = value;
   // }
 
-  const queryParams = params || {};
-  const { reportType = '', accType = '' } = params || {};
+  const queryParams = params;
+  const { reportType } = params;
+  const { accType } = params;
 
   const { data, isLoading: trialBalanceDataLoading } = useGET(
-    reportType === 'details' ? API.GetTrialBalanceDetails : API.GetTrialBalance,
+    reportType === 'details' ? API.GetTrailBalanceDetails : API.GetTrailBalance,
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
@@ -95,20 +84,20 @@ const TrialBalanceReportPreview = ({ params }) => {
         'Account No': obj?.accountNo,
         'Account Name': obj?.accountName,
         'Opening Balance': (() => {
-          const { amount, transactionType } = formatTransaction(
+          const { amount } = formatTransaction(
             obj?.accTypeId,
             obj?.openingBalance
           );
-          return `${amount} ${transactionType}`;
+          return `${amount}`;
         })(),
         'Total Dr.': amountFormatter(Math.abs(obj?.totalDrAmount)),
         'Total Cr.': amountFormatter(Math.abs(obj?.totalCrAmount)),
         'Closing Balance': (() => {
-          const { amount, transactionType } = formatTransaction(
+          const { amount } = formatTransaction(
             obj?.accTypeId,
             obj?.closingBalance
           );
-          return `${amount} ${transactionType}`;
+          return `${amount}`;
         })()
       };
     };
@@ -410,8 +399,8 @@ const TrialBalanceReportPreview = ({ params }) => {
   };
 
   const formatOpeningClosingBalance = (type, amt) => {
-    const { amount, transactionType } = formatTransaction(type, amt);
-    return `${amount} ${transactionType}`;
+    const { amount } = formatTransaction(type, amt);
+    return amount;
   };
 
   const tableBody = [
@@ -522,7 +511,7 @@ const TrialBalanceReportPreview = ({ params }) => {
         }
       ]
     },
-    'Trial Balance Report'
+    'Trail Balance Report'
   );
 
   const printPDFprint = (content) => {
@@ -537,7 +526,7 @@ const TrialBalanceReportPreview = ({ params }) => {
 
     pdfMake
       .createPdf(content, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(fileName)}.pdf`);
+      .download(`${fileName + Date.now()}.pdf`);
   };
 
   const expandableColumn = [
@@ -678,153 +667,53 @@ const TrialBalanceReportPreview = ({ params }) => {
           summaryTextColSpan: accType === 'c' ? 1 : 2
         };
 
-  // const detailsGeneralColumns2 = [
-  //   {
-  //     header: '',
-  //     accessorKey: 'accNameNav'
-  //   },
-  //   {
-  //     header: 'Particulars',
-  //     accessorKey: 'accountName',
-  //     cell: (info) => {
-  //       const { accountName, accountNo } = info.row.original;
-  //       return (
-  //         <div
-  //         // style={{
-  //         //   paddingLeft: `${info.row.depth * 1}rem`
-  //         // }}
-  //         >
-  //           {`${accountName} (${accountNo})`}
-  //         </div>
-  //       );
-  //     }
-  //   },
-  //   {
-  //     accessorKey: 'openingBalance',
-  //     header: () => 'Opening Balance',
-
-  //     cell: (info) => {
-  //       const { accTypeId, openingBalance } = info.row.original;
-  //       return 'Test';
-  //     }
-  //   },
-  //   {
-  //     accessorKey: 'totalDrAmount',
-  //     header: () => 'Total Dr.',
-  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
-  //   },
-  //   {
-  //     accessorKey: 'totalCrAmount',
-  //     header: () => 'Total Cr.',
-  //     cell: (info) => amountFormatter(Math.abs(info.getValue()))
-  //   },
-  //   {
-  //     accessorKey: 'closingBalance',
-  //     header: () => 'Closing Balance',
-  //     cell: (info) => {
-  //       const { accTypeId, closingBalance } = info.row.original;
-  //       return 'Test';
-  //     }
-  //   }
-  // ];
-
-  const pathMap = new Map([
-    [
-      1,
-      {
-        routePath: '/supplier-wise-summary-report',
-        dropDownListEndPoint: API.SUPPLIER_DD
-      }
-    ],
-    [
-      2,
-      {
-        routePath: '/customer-wise-summary-report',
-        dropDownListEndPoint: API.CUSTOMER_DD
-      }
-    ]
-    // [
-    //   3,
-    //   {
-    //     routePath: '/bank-account-wise-summary-report',
-    //     dropDownListEndPoint: API.DROPDOWN_ACCOUNT
-    //   }
-    // ]
-  ]);
-
-  const handleSummaryNavigation = async (item) => {
-    console.log("item", item);
-    const response = await accountingAxiosInstance.get(
-      `${pathMap.get(item?.reconGLType)?.dropDownListEndPoint}?reconGlId=${item?.accountId}`
-    );
-    const allAccIds = response?.data?.data?.map((item) => item.id) || [];
-
-    const reconGlWiseReportFilter = {
-      accountIds: allAccIds,
-      reconGlId: item?.accountId,
-      reconGLFor: item?.reconGLType,
-      fromDate: formatDate(queryParams?.fromDate),
-      toDate: formatDate(queryParams?.toDate),
-      pageNumber: 1,
-      pageSize: 20,
-      isIgnoreZero: true,
-      statementType: item?.statementType,
-      coaName: item?.accountName,
-      coaNumber: item?.accountNo
-    };
-
-    navigate(pathMap.get(item?.reconGLType)?.routePath, {
-      state: {
-        allFilters: {
-          ...allFilters,
-          indicatorWiseReportFilter: reconGlWiseReportFilter,
-          trialBalanceReportPageFilter: queryParams
-        },
-        stepCounter: stepCounter + 1,
-        goBackRoute: [...goBackRoute, location.pathname]
-      }
-    });
-  };
-
-  const actionIcons = [
+  const detailsGeneralColumns2 = [
     {
-      icon: <FaList color="white" size={14} />,
-      handler: (item) => {
-        navigate(gl_summary_report_path, {
-          state: {
-            allFilters: {
-              ...allFilters,
-              glSummaryReportPageFilter: {
-                // dateFilter: queryParams?.dateFilter,
-                isIgnoreZero: queryParams?.isIgnoreZero,
-                IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
-                accountNumber: item?.accountNo,
-                accTypeId: item?.accTypeId,
-                accountName: item?.accountName,
-                chartOfAccountId: item?.accountId,
-                fromDate: queryParams?.fromDate,
-                toDate: queryParams?.toDate
-              },
-              trialBalanceReportPageFilter: queryParams
-            },
-            stepCounter: stepCounter + 1,
-            goBackRoute: [...goBackRoute, location.pathname]
-          }
-        });
-      },
-      isShow: (item) => true,
-      bgColor: 'btn-primary',
-      tooltip: 'GL Sum'
+      header: '',
+      accessorKey: 'accNameNav'
     },
     {
-      icon: <FaRegListAlt color="white" size={14} />,
-      handler: handleSummaryNavigation,
-      // isPopOver: true,
-      bgColor: 'btn-primary',
-      tooltip: 'Summary',
-      isShow: (item) =>
-        (item?.isReconGL && item?.reconGLType === 1) ||
-        (item?.isReconGL && item?.reconGLType === 2)
+      header: 'Particulars',
+      accessorKey: 'accountName',
+      cell: (info) => {
+        const { accountName, accountNo } = info.row.original;
+        return (
+          <div
+          // style={{
+          //   paddingLeft: `${info.row.depth * 1}rem`
+          // }}
+          >
+            {`${accountName} (${accountNo})`}
+          </div>
+        );
+      }
+    },
+    {
+      accessorKey: 'openingBalance',
+      header: () => 'Opening Balance',
+
+      cell: (info) => {
+        const { accTypeId, openingBalance } = info.row.original;
+        return 'Test';
+      }
+    },
+    {
+      accessorKey: 'totalDrAmount',
+      header: () => 'Total Dr.',
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+    },
+    {
+      accessorKey: 'totalCrAmount',
+      header: () => 'Total Cr.',
+      cell: (info) => amountFormatter(Math.abs(info.getValue()))
+    },
+    {
+      accessorKey: 'closingBalance',
+      header: () => 'Closing Balance',
+      cell: (info) => {
+        const { accTypeId, closingBalance } = info.row.original;
+        return 'Test';
+      }
     }
   ];
 
@@ -836,7 +725,7 @@ const TrialBalanceReportPreview = ({ params }) => {
             <CommonTooltip text={'Print'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
                   printPDFprint(docDef, 'Trial Balance Report')
                 }
                 className={`btn btn-primary shadow sharp me-1`}
@@ -848,7 +737,7 @@ const TrialBalanceReportPreview = ({ params }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 onClick={() =>
-                  // exportPdfAndSaveAsync(reportRef, 'Trial Balance Preview')
+                  // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
                   printPDF(docDef, 'Trial Balance Report')
                 }
                 className={`btn btn-success shadow sharp me-1`}
@@ -890,8 +779,6 @@ const TrialBalanceReportPreview = ({ params }) => {
               isLoading={trialBalanceDataLoading}
               {...conditionalProps}
               isTree={accType === 'c' ? false : true}
-              actionIcons={actionIcons}
-              checkPermission={true}
             />
 
             {/* <ReportCustomTreeTableV2
@@ -911,7 +798,7 @@ const TrialBalanceReportPreview = ({ params }) => {
   );
 };
 
-export default TrialBalanceReportPreview;
+export default TrailBalanceReportPreview;
 
 const sampleData = [
   {

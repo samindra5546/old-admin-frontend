@@ -9,13 +9,16 @@ import CommonTable from '../../common/CommonTable';
 import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
 import useAccessPermission from '../../../hooks/useAccessPermission';
 import CommonTooltip from '../../common/CommonTooltip';
+import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import useIsSearching from '../../../hooks/useIsSearching';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
 import useDelete from '../../../hooks/use-delete';
-import CommonInputFields from '../../common/CommonInputFields';
+import CommonInputFields, {
+  CustomCheckbox
+} from '../../common/CommonInputFields';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -24,7 +27,6 @@ import usePost from '../../../hooks/use-post.hook';
 import usePut from '../../../hooks/use-put.hook';
 import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import formatDate from '../../../utils/formatDate';
-import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
 
 const { CONFIG_TITLE_TXT, PERIOD_TXT, PERIOD_LIST_TXT, PERIOD_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -222,9 +224,9 @@ const CreateOrUpdatePeriod = () => {
 
   const {
     hasViewPermission,
-    hasAddPermission
+    hasAddPermission,
     // hasDownloadPermission,
-    // hasUpdatePermission
+    hasUpdatePermission
   } = useAccessPermission();
 
   //table heading
@@ -235,13 +237,13 @@ const CreateOrUpdatePeriod = () => {
       label: 'Start Date',
       className: 'w-25',
       key: 'fromDate',
-      render: (value) => formatDateWithMonth(value)
+      render: (value) => formatDatewithMonth(value)
     },
     {
       label: 'End Date',
       className: 'w-25',
       key: 'toDate',
-      render: (value) => formatDateWithMonth(value)
+      render: (value) => formatDatewithMonth(value)
     },
     {
       label: 'Status',
@@ -401,7 +403,7 @@ const CreateOrUpdatePeriod = () => {
               //   excelIsLoading={excelLoading}
             />
 
-            {addBtn && hasAddPermission && (
+            {addBtn && (hasAddPermission || hasUpdatePermission) && (
               <PeriodForm
                 closeBtn={handleCloseForm}
                 currentItem={editItem}

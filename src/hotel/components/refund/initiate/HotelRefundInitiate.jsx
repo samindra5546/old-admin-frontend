@@ -4,12 +4,8 @@ import { useGetQuery } from '../../../../shared/api/Mutations';
 import { BookingDetailsContent } from '../../Reservation/Extranet/HotelBookingDetailsModal';
 import { useState } from 'react';
 import { HotelRefundInitiateModal } from './HotelRefundInitiateModal';
-import {
-  HOTEL_REFUND_API_ENDPOINTS,
-  REFUND_ACTION_BUTTONS_LABEL
-} from '../../../constants/constants';
+import { REFUND_ACTION_BUTTONS_LABEL } from '../../../constants/constants';
 import { HotelBookingCycle } from '../../booking-cycle/BookingCycle';
-import Swal from 'sweetalert2';
 
 const HotelRefundInitiate = () => {
   const { id } = useParams();
@@ -28,46 +24,15 @@ const HotelRefundInitiate = () => {
     enabled: !!id
   });
 
-  const {
-    data: checkSupplierInvoiceData,
-    isFetching: checkSupplierInvoiceDataFetching
-  } = useGetQuery(
-    ['checkSupplierInvoiceData', id],
-    HOTEL_REFUND_API_ENDPOINTS.checkSupplierInvoice({ bookingId: id }),
-    {
-      enabled: !!id
-    }
-  );
-
-  async function handleOpenRefundModal() {
-    if (!id) return;
-
-    const { invoiceExists } = checkSupplierInvoiceData || {};
-
-    if (invoiceExists) {
-      setShowRefundModal(true);
-    } else {
-      const result = await Swal.fire({
-        title: 'No Supplier Invoice Found',
-        text: 'Are you sure you want to initiate a refund without a supplier invoice?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, proceed',
-        cancelButtonText: 'Cancel'
-      });
-
-      if (result.isConfirmed) {
-        setShowRefundModal(true);
-      }
-    }
+  function handleOpenRefundModal() {
+    setShowRefundModal(true);
   }
 
   function handleCloseRefundModal() {
     setShowRefundModal(false);
   }
 
-  const disabledAction =
-    !bookingDetailsData?.showRefundAction || checkSupplierInvoiceDataFetching;
+  const disabledAction = !bookingDetailsData?.showRefundAction;
 
   return (
     <>
