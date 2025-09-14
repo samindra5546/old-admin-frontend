@@ -1,7 +1,9 @@
 // Base class
 //
 // Easily usable on <ul>, <ol>, or <div>.
-@use "sass:math";
+@use 'sass:math';
+@use 'sass:map';
+@use 'sass:color';
 
 .list-group {
   display: flex;
@@ -88,7 +90,7 @@
 //
 // Change the layout of list group items from vertical (default) to horizontal.
 
-@each $breakpoint in map-keys($grid-breakpoints) {
+@each $breakpoint in map.keys($grid-breakpoints) {
   @include media-breakpoint-up($breakpoint) {
     $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
 
@@ -154,7 +156,7 @@
     contrast-ratio($list-group-background, $list-group-color) <
       $min-contrast-ratio
   ) {
-    $list-group-color: mix(
+    $list-group-color: color.mix(
       $value,
       color-contrast($list-group-background),
       math.abs($alert-color-scale)

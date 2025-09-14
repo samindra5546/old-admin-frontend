@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 import {
   AiFillEdit,
   AiFillEye,
@@ -7,7 +8,9 @@ import {
   AiFillPrinter
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { FaMoneyBillAlt } from 'react-icons/fa';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
 import {
@@ -16,14 +19,16 @@ import {
 } from '../../../../../utilities/dateFormatter';
 import flightAPI from '../../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
-import CustomTable from '../../../Common/TableComponents/SimpleTableBuilder';
+import useFlightUpdate from '../../../../hooks/useFlightUpdate';
+import TableEmptyMessage from '../../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../../SharedLayouts/TableLoaderSkeleton';
 import { notifyError, notifySuccess } from '../../../SharedLayouts/Toaster';
 import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
 import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
-import DownloadInvoice from './Popups/DownloadInvoice';
+import AttachmentModal from './Popups/AttcahmentModal';
+import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import InvoicePreview from './Popups/InvoicePreview';
-import SendInvoiceEmail from './Popups/SendInvoiceEmail';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
@@ -88,19 +93,24 @@ const getInvoiceEditComponentCode = (typeId) => {
 };
 
 const InvoiceRegistryTable = ({
-  ticketData = {},
+  bookingStatuses = {},
   allInvoicesLoading = false,
   allInvoices = [],
-  refetchAllInvoices,
-  ticketBookingId = null
+  refetchAllInvoices
+  // ticketBookingId = null
 }) => {
   const [invoiceForPreviewId, setInvoiceForPreviewId] = useState(null);
-  const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
-  const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
   const [invoiceId, setInvoiceId] = useState(null);
-  const { parentMenu = '' } = useParams();
+  const [invoiceBookingId, setInvoiceBookingId] = useState(null);
+  const { bookingId = '', parentMenu = '' } = useParams();
   const { pathname } = useLocation();
+  const [attachmentModalShow, setAttachmentModalShow] = useState(false);
+  const [attachmentUrl, setAttachmentUrl] = useState('');
+  const [previewType, setPreviewType] = useState('');
+  const onHide = () => setAttachmentModalShow(false);
+  const navigate = useNavigate();
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
 
   const actionEnabled =
     [
@@ -110,7 +120,13 @@ const InvoiceRegistryTable = ({
       'reissue-requests',
       'all-tickets'
     ].includes(parentMenu) &&
-    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+    !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
+
+  const actionEnabledForPaymentStatus = [
+    'reissue-requests',
+    'invalid-tickets',
+    'invalid-business-tickets'
+  ].includes(parentMenu);
 
   const { mutate: deleteMutation } = useMutation(
     (id) =>
@@ -128,6 +144,18 @@ const InvoiceRegistryTable = ({
     }
   );
 
+  const { mutate: revalidateInvoicePaymentStatusMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/RevalidateInvoicePaymentStatus`,
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      if (parentMenu === 'reissue-requests') {
+        refetchAllInvoices();
+      } else {
+        navigate(`/${parentMenu}`);
+      }
+    }
+  });
+
   const handleDelete = async (id) => {
     if (!id) return;
 
@@ -137,264 +165,484 @@ const InvoiceRegistryTable = ({
     deleteMutation(id);
   };
 
-  const columns = [
-    {
-      field: 'generatedOn',
-      headerClasses: 'w-10',
-      headerName: (
-        <>
-          Generated <br /> on
-        </>
-      ),
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} <br />
-          {timeFormatter(value)}
-        </>
-      )
-    },
-    {
-      field: 'generatedBy',
-      headerName: (
-        <>
-          Generated <br /> by
-        </>
-      )
-    },
-    {
-      field: 'invoiceNumber',
-      headerName: (
-        <>
-          Invoice <br /> Number
-        </>
-      )
-    },
-    {
-      field: 'costComponent',
-      headerName: (
-        <>
-          Cost <br /> Component
-        </>
-      )
-    },
-    {
-      field: 'remarks'
-    },
-    {
-      field: 'amount',
-      headerName: (
-        <>
-          Invoice <br /> Amount
-        </>
-      ),
-      renderCell: ({ value }) => value?.toLocaleString('en-IN') ?? 0
-    },
-    {
-      field: 'paymentStatus',
-      headerName: (
-        <>
-          Payment <br /> Status
-        </>
-      )
-    },
-    {
-      field: 'paidOn',
-      headerName: (
-        <>
-          Paid <br /> on
-        </>
-      ),
-      renderCell: ({ value }) =>
-        !!value && (
-          <>
-            {dateFormatter(value)} <br />
-            {timeFormatter(value)}
-          </>
-        )
-    },
-    {
-      field: 'trxId',
-      headerName: <>Trx ID</>
-    },
-    {
-      field: 'paymentMethod',
-      headerName: (
-        <>
-          Payment <br /> Method
-        </>
-      )
-    },
-    {
-      field: 'paymentGatewayName',
-      headerName: (
-        <>
-          Gateway <br /> Channel
-        </>
-      )
-    },
-    {
-      field: 'issuingBankName',
-      headerName: (
-        <>
-          Issuing <br /> Bank
-        </>
-      )
-    },
-    {
-      field: 'bankBinNumber',
-      headerName: (
-        <>
-          BIN <br /> Number
-        </>
-      )
-    },
-    {
-      field: 'cardNumber',
-      headerName: (
-        <>
-          CARD /<br /> MFS Number
-        </>
-      )
-    },
-    {
-      field: 'actions',
-      headerClasses: 'w-5 text-center sticky-col-right',
-      bodyClasses: 'sticky-col-right',
-      renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={FlightComponentCode.ViewInvoice}>
-            <button
-              className="btn p-0"
-              title="View Invoice"
-              disabled={
-                !(
-                  row?.invoiceTypeId === 2 ||
-                  row?.invoiceTypeId === 3 ||
-                  row?.invoiceTypeId === 5
-                )
-              }
-              onClick={() => {
-                setInvoiceForPreviewId(row?.id);
-                setInvoiceTypeId(row?.invoiceTypeId);
-              }}>
-              <AiFillEye className="cusotom-icon" />
-            </button>
-          </PermissionWrapper>
-          {!!actionEnabled && (
-            <PermissionWrapper
-              componentCode={getInvoiceEditComponentCode(row?.invoiceTypeId)}>
-              {row?.hasInvoiceEditable ? (
-                <Link
-                  to={`/${pathname?.substring(1)}/update-invoice/${row?.id}?type=${row?.invoiceTypeId}`}>
-                  <button
-                    className="btn p-0"
-                    title="Edit Invoice"
-                    disabled={!row?.hasInvoiceEditable}>
-                    <AiFillEdit className="cusotom-icon" />
-                  </button>
-                </Link>
-              ) : (
-                <button className="btn p-0" title="Edit Invoice" disabled>
-                  <AiFillEdit className="cusotom-icon" />
-                </button>
-              )}
-            </PermissionWrapper>
-          )}
+  const handleRevalidateInvoicePaymentStatus = async (id) => {
+    if (!id) return;
 
-          <PermissionWrapper
-            componentCode={getInvoicePrintComponentCode(row?.invoiceTypeId)}>
-            <button
-              className="btn p-0"
-              title="Print Invoice"
-              onClick={() => {
-                setInvoiceForDownloadId(row?.id);
-                setInvoiceTypeId(row?.invoiceTypeId);
-              }}>
-              <AiFillPrinter className="cusotom-icon" />
-            </button>
-          </PermissionWrapper>
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to sent this Booking to Failed Auto Ticket?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
 
-          <PermissionWrapper
-            componentCode={getInvoiceMailComponentCode(row?.invoiceTypeId)}>
-            <button
-              className="btn p-0"
-              title="Mail Invoice"
-              onClick={() => {
-                setInvoiceForEmailId(row?.id);
-                setInvoiceTypeId(row?.invoiceTypeId);
-              }}>
-              <AiFillMail className="cusotom-icon" />
-            </button>
-          </PermissionWrapper>
-
-          {actionEnabled && (
-            <PermissionWrapper
-              componentCode={FlightComponentCode.DeleteInvoice}>
-              <button
-                className="btn p-0"
-                title="Delete Invoice"
-                disabled={
-                  row?.paymentStatus === 'Paid' || row?.invoiceTypeId === 1
-                }
-                onClick={() => {
-                  handleDelete(row?.id);
-                }}>
-                <BiSolidTrashAlt className="cusotom-icon" />
-              </button>
-            </PermissionWrapper>
-          )}
-        </div>
-      )
+    if (isConfirmed) {
+      revalidateInvoicePaymentStatusMutation({
+        invoiceId: id
+      });
     }
-  ];
+  };
+
+  const handleTableRowClick = (index) => {
+    setClickedRowIndex(index);
+  };
 
   return (
     <>
-      <CustomTable
-        columns={columns}
-        data={allInvoices}
-        tableLoading={allInvoicesLoading}
+      <Table responsive className="primary-table-bordered table-bordered">
+        <thead className="thead-primary text-center">
+          <tr className="text-white bg-primary">
+            <th>
+              Generated <br /> On
+            </th>
+            <th>
+              Generated <br /> by
+            </th>
+            <th>
+              Invoice <br /> Number
+            </th>
+            <th>
+              Cost <br /> Component
+            </th>
+            <th>Remarks</th>
+            <th>
+              Invoice <br /> Amount
+            </th>
+            <th>
+              Payment <br /> Status
+            </th>
+            {/* list of data */}
+            <th>
+              Paid <br /> on
+            </th>
+            <th>Trx ID</th>
+            <th>
+              Payment <br /> Method
+            </th>
+            <th>
+              Payment <br /> Amount
+            </th>
+            <th>
+              Gateway <br /> Channel
+            </th>
+            <th>
+              Issuing <br /> Bank
+            </th>
+            <th>
+              BIN <br /> Number
+            </th>
+            <th>
+              CARD /<br /> MFS Number
+            </th>
+            <th>Attachment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        {allInvoicesLoading ? (
+          <TableLoaderSkeleton rowCount={5} />
+        ) : (
+          <>
+            {allInvoices?.length === 0 && <TableEmptyMessage />}
+            <tbody>
+              {allInvoices?.map((invoiceData, i) => {
+                const paymentDetails = invoiceData?.paymentDetailsHistory || [];
+                const rowSpan =
+                  paymentDetails.length > 0 ? paymentDetails.length : 1;
+
+                return (
+                  <Fragment key={i}>
+                    {/* First row (always shown, spans over payment rows) */}
+                    <tr
+                      onClick={() => handleTableRowClick(i)}
+                      className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
+                      <td rowSpan={rowSpan}>
+                        {invoiceData?.generatedOn &&
+                          `${dateFormatter(invoiceData?.generatedOn)} - ${timeFormatter(
+                            invoiceData?.generatedOn
+                          )}`}
+                      </td>
+                      <td rowSpan={rowSpan}>{invoiceData?.generatedBy}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.invoiceNumber}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.costComponent}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.remarks || 'N/A'}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.amount}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.paymentStatus}</td>
+
+                      {/* If no payments, show N/A row */}
+                      {paymentDetails.length === 0 ? (
+                        <>
+                          <td colSpan={9} className="text-center">
+                            No Payment Data
+                          </td>
+                          <td rowSpan={rowSpan}>
+                            {' '}
+                            <div className="d-flex gap-1 justify-content-center">
+                              <PermissionWrapper
+                                componentCode={FlightComponentCode.ViewInvoice}>
+                                <button
+                                  className="btn p-0"
+                                  title="View Invoice"
+                                  disabled={
+                                    !(
+                                      invoiceData?.invoiceTypeId === 2 ||
+                                      invoiceData?.invoiceTypeId === 3 ||
+                                      invoiceData?.invoiceTypeId === 5
+                                    )
+                                  }
+                                  onClick={() => {
+                                    setInvoiceForPreviewId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                  }}>
+                                  <AiFillEye className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+                              {!!actionEnabled && (
+                                <PermissionWrapper
+                                  componentCode={getInvoiceEditComponentCode(
+                                    invoiceData?.invoiceTypeId
+                                  )}>
+                                  {invoiceData?.hasInvoiceEditable ? (
+                                    <Link
+                                      to={`/${pathname?.substring(1)}/update-invoice/${invoiceData?.id}?type=${invoiceData?.invoiceTypeId}`}>
+                                      <button
+                                        className="btn p-0"
+                                        title="Edit Invoice"
+                                        disabled={
+                                          !invoiceData?.hasInvoiceEditable
+                                        }>
+                                        <AiFillEdit className="cusotom-icon" />
+                                      </button>
+                                    </Link>
+                                  ) : (
+                                    <button
+                                      className="btn p-0"
+                                      title="Edit Invoice"
+                                      disabled>
+                                      <AiFillEdit className="cusotom-icon" />
+                                    </button>
+                                  )}
+                                </PermissionWrapper>
+                              )}
+
+                              <PermissionWrapper
+                                componentCode={getInvoicePrintComponentCode(
+                                  invoiceData?.invoiceTypeId
+                                )}>
+                                <button
+                                  className="btn p-0"
+                                  title="Print Invoice"
+                                  onClick={() => {
+                                    setPreviewType('invoice');
+                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                    setInvoiceBookingId(invoiceData?.bookingId);
+                                  }}>
+                                  <AiFillPrinter className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              <PermissionWrapper
+                                componentCode={getInvoiceMailComponentCode(
+                                  invoiceData?.invoiceTypeId
+                                )}>
+                                <button
+                                  className="btn p-0"
+                                  title="Mail Invoice"
+                                  onClick={() => {
+                                    setPreviewType('mail');
+                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                    setInvoiceBookingId(invoiceData?.bookingId);
+                                  }}>
+                                  <AiFillMail className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              {actionEnabled && (
+                                <PermissionWrapper
+                                  componentCode={
+                                    FlightComponentCode.DeleteInvoice
+                                  }>
+                                  <button
+                                    className="btn p-0"
+                                    title="Delete Invoice"
+                                    disabled={
+                                      invoiceData?.paymentStatus === 'Paid' ||
+                                      invoiceData?.invoiceTypeId === 1
+                                    }
+                                    onClick={() => {
+                                      handleDelete(invoiceData?.id);
+                                    }}>
+                                    <BiSolidTrashAlt className="cusotom-icon" />
+                                  </button>
+                                </PermissionWrapper>
+                              )}
+
+                              {actionEnabledForPaymentStatus && (
+                                <PermissionWrapper
+                                  componentCode={
+                                    FlightComponentCode?.RevalidateInvoicePaymentStatus
+                                  }>
+                                  <button
+                                    className="btn p-0"
+                                    title="Revalidate Payment Status"
+                                    disabled={
+                                      invoiceData?.paymentStatus === 'Paid' &&
+                                      (invoiceData?.invoiceTypeId === 1 ||
+                                        invoiceData?.invoiceTypeId === 2)
+                                    }
+                                    onClick={() =>
+                                      handleRevalidateInvoicePaymentStatus(
+                                        invoiceData?.id
+                                      )
+                                    }>
+                                    <FaMoneyBillAlt className="cusotom-icon" />
+                                  </button>
+                                </PermissionWrapper>
+                              )}
+                            </div>
+                          </td>
+                        </>
+                      ) : (
+                        <>
+                          <td>{dateFormatter(paymentDetails[0]?.paidOn)}</td>
+                          <td>{paymentDetails[0]?.trxId}</td>
+                          <td>{paymentDetails[0]?.paymentMethod}</td>
+                          <td>{paymentDetails[0]?.paymentAmount}</td>
+                          <td>{paymentDetails[0]?.paymentGatewayName}</td>
+                          <td>{paymentDetails[0]?.issuingBankName || 'N/A'}</td>
+                          <td>{paymentDetails[0]?.bankBinNumber || 'N/A'}</td>
+                          <td>{paymentDetails[0]?.cardNumber || 'N/A'}</td>
+                          <td>
+                            {paymentDetails[0]?.attachmentPath ? (
+                              <button
+                                title="Click to see Attachment"
+                                className="d-flex gap-2 align-items-center bg-transparent"
+                                onClick={() => {
+                                  setAttachmentModalShow(true);
+                                  setAttachmentUrl(
+                                    paymentDetails[0]?.attachmentPath
+                                  );
+                                }}>
+                                <u>Click to Show</u>
+                              </button>
+                            ) : (
+                              <span>N/A</span>
+                            )}
+                          </td>
+                          <td rowSpan={rowSpan}>
+                            {' '}
+                            <div className="d-flex gap-1 justify-content-center">
+                              <PermissionWrapper
+                                componentCode={FlightComponentCode.ViewInvoice}>
+                                <button
+                                  className="btn p-0"
+                                  title="View Invoice"
+                                  disabled={
+                                    !(
+                                      invoiceData?.invoiceTypeId === 2 ||
+                                      invoiceData?.invoiceTypeId === 3 ||
+                                      invoiceData?.invoiceTypeId === 5
+                                    )
+                                  }
+                                  onClick={() => {
+                                    setInvoiceForPreviewId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                  }}>
+                                  <AiFillEye className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+                              {!!actionEnabled && (
+                                <PermissionWrapper
+                                  componentCode={getInvoiceEditComponentCode(
+                                    invoiceData?.invoiceTypeId
+                                  )}>
+                                  {invoiceData?.hasInvoiceEditable ? (
+                                    <Link
+                                      to={`/${pathname?.substring(1)}/update-invoice/${invoiceData?.id}?type=${invoiceData?.invoiceTypeId}`}>
+                                      <button
+                                        className="btn p-0"
+                                        title="Edit Invoice"
+                                        disabled={
+                                          !invoiceData?.hasInvoiceEditable
+                                        }>
+                                        <AiFillEdit className="cusotom-icon" />
+                                      </button>
+                                    </Link>
+                                  ) : (
+                                    <button
+                                      className="btn p-0"
+                                      title="Edit Invoice"
+                                      disabled>
+                                      <AiFillEdit className="cusotom-icon" />
+                                    </button>
+                                  )}
+                                </PermissionWrapper>
+                              )}
+
+                              <PermissionWrapper
+                                componentCode={getInvoicePrintComponentCode(
+                                  invoiceData?.invoiceTypeId
+                                )}>
+                                <button
+                                  className="btn p-0"
+                                  title="Print Invoice"
+                                  onClick={() => {
+                                    setPreviewType('invoice');
+                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                    setInvoiceBookingId(invoiceData?.bookingId);
+                                  }}>
+                                  <AiFillPrinter className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              <PermissionWrapper
+                                componentCode={getInvoiceMailComponentCode(
+                                  invoiceData?.invoiceTypeId
+                                )}>
+                                <button
+                                  className="btn p-0"
+                                  title="Mail Invoice"
+                                  onClick={() => {
+                                    setPreviewType('mail');
+                                    setInvoiceId(invoiceData?.id);
+                                    setInvoiceTypeId(
+                                      invoiceData?.invoiceTypeId
+                                    );
+                                    setInvoiceBookingId(invoiceData?.bookingId);
+                                  }}>
+                                  <AiFillMail className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              {actionEnabled && (
+                                <PermissionWrapper
+                                  componentCode={
+                                    FlightComponentCode.DeleteInvoice
+                                  }>
+                                  <button
+                                    className="btn p-0"
+                                    title="Delete Invoice"
+                                    disabled={
+                                      invoiceData?.paymentStatus === 'Paid' ||
+                                      invoiceData?.invoiceTypeId === 1
+                                    }
+                                    onClick={() => {
+                                      handleDelete(invoiceData?.id);
+                                    }}>
+                                    <BiSolidTrashAlt className="cusotom-icon" />
+                                  </button>
+                                </PermissionWrapper>
+                              )}
+
+                              {actionEnabledForPaymentStatus && (
+                                <PermissionWrapper
+                                  componentCode={
+                                    FlightComponentCode?.RevalidateInvoicePaymentStatus
+                                  }>
+                                  <button
+                                    className="btn p-0"
+                                    title="Revalidate Payment Status"
+                                    disabled={
+                                      invoiceData?.paymentStatus === 'Paid' &&
+                                      (invoiceData?.invoiceTypeId === 1 ||
+                                        invoiceData?.invoiceTypeId === 2)
+                                    }
+                                    onClick={() =>
+                                      handleRevalidateInvoicePaymentStatus(
+                                        invoiceData?.id
+                                      )
+                                    }>
+                                    <FaMoneyBillAlt className="cusotom-icon" />
+                                  </button>
+                                </PermissionWrapper>
+                              )}
+                            </div>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+
+                    {/* Remaining payment rows (if > 1) */}
+                    {paymentDetails.slice(1).map((payment, idx) => (
+                      <tr
+                        key={idx}
+                        onClick={() => handleTableRowClick(i)}
+                        className={`${clickedRowIndex === i ? 'selected-row' : ''}`}>
+                        <td>{dateFormatter(payment?.paidOn)}</td>
+                        <td>{payment?.trxId}</td>
+                        <td>{payment?.paymentMethod}</td>
+                        <td>{payment?.paymentAmount}</td>
+                        <td>{payment?.paymentGatewayName}</td>
+                        <td>{payment?.issuingBankName || 'N/A'}</td>
+                        <td>{payment?.bankBinNumber || 'N/A'}</td>
+                        <td>{payment?.cardNumber || 'N/A'}</td>
+                        <td>
+                          {payment?.attachmentPath ? (
+                            <button
+                              title="Click to see Attachment"
+                              className="d-flex gap-2 align-items-center bg-transparent"
+                              onClick={() => {
+                                setAttachmentModalShow(true);
+                                setAttachmentUrl(payment?.attachmentPath);
+                              }}>
+                              <u>Click to Show</u>
+                            </button>
+                          ) : (
+                            <span>N/A</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </>
+        )}
+      </Table>
+
+      <AttachmentModal
+        modalShow={attachmentModalShow}
+        onHide={onHide}
+        fileUrl={attachmentUrl}
       />
 
       {/* Preview Invoice  Modal */}
       {!!invoiceForPreviewId && (
         <InvoicePreview
           open={!!invoiceForPreviewId}
-          handleClose={() => setInvoiceForPreviewId(null)}
+          handleClose={() => {
+            setInvoiceForPreviewId(null);
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
+          }}
           bookingInvoiceId={invoiceForPreviewId}
-          invoiceTypeId={invoiceTypeId}
-        />
-      )}
-
-      {/* Download Invoice Confirm Modal */}
-      {!!invoiceForDownloadId && (
-        <DownloadInvoice
-          open={!!invoiceForDownloadId}
-          handleClose={() => setInvoiceForDownloadId(null)}
-          bookingInvoiceId={invoiceForDownloadId}
-          invoiceTypeId={invoiceTypeId}
-          ticketBookingId={ticketBookingId}
-        />
-      )}
-      {/* Email Invoice Confirm Modal */}
-      {!!invoiceForEmailId && (
-        <SendInvoiceEmail
-          open={!!invoiceForEmailId}
-          handleClose={() => setInvoiceForEmailId(null)}
-          bookingInvoiceId={invoiceForEmailId}
-          ticketBookingId={ticketBookingId}
           invoiceTypeId={invoiceTypeId}
         />
       )}
 
       {/* invoice Edit */}
       {/* re-issued invoice */}
-      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Reissue && !previewType && (
         <EditReIssuedInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
@@ -402,18 +650,36 @@ const InvoiceRegistryTable = ({
         />
       )}
       {/* re-fund invoice */}
-      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && (
+      {!!invoiceId && invoiceTypeId === InvoiceType.Refund && !previewType && (
         <EditRefundedInvoice
           open={!!invoiceId}
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}
           refetchAllInvoices={refetchAllInvoices}
         />
       )}
+
+      {!!previewType && (
+        <BookingIssueETicketReport
+          open={!!previewType}
+          handleClose={() => {
+            setPreviewType('');
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
+          }}
+          bookingId={invoiceBookingId || bookingId}
+          previewType={previewType}
+          invoiceId={invoiceId}
+          invoiceTypeId={invoiceTypeId}
+        />
+      )}
+
       {/* custom invoice */}
       {!!invoiceId && invoiceTypeId === InvoiceType.Custom && (
         <EditCustomInvoice
@@ -421,6 +687,7 @@ const InvoiceRegistryTable = ({
           modalClose={() => {
             setInvoiceId(null);
             setInvoiceTypeId(null);
+            setInvoiceBookingId(null);
           }}
           bookingInvoiceId={invoiceId}
           setInvoiceId={setInvoiceId}

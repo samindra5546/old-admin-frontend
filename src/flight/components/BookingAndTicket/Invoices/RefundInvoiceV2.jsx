@@ -247,6 +247,10 @@ const RefundInvoiceV2 = ({
       );
     }
 
+    invoiceData?.passengersInfo?.sort(
+      (a, b) => a?.passengerTypeId - b?.passengerTypeId
+    );
+
     return (
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="table-responsive mt-5 mb-2">
@@ -454,3 +458,4 @@ const RefundInvoiceV2 = ({
 };
 
 export default RefundInvoiceV2;
+

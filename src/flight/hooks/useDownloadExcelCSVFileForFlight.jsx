@@ -72,7 +72,7 @@ function useDownloadExcelCSVFileForFlight() {
         const fileNameFromAPI = getFileNameFromApiResponse(
           response.headers['content-disposition']
         );
-        const _fileName = (fileNameFromAPI || fileName) + fileExtension;
+        const _fileName = fileNameFromAPI || fileName + fileExtension;
 
         const file = new File([response?.data], _fileName, {
           type: response.headers.get('Content-Type')

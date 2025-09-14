@@ -1,5 +1,9 @@
 @use 'sass:color';
 @use 'sass:math';
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass:string';
 
 // Bootstrap functions
 //
@@ -11,9 +15,15 @@
   $prev-key: null;
   $prev-num: null;
   @each $key, $num in $map {
-    @if $prev-num == null or unit($num) == '%' or unit($prev-num) == '%' {
+    @if $prev-num ==
+      null or
+      math.unit($num) ==
+      '%' or
+      math.unit($prev-num) ==
+      '%'
+    {
       // Do nothing
-    } @else if not comparable($prev-num, $num) {
+    } @else if not math.compatible($prev-num, $num) {
       @warn "Potentially invalid value for #{$map-name}: This map must be in ascending order, but key '#{$key}' has value #{$num} whose unit makes it incomparable to #{$prev-num}, the value of the previous key '#{$prev-key}' !";
     } @else if $prev-num >= $num {
       @warn "Invalid value for #{$map-name}: This map must be in ascending order, but key '#{$key}' has value #{$num} which isn't greater than #{$prev-num}, the value of the previous key '#{$prev-key}' !";
@@ -26,9 +36,9 @@
 // Starts at zero
 // Used to ensure the min-width of the lowest breakpoint starts at 0.
 @mixin _assert-starts-at-zero($map, $map-name: '$grid-breakpoints') {
-  @if length($map) > 0 {
-    $values: map-values($map);
-    $first-value: nth($values, 1);
+  @if list.length($map) > 0 {
+    $values: map.values($map);
+    $first-value: list.nth($values, 1);
     @if $first-value != 0 {
       @warn "First breakpoint in #{$map-name} must start at 0, but starts at #{$first-value}.";
     }
@@ -41,7 +51,7 @@
   $result: ();
   @each $key, $value in $map {
     @if $key != 0 {
-      $result: map-merge($result, ('n' + $key: (-$value)));
+      $result: map.merge($result, ('n' + $key: (-$value)));
     }
   }
   @return $result;
@@ -72,12 +82,12 @@
 // @param {String} $replace ('') - New value
 // @return {String} - Updated string
 @function str-replace($string, $search, $replace: '') {
-  $index: str-index($string, $search);
+  $index: string.index($string, $search);
 
   @if $index {
-    @return str-slice($string, 1, $index - 1) + $replace +
+    @return string.slice($string, 1, $index - 1) + $replace +
       str-replace(
-        str-slice($string, $index + str-length($search)),
+        string.slice($string, $index + string.length($search)),
         $search,
         $replace
       );
@@ -91,11 +101,11 @@
 // Requires the use of quotes around data URIs.
 
 @function escape-svg($string) {
-  @if str-index($string, 'data:image/svg+xml') {
+  @if string.index($string, 'data:image/svg+xml') {
     @each $char, $encoded in $escaped-characters {
       // Do not escape the url brackets
-      @if str-index($string, 'url(') == 1 {
-        $string: url('#{str-replace(str-slice($string, 6, -3), $char, $encoded)}');
+      @if string.index($string, 'url(') == 1 {
+        $string: url('#{str-replace(string.slice($string, 6, -3), $char, $encoded)}');
       } @else {
         $string: str-replace($string, $char, $encoded);
       }
@@ -186,9 +196,9 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025
     $value: if(
       math.div($value, 255) < 0.03928,
       math.div($value, math.div(255, 12.92)),
-      nth($_luminance-list, round($value + 1))
+      list.nth($_luminance-list, round($value + 1))
     );
-    $rgb: map-merge(
+    $rgb: map.merge(
       $rgb,
       (
         $name: $value
@@ -196,25 +206,29 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025
     );
   }
 
-  @return (map-get($rgb, 'r') * 0.2126) + (map-get($rgb, 'g') * 0.7152) +
-    (map-get($rgb, 'b') * 0.0722);
+  @return (map.get($rgb, 'r') * 0.2126) + (map.get($rgb, 'g') * 0.7152) +
+    (map.get($rgb, 'b') * 0.0722);
 }
 
 // Return opaque color
 // opaque(#fff, rgba(0, 0, 0, .5)) => #808080
 @function opaque($background, $foreground) {
-  @return mix(rgba($foreground, 1), $background, opacity($foreground) * 100%);
+  @return color.mix(
+    rgba($foreground, 1),
+    $background,
+    color.opacity($foreground) * 100%
+  );
 }
 
 // scss-docs-start color-functions
 // Tint a color: mix a color with white
 @function tint-color($color, $weight) {
-  @return mix(white, $color, $weight);
+  @return color.mix(white, $color, $weight);
 }
 
 // Shade a color: mix a color with black
 @function shade-color($color, $weight) {
-  @return mix(black, $color, $weight);
+  @return color.mix(black, $color, $weight);
 }
 
 // Shade the color if the weight is positive, else tint it
@@ -237,11 +251,11 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025
     @return $value1;
   }
 
-  @if type-of($value1) ==
+  @if meta.type-of($value1) ==
     number and
-    type-of($value2) ==
+    meta.type-of($value2) ==
     number and
-    comparable($value1, $value2)
+    math.compatible($value1, $value2)
   {
     @return $value1 + $value2;
   }
@@ -249,7 +263,7 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025
   @return if(
     $return-calc == true,
     calc(#{$value1} + #{$value2}),
-    $value1 + unquote(' + ') + $value2
+    $value1 + string.unquote(' + ') + $value2
   );
 }
 
@@ -266,11 +280,11 @@ $_luminance-list: 0.0008 0.001 0.0011 0.0013 0.0015 0.0017 0.002 0.0022 0.0025
     @return $value1;
   }
 
-  @if type-of($value1) ==
+  @if meta.type-of($value1) ==
     number and
-    type-of($value2) ==
+    meta.type-of($value2) ==
     number and
-    comparable($value1, $value2)
+    math.compatible($value1, $value2)
   {
     @return $value1 - $value2;
   }

@@ -1,9 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import Tree from 'rc-tree';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 import { getUrlByTicketFinalStatus } from '../../../../helpers/urlByTicketFinalStatus';
-import CustomLoading from '../../../SharedLayouts/CustomLoading';
 import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
 
 // convert Data to tree node for rc tree
@@ -30,7 +28,7 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
   });
 };
 
-const TicketHistoryTreeView = ({ bookingId }) => {
+const TicketHistoryTreeView = ({ bookingTree = [], bookingId }) => {
   // ticket history details popup all state and handler
   const [ticketBookingId, setTicketBookingId] = useState('');
   const [show, setShow] = useState(false);
@@ -38,14 +36,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
     setTicketBookingId('');
     setShow(false);
   };
-
-  // getting Ticket histoy data
-  const { data: { data: ticketHistoryData = [] } = {}, isLoading } = useQuery(
-    [`/api/Booking/BookingTreeViewHistory/${bookingId}`],
-    {
-      enabled: !!bookingId
-    }
-  );
+  const ticketHistoryData = bookingTree?.[0];
 
   // tree data function invoke
   const treeDataNodes = convertToTreeNode(
@@ -108,26 +99,23 @@ const TicketHistoryTreeView = ({ bookingId }) => {
 
   return (
     <>
-      {isLoading ? (
-        <CustomLoading fullscreen={false} />
-      ) : (
-        <>
-          {!!ticketHistoryData?.bookingId && (
-            <div className="tree-view">
-              <Tree
-                showLine={true}
-                selectable={true}
-                titleRender={titleRender}
-                defaultExpandedKeys={[`0-${!ticketHistoryData?.bookingId}`]}
-                defaultExpandAll={true}
-                treeData={rootNode}
-                onSelect={handleSelect}
-                selectedKeys={false}
-              />
-            </div>
-          )}
-        </>
-      )}
+      <>
+        {!!ticketHistoryData?.bookingId && (
+          <div className="tree-view">
+            <Tree
+              showLine={true}
+              selectable={true}
+              titleRender={titleRender}
+              defaultExpandedKeys={[`0-${!ticketHistoryData?.bookingId}`]}
+              defaultExpandAll={true}
+              treeData={rootNode}
+              onSelect={handleSelect}
+              selectedKeys={false}
+            />
+          </div>
+        )}
+      </>
+
       {ticketBookingId && (
         <TicketHistoryDetailsPopup
           show={show}

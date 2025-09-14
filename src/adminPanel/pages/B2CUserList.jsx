@@ -1,5 +1,7 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +20,7 @@ import { validateEmail } from '../../utilities/validationUtils';
 import B2CUserUpdateModal from '../components/AdminPanel/B2CUser/B2CUserUpdateModal';
 import adminPanelAPI from '../helpers/adminPanelAPI';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useDownloadExcelCSVFileForAdmin from '../hooks/useDownloadExcelCSVFileForAdmin';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const schema = yup
   .object()
@@ -36,6 +38,9 @@ export default function B2CUserList() {
   const { page, size } = useUrlPagination();
   const isUser = !!userId;
 
+  const { control, handleSubmit, reset } = useForm({
+    resolver: yupResolver(schema)
+  });
   // table column
   const tableColumns = [
     {
@@ -222,8 +227,7 @@ export default function B2CUserList() {
   const {
     data: { data: { data: b2cUsersList = {} } = {} } = {},
     mutate,
-    isLoading: b2cUsersListLoading,
-    refetch: b2cUsersListRefetch
+    isLoading: b2cUsersListLoading
   } = useMutation(
     () =>
       adminPanelAPI.get(
@@ -242,8 +246,8 @@ export default function B2CUserList() {
   // #endregion
 
   //download excel/CSV file handler
-  const { isFileDownloading, downloadExcelCSVFile } =
-    useDownloadExcelCSVFileForAdmin();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');
@@ -253,10 +257,10 @@ export default function B2CUserList() {
       resultObject[key] = value;
     });
 
-    downloadExcelCSVFile({
-      payload: { ...resultObject, type: downloadType },
+    reportDownloaderFn({
+      payload: resultObject,
       apiEndpoint: '/api/Report/GetB2CUserListReportNExport',
-      fileName: 'B2CUserReport',
+      fallbackFileName: 'B2CUserReport',
       fileType: downloadType
     });
   };
@@ -300,7 +304,7 @@ export default function B2CUserList() {
     endpoint: `/api/B2CUser/UpdateB2CUserStatus`,
     useBodyAsParams: true,
     onSuccess: () => {
-      b2cUsersListRefetch();
+      mutate();
     }
   });
 
@@ -350,6 +354,9 @@ export default function B2CUserList() {
           </div>
 
           <FilterFormBuilder
+            control={control}
+            handleSubmit={handleSubmit}
+            reset={reset}
             show
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
@@ -357,7 +364,7 @@ export default function B2CUserList() {
             reportDownloadHandler={reportDownloadHandler}
             validationSchema={schema}
             mutate={mutate}
-            disableButtons={isFileDownloading}
+            disableButtons={isDownloadingReport}
           />
         </div>
         <PermissionWrapper componentCode={AdminComponentCode.View}>
@@ -384,7 +391,7 @@ export default function B2CUserList() {
           nationalityOptions={nationalityOptions}
           userId={userId}
           setUserId={setUserId}
-          b2cUsersListRefetch={b2cUsersListRefetch}
+          b2cUsersListRefetch={mutate}
         />
       )}
     </div>

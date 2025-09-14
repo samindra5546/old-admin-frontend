@@ -26,7 +26,7 @@ const ReissueRequests = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/ReIssueRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=13&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {

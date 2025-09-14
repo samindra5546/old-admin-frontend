@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
@@ -71,6 +70,12 @@ const PaymentReceivedDetails = ({
       refetch();
     }
   });
+
+  const handleReset = () => {
+    resetForm();
+    const fileInput = document.getElementById('val-attachment');
+    if (fileInput) fileInput.value = '';
+  };
 
   const handleFormSubmit = async (data) => {
     const { isConfirmed = false } = await saveConfirmation();
@@ -167,7 +172,7 @@ const PaymentReceivedDetails = ({
 
           <SimpleFormActions
             isLoading={paymentReceivedDetailsLoading}
-            onFormReset={() => resetForm()}
+            onFormReset={() => handleReset()}
           />
         </form>
       </div>

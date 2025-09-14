@@ -1,3 +1,5 @@
+@use 'sass:math';
+
 $grid-columns: 12;
 
 @mixin make-col($size, $columns: $grid-columns) {
@@ -11,8 +13,8 @@ $grid-columns: 12;
 @media only screen and (min-width: 1481px) {
   @for $i from 1 through $grid-columns {
     .col-xxl-#{$i} {
-      flex: 0 0 percentage(calc($i / $grid-columns));
-      max-width: percentage(calc($i / $grid-columns));
+      flex: 0 0 math.percentage(calc($i / $grid-columns));
+      max-width: math.percentage(calc($i / $grid-columns));
     }
   }
   .mb-xxl-4 {

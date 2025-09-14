@@ -1,5 +1,6 @@
+@use 'sass:map';
+
 // Contents
-//
 // Navbar
 // Navbar brand
 // Navbar nav
@@ -8,9 +9,7 @@
 // Navbar position
 // Navbar themes
 
-
 // Navbar
-//
 // Provide a static navbar from which we expand to create full-width, fixed, and
 // other navbar variations.
 
@@ -48,7 +47,6 @@
   }
 }
 
-
 // Navbar brand
 //
 // Used for brand, project, or site names.
@@ -66,7 +64,6 @@
     text-decoration: if($link-hover-decoration == underline, none, null);
   }
 }
-
 
 // Navbar nav
 //
@@ -89,7 +86,6 @@
   }
 }
 
-
 // Navbar text
 //
 //
@@ -98,7 +94,6 @@
   padding-top: $nav-link-padding-y;
   padding-bottom: $nav-link-padding-y;
 }
-
 
 // Responsive navbar
 //
@@ -157,7 +152,7 @@
 // Generate series of `.navbar-expand-*` responsive classes for configuring
 // where your navbar collapses.
 .navbar-expand {
-  @each $breakpoint in map-keys($grid-breakpoints) {
+  @each $breakpoint in map.keys($grid-breakpoints) {
     $next: breakpoint-next($breakpoint, $grid-breakpoints);
     $infix: breakpoint-infix($next, $grid-breakpoints);
 
@@ -196,7 +191,6 @@
     }
   }
 }
-
 
 // Navbar themes
 //
@@ -247,7 +241,7 @@
 
     a,
     a:hover,
-    a:focus  {
+    a:focus {
       color: $navbar-light-active-color;
     }
   }

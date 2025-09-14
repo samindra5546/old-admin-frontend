@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -43,7 +43,7 @@ const ReIssueInvoiceV2 = ({
     )
   });
 
-  const defaultValues = React.useMemo(() => {
+  const defaultValues = useMemo(() => {
     if (!invoiceData) return { remarks: '', passengersInfo: [] };
 
     setIsAllChecked(true);
@@ -67,6 +67,8 @@ const ReIssueInvoiceV2 = ({
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingInvoicePassengerDetailId:
+            passenger.bookingInvoicePassengerDetailId,
           bookingPassengerId: passenger.bookingPassengerId,
           isChecked: passenger?.isChecked ?? false,
           increasedBasePurchasePrice:
@@ -176,9 +178,9 @@ const ReIssueInvoiceV2 = ({
       return markup;
     } else if (apiData.markupType === 'F') {
       const markup = Math.ceil(
-        (apiData.currentMarkupAmount *
+        (apiData.originalMarkupAmount *
           (watchedPassenger.increasedBasePurchasePrice || 0)) /
-          apiData.currentBasePurchasePrice
+          apiData.originalBasePurchasePrice
       );
       return markup;
     } else {
@@ -226,9 +228,8 @@ const ReIssueInvoiceV2 = ({
       (passenger, index) => ({
         ...passenger,
         bookingPassengerId: parseFloat(passenger.bookingPassengerId),
-        bookingInvoicePassengerDetailId: parseFloat(
-          passenger.bookingInvoicePassengerDetailId
-        ),
+        bookingInvoicePassengerDetailId:
+          parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
         increasedBasePurchasePrice: passenger.increasedBasePurchasePrice || 0,
         increasedTaxPurchasePrice: passenger.increasedTaxPurchasePrice || 0,
         exemptAITTax: passenger.exemptAITTax || 0,
@@ -303,6 +304,10 @@ const ReIssueInvoiceV2 = ({
         </div>
       );
     }
+
+    invoiceData?.passengersInfo?.sort(
+      (a, b) => a?.passengerTypeId - b?.passengerTypeId
+    );
 
     return (
       <form onSubmit={handleSubmit(onSubmit)}>

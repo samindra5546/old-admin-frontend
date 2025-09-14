@@ -1,4 +1,4 @@
-//
+@use 'sass:math';
 // General form controls (plus a few specific high-level interventions)
 //
 
@@ -23,7 +23,7 @@
   @include box-shadow($input-box-shadow);
   @include transition($input-transition);
 
-  &[type="file"] {
+  &[type='file'] {
     overflow: hidden; // prevent pseudo element button overlap
 
     &:not(:disabled):not([readonly]) {
@@ -51,7 +51,7 @@
   &::-webkit-date-and-time-value {
     // Multiply line-height by 1em if it has no unit
     height: if(
-      unit($input-line-height) == "",
+      math.unit($input-line-height) == '',
       $input-line-height * 1em,
       $input-line-height
     );
@@ -222,7 +222,7 @@ textarea {
 
   &::-moz-color-swatch {
     height: if(
-      unit($input-line-height) == "",
+      math.unit($input-line-height) == '',
       $input-line-height * 1em,
       $input-line-height
     );
@@ -231,7 +231,7 @@ textarea {
 
   &::-webkit-color-swatch {
     height: if(
-      unit($input-line-height) == "",
+      math.unit($input-line-height) == '',
       $input-line-height * 1em,
       $input-line-height
     );

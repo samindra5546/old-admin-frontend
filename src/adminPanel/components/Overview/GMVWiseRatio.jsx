@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GoDotFill } from 'react-icons/go';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 import NoDataImage from '../../../../src/images/background/empty.svg';
@@ -45,11 +45,15 @@ const GMVWiseRatio = ({ data, isLoading }) => {
           <div>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#71bfc2' }} />
-              Domestic {data?.domestic}%
+              Domestic: {formatNum(data?.domesticNetAmount)?.split('.')[0]}(
+              {data?.domestic}%)
             </span>
             <span className="d-flex align-items-center">
               <GoDotFill className="fs-3" style={{ color: '#d182db' }} />
-              International {data?.international}%
+              International:{' '}
+              {formatNum(data?.internationalNetAmount)?.split('.')[0]}(
+              {data?.international}
+              %)
             </span>
           </div>
           <div>

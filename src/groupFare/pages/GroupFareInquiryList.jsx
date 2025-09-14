@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -28,6 +29,8 @@ const GroupFareInquiryList = () => {
   const [queryFilters, setQueryFilters] = useState('');
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
+
+  const { control, handleSubmit, reset } = useForm();
 
   const tableColumns = [
     {
@@ -328,6 +331,9 @@ const GroupFareInquiryList = () => {
             </div>
 
             <FilterFormBuilder
+              control={control}
+              handleSubmit={handleSubmit}
+              reset={reset}
               show={show}
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}

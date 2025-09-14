@@ -1,6 +1,6 @@
 // NB: Do not remove commented code
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import GenerateInvoice from './Popups/GenerateInvoice';
 
@@ -10,7 +10,7 @@ const TicketRefundedStatus = 10;
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const InvoiceRegistryGenerateAction = ({
-  ticketData = {},
+  bookingStatuses = {},
   refetchAllInvoices = console.log
 }) => {
   const [modalShow, setModalShow] = useState(false);
@@ -25,7 +25,7 @@ const InvoiceRegistryGenerateAction = ({
       'reissue-requests',
       'all-tickets'
     ].includes(parentMenu) &&
-    !NotEditableStatuses.includes(ticketData?.bookingFinalStatus);
+    !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
 
   return (
     <div className="custom-button">

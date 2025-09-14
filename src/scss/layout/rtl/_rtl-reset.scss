@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 @import '../../../vendor/bootstrap-v4-rtl/scss/functions';
 @import '../../../vendor/bootstrap-v4-rtl/scss/variables';
 @import '../../../vendor/bootstrap-v4-rtl/scss/mixins';
@@ -5,7 +7,7 @@
 
 .rtl {
   // stylelint-disable declaration-no-important
-  @each $breakpoint in map-keys($grid-breakpoints) {
+  @each $breakpoint in map.keys($grid-breakpoints) {
     @include media-breakpoint-up($breakpoint) {
       $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
 
@@ -52,7 +54,7 @@
     }
   }
 
-  @each $breakpoint in map-keys($grid-breakpoints) {
+  @each $breakpoint in map.keys($grid-breakpoints) {
     @include media-breakpoint-up($breakpoint) {
       $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
 

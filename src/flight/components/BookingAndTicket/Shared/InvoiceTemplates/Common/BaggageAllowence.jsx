@@ -1,4 +1,3 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import FlightIcon from '../../../../../../images/report/flight_icon.png';
 
@@ -83,7 +82,7 @@ const BaggageAllowenceTable = ({ segmentData = [] }) => {
                   </p>
                   <p className="lh-sm mt-1">
                     <small className="font-w600 text-dark">
-                      Carry-on • 7 Kilograms
+                      Carry-on • 0 Kilograms
                     </small>
                   </p>
                   <p className="lh-sm mt-1">

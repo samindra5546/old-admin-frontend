@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -14,7 +14,6 @@ import TextAreaInputController from '../../common/components/FormComponents/Text
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -26,7 +25,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
   const inputFormRef = useRef(null);
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -37,16 +36,11 @@ const HotDeals = () => {
     isLoading: allHotDealsLoading,
     refetch,
     data: allHotDeals
-  } = useQuery(
-    [
-      `/api/HotDeal/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
-    {
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+  } = useQuery([`/api/HotDeal/GetAll`], {
+    onSuccess: ({ data = {} }) => {
+      rollbackPageByRecords(data?.totalRecords);
     }
-  );
+  });
 
   //getting platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery(
@@ -359,11 +353,10 @@ const HotDeals = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Hot Deals List</h4>
-                <TableSearchBar />
               </div>
               <div className="card-body">
                 <HotDealsTable
-                  data={allHotDeals?.data}
+                  data={allHotDeals}
                   dataLoading={allHotDealsLoading}
                   page={page}
                   setPage={setPage}

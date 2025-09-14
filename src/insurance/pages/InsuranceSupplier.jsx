@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -41,6 +42,12 @@ const InsuranceSupplier = () => {
 
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
+
+  const {
+    control: filterControl,
+    handleSubmit: filterSubmit,
+    reset: filterReset
+  } = useForm();
 
   const {
     data: { data: commonSuppliers = [] } = {},
@@ -315,6 +322,9 @@ const InsuranceSupplier = () => {
           </div>
 
           <FilterFormBuilder
+            control={filterControl}
+            handleSubmit={filterSubmit}
+            reset={filterReset}
             show={show}
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}

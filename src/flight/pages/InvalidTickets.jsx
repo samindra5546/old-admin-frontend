@@ -30,12 +30,11 @@ const InvalidTickets = () => {
   const {
     mutate,
     data: { data: allTickets = {} } = {},
-    isLoading: allTicketsLoading,
-    refetch
+    isLoading: allTicketsLoading
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/InvalidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=15&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {
@@ -60,7 +59,7 @@ const InvalidTickets = () => {
   const { mutateAsync: bookingCancelMutation } = useFlightUpdate({
     endpoint: `/api/InvalidTicket/CancelInvalidBooking`,
     onSuccess: () => {
-      refetch();
+      mutate();
     }
   });
 
@@ -99,6 +98,16 @@ const InvalidTickets = () => {
     },
     {
       field: 'platformType'
+    },
+    {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
     },
     {
       field: 'supplierName'
@@ -180,6 +189,18 @@ const InvalidTickets = () => {
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

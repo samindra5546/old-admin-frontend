@@ -60,6 +60,14 @@
   }
 }
 
+.custom-tab-user-profile {
+  @extend .custom-tab-1;
+
+  .nav-link {
+    border-radius: .55rem .55rem 0 0 !important;
+  }
+}
+
 .custom-tab-round {
   .nav-link {
     border-radius: 0.75rem 0.75rem 0 0 !important;

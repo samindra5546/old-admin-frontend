@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
@@ -27,7 +27,7 @@ const FailedAutoTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/FailedAutoTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=10&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {

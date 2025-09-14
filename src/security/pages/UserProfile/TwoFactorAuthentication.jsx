@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -102,9 +102,6 @@ const TwoFactorAuthentication = () => {
   return (
     <div>
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Two Factor Authentication</h4>
-        </div>
         <div className="card-body">
           <div className="form-validation">
             <form
@@ -225,4 +222,3 @@ const TwoFactorAuthentication = () => {
 };
 
 export default TwoFactorAuthentication;
-

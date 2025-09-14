@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -20,8 +20,7 @@ const TicketActions = ({ ticketData = {} }) => {
   const [actionType, setActionType] = useState('');
   const { parentMenu = '' } = useParams();
   const navigate = useNavigate();
-
-  const bookingFinalStatus = ticketData?.bookingFinalStatus;
+  const finalStatus = ticketData?.finalStatus;
   const bookingId = ticketData?.bookingId;
   const supplierData = {
     supplierPnr: ticketData?.supplierPnr,
@@ -141,7 +140,7 @@ const TicketActions = ({ ticketData = {} }) => {
         ),
       enabled:
         ['failed-auto-tickets'].includes(parentMenu) &&
-        !NotEditableStatuses.includes(bookingFinalStatus)
+        !NotEditableStatuses.includes(finalStatus)
     },
     {
       title: 'REISSUED',
@@ -156,7 +155,7 @@ const TicketActions = ({ ticketData = {} }) => {
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
           parentMenu
-        ) && !NotEditableStatuses.includes(bookingFinalStatus)
+        ) && !NotEditableStatuses.includes(finalStatus)
     },
     {
       title: 'REFUNDED',
@@ -170,8 +169,7 @@ const TicketActions = ({ ticketData = {} }) => {
           'escalated-tickets',
           'reissue-requests',
           'all-tickets'
-        ].includes(parentMenu) &&
-        !NotEditableStatuses.includes(bookingFinalStatus)
+        ].includes(parentMenu) && !NotEditableStatuses.includes(finalStatus)
     },
     {
       title: 'REFUNDED',
@@ -179,7 +177,7 @@ const TicketActions = ({ ticketData = {} }) => {
       action: () => setActionType('REFUNDED_MANUAL'),
       enabled:
         ['pending-manual-refund'].includes(parentMenu) &&
-        !NotEditableStatuses.includes(bookingFinalStatus)
+        !NotEditableStatuses.includes(finalStatus)
     },
     {
       title: 'CANCELLED',
@@ -189,9 +187,7 @@ const TicketActions = ({ ticketData = {} }) => {
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
           parentMenu
         ) &&
-        ![...NotEditableStatuses, TicketCanceledStatus].includes(
-          bookingFinalStatus
-        )
+        ![...NotEditableStatuses, TicketCanceledStatus].includes(finalStatus)
     },
     {
       title: 'REJECTED',
@@ -199,7 +195,7 @@ const TicketActions = ({ ticketData = {} }) => {
       action: handleRejected,
       enabled:
         ['reissue-requests', 'refund-requests'].includes(parentMenu) &&
-        RejectableStatus.includes(bookingFinalStatus)
+        RejectableStatus.includes(finalStatus)
     },
     {
       title: 'APPROVED',

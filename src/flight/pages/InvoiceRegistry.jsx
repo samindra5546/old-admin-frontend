@@ -15,23 +15,10 @@ const InvoiceRegistry = () => {
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
 
   const {
-    data: { data: allInvoices = [] } = {},
-    refetch: refetchAllInvoices,
-    isLoading: allInvoicesLoading
-  } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
-
-  const {
-    data: { data: ticketData = {} } = {},
-    isLoading: ticketDataLoading,
-    refetch: refetchTicketReportInfo
-  } = useQuery([
-    `/api/CustomerReport/GetBookingIssueInfo?BookingId=${bookingId}`
-  ]);
-
-  const {
-    data: { data: ticketHistory = [] } = {},
-    isLoading: ticketHistoryLoading
-  } = useQuery([`/api/AllTicket/GetETicketHistory/${bookingId}`]);
+    data: { data: data = [] } = {},
+    refetch: refetchAllData,
+    isLoading: dataLoading
+  } = useQuery([`/api/AllTicket/GetInvoiceRegistryDetails/${bookingId}`]);
 
   return (
     <>
@@ -41,40 +28,44 @@ const InvoiceRegistry = () => {
         subMenus={['Invoice Registry']}
         isBack={true}
       />
-      <InvoiceRegistryActions
-        ticketData={ticketData}
-        ticketDataLoading={ticketDataLoading}
-        refetchTicketReportInfo={refetchTicketReportInfo}
-      />
+
+      {!!data?.currentBookingStatuses && (
+        <InvoiceRegistryActions
+          bookingStatuses={data?.currentBookingStatuses}
+          refetchTicketReportInfo={refetchAllData}
+        />
+      )}
 
       <PermissionWrapper
         componentCode={FlightComponentCode.ViewInvoiceRegistry}>
         <div className="card">
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
-            <InvoiceRegistryGenerateAction
-              ticketData={ticketData}
-              refetchAllInvoices={refetchAllInvoices}
-            />
+            {!!data?.currentBookingStatuses && (
+              <InvoiceRegistryGenerateAction
+                bookingStatuses={data?.currentBookingStatuses}
+                refetchAllInvoices={refetchAllData}
+              />
+            )}
           </div>
           <div className="card-body">
             <div className="mb-4">
               <InvoiceRegistryTable
-                ticketData={ticketData}
+                bookingStatuses={data?.currentBookingStatuses}
                 bookingId={bookingId}
-                allInvoices={allInvoices}
-                allInvoicesLoading={allInvoicesLoading}
-                refetchAllInvoices={refetchAllInvoices}
+                allInvoices={data?.allTicketInvoicesHistory}
+                allInvoicesLoading={dataLoading}
+                refetchAllInvoices={refetchAllData}
               />
             </div>
 
-            {ticketHistoryLoading ? (
+            {dataLoading ? (
               <CustomLoading fullscreen={false} />
             ) : (
               <InvoiceTicketHistory
                 bookingId={bookingId}
-                ticketHistory={ticketHistory}
-                ticketHistoryLoading={ticketHistoryLoading}
+                invoiceTicketData={data}
+                ticketHistoryLoading={dataLoading}
               />
             )}
           </div>

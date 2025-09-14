@@ -26,7 +26,7 @@ const TicketModeration = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/TicketModeration/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=11&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {

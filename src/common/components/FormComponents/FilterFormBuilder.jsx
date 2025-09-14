@@ -1,19 +1,19 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect } from 'react';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useUrlPagination from '../../hooks/useUrlPagination';
 import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
+  control = {},
+  handleSubmit = () => {},
+  reset = () => {},
   show = false,
   searchFields = [],
   setQueryFilters = () => {},
   defaultValues = {},
   filterButtonText = 'Filter',
   disableButtons = false,
-  validationSchema = null,
   reportDownloadHandler,
   submitActionButtons = [
     {
@@ -23,12 +23,12 @@ const FilterFormBuilder = ({
   ],
   mutate
 }) => {
-  const { setPage, setSize } = useUrlPagination();
-  const { control, handleSubmit, reset, setValue } = useForm({
-    resolver: validationSchema ? yupResolver(validationSchema) : null
-  });
+  const { setPage } = useUrlPagination();
 
-  const onFormSubmit = (data, e) => {
+  const defaultFormValues =
+    typeof defaultValues === 'object' ? defaultValues : {};
+
+  const handleFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
 
     const searchQuery = Object.entries(data)
@@ -51,23 +51,22 @@ const FilterFormBuilder = ({
     mutate();
   };
 
-  const onFormReset = () => {
-    reset(defaultValues);
-    setQueryFilters('');
+  const handleFormReset = () => {
+    reset(defaultFormValues);
+    setQueryFilters(
+      Object.entries(defaultFormValues)
+        .map(([key, value]) => `${key}=${value}`)
+        .join('&')
+    );
     setPage(1);
-    setSize(10);
   };
 
   useEffect(() => {
-    if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.forEach(([key, value]) => {
-        setValue(key, value);
-      });
-    }
+    handleFormReset();
   }, []);
 
   useEffect(() => {
-    !show && onFormReset();
+    !show && handleFormReset();
   }, [show]);
 
   if (!searchFields?.length) {
@@ -78,17 +77,20 @@ const FilterFormBuilder = ({
     <div className={`collapsible ${show ? 'open' : ''}`}>
       <hr />
       <div className="form-validation px-1">
-        <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
+        <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="form-group row">
             {searchFields?.map(
-              ({
-                name = '',
-                label = '',
-                required = false,
-                controller: InputController = TextInputController,
-                inputProps = {}
-              }) => (
-                <div className={'form-group mb-3 col-xl-3'} key={name}>
+              (
+                {
+                  name = '',
+                  label = '',
+                  required = false,
+                  controller: InputController = TextInputController,
+                  inputProps = {}
+                },
+                idx
+              ) => (
+                <div className={'form-group mb-3 col-xl-3'} key={name + idx}>
                   <div>
                     <label className="fs-5" htmlFor={`input-${name}`}>
                       {`${label || convertToTitleCase(name)}:`}
@@ -113,8 +115,13 @@ const FilterFormBuilder = ({
 
           <div className="form-group my-2">
             {submitActionButtons?.map(
-              ({ title, className, name, icon, permissionCode = '0001' }) => (
-                <PermissionWrapper componentCode={permissionCode} key={name}>
+              (
+                { title, className, name, icon, permissionCode = '0001' },
+                idx
+              ) => (
+                <PermissionWrapper
+                  componentCode={permissionCode}
+                  key={name + idx}>
                   <button
                     type="submit"
                     name={name}
@@ -129,7 +136,7 @@ const FilterFormBuilder = ({
             <button
               type="button"
               disabled={disableButtons}
-              onClick={onFormReset}
+              onClick={handleFormReset}
               className="btn btn-danger px-3">
               Reset
             </button>

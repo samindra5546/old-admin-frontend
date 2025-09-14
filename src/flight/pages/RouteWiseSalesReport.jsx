@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -217,6 +217,7 @@ const RouteWiseSalesReport = () => {
                             <DatePickerController
                               name="toDate"
                               control={control}
+                              preserveTime={true}
                               min={watch('fromDate')}
                               max={new Date().setHours(23, 59, 59, 999)}
                             />

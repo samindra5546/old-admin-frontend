@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
@@ -39,6 +38,7 @@ const BookingDetailsForm = ({
     },
     {
       name: 'ticketIssueDate',
+      label: isReissue ? 'Ticket Reissue Date' : 'Ticket Issue Date',
       controller: DatePickerController,
       props: {
         max: new Date()

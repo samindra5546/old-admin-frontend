@@ -48,6 +48,16 @@ const VoidTickets = () => {
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -133,6 +143,18 @@ const VoidTickets = () => {
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -153,37 +175,12 @@ const VoidTickets = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'paymentMethodName',
-      headerName: 'Payment Method'
-    },
-    {
-      field: 'transactionReferenceNumber',
-      headerName: 'Trasanction Ref. No.'
-    },
-    {
-      field: 'attachmentPath',
-      headerName: 'Attachment',
-      renderCell: ({ value }) => {
-        return value ? (
-          <a
-            href={value}
-            target="_blank"
-            className="d-flex gap-2 align-items-center"
-            rel="noreferrer">
-            View Attachment{' '}
-            <i className="fa-solid fa-arrow-up-right-from-square"></i>
-          </a>
-        ) : (
-          <span>N/A</span>
-        );
-      }
-    },
-    {
       field: 'reissueStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'voidedBy'
+      field: 'refundedBy',
+      headerName: 'Voided By'
     },
     {
       field: 'actions',
@@ -212,7 +209,7 @@ const VoidTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/VoidTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=7&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {

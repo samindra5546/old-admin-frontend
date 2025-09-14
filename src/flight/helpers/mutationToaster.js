@@ -1,11 +1,20 @@
 import { toast } from 'react-toastify';
 
 const mutationToaster = (promise) =>
-  toast.promise(promise, {
-    pending: 'Submitting...',
-    success: { render: renderSuccessMessage },
-    error: { render: renderErrorMessage }
-  });
+  toast.promise(
+    promise,
+    {
+      pending: 'Submitting...',
+      success: { render: renderSuccessMessage },
+      error: { render: renderErrorMessage }
+    },
+    {
+      toastId: 'mutation-toast',
+      autoClose: 2000,
+      closeOnClick: true,
+      pauseOnFocusLoss: false
+    }
+  );
 
 const renderSuccessMessage = ({ data: { data = {} } = {} }) => {
   return data?.message ?? 'Completed successfully';

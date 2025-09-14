@@ -48,6 +48,16 @@ const AutoIssuedTickets = () => {
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -133,6 +143,18 @@ const AutoIssuedTickets = () => {
       headerName: 'EMI'
     },
     {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -183,7 +205,7 @@ const AutoIssuedTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/AutoIssuedTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=2&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onError: ({ response }) => {

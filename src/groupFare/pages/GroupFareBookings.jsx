@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -28,6 +29,8 @@ const GroupFareBookings = () => {
   const [bookingId, setBookingId] = useState(null);
   const [isCancelBooking, setIsCancelBooking] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+
+  const { control, handleSubmit, reset } = useForm();
 
   //#region Group Fare Booking Queries
   const { data: { data: airports = [] } = {} } = useQuery([
@@ -294,6 +297,9 @@ const GroupFareBookings = () => {
                 </div>
 
                 <FilterFormBuilder
+                  control={control}
+                  handleSubmit={handleSubmit}
+                  reset={reset}
                   show={show}
                   searchFields={searchFields}
                   setQueryFilters={setQueryFilters}

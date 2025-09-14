@@ -1,4 +1,3 @@
-import React from 'react';
 import { Controller } from 'react-hook-form';
 
 const SwitchInputController = ({
@@ -22,6 +21,7 @@ const SwitchInputController = ({
             type="checkbox"
             role="switch"
             readOnly={readOnly}
+            disabled={readOnly}
             checked={value}
             onChange={onChange}
           />

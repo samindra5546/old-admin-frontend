@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -48,6 +49,12 @@ const GroupFareSupplier = () => {
 
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
+
+  const {
+    control: filterControl,
+    handleSubmit: filterSubmit,
+    reset: filterReset
+  } = useForm();
 
   const {
     data: { data: commonSuppliers = [] } = {},
@@ -335,6 +342,9 @@ const GroupFareSupplier = () => {
             </div>
 
             <FilterFormBuilder
+              control={filterControl}
+              handleSubmit={filterSubmit}
+              reset={filterReset}
               show={show}
               searchFields={searchFields}
               setQueryFilters={setQueryFilters}

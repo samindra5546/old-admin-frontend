@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
@@ -21,6 +22,8 @@ const InsuranceBookings = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
   const navigate = useNavigate();
+
+  const { control, handleSubmit, reset } = useForm();
 
   //#region Insurance Booking Queries
   const { data: { data: countryOptions = [] } = {} } = useQuery([
@@ -247,6 +250,9 @@ const InsuranceBookings = () => {
               </div>
 
               <FilterFormBuilder
+                control={control}
+                handleSubmit={handleSubmit}
+                reset={reset}
                 show={show}
                 searchFields={searchFields}
                 setQueryFilters={setQueryFilters}

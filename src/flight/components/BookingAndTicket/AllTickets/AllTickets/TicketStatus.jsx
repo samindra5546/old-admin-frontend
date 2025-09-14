@@ -16,13 +16,25 @@ const TicketStatus = ({ bookingInfo = {} }) => {
           </tr>
 
           <tr className="data">
-            <td>{convertToTitleCase(bookingInfo?.finalStatus) || 'N/A'}</td>
-            <td>{convertToTitleCase(bookingInfo?.customerStatus) || 'N/A'}</td>
-            <td>{convertToTitleCase(bookingInfo?.bookingStatus) || 'N/A'}</td>
-            <td>{convertToTitleCase(bookingInfo?.paymentStatus) || 'N/A'}</td>
-            <td>{convertToTitleCase(bookingInfo?.ticketStatus) || 'N/A'}</td>
-            <td>{convertToTitleCase(bookingInfo?.refundStatus) || 'N/A'}</td>
-            <td>{convertToTitleCase(bookingInfo?.reissueStatus) || 'N/A'}</td>
+            <td>{convertToTitleCase(bookingInfo?.finalStatusName) || 'N/A'}</td>
+            <td>
+              {convertToTitleCase(bookingInfo?.customerStatusName) || 'N/A'}
+            </td>
+            <td>
+              {convertToTitleCase(bookingInfo?.bookingStatusName) || 'N/A'}
+            </td>
+            <td>
+              {convertToTitleCase(bookingInfo?.paymentStatusName) || 'N/A'}
+            </td>
+            <td>
+              {convertToTitleCase(bookingInfo?.ticketStatusName) || 'N/A'}
+            </td>
+            <td>
+              {convertToTitleCase(bookingInfo?.refundStatusName) || 'N/A'}
+            </td>
+            <td>
+              {convertToTitleCase(bookingInfo?.reissueStatusName) || 'N/A'}
+            </td>
           </tr>
         </tbody>
       </table>

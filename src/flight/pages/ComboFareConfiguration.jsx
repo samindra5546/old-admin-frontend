@@ -1,0 +1,523 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TimePickerController from '../../common/components/FormComponents/TimePickerController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
+import useFlightCreate from '../hooks/useFlightCreate';
+import useFlightDelete from '../hooks/useFlightDelete';
+import useFlightUpdate from '../hooks/useFlightUpdate';
+
+function ComboFareConfiguration() {
+  const [comboFareConfigurationId, setComboFareConfigurationId] =
+    useState(null);
+
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+
+  const inputFormRef = useRef(null);
+
+  // form default values
+  const formDefaultValues = {
+    comboCode: '',
+    supplierOneCode: '',
+    supplierTwoCode: '',
+    airlineOneCode: '',
+    airlineTwoCode: '',
+    flightTimeStartOne: null,
+    flightTimeEndOne: null,
+    flightTimeStartTwo: null,
+    flightTimeEndTwo: null,
+    isActive: true
+  };
+
+  function getTimePeriod(timeStr) {
+    if (!timeStr) return 'Invalid Time';
+
+    const [hourStr] = timeStr.split(':');
+    const hour = parseInt(hourStr, 10);
+
+    if (hour >= 4 && hour < 7) return 'Early Morning';
+    if (hour >= 7 && hour < 12) return 'Morning';
+    if (hour >= 12 && hour < 17) return 'Afternoon';
+    if (hour >= 17 && hour < 20) return 'Evening';
+    if (hour >= 20 && hour <= 23) return 'Night';
+    if (hour >= 0 && hour < 4) return 'Late Night';
+
+    return 'Unknown';
+  }
+
+  const requiredString = (msg) =>
+    yup
+      .string()
+      .transform((value) => (value === null ? '' : value))
+      .trim()
+      .required(msg);
+
+  const notSameAsField = (fieldName, msg) =>
+    yup.string().test('not-same', msg, function (value) {
+      return value !== this.parent[fieldName];
+    });
+
+  const isTimeBefore = (startField, endField, msg) =>
+    yup.string().test('is-before', msg, function (_, context) {
+      const start = context.parent[startField];
+      const end = context.parent[endField];
+      if (!start || !end) return true;
+      const [sh, sm, ss] = start.split(':').map(Number);
+      const [eh, em, es] = end.split(':').map(Number);
+
+      const startDate = new Date(0, 0, 0, sh, sm, ss || 0);
+      const endDate = new Date(0, 0, 0, eh, em, es || 0);
+
+      return startDate < endDate;
+    });
+
+  const comboFareConfigurationValidationSchema = yup.object().shape({
+    comboCode: requiredString('Combo Fare Code is Required').max(
+      50,
+      'Combo Fare Code must be at most 50 characters'
+    ),
+
+    isActive: yup.boolean(),
+
+    supplierOneCode: requiredString('Supplier One Code is Required'),
+
+    supplierTwoCode: requiredString('Supplier Two Code is Required'),
+
+    airlineOneCode: requiredString('Airline One Code is Required'),
+
+    airlineTwoCode: requiredString('Airline Two Code is Required').concat(
+      notSameAsField(
+        'airlineOneCode',
+        'Airline Two Code must be different from Airline Code One'
+      )
+    ),
+
+    flightTimeStartOne: requiredString('Flight-1 Start Time is Required'),
+
+    flightTimeEndOne: requiredString('Flight-1 End Time is Required').concat(
+      isTimeBefore(
+        'flightTimeStartOne',
+        'flightTimeEndOne',
+        'Flight-1 End Time cannot be before or same with Flight-1 Start Time'
+      )
+    ),
+
+    flightTimeStartTwo: requiredString('Flight-2 Start Time is Required'),
+
+    flightTimeEndTwo: requiredString('Flight-2 End Time is Required').concat(
+      isTimeBefore(
+        'flightTimeStartTwo',
+        'flightTimeEndTwo',
+        'Flight-2 End Time cannot be before or same with Flight-2 Start Time'
+      )
+    )
+  });
+
+  const { handleSubmit, setFocus, setValue, control, reset } = useForm({
+    resolver: yupResolver(comboFareConfigurationValidationSchema),
+    defaultValues: formDefaultValues
+  });
+
+  // form submit handler
+  const onSubmit = (data) => {
+    const payload = { ...data };
+
+    if (!comboFareConfigurationId) {
+      comboFareConfigurationCreateMutate(payload);
+    } else {
+      payload['id'] = comboFareConfigurationId;
+      comboFareConfigurationUpdateMutation(payload);
+    }
+  };
+
+  // Add Mutation
+  const {
+    mutate: comboFareConfigurationCreateMutate,
+    isLoading: comboFareConfigurationCreateIsLoading
+  } = useFlightCreate({
+    endpoint: '/api/ComboFareConfiguration/Add',
+    onSuccess: () => {
+      allComboFareConfigurationDataRefetch();
+      reset(formDefaultValues);
+    }
+  });
+
+  // Update Mutation
+  const {
+    mutate: comboFareConfigurationUpdateMutation,
+    isLoading: comboFareConfigurationUpdateIsLoading
+  } = useFlightUpdate({
+    endpoint: '/api/ComboFareConfiguration/Update',
+    onSuccess: () => {
+      allComboFareConfigurationDataRefetch();
+      reset(formDefaultValues);
+      setComboFareConfigurationId(null);
+    }
+  });
+
+  // delete mutation
+  const { mutate: deleteMutation } = useFlightDelete({
+    endpoint: '/api/ComboFareConfiguration/Delete',
+    onSuccess: () => {
+      allComboFareConfigurationDataRefetch();
+    }
+  });
+
+  // airline dropdown
+  const { data: { data: airportList = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAirlinesWithCode'
+  ]);
+
+  // supplier dropdown
+  const { data: { data: supplierList = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForSuppliersWithCode'
+  ]);
+
+  // getting all combo fare configuration data
+  const {
+    refetch: allComboFareConfigurationDataRefetch,
+    isLoading: isAllComboFareConfigurationDataLoading,
+    data: { data: allComboFareConfigurationData = {} } = {}
+  } = useQuery(
+    [
+      `/api/ComboFareConfiguration/GetAll?ComboCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  //.........getting single  data.........//
+  const { data: { data: singleComboFareConfigurationData = {} } = {} } =
+    useQuery([`/api/ComboFareConfiguration/Get/${comboFareConfigurationId}`], {
+      enabled: !!comboFareConfigurationId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+      onError: (response) => {
+        setComboFareConfigurationId(null);
+        handleOnErrorValidationMessage(response);
+      }
+    });
+
+  const globalFlightTimeRange = [
+    { label: 'Morning Flight', value: new Date(0, 0, 0, 8, 0, 0) },
+    { label: 'Evening Flight', value: new Date(0, 0, 0, 18, 0, 0) }
+  ];
+
+  // form input components
+  const formInputs = [
+    {
+      name: 'comboCode',
+      label: 'Combo Fare Code',
+      required: true
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    {
+      name: 'supplierOneCode',
+      label: '1st Supplier Code',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        valueKey: 'code',
+        options: supplierList,
+        isClearable: true
+      }
+    },
+    {
+      name: 'supplierTwoCode',
+      label: '2nd Supplier Code',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        valueKey: 'code',
+        options: supplierList,
+        isClearable: true
+      }
+    },
+    {
+      name: 'airlineOneCode',
+      label: '1st Airline Code',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        valueKey: 'code',
+        options: airportList,
+        isClearable: true
+      }
+    },
+    {
+      name: 'airlineTwoCode',
+      label: '2nd Airline Code',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        valueKey: 'code',
+        options: airportList,
+        isClearable: true
+      }
+    },
+    {
+      name: 'flightTimeStartOne',
+      label: '1st Flight Start Time',
+      required: true,
+      controller: TimePickerController,
+      inputProps: {
+        timeOnly: true,
+        ranges: globalFlightTimeRange
+      }
+    },
+    {
+      name: 'flightTimeEndOne',
+      label: '1st Flight End Time',
+      required: true,
+      controller: TimePickerController,
+      inputProps: {
+        timeOnly: true,
+        ranges: globalFlightTimeRange
+      }
+    },
+    {
+      name: 'flightTimeStartTwo',
+      label: '2nd Flight Start Time',
+      required: true,
+      controller: TimePickerController,
+      inputProps: {
+        timeOnly: true,
+        ranges: globalFlightTimeRange
+      }
+    },
+    {
+      name: 'flightTimeEndTwo',
+      label: '2nd Flight End Time',
+      required: true,
+      controller: TimePickerController,
+      inputProps: {
+        timeOnly: true,
+        ranges: globalFlightTimeRange
+      }
+    }
+  ];
+
+  // setting value for update
+  const setFormValues = (data) => {
+    reset();
+
+    formInputs.forEach((el) => {
+      setValue(el.name, data?.[el.name]);
+    });
+
+    setFocus('comboCode');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop || 0
+    });
+  };
+
+  const handleFormReset = () => {
+    reset({ ...formDefaultValues });
+    setComboFareConfigurationId(null);
+  };
+
+  const handleDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutation(id);
+    handleFormReset();
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'comboCode'
+    },
+    {
+      field: 'supplierOneName'
+    },
+    {
+      field: 'supplierTwoName'
+    },
+    {
+      field: 'airlineOneCode'
+    },
+    {
+      field: 'airlineTwoCode'
+    },
+    {
+      field: 'flightTimeStartOne',
+      headerName: 'Flight-1 Time Range',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex flex-column gap-2">
+            <span>{getTimePeriod(row?.flightTimeStartOne)}</span>
+            <span>
+              {row.flightTimeStartOne} - {row.flightTimeEndOne}
+            </span>
+          </div>
+        );
+      }
+    },
+    {
+      field: 'flightTimeStartTwo',
+      headerName: 'Flight-2 Time Range',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex flex-column gap-2">
+            <span>{getTimePeriod(row?.flightTimeStartTwo)}</span>
+            <span>
+              {row.flightTimeStartTwo} - {row.flightTimeEndTwo}
+            </span>
+          </div>
+        );
+      }
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper componentCode={FlightComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={comboFareConfigurationId === row?.id}
+                onClick={() => setComboFareConfigurationId(row?.id)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={FlightComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
+          </div>
+        );
+      }
+    }
+  ];
+
+  return (
+    <Fragment>
+      <PageTitle
+        activeMenu="Combo Fare Configuration"
+        motherMenu="General Setup"
+      />
+
+      <div className="row">
+        <FormPermissionWrapper
+          addComponentCode={FlightComponentCode?.Add}
+          updateComponentCode={FlightComponentCode?.Update}
+          isUpdating={!!comboFareConfigurationId}>
+          <div className="col-lg-12">
+            <div ref={inputFormRef} />
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">
+                  {comboFareConfigurationId ? 'Update' : 'Create'} Combo Fare
+                  Configuration
+                </h4>
+              </div>
+              <div className="card-body">
+                <div className="form-validation">
+                  <form
+                    className="form-valid"
+                    onSubmit={handleSubmit(onSubmit)}>
+                    <SimpleFormBuilder
+                      control={control}
+                      formInputs={formInputs}
+                    />
+
+                    <SimpleFormActions
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() =>
+                        setFormValues(singleComboFareConfigurationData)
+                      }
+                      isUpdating={!!comboFareConfigurationId}
+                      isLoading={
+                        comboFareConfigurationCreateIsLoading ||
+                        comboFareConfigurationUpdateIsLoading
+                      }
+                    />
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </FormPermissionWrapper>
+
+        <PermissionWrapper componentCode={FlightComponentCode?.View}>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header d-flex justify-content-between gap-2">
+                <h4 className="card-title">Combo Fare Configuration List</h4>
+                <TableSearchBar placeholderText="Enter Combo Fare Code" />
+              </div>
+              <div className="card-body">
+                <SimpleTableBuilder
+                  columns={tableColumns}
+                  data={allComboFareConfigurationData?.data || []}
+                  tableLoading={isAllComboFareConfigurationDataLoading}
+                />
+
+                <TablePagination
+                  totalPages={allComboFareConfigurationData?.data?.totalPages}
+                  totalRecords={
+                    allComboFareConfigurationData?.data?.totalRecords
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </PermissionWrapper>
+      </div>
+    </Fragment>
+  );
+}
+
+export default ComboFareConfiguration;

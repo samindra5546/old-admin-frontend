@@ -25,7 +25,7 @@ const RefundRequests = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/RefundRequest/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=14&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {

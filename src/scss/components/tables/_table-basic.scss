@@ -781,13 +781,30 @@ table.dataTable.display tbody td {
     background-color: var(--primary);
   }
 }
+
+// some custom height width for table cell
+.sm-table-cell-h {
+  padding: 0 .125rem;
+  height: 1.875rem !important;
+  max-height: 1.875rem !important;
+}
+
+
 .custom-tour-table-container.no-sticky {
   .table {
     thead tr th:last-child,
     tbody tr td:last-child {
-      position: unset;
-      left: auto;
+      right: unset;
     }
   }
 }
 
+.custom-divider {
+  height: 1px;
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  background-color: #cccccc !important; /* lighter gray */
+}

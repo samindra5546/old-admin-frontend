@@ -169,49 +169,61 @@ const NotificationToggle = () => {
             <ListGroupItem className="notification_header">
               <h6>Notifications</h6>
               <p>
-                You have <strong>{unreadCount}</strong> unread messages
+                You have
+                {unreadNotifications.length <= 0 ? (
+                  ' no '
+                ) : (
+                  <strong> {unreadCount} </strong>
+                )}
+                unread notifications
               </p>
             </ListGroupItem>
 
-            <div className="notification_container_list">
-              {unreadNotifications?.map(
-                (notification, idx, notificationList) => (
-                  <Fragment key={`${notification?.id}_${idx + 1}`}>
-                    <NotificationItem
-                      notificationData={notification}
-                      handleNotificationReadAsync={handleNotificationReadAsync}
-                      handleNotificationOnClickAsync={
-                        handleNotificationOnClickAsync
-                      }
-                    />
+            {unreadNotifications.length <= 0 ? (
+              <div className="notification_container_empty" />
+            ) : (
+              <div className="notification_container_list">
+                {unreadNotifications?.map(
+                  (notification, idx, notificationList) => (
+                    <Fragment key={`${notification?.id}_${idx + 1}`}>
+                      <NotificationItem
+                        notificationData={notification}
+                        handleNotificationReadAsync={
+                          handleNotificationReadAsync
+                        }
+                        handleNotificationOnClickAsync={
+                          handleNotificationOnClickAsync
+                        }
+                      />
 
-                    {unreadCount > 15 &&
-                      notificationList?.length >= 15 &&
-                      idx === notificationList?.length - 5 && (
-                        <div ref={fetchMoreRef} />
-                      )}
-                  </Fragment>
-                )
-              )}
+                      {unreadCount > 15 &&
+                        notificationList?.length >= 15 &&
+                        idx === notificationList?.length - 5 && (
+                          <div ref={fetchMoreRef} />
+                        )}
+                    </Fragment>
+                  )
+                )}
 
-              {!!hasNextPage && (
-                <div className="load_more_container">
-                  <button
-                    type="button"
-                    className="btn btn-primary load_more_btn"
-                    disabled={isFetchingNextPage}
-                    onClick={() => fetchNextPage()}>
-                    {isFetchingNextPage
-                      ? 'Loading more notifications...'
-                      : 'Load more notifications'}
-                  </button>
-                </div>
-              )}
-            </div>
+                {!!hasNextPage && (
+                  <div className="load_more_container">
+                    <button
+                      type="button"
+                      className="btn btn-primary load_more_btn"
+                      disabled={isFetchingNextPage}
+                      onClick={() => fetchNextPage()}>
+                      {isFetchingNextPage
+                        ? 'Loading more notifications...'
+                        : 'Load more notifications'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             <ListGroupItem
               action
-              onClick={() => handleNavigation('/push-notification')}
+              onClick={() => handleNavigation('/user-profile?t=notifications')}
               className="notification_all_view">
               <p>View all notifications</p>
             </ListGroupItem>

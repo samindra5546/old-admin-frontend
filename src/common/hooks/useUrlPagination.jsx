@@ -1,71 +1,58 @@
-import { useSearchParams } from 'react-router-dom';
-import { fromDateTime, toDateTime } from '../../utilities/dateFormatter';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const useUrlPagination = () => {
-  const [queryParams, setQueryParams] = useSearchParams();
-  const page = parseInt(queryParams.get('page')) || 1;
-  const size = parseInt(queryParams.get('size')) || 10;
-  const searchParam = queryParams.get('search') || '';
-  const fromDate = queryParams.get('FromDate')
-    ? queryParams.get('FromDate')
-    : fromDateTime;
-  const toDate = queryParams.get('ToDate')
-    ? queryParams.get('ToDate')
-    : toDateTime;
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const setPage = (page) => {
-    setQueryParams((params) => {
-      params.set('page', page);
-      return params;
+  const state = location.state || {};
+
+  const page = Number.isInteger(state.page) && state.page > 0 ? state.page : 1;
+  const size = Number.isInteger(state.size) && state.size > 0 ? state.size : 10;
+  const searchParam =
+    typeof state.searchParam === 'string' ? state.searchParam : new URLSearchParams(location.search).get('search') || '';
+
+  const updateState = (partialState) => {
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      state: { ...state, ...partialState },
+      replace: true
     });
   };
 
-  const rollbackPageByRecords = (records) => {
-    if (!records) return;
-
-    if (page > 1 && page * size - size >= records) {
-      setPage(page - 1);
+  const setPage = (value) => {
+    const parsed = parseInt(value, 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      updateState({ page: parsed });
     }
   };
 
-  const setSize = (size) => {
-    setQueryParams((params) => {
-      params.set('size', size);
-      params.set('page', 1);
-      return params;
-    });
+  const setSize = (value) => {
+    const parsed = parseInt(value, 10);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      updateState({ size: parsed, page: 1 });
+    }
   };
 
-  const setSearch = (search) => {
-    setQueryParams((params) => {
-      params.set('search', search);
-      params.set('page', 1);
-      return params;
-    });
+  const setSearch = (value) => {
+    if (typeof value === 'string') {
+      updateState({ searchParam: value, page: 1 });
+    }
   };
 
-  const setFromDate = (fromDate) => {
-    setQueryParams((params) => {
-      params.set('FromDate', fromDate);
-      return params;
-    });
-  };
-
-  const setToDate = (toDate) => {
-    setQueryParams((params) => {
-      params.set('ToDate', toDate);
-      return params;
-    });
+  const rollbackPageByRecords = (recordCount) => {
+    if (
+      Number.isInteger(recordCount) &&
+      recordCount >= 0 &&
+      page > 1 &&
+      (page - 1) * size >= recordCount
+    ) {
+      setPage(page - 1);
+    }
   };
 
   return {
     page,
     size,
     searchParam,
-    fromDate,
-    toDate,
-    setFromDate,
-    setToDate,
     setPage,
     setSize,
     setSearch,

@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 export default function AddonDetails({ addonsData = [] }) {
+<<<<<<< HEAD
   const addOnsInfoWithUniquePassengerNames = addonsData
     ?.reduce((addOns, item) => {
       const {
@@ -55,6 +56,9 @@ export default function AddonDetails({ addonsData = [] }) {
     );
 
   // Original Ticket
+=======
+  const addOnsInfoLength = addonsData?.map((info) => info?.addons?.length || 0);
+>>>>>>> development
 
   return (
     <div className="table-responsive">
@@ -70,44 +74,59 @@ export default function AddonDetails({ addonsData = [] }) {
             <th style={{ width: '100px' }}>Status</th>
             <th style={{ width: '70px' }}>Price</th>
           </tr>
-          {addOnsInfoWithUniquePassengerNames?.map((addOnInfo, index) => {
-            return (
-              <Fragment key={index + 1}>
-                {addOnInfo?.addOns?.map((_, subIndex) => (
-                  <tr key={`${index}-${subIndex}`}>
-                    {subIndex === 0 ? (
-                      <td style={{ verticalAlign: 'top' }}>
-                        {addOnInfo?.bookingPassengerName || ''}
+
+          {addonsData?.length > 0 ? (
+            addonsData?.map((addOnInfo, index) => (
+              <Fragment key={index}>
+                <tr>
+                  <td
+                    rowSpan={addOnsInfoLength[index] + 1}
+                    style={{ verticalAlign: 'top' }}>
+                    {addOnInfo?.bookingPassengerName || ''}
+                  </td>
+
+                  <td
+                    rowSpan={addOnsInfoLength[index] + 1}
+                    style={{ verticalAlign: 'top' }}>
+                    {addOnInfo?.bookingPassengerTicket || ''}
+                  </td>
+                </tr>
+
+                {/* addon-Info list */}
+                {addOnInfo?.addons?.length > 0 ? (
+                  addOnInfo?.addons?.map((addOn, addOnIndex) => (
+                    <tr key={addOnIndex}>
+                      <td className="align-top">
+                        {convertToTitleCase(addOn?.addOnTypeName) || 'N/A'}
                       </td>
-                    ) : (
-                      <td></td>
-                    )}
-                    {subIndex === 0 ? (
-                      <td style={{ verticalAlign: 'top' }}>
-                        {addOnInfo?.bookingPassengerTicket || ''}
+                      <td
+                        className="align-top"
+                        style={{
+                          wordBreak: 'break-word',
+                          whiteSpace: 'normal'
+                        }}>
+                        {addOn?.addOnType === 5 || addOn?.addOnType === 6
+                          ? addOn?.code || ''
+                          : addOn?.shortDescription || 'N/A'}
                       </td>
-                    ) : (
-                      <td></td>
-                    )}
-                    <td className="align-top">
-                      {addOnInfo?.addOns?.[subIndex] || 'N/A'}
-                    </td>
-                    <td
-                      className="align-top"
-                      style={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
-                      {addOnInfo?.shortDescriptions?.[subIndex] || 'N/A'}
-                    </td>
-                    <td className="align-top">
-                      {addOnInfo?.statuses?.[subIndex] || 'N/A'}
-                    </td>
-                    <td className="align-top">
-                      {addOnInfo?.amounts?.[subIndex] || 'Free'}
-                    </td>
-                  </tr>
-                ))}
+                      <td className="align-top">
+                        {addOn?.statusName || 'N/A'}
+                      </td>
+                      <td className="align-top">{addOn?.amount || 'Free'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <td colSpan={3} className="text-center text-danger">
+                    No Addon Details Found
+                  </td>
+                )}
               </Fragment>
-            );
-          })}
+            ))
+          ) : (
+            <td colSpan={6} className="text-center text-danger">
+              No Addons Found
+            </td>
+          )}
         </tbody>
       </table>
     </div>

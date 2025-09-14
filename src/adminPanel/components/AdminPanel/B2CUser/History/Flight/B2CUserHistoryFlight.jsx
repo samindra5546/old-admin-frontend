@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import CustomLoading from '../../../../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
@@ -8,12 +9,12 @@ const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
     data: { data: ticketHistory = [] } = {},
     isLoading: ticketHistoryLoading
   } = useQuery(
-    [
-      `/api/CustomerReport/GetETicketBookingById?BookingId=${bookingId}`,
-      bookingId
-    ],
+    [`/api/AllTicket/GetInvoiceRegistryDetails/${bookingId}`, bookingId],
     {
-      enabled: !!bookingId
+      enabled: !!bookingId,
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
+      }
     }
   );
 

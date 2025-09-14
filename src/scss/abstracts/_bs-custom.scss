@@ -1,4 +1,5 @@
 @use 'sass:color';
+@use 'sass:map';
 
 //to ignore cli warning about deprecated mixin
 $enable-deprecation-messages: false;
@@ -53,7 +54,7 @@ $cyan: #3065d0;
 
 $grays: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$grays: map-merge(
+$grays: map.merge(
   (
     '100': $gray-100,
     '200': $gray-200,
@@ -75,7 +76,7 @@ $ebony-clay: #232833;
 
 $colors: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$colors: map-merge(
+$colors: map.merge(
   (
     'blue': $blue,
     'indigo': $indigo,
@@ -146,7 +147,7 @@ $info-tint: #eef4fa;
 
 $theme-colors: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$theme-colors: map-merge(
+$theme-colors: map.merge(
   (
     'primary': $primary,
     'secondary': $secondary,

@@ -18,6 +18,16 @@
         line-height: 1.4rem;
       }
 
+      &_empty {
+        height: 20dvh;
+        min-height: 200px;
+        background-color: rgba($primary, 0.05);
+        background-image: url('@images/background/empty.svg');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+
       &_list {
         max-height: 60dvh;
         overflow-y: auto;

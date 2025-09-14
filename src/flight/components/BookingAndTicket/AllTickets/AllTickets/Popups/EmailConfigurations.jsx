@@ -1,8 +1,10 @@
+import { useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import AppMarkDownEditor from '../../../../Common/FormComponents/AppMarkDownEditor';
 
 const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
+  const fileInputRef = useRef(null);
   return (
     <div className="form-validation m-4">
       {/* input form section */}
@@ -137,8 +139,11 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                       type="file"
                       className="form-control"
                       id="val-attachment"
+                      ref={fileInputRef}
                       placeholder="Enter email attachment"
-                      onChange={(e) => onChange(e.target.files[0])}
+                      onChange={(e) => {
+                        onChange(e.target.files?.[0] || null);
+                      }}
                     />
                   </div>
                 </div>
@@ -159,6 +164,8 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                 type="button"
                 onClick={() => {
                   reset();
+                  const fileInput = document.getElementById('val-attachment');
+                  if (fileInput) fileInput.value = '';
                 }}
                 className="btn btn-danger">
                 Reset

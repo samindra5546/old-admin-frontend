@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 
 const FilePickerController = ({
@@ -6,6 +6,8 @@ const FilePickerController = ({
   name = '',
   hideErrorMessage = false
 }) => {
+  const fileInputRef = useRef(null);
+
   return (
     <Controller
       control={control}
@@ -17,8 +19,10 @@ const FilePickerController = ({
               type="file"
               className="form-control"
               id="val-attachment"
-              placeholder="Enter email attachment"
-              onChange={(e) => onChange(e.target.files[0])}
+              ref={fileInputRef}
+              onChange={(e) => {
+                onChange(e.target.files?.[0] || null);
+              }}
             />
 
             {!hideErrorMessage && !!error && (

@@ -1,6 +1,5 @@
 import moment from 'moment';
 import PropTypes from 'prop-types';
-import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
@@ -56,8 +55,21 @@ const ReportFilter = ({
     const submitter = e?.nativeEvent?.submitter;
 
     const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
+      .filter(
+        ([_, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== '' &&
+          value?.length !== 0
+      )
+      .flatMap(([key, value]) => {
+        if (Array.isArray(value) && value.length > 0) {
+          return value
+            .map((v) => `${key}=${encodeURIComponent(v?.id)}`)
+            .join('&');
+        }
+        return `${key}=${encodeURIComponent(value)}`;
+      })
       .join('&');
 
     if (submitter?.name === 'excel') {

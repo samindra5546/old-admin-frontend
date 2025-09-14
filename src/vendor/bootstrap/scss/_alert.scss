@@ -1,7 +1,8 @@
 //
 // Base styles
 //
-@use "sass:math";
+@use 'sass:math';
+@use 'sass:color';
 
 .alert {
   position: relative;
@@ -47,7 +48,7 @@
   $alert-border: shift-color($value, $alert-border-scale);
   $alert-color: shift-color($value, $alert-color-scale);
   @if (contrast-ratio($alert-background, $alert-color) < $min-contrast-ratio) {
-    $alert-color: mix(
+    $alert-color: color.mix(
       $value,
       color-contrast($alert-background),
       math.abs($alert-color-scale)

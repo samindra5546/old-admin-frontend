@@ -217,6 +217,7 @@ export default function RBDWiseSalesReport() {
                             <DatePickerController
                               name="toDate"
                               control={control}
+                              preserveTime={true}
                               min={watch('fromDate')}
                               max={new Date().setHours(23, 59, 59, 999)}
                             />

@@ -47,6 +47,8 @@ const InvoicePreview = ({
     )
   };
 
+  filteredReissueInvoiceData?.passengersInfo?.sort((a, b) => a?.passengerTypeId - b?.passengerTypeId);
+
   // Refund
   const {
     isLoading: refundInvoiceDataLoading,

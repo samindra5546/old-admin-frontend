@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -8,7 +8,7 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
-import { AdminComponentCode } from '../../constants/PermissionComponentCode';
+import { SecurityComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -20,9 +20,9 @@ import {
 } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
-import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
-import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import useSecurityCreate from '../hooks/useSecurityCreate';
+import useSecurityDelete from '../hooks/useSecurityDelete';
+import useSecurityUpdate from '../hooks/useSecurityUpdate';
 
 const APIConsumer = () => {
   const [consumerId, setConsumerId] = useState(null);
@@ -83,10 +83,10 @@ const APIConsumer = () => {
   };
   //#endregion
 
-  //#region cosumer Queries
+  //#region consumer Queries
   const {
     data: { data: allConsumers = {} } = {},
-    isLoading: allCosumerLoading,
+    isLoading: allConsumerLoading,
     refetch: allConsumerRefetch
   } = useQuery(
     [
@@ -99,7 +99,7 @@ const APIConsumer = () => {
     }
   );
 
-  const { data: { data: cosumerForUpdate = {} } = {} } = useQuery(
+  const { data: { data: consumerForUpdate = {} } = {} } = useQuery(
     [`/api/ApiConsumer/Get/${consumerId}`],
     {
       enabled: !!consumerId,
@@ -123,7 +123,7 @@ const APIConsumer = () => {
     },
     {
       field: 'name',
-      headerName: 'Cosumer Name'
+      headerName: 'Consumer Name'
     },
     {
       field: 'tokenExpirationMinutes'
@@ -144,7 +144,7 @@ const APIConsumer = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <PermissionWrapper componentCode={SecurityComponentCode.Update}>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -159,7 +159,7 @@ const APIConsumer = () => {
               className="btn btn-secondary shadow btn-xs sharp me-1">
               <i className="fa-solid fa-copy"></i>
             </button>
-            <PermissionWrapper componentCode={AdminComponentCode.GetApiKey}>
+            <PermissionWrapper componentCode={SecurityComponentCode.GetApiKey}>
               <button
                 className="btn btn-info shadow btn-xs sharp me-1"
                 title="Refresh API Key"
@@ -168,7 +168,7 @@ const APIConsumer = () => {
                 <i className="fa-solid fa-arrows-rotate"></i>
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+            <PermissionWrapper componentCode={SecurityComponentCode.Delete}>
               <button
                 onClick={() => handleDelete(row?.id)}
                 className="btn btn-danger shadow btn-xs sharp"
@@ -185,7 +185,7 @@ const APIConsumer = () => {
 
   //#region consumer Mutations
   const { mutate: consumerCreateMutation, isLoading: consumerCreateLoading } =
-    useAdminPanelCreate({
+    useSecurityCreate({
       endpoint: '/api/ApiConsumer/Add',
       onSuccess: () => {
         allConsumerRefetch();
@@ -194,7 +194,7 @@ const APIConsumer = () => {
     });
 
   const { mutate: consumerUpdateMutation, isLoading: consumerUpdateLoading } =
-    useAdminPanelUpdate({
+    useSecurityUpdate({
       endpoint: '/api/ApiConsumer/Update',
       onSuccess: () => {
         reset();
@@ -203,14 +203,14 @@ const APIConsumer = () => {
       }
     });
 
-  const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/Consumer/Delete',
+  const { mutate: deleteMutation } = useSecurityDelete({
+    endpoint: 'api/ApiConsumer/Delete',
     onSuccess: () => {
       allConsumerRefetch();
     }
   });
 
-  const { mutate: updateApiKeyMutation } = useAdminPanelUpdate({
+  const { mutate: updateApiKeyMutation } = useSecurityUpdate({
     endpoint: 'api/ApiConsumer/GetApiKey',
     onSuccess: () => {
       allConsumerRefetch();
@@ -266,8 +266,8 @@ const APIConsumer = () => {
       <PageTitle activeMenu="API Consumer" motherMenu="Configuration" />
 
       <FormPermissionWrapper
-        addComponentCode={AdminComponentCode.Add}
-        updateComponentCode={AdminComponentCode.Update}
+        addComponentCode={SecurityComponentCode.Add}
+        updateComponentCode={SecurityComponentCode.Update}
         isUpdating={!!consumerId}>
         <div className="card">
           <div className="card-header">
@@ -280,7 +280,7 @@ const APIConsumer = () => {
               <SimpleFormBuilder control={control} formInputs={formInputs} />
               <SimpleFormActions
                 onFormReset={handleFormReset}
-                onUpdateReset={() => setFormValues(cosumerForUpdate)}
+                onUpdateReset={() => setFormValues(consumerForUpdate)}
                 isUpdating={!!consumerId}
                 isLoading={consumerCreateLoading || consumerUpdateLoading}
               />
@@ -289,7 +289,7 @@ const APIConsumer = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentCode={AdminComponentCode.View}>
+      <PermissionWrapper componentCode={SecurityComponentCode.View}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
@@ -304,7 +304,7 @@ const APIConsumer = () => {
             <CustomTable
               columns={tableColumns}
               data={allConsumers?.data}
-              tableLoading={allCosumerLoading}
+              tableLoading={allConsumerLoading}
             />
 
             <TablePagination

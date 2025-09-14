@@ -1,8 +1,9 @@
 // Utilities
+@use 'sass:map';
 
 $utilities: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
-$utilities: map-merge(
+$utilities: map.merge(
   (
     'align': (
       property: vertical-align,
@@ -23,8 +24,7 @@ $utilities: map-merge(
       values: auto hidden visible scroll
     ),
     // scss-docs-start utils-display
-    'display':
-      (
+    'display': (
         responsive: true,
         print: true,
         property: display,
@@ -33,8 +33,7 @@ $utilities: map-merge(
           inline-flex none
       ),
     // scss-docs-end utils-display
-    'shadow':
-      (
+    'shadow': (
         property: box-shadow,
         class: shadow,
         values: (
@@ -115,8 +114,7 @@ $utilities: map-merge(
     'border-color': (
       property: border-color,
       class: border,
-      values:
-        map-merge(
+      values: map.merge(
           $theme-colors,
           (
             'white': $white
@@ -129,8 +127,7 @@ $utilities: map-merge(
       values: $border-widths
     ),
     // Sizing utilities
-    'width':
-      (
+    'width': (
         property: width,
         class: w,
         values: (
@@ -195,8 +192,7 @@ $utilities: map-merge(
       )
     ),
     // Flex utilities
-    'flex':
-      (
+    'flex': (
         responsive: true,
         property: flex,
         values: (
@@ -301,13 +297,11 @@ $utilities: map-merge(
       )
     ),
     // Margin utilities
-    'margin':
-      (
+    'margin': (
         responsive: true,
         property: margin,
         class: m,
-        values:
-          map-merge(
+        values: map.merge(
             $spacers,
             (
               auto: auto
@@ -318,8 +312,7 @@ $utilities: map-merge(
       responsive: true,
       property: margin-right margin-left,
       class: mx,
-      values:
-        map-merge(
+      values: map.merge(
           $spacers,
           (
             auto: auto
@@ -330,8 +323,7 @@ $utilities: map-merge(
       responsive: true,
       property: margin-top margin-bottom,
       class: my,
-      values:
-        map-merge(
+      values: map.merge(
           $spacers,
           (
             auto: auto
@@ -342,8 +334,7 @@ $utilities: map-merge(
       responsive: true,
       property: margin-top,
       class: mt,
-      values:
-        map-merge(
+      values: map.merge(
           $spacers,
           (
             auto: auto
@@ -354,8 +345,7 @@ $utilities: map-merge(
       responsive: true,
       property: margin-right,
       class: me,
-      values:
-        map-merge(
+      values: map.merge(
           $spacers,
           (
             auto: auto
@@ -366,8 +356,7 @@ $utilities: map-merge(
       responsive: true,
       property: margin-bottom,
       class: mb,
-      values:
-        map-merge(
+      values: map.merge(
           $spacers,
           (
             auto: auto
@@ -378,8 +367,7 @@ $utilities: map-merge(
       responsive: true,
       property: margin-left,
       class: ms,
-      values:
-        map-merge(
+      values: map.merge(
           $spacers,
           (
             auto: auto
@@ -387,8 +375,7 @@ $utilities: map-merge(
         )
     ),
     // Negative margin utilities
-    'negative-margin':
-      (
+    'negative-margin': (
         responsive: true,
         property: margin,
         class: m,
@@ -431,8 +418,7 @@ $utilities: map-merge(
       values: $negative-spacers
     ),
     // Padding utilities
-    'padding':
-      (
+    'padding': (
         responsive: true,
         property: padding,
         class: p,
@@ -475,8 +461,7 @@ $utilities: map-merge(
       values: $spacers
     ),
     // Text
-    'font-size':
-      (
+    'font-size': (
         rfs: true,
         property: font-size,
         class: fs,
@@ -514,12 +499,10 @@ $utilities: map-merge(
       )
     ),
     // scss-docs-start utils-color
-    'color':
-      (
+    'color': (
         property: color,
         class: text,
-        values:
-          map-merge(
+        values: map.merge(
             $theme-colors,
             (
               'white': $white,
@@ -532,8 +515,7 @@ $utilities: map-merge(
           )
       ),
     // scss-docs-end utils-color
-    'line-height':
-      (
+    'line-height': (
         property: line-height,
         class: lh,
         values: (
@@ -544,12 +526,10 @@ $utilities: map-merge(
         )
       ),
     // scss-docs-start utils-bg-color
-    'background-color':
-      (
+    'background-color': (
         property: background-color,
         class: bg,
-        values:
-          map-merge(
+        values: map.merge(
             $theme-colors,
             (
               'body': $body-bg,
@@ -559,8 +539,7 @@ $utilities: map-merge(
           )
       ),
     // scss-docs-end utils-bg-color
-    'gradient':
-      (
+    'gradient': (
         property: background-image,
         class: bg,
         values: (

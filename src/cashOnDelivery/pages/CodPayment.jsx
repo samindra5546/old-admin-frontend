@@ -11,12 +11,14 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import useCodUpdate from '../hooks/useCodUpdate';
+import { useForm } from 'react-hook-form';
 
 const CodPayment = () => {
   const [queryFilters, setQueryFilters] = useState('isCashHandOver=false');
   const [paymentId, setPaymentId] = useState(null);
 
   const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { control, handleSubmit, reset } = useForm();
 
   const { data: { data: cashOnDeliveryUser = [] } = {} } = useQuery([
     '/api/CashOnDeliveryUser/DropdownForCashOnDeliveryUsers'
@@ -175,6 +177,9 @@ const CodPayment = () => {
           </div>
 
           <FilterFormBuilder
+            control={control}
+            handleSubmit={handleSubmit}
+            reset={reset}
             show={true}
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}

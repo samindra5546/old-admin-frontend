@@ -1,4 +1,6 @@
 import { lazy } from '@loadable/component';
+import City from './pages/City.jsx';
+import PowerBI from './pages/PowerBI.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -27,7 +29,6 @@ const NotificationSetup = lazy(() => import('./pages/NotificationSetup.jsx'));
 const PushNotificationPermission = lazy(
   () => import('./pages/PushNotificationPermission.jsx')
 );
-const APIConsumer = lazy(() => import('./pages/APIConsumer.jsx'));
 const Airlines = lazy(() => import('./pages/Airlines.jsx'));
 const Airports = lazy(() => import('./pages/Airport.jsx'));
 const Company = lazy(() => import('./pages/Company.jsx'));
@@ -66,6 +67,10 @@ const AdminPanelRoutes = [
   {
     path: 'overview',
     element: <Overview />
+  },
+  {
+    path: 'power-bi',
+    element: <PowerBI />
   },
   {
     path: 'organization',
@@ -116,16 +121,16 @@ const AdminPanelRoutes = [
     element: <Country />
   },
   {
+    path: 'city',
+    element: <City />
+  },
+  {
     path: 'push-notification',
     element: <Notifications />
   },
   {
     path: 'push-notification-permission',
     element: <PushNotificationPermission />
-  },
-  {
-    path: 'api-consumer',
-    element: <APIConsumer />
   },
   {
     path: 'notification-setup',

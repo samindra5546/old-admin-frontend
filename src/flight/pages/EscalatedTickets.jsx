@@ -26,7 +26,7 @@ const EscalatedTickets = () => {
   } = useMutation(
     () =>
       flightAPI.get(
-        `/api/EscalatedTicket/GetAll?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+        `/api/AllTicket/GetAll?GlobalFilterTypeId=12&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
       ),
     {
       onSuccess: ({ data = {} }) => {

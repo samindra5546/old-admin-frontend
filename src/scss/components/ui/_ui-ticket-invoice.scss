@@ -1,5 +1,14 @@
 @use 'sass:color';
 
+.ticket-invoice-empty {
+  min-height: 16rem;
+  margin-top: 2rem;
+  background-image: url('@images/background/empty.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
 .ticket-invoice-container {
   min-width: 800px;
   font-size: 13px;
@@ -50,6 +59,7 @@
 
     .information-text-container {
       width: 90%;
+
       p {
         font-size: 11px;
         line-height: 1.2;
@@ -61,6 +71,7 @@
 
   .ticket-top-header-container {
     .brand-logo-container {
+
       .brand-logo,
       .e-ticket-logo {
         img {
@@ -100,11 +111,9 @@
     justify-content: center;
     position: relative;
 
-    background-image: linear-gradient(
-      to right,
-      color.adjust($accent, $lightness: 30%) 33%,
-      rgba(255, 255, 255, 0) 0%
-    );
+    background-image: linear-gradient(to right,
+        color.adjust($accent, $lightness: 30%) 33%,
+        rgba(255, 255, 255, 0) 0%);
     background-position: bottom;
     background-size: 18px 1.5px;
     background-repeat: repeat-x;
@@ -116,11 +125,9 @@
     display: flex;
     justify-content: center;
     position: relative;
-    background-image: linear-gradient(
-      to right,
-      color.adjust($accent, $lightness: 30%) 33%,
-      rgba(255, 255, 255, 0) 0%
-    );
+    background-image: linear-gradient(to right,
+        color.adjust($accent, $lightness: 30%) 33%,
+        rgba(255, 255, 255, 0) 0%);
     background-position: bottom;
     background-size: 18px 1.5px;
     background-repeat: repeat-x;
@@ -147,10 +154,8 @@
     padding: 0;
 
     .border-right-dashed {
-      background-image: linear-gradient(
-        $gray-400 50%,
-        rgba(255, 255, 255, 0) 0%
-      );
+      background-image: linear-gradient($gray-400 50%,
+          rgba(255, 255, 255, 0) 0%);
       background-position: right;
       background-size: 1.5px 10px;
       background-repeat: repeat-y;
@@ -221,6 +226,7 @@
           &:first-child {
             border-top-left-radius: 5px;
           }
+
           &:last-child {
             border-top-right-radius: 5px;
           }
@@ -249,6 +255,7 @@
     }
 
     tr {
+
       th,
       td {
         padding: 5px 10px 0px !important;
@@ -297,11 +304,9 @@
     justify-content: center;
     position: relative;
 
-    background-image: linear-gradient(
-      to right,
-      color.adjust($accent, $lightness: 30%) 33%,
-      rgba(255, 255, 255, 0) 0%
-    );
+    background-image: linear-gradient(to right,
+        color.adjust($accent, $lightness: 30%) 33%,
+        rgba(255, 255, 255, 0) 0%);
     background-position: bottom;
     background-size: 18px 1.5px;
     background-repeat: repeat-x;

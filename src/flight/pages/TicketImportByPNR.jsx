@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -62,7 +62,11 @@ const TicketImportByPNR = () => {
     bookingCode: yup.string().trim().required('Booking Code is required'),
     ticketStatus: yup.string().trim().required('Ticket Status is required'),
     ticketIssueDate: validateDate()
-      .required('Ticket Issue Date is required')
+      .required(
+        isReissue
+          ? 'Ticket Reissue Date is required'
+          : 'Ticket Issue Date is required'
+      )
       .max(getCurrentUTCMaxDate(), 'Must be less than current date time'),
     supplierPNR: yup.string().trim().required('Supplier PNR is required'),
     airlinePNR: yup.string().trim().required('Airline PNR is required'),
@@ -114,6 +118,7 @@ const TicketImportByPNR = () => {
         eTicketNumber: yup
           .string()
           .trim()
+          .max(50, "E-Ticket Number can't be longer than 50 characters")
           .required('E-Ticket Number is required'),
         importBasePurchasePrice: yup
           .number()

@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -90,6 +90,11 @@ const Company = () => {
         .trim()
         .required('Company name is required')
         .max(200, 'Company name should be less than 200 characters'),
+      registrationNumber: yup
+        .string()
+        .trim()
+        .notRequired()
+        .max(200, 'Registration Number should be less than 200 characters'),
       email: validateEmail()
         .required('Email is required')
         .max(100, 'Email should be less than 100 characters'),
@@ -164,15 +169,21 @@ const Company = () => {
       }
     },
     {
+      name: 'registrationNumber'
+    },
+    {
       name: 'phone',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'tel'
       }
     },
     {
       name: 'email',
       required: true
+    },
+    {
+      name: 'websiteAddress'
     },
     {
       name: 'addressFirstLine',
@@ -200,9 +211,6 @@ const Company = () => {
         height: CompanyImageWidthHeight,
         aspectRatio: CompanyImageWidth / CompanyImageWidthHeight
       }
-    },
-    {
-      name: 'websiteAddress'
     }
   ];
 
@@ -289,6 +297,9 @@ const Company = () => {
       headerName: 'Company Name'
     },
     {
+      field: 'registrationNumber'
+    },
+    {
       field: 'phone'
     },
     {
@@ -321,6 +332,8 @@ const Company = () => {
     },
     {
       field: 'Actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">

@@ -1,4 +1,3 @@
-import React from 'react';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import FormInputLabel from './FormInputLabel';
 import TextInputController from './TextInputController';
@@ -29,7 +28,7 @@ const SimpleFormBuilder = ({
           required = false,
           controller: InputController = TextInputController,
           inputProps = {}
-        }) => {
+        }, index) => {
           if (disableInputs) {
             inputProps['readOnly'] = true;
           }
@@ -39,7 +38,7 @@ const SimpleFormBuilder = ({
               className={`col-xl-${
                 isSingleColumn ? '12' : '6'
               } form-group mb-3 row`}
-              key={name}>
+              key={name || index}>
               <div className="col-lg-4">
                 <FormInputLabel
                   label={label || convertToTitleCase(name)}

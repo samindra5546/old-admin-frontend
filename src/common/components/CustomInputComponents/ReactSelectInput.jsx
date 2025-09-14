@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import Select from 'react-select';
 import { FixedSizeList } from 'react-window';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -42,7 +42,7 @@ const ReactSelectInput = ({
   return (
     <Select
       isMulti={isMulti}
-      inputId={id ? `input-${id}` : null}
+      inputId={id ? `${id}` : null}
       classNamePrefix="select"
       className={className}
       placeholder={placeholder}

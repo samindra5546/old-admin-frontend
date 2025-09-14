@@ -36,6 +36,19 @@ const ManuallyIssuedTicketsTable = ({
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
+    },
+    {
+      field: 'supplierName'
+    },
+    {
       field: 'supplierPNR'
     },
     {
@@ -110,6 +123,18 @@ const ManuallyIssuedTicketsTable = ({
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

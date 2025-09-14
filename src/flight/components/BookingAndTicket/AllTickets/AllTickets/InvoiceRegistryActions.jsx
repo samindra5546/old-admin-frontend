@@ -1,65 +1,34 @@
-import { lazy } from '@loadable/component';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { toFormData } from 'multipart-object';
-import React, { useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../../constants/PermissionComponentCode';
-import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
-import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
-import DownloadETicket from './Popups/DownloadETicket';
+import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import EditETicket from './Popups/EditETicket';
 import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
-import SendETicketEmail from './Popups/SendETicketEmail';
+import RepriceETicketModal from './Popups/RepriceETicketModal';
 
-const TicketIssueInvoiceTemplate = lazy(
-  () => import('../../Shared/InvoiceTemplates/TicketIssueInvoiceTemplate')
-);
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
 
 const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
-const InvoiceRegistryActions = ({
-  ticketData = {},
-  refetchTicketReportInfo = () => {}
-}) => {
+const InvoiceRegistryActions = ({ bookingStatuses = {} }) => {
   const navigate = useNavigate();
-  const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
-  const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
+  const [repriceETicketModal, setRepriceETicketModal] = useState(false);
   const { parentMenu = '', bookingId = '' } = useParams();
-  const printRef = useRef();
-  const queryClient = useQueryClient();
 
-  const {
-    data: { data: emailConfigs = {} } = {},
-    error: emailError = {},
-    refetch: refetchEmailReciverInfo
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
+  const [previewType, setPreviewType] = useState('');
 
-  const refetchInvoiceRegistry = async () => {
-    refetchTicketReportInfo();
-    await refetchEmailReciverInfo();
-    await queryClient.invalidateQueries([
-      `/api/AllTicket/GetInvoiceRegistry/${bookingId}`
-    ]);
-    await queryClient.invalidateQueries([
-      `/api/AllTicket/GetETicketHistory/${bookingId}`
-    ]);
-  };
-
-  const { mutateAsync: emailEticketMutationAsync } = useFlightCreate({
-    endpoint: '/api/Email/SendEmail',
-    isMultiPart: true
-  });
-
-  const { mutateAsync: ticketApproveMutationAsync } = useFlightUpdate({
+  const { mutate: ticketApproveMutation } = useFlightUpdate({
     endpoint: `/api/TicketModeration/TicketStatusUpdateForApprove/${bookingId}`,
-    idempotencyKey: bookingId
+    idempotencyKey: bookingId,
+    onSuccess: () => {
+      navigate(-1);
+    }
   });
 
   const { mutate: ticketMutationEscalate } = useFlightUpdate({
@@ -71,17 +40,6 @@ const InvoiceRegistryActions = ({
   });
 
   const handleTicketApprove = async () => {
-    if (emailError?.response?.data?.message) {
-      await Swal.fire({
-        title: 'Something went wrong',
-        text:
-          emailError?.response?.data?.message ??
-          'Email template not found, Please set the template.',
-        icon: 'error'
-      });
-      return;
-    }
-
     const { isConfirmed } = await Swal.fire({
       title: 'Are you sure?',
       text: 'Are you sure you want to approve this ticket? Once approved, you can only refund or re-issue it later.',
@@ -90,25 +48,7 @@ const InvoiceRegistryActions = ({
     });
 
     if (isConfirmed) {
-      await ticketApproveMutationAsync({ id: bookingId });
-      await refetchInvoiceRegistry();
-
-      const data = {};
-      data['subject'] = emailConfigs?.subject;
-      data['body'] = emailConfigs?.htmlBody;
-      data['to'] = emailConfigs?.to;
-      data['cc'] = emailConfigs?.cc;
-      data['base64Data'] = await exportPdfToBase64Async(printRef);
-      data['base64FileName'] =
-        `E-Ticket of Booking ID ${ticketData?.bookingId}`;
-
-      await emailEticketMutationAsync(
-        toFormData(data, {
-          separator: 'bracket'
-        })
-      );
-
-      navigate(-1);
+      ticketApproveMutation({ id: bookingId });
     }
   };
 
@@ -137,11 +77,12 @@ const InvoiceRegistryActions = ({
     }
   };
 
+  const handleRepriceTicketDetails = () => setRepriceETicketModal(true);
+
   const ticketActionsButtons = [
     {
       title: 'LOGS OF',
       action: () => setETicketLogModal(true),
-      // enabled: ['all-tickets'].includes(parentMenu)
       enabled: true
     },
     {
@@ -150,23 +91,23 @@ const InvoiceRegistryActions = ({
       action: () => setETicketEditModal(true),
       enabled:
         ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
-        !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
+        !NotEditableStatuses.includes(bookingStatuses?.finalStatus)
     },
     {
       title: 'DOWNLOAD',
       componentCode: FlightComponentCode.DownloadEticket,
-      action: () => setETicketDownloadPreview(true),
-      enabled:
-        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
-        ticketData?.bookingId
+      action: () => {
+        setPreviewType('invoice');
+      },
+      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
     },
     {
       title: 'MAIL',
       componentCode: FlightComponentCode.MailEticket,
-      action: () => setETicketEmailPreview(true),
-      enabled:
-        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
-        ticketData?.bookingId
+      action: () => {
+        setPreviewType('mail');
+      },
+      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
     },
     {
       title: 'APPROVE',
@@ -174,7 +115,7 @@ const InvoiceRegistryActions = ({
       action: () => handleTicketApprove(),
       enabled:
         ['ticket-moderation', 'escalated-tickets'].includes(parentMenu) &&
-        !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
+        !NotEditableStatuses.includes(bookingStatuses?.finalStatus)
     },
     {
       title: 'ESCALATE',
@@ -182,7 +123,7 @@ const InvoiceRegistryActions = ({
       action: () => handleTicketEscalate(),
       enabled:
         ['ticket-moderation'].includes(parentMenu) &&
-        !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
+        !NotEditableStatuses.includes(bookingStatuses?.finalStatus)
     },
     {
       title: 'SPLIT',
@@ -191,17 +132,18 @@ const InvoiceRegistryActions = ({
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
           parentMenu
-        ) && !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
+        ) && !NotEditableStatuses.includes(bookingStatuses?.finalStatus)
+    },
+    {
+      title: 'REPRICE',
+      componentCode: FlightComponentCode.RepriceETicket,
+      action: () => handleRepriceTicketDetails(),
+      enabled: ['invalid-business-tickets'].includes(parentMenu) && bookingStatuses?.bookingStatus === 2
     }
   ];
 
   const activatedTicketActionButtons = ticketActionsButtons?.filter(
     (btn) => !!btn.enabled
-  );
-
-  const ticketInvoice = useMemo(
-    () => <TicketIssueInvoiceTemplate ref={printRef} ticketData={ticketData} />,
-    [ticketData]
   );
 
   return (
@@ -225,7 +167,7 @@ const InvoiceRegistryActions = ({
               )}
             </div>
 
-            <div className="d-none">{ticketInvoice}</div>
+            <div className="d-none">{''}</div>
           </div>
         )}
 
@@ -238,26 +180,13 @@ const InvoiceRegistryActions = ({
           />
         )}
 
-        {/* Download Confirm Modal */}
-        {!!eTicketDownloadPreview && (
-          <DownloadETicket
-            open={!!eTicketDownloadPreview}
-            handleClose={() => setETicketDownloadPreview(false)}
+        {!!previewType && (
+          <BookingIssueETicketReport
+            open={!!previewType}
+            handleClose={() => setPreviewType('')}
             bookingId={bookingId}
-            ticketInvoice={ticketInvoice}
-            printRef={printRef}
-          />
-        )}
-
-        {/* Email Confirm Modal */}
-        {!!eTicketEmailPreview && (
-          <SendETicketEmail
-            open={!!eTicketEmailPreview}
-            handleClose={() => setETicketEmailPreview(false)}
-            emailEticketMutationAsync={emailEticketMutationAsync}
-            bookingId={bookingId}
-            ticketInvoice={ticketInvoice}
-            printRef={printRef}
+            previewType={previewType}
+            invoiceTypeId={1}
           />
         )}
 
@@ -265,6 +194,15 @@ const InvoiceRegistryActions = ({
           <FlightLogHistoryTimeline
             open={!!eTicketLogModal}
             handleClose={() => setETicketLogModal(false)}
+          />
+        )}
+
+        {/* reprice Modal */}
+        {!!repriceETicketModal && (
+          <RepriceETicketModal
+            bookingId={bookingId}
+            open={!!repriceETicketModal}
+            handleClose={() => setRepriceETicketModal(false)}
           />
         )}
       </div>

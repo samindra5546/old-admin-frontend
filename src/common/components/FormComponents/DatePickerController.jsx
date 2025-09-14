@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 
@@ -9,7 +9,8 @@ const DatePickerController = ({
   min = null,
   max = null,
   readOnly = false,
-  dateOnly = false
+  dateOnly = false,
+  preserveTime = false
 }) => {
   return (
     <Controller
@@ -38,7 +39,15 @@ const DatePickerController = ({
                 handleMinuteDisable(min, max, minute, date)
               }
               value={getInputValue(fieldValue)}
-              onChange={(value) => fieldOnChange(handleInputValueChange(value))}
+              onChange={(value) =>
+                fieldOnChange(
+                  handleInputValueChange(
+                    value,
+                    fieldValue,
+                    preserveTime
+                  )
+                )
+              }
             />
 
             {error && <p className="text-danger m-0">{error?.message}</p>}
@@ -87,13 +96,44 @@ const parseDefaultInputValue = (fieldValue) => {
     : null;
 };
 
-const handleInputValueChange = (value) => {
-  return value
-    ? new Date(value.getTime() - value.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 19)
-        .concat('Z')
-    : null;
+const handleInputValueChange = (newValue, previousValue, preserveTime) => {
+  if (!newValue) return null;
+
+  let resultDate = new Date(newValue);
+
+  if (preserveTime && previousValue) {
+    let prevDate;
+    if (typeof previousValue === 'string') {
+      prevDate = new Date(previousValue);
+      prevDate = new Date(
+        prevDate.getTime() + prevDate.getTimezoneOffset() * 60000
+      );
+    } else if (previousValue instanceof Date) {
+      prevDate = new Date(previousValue);
+    }
+
+    if (prevDate && prevDate.toString() !== 'Invalid Date') {
+      const prevDateOnly = new Date(prevDate);
+      prevDateOnly.setHours(0, 0, 0, 0);
+
+      const newDateOnly = new Date(resultDate);
+      newDateOnly.setHours(0, 0, 0, 0);
+
+      if (prevDateOnly.getTime() !== newDateOnly.getTime()) {
+        resultDate.setHours(
+          prevDate.getHours(),
+          prevDate.getMinutes(),
+          prevDate.getSeconds(),
+          prevDate.getMilliseconds()
+        );
+      }
+    }
+  }
+
+  return new Date(resultDate.getTime() - resultDate.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 19)
+    .concat('Z');
 };
 
 const handleDateDisable = (min, max, date) => {

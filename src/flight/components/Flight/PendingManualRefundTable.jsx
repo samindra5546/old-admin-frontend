@@ -36,6 +36,16 @@ const PendingManualRefundTable = ({
       field: 'platformType'
     },
     {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {

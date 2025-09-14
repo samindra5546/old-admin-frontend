@@ -34,6 +34,22 @@ const RefundRequestsTable = ({
       field: 'platformType'
     },
     {
+      field: 'refundRequestDate',
+      renderCell: ({ value }) => {
+        return value ? prettyDateTime(value, true) : 'N/A';
+      }
+    },
+    {
+      field: 'fareType',
+      headerName: 'Special Fare Type'
+    },
+    {
+      field: 'brandedFare'
+    },
+    {
+      field: 'comboFare'
+    },
+    {
       field: 'supplierName'
     },
     {
@@ -116,6 +132,18 @@ const RefundRequestsTable = ({
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',
