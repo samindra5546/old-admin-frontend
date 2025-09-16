@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
@@ -37,7 +36,6 @@ const FlightDetailsForm = ({ control = {} }) => {
   });
 
   const { errors } = useFormState({ control });
-  const flightDetailsError = errors?.flightDetails?.message;
 
   const isAdultAvailable = passengerDetails?.some(
     (pax) => pax?.passengerType === 'ADT'
@@ -235,46 +233,117 @@ const FlightDetailsForm = ({ control = {} }) => {
               {/* Baggage Forms */}
               {baggageFormInputs
                 ?.filter((e) => e.enabled)
-                .map(({ field }) => (
-                  <div className="col-xl-6 form-group mb-2 row" key={field}>
-                    <div className="col-lg-4">
-                      <FormInputLabel
-                        required
-                        label={convertToTitleCase(`${field}Baggage`)}
-                        inputName={`flightDetails[${index}].${field}BaggageUnit`}
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <div className="row">
-                        <div className="col-7">
-                          <TextInputController
-                            control={control}
-                            type="number"
-                            name={`flightDetails[${index}].${field}BaggageAmount`}
-                            placeholder="Amount"
-                          />
+                .map(({ field }, idx) => (
+                  <div key={field + idx}>
+                    <div className="col-xl-12 form-group mb-2 row">
+                      <div className="col-lg-2">
+                        <FormInputLabel
+                          required
+                          label={
+                            convertToTitleCase(`${field}Baggage`) + '(Cabin)'
+                          }
+                          inputName={`flightDetails[${index}].${field}BaggageAmount`}
+                        />
+                      </div>
+                      <div className="col-lg-9">
+                        <div className="col-lg-12">
+                          <div className="row gx-2">
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                // type="number"
+                                name={`flightDetails[${index}].${field}CabinBaggageInKg`}
+                                placeholder="Amount in (KG)"
+                              />
+                            </div>
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                name={`flightDetails[${index}].${field}CabinBaggageInPieces`}
+                                placeholder="Piece"
+                              />
+                            </div>
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                name={`flightDetails[${index}].${field}CabinBaggageDimension`}
+                                placeholder="Dimension"
+                              />
+                            </div>
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                name={`flightDetails[${index}].${field}CabinBaggageFreeText`}
+                                placeholder="Free Text"
+                              />
+                            </div>
+                          </div>
                         </div>
-                        <div className="col-5">
-                          <TextInputController
-                            control={control}
-                            name={`flightDetails[${index}].${field}BaggageUnit`}
-                            placeholder="Unit"
-                          />
+                      </div>
+                    </div>
+                    <div className="col-xl-12 form-group mb-2 row">
+                      <div className="col-lg-2">
+                        <FormInputLabel
+                          required
+                          label={
+                            convertToTitleCase(`${field}Baggage`) + '(Check-In)'
+                          }
+                          inputName={`flightDetails[${index}].${field}BaggageAmount`}
+                        />
+                      </div>
+                      <div className="col-lg-9">
+                        <div className="col-lg-12">
+                          <div className="row gx-2">
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                // type="number"
+                                name={`flightDetails[${index}].${field}CheckInBaggageInKg`}
+                                placeholder="Amount in (KG)"
+                              />
+                            </div>
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                name={`flightDetails[${index}].${field}CheckInBaggageInPieces`}
+                                placeholder="Piece"
+                              />
+                            </div>
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                name={`flightDetails[${index}].${field}CheckInBaggageDimension`}
+                                placeholder="Dimension"
+                              />
+                            </div>
+                            <div className="col-3">
+                              <TextInputController
+                                control={control}
+                                name={`flightDetails[${index}].${field}CheckInBaggageFreeText`}
+                                placeholder="Free Text"
+                              />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 ))}
+              {errors?.flightDetails?.[index]?.root?.message && (
+                <div className="col-xl-12">
+                  <div className="row">
+                    <div className="col-xl-2"></div>
+                    <div className="col-xl-8">
+                      <span role="alert" className="d-block text-danger">
+                        * {errors?.flightDetails?.[index]?.root?.message}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
-      </div>
-      <div>
-        {flightDetailsError && (
-          <span role="alert" className="d-block text-danger">
-            * {flightDetailsError}
-          </span>
-        )}
       </div>
     </div>
   );

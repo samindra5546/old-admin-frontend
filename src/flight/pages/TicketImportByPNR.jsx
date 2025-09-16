@@ -131,111 +131,149 @@ const TicketImportByPNR = () => {
     flightDetails: yup
       .array()
       .of(
-        yup.object().shape({
-          originAirportId: yup
-            .number()
-            .typeError('Origin Airport is required')
-            .required('Origin Airport is required'),
-          destinationAirportId: yup
-            .number()
-            .typeError('Destination Airport is required')
-            .required('Destination Airport is required')
-            .test({
-              name: 'different-airport',
-              message: 'Must be different from Origin Airport',
-              test: (value, ctx) => {
-                return `${value}` !== `${ctx.parent.originAirportId}`;
-              }
-            }),
-          departureDate: validateDate()
-            .required('Departure Date is required')
-            .min(
-              getCurrentUTCMinDate(),
-              'Date must be greater than current date-time'
-            ),
-          arivalDate: validateDate()
-            .required('Arrival Date is required')
-            .min(
-              yup.ref('departureDate'),
-              'Arrival date must be greater than departure date'
-            ),
-          airlineId: yup
-            .number('Airline is required')
-            .transform((p, o) => (!o ? null : p))
-            .required('Airline is required'),
-          flightNumber: yup
-            .string()
-            .trim()
-            .required('Flight Number is required'),
-          cabinClassId: yup
-            .number()
-            .typeError('Cabin Class is required')
-            .required('Cabin Class is required'),
-          bookingClass: yup
-            .string()
-            .trim()
-            .required('Booking Class is required'),
-          airlineModel: yup
-            .string()
-            .trim()
-            .required('Airline Model is required'),
-          travelTime: yup.string().trim().required('Travel Time is required'),
-          originTerminal: yup
-            .string()
-            .trim()
-            .required('Origin Terminal is required'),
-          destinationTerminal: yup
-            .string()
-            .required('Destination Terminal is required'),
-          techStops: yup
-            .number()
-            .transform((p, o) => (o === '' ? null : p))
-            .notRequired(),
-          journeyGroup: yup
-            .number()
-            .typeError('Journey group is required')
-            .required('Journey group is required')
-            .min(1, 'Journey group is required'),
-          adultBaggageUnit: yup
-            .string()
-            .notRequired()
-            .test('isRequired', 'Required field', (value) => {
-              return isAdultAvailable ? !!value : true;
-            }),
-          adultBaggageAmount: yup
-            .number()
-            .transform((p, o) => (o === '' ? null : p))
-            .notRequired()
-            .test('isRequired', 'Required field', (value) => {
-              return isAdultAvailable ? value !== null : true;
-            }),
-          childBaggageUnit: yup
-            .string()
-            .notRequired()
-            .test('isRequired', 'Required field', (value) => {
-              return isChildAvailable ? !!value : true;
-            }),
-          childBaggageAmount: yup
-            .number()
-            .transform((p, o) => (o === '' ? null : p))
-            .notRequired()
-            .test('isRequired', 'Required field', (value) => {
-              return isChildAvailable ? value !== null : true;
-            }),
-          infantBaggageUnit: yup
-            .string()
-            .notRequired()
-            .test('isRequired', 'Required field', (value) => {
-              return isInfantAvailable ? !!value : true;
-            }),
-          infantBaggageAmount: yup
-            .number()
-            .transform((p, o) => (o === '' ? null : p))
-            .notRequired()
-            .test('isRequired', 'Required field', (value) => {
-              return isInfantAvailable ? value !== null : true;
-            })
-        })
+        yup
+          .object()
+          .shape({
+            originAirportId: yup
+              .number()
+              .typeError('Origin Airport is required')
+              .required('Origin Airport is required'),
+            destinationAirportId: yup
+              .number()
+              .typeError('Destination Airport is required')
+              .required('Destination Airport is required')
+              .test({
+                name: 'different-airport',
+                message: 'Must be different from Origin Airport',
+                test: (value, ctx) => {
+                  return `${value}` !== `${ctx.parent.originAirportId}`;
+                }
+              }),
+            departureDate: validateDate()
+              .required('Departure Date is required')
+              .min(
+                getCurrentUTCMinDate(),
+                'Date must be greater than current date-time'
+              ),
+            arivalDate: validateDate()
+              .required('Arrival Date is required')
+              .min(
+                yup.ref('departureDate'),
+                'Arrival date must be greater than departure date'
+              ),
+            airlineId: yup
+              .number('Airline is required')
+              .transform((p, o) => (!o ? null : p))
+              .required('Airline is required'),
+            flightNumber: yup
+              .string()
+              .trim()
+              .required('Flight Number is required'),
+            cabinClassId: yup
+              .number()
+              .typeError('Cabin Class is required')
+              .required('Cabin Class is required'),
+            bookingClass: yup
+              .string()
+              .trim()
+              .required('Booking Class is required'),
+            airlineModel: yup
+              .string()
+              .trim()
+              .required('Airline Model is required'),
+            travelTime: yup.string().trim().required('Travel Time is required'),
+            originTerminal: yup
+              .string()
+              .trim()
+              .required('Origin Terminal is required'),
+            destinationTerminal: yup
+              .string()
+              .required('Destination Terminal is required'),
+            techStops: yup
+              .number()
+              .transform((p, o) => (o === '' ? null : p))
+              .notRequired(),
+            journeyGroup: yup
+              .number()
+              .typeError('Journey group is required')
+              .required('Journey group is required')
+              .min(1, 'Journey group is required'),
+            adultCabinBaggageInKg: yup.string().nullable(),
+            adultCabinBaggageInPieces: yup.string().nullable(),
+            adultCheckInBaggageInKg: yup.string().nullable(),
+            adultCheckInBaggageInPieces: yup.string().nullable(),
+            childCabinBaggageInKg: yup.string().nullable(),
+            childCabinBaggageInPieces: yup.string().nullable(),
+            childCheckInBaggageInKg: yup.string().nullable(),
+            childCheckInBaggageInPieces: yup.string().nullable(),
+            infantCabinBaggageInKg: yup.string().nullable(),
+            infantCabinBaggageInPieces: yup.string().nullable(),
+            infantCheckInBaggageInKg: yup.string().nullable(),
+            infantCheckInBaggageInPieces: yup.string().nullable()
+          })
+          .test(
+            'adult-cabin-required',
+            'Either Cabin Baggage Kg or Pieces is required',
+            (value) => {
+              if (!isAdultAvailable) return true; // skip if no adults
+              return !!(
+                value?.adultCabinBaggageInKg || value?.adultCabinBaggageInPieces
+              );
+            }
+          )
+          .test(
+            'adult-checkin-required',
+            'Either Check-in Baggage Kg or Pieces is required',
+            (value) => {
+              if (!isAdultAvailable) return true; // skip if no adults
+              return !!(
+                value?.adultCheckInBaggageInKg ||
+                value?.adultCheckInBaggageInPieces
+              );
+            }
+          )
+          .test(
+            'child-cabin-required',
+            'Either Cabin Baggage Kg or Pieces is required',
+            (value) => {
+              if (!isChildAvailable) return true; // skip if no childs
+              return !!(
+                value?.childCabinBaggageInKg || value?.childCabinBaggageInPieces
+              );
+            }
+          )
+          .test(
+            'infant-checkin-required',
+            'Either Check-in Baggage Kg or Pieces is required',
+            (value) => {
+              if (!isInfantAvailable) return true; // skip if no infants
+              return !!(
+                value?.infantCheckInBaggageInKg ||
+                value?.infantCheckInBaggageInPieces
+              );
+            }
+          )
+          .test(
+            'adult-cabin-required',
+            'Either Cabin Baggage Kg or Pieces is required',
+            (value) => {
+              if (!isAdultAvailable) return true; // skip if no adults
+              return !!(
+                value?.adultCabinBaggageInKg || value?.adultCabinBaggageInPieces
+              );
+            }
+          )
+          .test(
+            'adult-checkin-required',
+            'Either Check-in Baggage Kg or Pieces is required',
+            (value) => {
+              if (!isAdultAvailable) return true; // skip if no adults
+              return !!(
+                value?.adultCheckInBaggageInKg ||
+                value?.adultCheckInBaggageInPieces
+              );
+            }
+          )
       )
       .min(1, 'Minimum one flight segment is required')
   });

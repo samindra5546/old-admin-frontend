@@ -60,9 +60,12 @@ export default function AddonDetails({ addonsData = [] }) {
                     </tr>
                   ))
                 ) : (
-                  <td colSpan={3} className="text-center text-danger">
-                    No Addon Details Found
-                  </td>
+                  <tr>
+                    <td></td>
+                    <td colSpan={3} className="text-center text-danger">
+                      No Addon Details Found
+                    </td>
+                  </tr>
                 )}
               </Fragment>
             ))
