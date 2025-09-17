@@ -234,13 +234,16 @@ const FlightDetailsForm = ({ control = {} }) => {
               {baggageFormInputs
                 ?.filter((e) => e.enabled)
                 .map(({ field }, idx) => (
-                  <div key={field + idx}>
+                  <div key={field + idx} style={{ width: '98%' }}>
                     <div className="col-xl-12 form-group mb-2 row">
                       <div className="col-lg-2">
                         <FormInputLabel
                           required
                           label={
-                            convertToTitleCase(`${field}Baggage`) + '(Cabin)'
+                            <span>
+                              {convertToTitleCase(`${field}Baggage`)}{' '}
+                              <small>(Cabin)</small>
+                            </span>
                           }
                           inputName={`flightDetails[${index}].${field}BaggageAmount`}
                         />
@@ -286,7 +289,10 @@ const FlightDetailsForm = ({ control = {} }) => {
                         <FormInputLabel
                           required
                           label={
-                            convertToTitleCase(`${field}Baggage`) + '(Check-In)'
+                            <span>
+                              {convertToTitleCase(`${field}Baggage`)}
+                              <small>(Check-In)</small>
+                            </span>
                           }
                           inputName={`flightDetails[${index}].${field}BaggageAmount`}
                         />
@@ -297,7 +303,6 @@ const FlightDetailsForm = ({ control = {} }) => {
                             <div className="col-3">
                               <TextInputController
                                 control={control}
-                                // type="number"
                                 name={`flightDetails[${index}].${field}CheckInBaggageInKg`}
                                 placeholder="Amount in (KG)"
                               />
@@ -330,12 +335,12 @@ const FlightDetailsForm = ({ control = {} }) => {
                   </div>
                 ))}
               {errors?.flightDetails?.[index]?.root?.message && (
-                <div className="col-xl-12">
+                <div className="col-xl-12" style={{ width: '96%' }}>
                   <div className="row">
                     <div className="col-xl-2"></div>
-                    <div className="col-xl-8">
+                    <div className="col-xl-9">
                       <span role="alert" className="d-block text-danger">
-                        * {errors?.flightDetails?.[index]?.root?.message}
+                        {errors?.flightDetails?.[index]?.root?.message}
                       </span>
                     </div>
                   </div>

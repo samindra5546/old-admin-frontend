@@ -58,6 +58,52 @@ const TicketImportByPNR = () => {
     (pax) => pax?.passengerType === 'INF'
   );
 
+  const kgValidator = () =>
+    yup
+      .string()
+      .nullable()
+      .test('contains-kg', 'Must number and include "kg"', (value) => {
+        if (!value) return true;
+        const [numStr, unit] = value.trim().split(/\s+/);
+        const num = Number(numStr);
+        if (isNaN(num)) return false;
+        if (num === 0) return false;
+        return unit === 'kg';
+      });
+
+  const piecesValidator = () =>
+    yup
+      .string()
+      .nullable()
+      .test('pieces-format', 'Invalid pieces format', function (value) {
+        if (!value) return true;
+
+        const [numStr, unit] = value.trim().split(/\s+/);
+        const num = Number(numStr);
+
+        if (isNaN(num)) {
+          return this.createError({
+            message: 'Must start with a number'
+          });
+        }
+        if (num === 0) {
+          return this.createError({
+            message: 'Must be greater than 0'
+          });
+        }
+        if (num === 1 && unit !== 'piece') {
+          return this.createError({
+            message: 'Must include "piece"'
+          });
+        }
+        if (num > 1 && unit !== 'pieces') {
+          return this.createError({
+            message: 'Must include "pieces"'
+          });
+        }
+        return true;
+      });
+
   const ticketImportSchema = yup.object().shape({
     bookingCode: yup.string().trim().required('Booking Code is required'),
     ticketStatus: yup.string().trim().required('Ticket Status is required'),
@@ -198,22 +244,22 @@ const TicketImportByPNR = () => {
               .typeError('Journey group is required')
               .required('Journey group is required')
               .min(1, 'Journey group is required'),
-            adultCabinBaggageInKg: yup.string().nullable(),
-            adultCabinBaggageInPieces: yup.string().nullable(),
-            adultCheckInBaggageInKg: yup.string().nullable(),
-            adultCheckInBaggageInPieces: yup.string().nullable(),
-            childCabinBaggageInKg: yup.string().nullable(),
-            childCabinBaggageInPieces: yup.string().nullable(),
-            childCheckInBaggageInKg: yup.string().nullable(),
-            childCheckInBaggageInPieces: yup.string().nullable(),
-            infantCabinBaggageInKg: yup.string().nullable(),
-            infantCabinBaggageInPieces: yup.string().nullable(),
-            infantCheckInBaggageInKg: yup.string().nullable(),
-            infantCheckInBaggageInPieces: yup.string().nullable()
+            adultCabinBaggageInKg: kgValidator(),
+            adultCabinBaggageInPieces: piecesValidator(),
+            adultCheckInBaggageInKg: kgValidator(),
+            adultCheckInBaggageInPieces: piecesValidator(),
+            childCabinBaggageInKg: kgValidator(),
+            childCabinBaggageInPieces: piecesValidator(),
+            childCheckInBaggageInKg: kgValidator(),
+            childCheckInBaggageInPieces: piecesValidator(),
+            infantCabinBaggageInKg: kgValidator(),
+            infantCabinBaggageInPieces: piecesValidator(),
+            infantCheckInBaggageInKg: kgValidator(),
+            infantCheckInBaggageInPieces: piecesValidator()
           })
           .test(
             'adult-cabin-required',
-            'Either Cabin Baggage Kg or Pieces is required',
+            'Either Adult cabin baggage amount or pieces is required',
             (value) => {
               if (!isAdultAvailable) return true; // skip if no adults
               return !!(
@@ -223,7 +269,7 @@ const TicketImportByPNR = () => {
           )
           .test(
             'adult-checkin-required',
-            'Either Check-in Baggage Kg or Pieces is required',
+            'Either Adult check-in baggage amount or pieces is required',
             (value) => {
               if (!isAdultAvailable) return true; // skip if no adults
               return !!(
@@ -234,7 +280,7 @@ const TicketImportByPNR = () => {
           )
           .test(
             'child-cabin-required',
-            'Either Cabin Baggage Kg or Pieces is required',
+            'Either child cabin baggage amount or pieces is required',
             (value) => {
               if (!isChildAvailable) return true; // skip if no childs
               return !!(
@@ -243,34 +289,35 @@ const TicketImportByPNR = () => {
             }
           )
           .test(
+            'child-checkin-required',
+            'Either child check-in baggage amount or pieces is required',
+            (value) => {
+              if (!isChildAvailable) return true; // skip if no childs
+              return !!(
+                value?.childCheckInBaggageInKg ||
+                value?.childCheckInBaggageInPieces
+              );
+            }
+          )
+          .test(
+            'infant-cabin-required',
+            'Either infant cabin baggage amount or pieces is required',
+            (value) => {
+              if (!isInfantAvailable) return true; // skip if no infants
+              return !!(
+                value?.infantCabinBaggageInKg ||
+                value?.infantCabinBaggageInPieces
+              );
+            }
+          )
+          .test(
             'infant-checkin-required',
-            'Either Check-in Baggage Kg or Pieces is required',
+            'Either infant check-in baggage amount or pieces is required',
             (value) => {
               if (!isInfantAvailable) return true; // skip if no infants
               return !!(
                 value?.infantCheckInBaggageInKg ||
                 value?.infantCheckInBaggageInPieces
-              );
-            }
-          )
-          .test(
-            'adult-cabin-required',
-            'Either Cabin Baggage Kg or Pieces is required',
-            (value) => {
-              if (!isAdultAvailable) return true; // skip if no adults
-              return !!(
-                value?.adultCabinBaggageInKg || value?.adultCabinBaggageInPieces
-              );
-            }
-          )
-          .test(
-            'adult-checkin-required',
-            'Either Check-in Baggage Kg or Pieces is required',
-            (value) => {
-              if (!isAdultAvailable) return true; // skip if no adults
-              return !!(
-                value?.adultCheckInBaggageInKg ||
-                value?.adultCheckInBaggageInPieces
               );
             }
           )
