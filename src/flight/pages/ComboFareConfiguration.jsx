@@ -14,6 +14,7 @@ import ActiveStatusTableCell from '../../common/components/TableComponents/Activ
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../utilities/helperUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -36,15 +37,21 @@ function ComboFareConfiguration() {
 
   // form default values
   const formDefaultValues = {
+    flightTypeId: null,
     comboCode: '',
+    comboFareName: '',
+    priority: '',
     supplierOneCode: '',
     supplierTwoCode: '',
     airlineOneCode: '',
     airlineTwoCode: '',
+    originAirportCode: '',
+    destinationAirportCode: '',
     flightTimeStartOne: null,
     flightTimeEndOne: null,
     flightTimeStartTwo: null,
     flightTimeEndTwo: null,
+    differenceBetweenFlight: '',
     isActive: true
   };
 
@@ -91,28 +98,41 @@ function ComboFareConfiguration() {
     });
 
   const comboFareConfigurationValidationSchema = yup.object().shape({
+    flightTypeId: validateNumber().required('Flight Type is Required'),
     comboCode: requiredString('Combo Fare Code is Required').max(
       50,
       'Combo Fare Code must be at most 50 characters'
     ),
-
+    comboFareName: requiredString('Combo Fare Name is Required').max(
+      100,
+      'Combo Fare Name must be at most 100 characters'
+    ),
     isActive: yup.boolean(),
-
-    supplierOneCode: requiredString('Supplier One Code is Required'),
-
-    supplierTwoCode: requiredString('Supplier Two Code is Required'),
-
-    airlineOneCode: requiredString('Airline One Code is Required'),
-
-    airlineTwoCode: requiredString('Airline Two Code is Required').concat(
+    supplierOneCode: requiredString('Departure Supplier Code is Required'),
+    supplierTwoCode: requiredString('Return Supplier Code is Required'),
+    airlineOneCode: requiredString('Departure Airline Code is Required'),
+    airlineTwoCode: requiredString('Return Airline Code is Required').concat(
       notSameAsField(
         'airlineOneCode',
         'Airline Two Code must be different from Airline Code One'
       )
     ),
-
+    originAirportCode: yup
+      .string()
+      .trim()
+      .required('Departure Airport is required'),
+    destinationAirportCode: yup
+      .string()
+      .trim()
+      .required('Arrival Airport is required')
+      .test({
+        name: 'diff-airport',
+        message: 'Must be different form Origin Airport',
+        test: (value, context) => {
+          return `${value}` !== `${context.parent.originAirportCode}`;
+        }
+      }),
     flightTimeStartOne: requiredString('Flight-1 Start Time is Required'),
-
     flightTimeEndOne: requiredString('Flight-1 End Time is Required').concat(
       isTimeBefore(
         'flightTimeStartOne',
@@ -120,16 +140,17 @@ function ComboFareConfiguration() {
         'Flight-1 End Time cannot be before or same with Flight-1 Start Time'
       )
     ),
-
     flightTimeStartTwo: requiredString('Flight-2 Start Time is Required'),
-
     flightTimeEndTwo: requiredString('Flight-2 End Time is Required').concat(
       isTimeBefore(
         'flightTimeStartTwo',
         'flightTimeEndTwo',
         'Flight-2 End Time cannot be before or same with Flight-2 Start Time'
       )
-    )
+    ),
+    differenceBetweenFlight: validateNumber()
+      .required('Difference Between Flight is Required')
+      .min(1, 'Difference Between Flight must be greater than 0')
   });
 
   const { handleSubmit, setFocus, setValue, control, reset } = useForm({
@@ -190,6 +211,14 @@ function ComboFareConfiguration() {
   // supplier dropdown
   const { data: { data: supplierList = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForSuppliersWithCode'
+  ]);
+
+  const { data: { data: flightType = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForAirportsWithCode`
   ]);
 
   // getting all combo fare configuration data
@@ -254,22 +283,30 @@ function ComboFareConfiguration() {
   // form input components
   const formInputs = [
     {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: flightType
+      }
+    },
+    {
       name: 'comboCode',
       label: 'Combo Fare Code',
       required: true
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
-      }
+      name: 'comboFareName',
+      required: true
+    },
+    {
+      name: 'priority',
+      inputProps: { type: 'number' }
     },
     {
       name: 'supplierOneCode',
-      label: '1st Supplier Code',
+      label: 'Departure Supplier Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -280,7 +317,7 @@ function ComboFareConfiguration() {
     },
     {
       name: 'supplierTwoCode',
-      label: '2nd Supplier Code',
+      label: 'Return Supplier Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -291,7 +328,7 @@ function ComboFareConfiguration() {
     },
     {
       name: 'airlineOneCode',
-      label: '1st Airline Code',
+      label: 'Departure Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -302,13 +339,33 @@ function ComboFareConfiguration() {
     },
     {
       name: 'airlineTwoCode',
-      label: '2nd Airline Code',
+      label: 'Return Airline Code',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         valueKey: 'code',
         options: airportList,
         isClearable: true
+      }
+    },
+    {
+      name: 'originAirportCode',
+      label: 'Departure Origin (From)',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airports,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'destinationAirportCode',
+      label: 'Departure Destination (To)',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
@@ -349,6 +406,27 @@ function ComboFareConfiguration() {
       inputProps: {
         timeOnly: true,
         ranges: globalFlightTimeRange
+      }
+    },
+    {
+      name: 'differenceBetweenFlight',
+      label: (
+        <>
+          Difference Between Flight<small>(Minutes)</small>
+        </>
+      ),
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
@@ -395,16 +473,31 @@ function ComboFareConfiguration() {
       field: 'comboCode'
     },
     {
-      field: 'supplierOneName'
+      field: 'comboFareName'
     },
     {
-      field: 'supplierTwoName'
+      field: 'supplierOneName',
+      headerName: 'Departure Supplier'
     },
     {
-      field: 'airlineOneCode'
+      field: 'supplierTwoName',
+      headerName: 'Return Supplier'
     },
     {
-      field: 'airlineTwoCode'
+      field: 'airlineOneCode',
+      headerName: 'Departure Airline'
+    },
+    {
+      field: 'airlineTwoCode',
+      headerName: 'Return Airline'
+    },
+    {
+      field: 'originAirportCode',
+      headerName: 'Departure Origin (From)'
+    },
+    {
+      field: 'destinationAirportCode',
+      headerName: 'Departure Destination (To)'
     },
     {
       field: 'flightTimeStartOne',
@@ -433,6 +526,10 @@ function ComboFareConfiguration() {
           </div>
         );
       }
+    },
+    {
+      field: 'differenceBetweenFlight',
+      headerName: 'Flight Difference (Minutes)'
     },
     {
       field: 'isActive',
