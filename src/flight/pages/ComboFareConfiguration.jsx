@@ -150,7 +150,10 @@ function ComboFareConfiguration() {
     ),
     differenceBetweenFlight: validateNumber()
       .required('Difference Between Flight is Required')
-      .min(1, 'Difference Between Flight must be greater than 0')
+      .min(1, 'Difference Between Flight must be greater than 0'),
+    priority: validateNumber()
+      .required('Priority is Required')
+      .min(1, 'Priority must be greater than 0')
   });
 
   const { handleSubmit, setFocus, setValue, control, reset } = useForm({
@@ -302,6 +305,7 @@ function ComboFareConfiguration() {
     },
     {
       name: 'priority',
+      required: true,
       inputProps: { type: 'number' }
     },
     {
@@ -476,6 +480,9 @@ function ComboFareConfiguration() {
       field: 'comboFareName'
     },
     {
+      field: 'priority'
+    },
+    {
       field: 'supplierOneName',
       headerName: 'Departure Supplier'
     },
@@ -630,10 +637,8 @@ function ComboFareConfiguration() {
                 />
 
                 <TablePagination
-                  totalPages={allComboFareConfigurationData?.data?.totalPages}
-                  totalRecords={
-                    allComboFareConfigurationData?.data?.totalRecords
-                  }
+                  totalPages={allComboFareConfigurationData?.totalPages}
+                  totalRecords={allComboFareConfigurationData?.totalRecords}
                 />
               </div>
             </div>
