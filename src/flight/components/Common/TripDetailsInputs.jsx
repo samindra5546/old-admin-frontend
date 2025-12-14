@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'react-router-dom';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import MultiRbdController from './DynamicSelection/MultiRbdController';
 import MultiSelectController from './TripDetailsInputs/MultiSelectController';
 import MultiSelectControllerWithFlag from './TripDetailsInputs/MultiSelectControllerWithFlag';
@@ -9,6 +11,8 @@ const TripDetailsInputs = ({
   toggleActiveField = () => {},
   defaultFlagType = 'None'
 }) => {
+  const { pathname } = useLocation();
+
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
   ]);
@@ -54,6 +58,23 @@ const TripDetailsInputs = ({
           />
         </div>
       </div>
+
+      {pathname === '/alliance-configuration' && (
+        <div className="form-group mb-3 row">
+          <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+            <label htmlFor="val-supplier" className="mb-1 ms-4 ps-1">
+              Alliance<span className="text-danger">&nbsp;*</span>
+            </label>
+          </div>
+          <div className="col-lg-8">
+            <ReactSelectInputController
+              control={control}
+              name="alliance"
+              options={supplierOptions}
+            />
+          </div>
+        </div>
+      )}
 
       {/* trip types */}
       <div className="form-group mb-3 row">
@@ -147,7 +168,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-8">
           <div className="mb-1 row">
             <div className="col-lg-1  col-form-label ">
-              <label htmlFor='originAirportFlag'>From</label>
+              <label htmlFor="originAirportFlag">From</label>
             </div>
             <div className="col-lg-11">
               <MultiSelectControllerWithFlag
