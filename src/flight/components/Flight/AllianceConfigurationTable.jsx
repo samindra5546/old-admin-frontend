@@ -25,7 +25,8 @@ const AllianceConfigurationTable = ({
       field: 'name'
     },
     {
-      field: 'supplierName'
+      field: 'suppliers',
+      renderCell: ({ value }) => value?.map((item) => item.name).join(', ')
     },
     {
       field: 'allianceName'
