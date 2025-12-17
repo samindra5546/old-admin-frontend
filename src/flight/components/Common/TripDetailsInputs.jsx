@@ -17,6 +17,13 @@ const TripDetailsInputs = ({
     '/api/Supplier/DropdownForSuppliers'
   ]);
 
+  const { data: { data: alliances = [] } = {} } = useQuery(
+    ['/api/AllianceConfiguration/DropdownForAlliance'],
+    {
+      enabled: pathname === '/alliance-configuration'
+    }
+  );
+
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAirlines'
   ]);
@@ -70,7 +77,7 @@ const TripDetailsInputs = ({
             <ReactSelectInputController
               control={control}
               name="alliance"
-              options={supplierOptions}
+              options={alliances}
             />
           </div>
         </div>

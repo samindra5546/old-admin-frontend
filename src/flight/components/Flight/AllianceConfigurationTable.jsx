@@ -25,10 +25,10 @@ const AllianceConfigurationTable = ({
       field: 'name'
     },
     {
-      field: 'supplier'
+      field: 'supplierName'
     },
     {
-      field: 'alliance'
+      field: 'allianceName'
     },
     {
       field: 'isActive',
