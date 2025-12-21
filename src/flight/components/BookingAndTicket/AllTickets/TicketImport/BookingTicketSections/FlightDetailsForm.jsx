@@ -242,7 +242,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                           label={
                             <span>
                               {convertToTitleCase(`${field}Baggage`)}{' '}
-                              <small>(Cabin)</small>
+                              <small>(Carry On)</small>
                             </span>
                           }
                           inputName={`flightDetails[${index}].${field}BaggageAmount`}
@@ -255,28 +255,28 @@ const FlightDetailsForm = ({ control = {} }) => {
                               <TextInputController
                                 control={control}
                                 // type="number"
-                                name={`flightDetails[${index}].${field}CabinBaggageInKg`}
-                                placeholder="Amount in (KG)"
+                                name={`flightDetails[${index}].${field}CarryOnBaggageInKg`}
+                                placeholder="Amount in KG (Ex: 10 kg)"
                               />
                             </div>
                             <div className="col-3">
                               <TextInputController
                                 control={control}
-                                name={`flightDetails[${index}].${field}CabinBaggageInPieces`}
-                                placeholder="Piece"
+                                name={`flightDetails[${index}].${field}CarryOnBaggageInPieces`}
+                                placeholder="Piece (EX: 10 pieces)"
                               />
                             </div>
                             <div className="col-3">
                               <TextInputController
                                 control={control}
-                                name={`flightDetails[${index}].${field}CabinBaggageDimension`}
+                                name={`flightDetails[${index}].${field}CarryOnBaggageDimension`}
                                 placeholder="Dimension"
                               />
                             </div>
                             <div className="col-3">
                               <TextInputController
                                 control={control}
-                                name={`flightDetails[${index}].${field}CabinBaggageFreeText`}
+                                name={`flightDetails[${index}].${field}CarryOnBaggageFreeText`}
                                 placeholder="Free Text"
                               />
                             </div>
@@ -304,14 +304,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                               <TextInputController
                                 control={control}
                                 name={`flightDetails[${index}].${field}CheckInBaggageInKg`}
-                                placeholder="Amount in (KG)"
+                                placeholder="Amount in KG (Ex: 10 kg)"
                               />
                             </div>
                             <div className="col-3">
                               <TextInputController
                                 control={control}
                                 name={`flightDetails[${index}].${field}CheckInBaggageInPieces`}
-                                placeholder="Piece"
+                                placeholder="Piece (EX: 10 pieces)"
                               />
                             </div>
                             <div className="col-3">

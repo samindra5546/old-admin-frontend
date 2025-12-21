@@ -244,26 +244,27 @@ const TicketImportByPNR = () => {
               .typeError('Journey group is required')
               .required('Journey group is required')
               .min(1, 'Journey group is required'),
-            adultCabinBaggageInKg: kgValidator(),
-            adultCabinBaggageInPieces: piecesValidator(),
+            adultCarryOnBaggageInKg: kgValidator(),
+            adultCarryOnBaggageInPieces: piecesValidator(),
             adultCheckInBaggageInKg: kgValidator(),
             adultCheckInBaggageInPieces: piecesValidator(),
-            childCabinBaggageInKg: kgValidator(),
-            childCabinBaggageInPieces: piecesValidator(),
+            childCarryOnBaggageInKg: kgValidator(),
+            childCarryOnBaggageInPieces: piecesValidator(),
             childCheckInBaggageInKg: kgValidator(),
             childCheckInBaggageInPieces: piecesValidator(),
-            infantCabinBaggageInKg: kgValidator(),
-            infantCabinBaggageInPieces: piecesValidator(),
+            infantCarryOnBaggageInKg: kgValidator(),
+            infantCarryOnBaggageInPieces: piecesValidator(),
             infantCheckInBaggageInKg: kgValidator(),
             infantCheckInBaggageInPieces: piecesValidator()
           })
           .test(
-            'adult-cabin-required',
-            'Either Adult cabin baggage amount or pieces is required',
+            'adult-carry-on-required',
+            'Either Adult carry on baggage amount or pieces is required',
             (value) => {
               if (!isAdultAvailable) return true; // skip if no adults
               return !!(
-                value?.adultCabinBaggageInKg || value?.adultCabinBaggageInPieces
+                value?.adultCarryOnBaggageInKg ||
+                value?.adultCarryOnBaggageInPieces
               );
             }
           )
@@ -279,12 +280,13 @@ const TicketImportByPNR = () => {
             }
           )
           .test(
-            'child-cabin-required',
-            'Either child cabin baggage amount or pieces is required',
+            'child-carry-on-required',
+            'Either child carry on baggage amount or pieces is required',
             (value) => {
               if (!isChildAvailable) return true; // skip if no childs
               return !!(
-                value?.childCabinBaggageInKg || value?.childCabinBaggageInPieces
+                value?.childCarryOnBaggageInKg ||
+                value?.childCarryOnBaggageInPieces
               );
             }
           )
@@ -300,13 +302,13 @@ const TicketImportByPNR = () => {
             }
           )
           .test(
-            'infant-cabin-required',
-            'Either infant cabin baggage amount or pieces is required',
+            'infant-carry-on-required',
+            'Either infant carry on baggage amount or pieces is required',
             (value) => {
               if (!isInfantAvailable) return true; // skip if no infants
               return !!(
-                value?.infantCabinBaggageInKg ||
-                value?.infantCabinBaggageInPieces
+                value?.infantCarryOnBaggageInKg ||
+                value?.infantCarryOnBaggageInPieces
               );
             }
           )
