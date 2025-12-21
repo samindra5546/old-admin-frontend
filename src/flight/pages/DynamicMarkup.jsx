@@ -181,7 +181,8 @@ const DynamicMarkup = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

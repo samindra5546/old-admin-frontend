@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ota_admin_frontend
+    image: ota_admin_frontend
+    ports:
+      - 4500:3000
+    restart: unless-stopped

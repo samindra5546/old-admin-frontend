@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
-import { toast } from 'react-toastify';
+import { useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import PaymentReceivedDetails from '../components/AdminPanel/PaymentReceived/PaymentReceivedDetails';
 import PaymentReceivedHeader from '../components/AdminPanel/PaymentReceived/PaymentReceivedHeader';
 
@@ -24,7 +24,7 @@ const PaymentReceived = () => {
       setQuery('');
       setServiceId('');
       setBookingId('');
-      toast.error(error.response.data.message);
+      handleOnErrorValidationMessage(error);
     }
   });
 

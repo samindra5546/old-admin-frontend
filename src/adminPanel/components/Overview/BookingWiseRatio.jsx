@@ -34,10 +34,6 @@ const BookingWiseRatio = ({ data, isLoading }) => {
     }
   }, [data]);
 
-  if (!data) {
-    return null;
-  }
-
   if (isLoading) return <CustomLoader />;
 
   return (

@@ -30,10 +30,6 @@ const InsuranceReportTable = ({ data, dataLoading, page, size }) => {
       field: 'insuranceSupplierName',
       headerName: 'Supplier Name'
     },
-    // {
-    //   field: 'policyType',
-    //   renderCell: () => ''
-    // },
     {
       field: 'invoiceType'
     },

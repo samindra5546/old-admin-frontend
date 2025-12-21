@@ -4,6 +4,7 @@ import { toFormData } from 'multipart-object';
 import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
@@ -43,7 +44,9 @@ const BookingIssueETicketReport = ({
   const {
     data: { data: invoiceData = {} } = {},
     isLoading: invoiceDataLoading
-  } = useQuery([getApiEndpointByType(invoiceTypeId, invoiceId, bookingId)]);
+  } = useQuery([getApiEndpointByType(invoiceTypeId, invoiceId, bookingId)], {
+    onError: (error) => handleOnErrorValidationMessage(error)
+  });
 
   // validation schema
   const validationSchema = yup
@@ -87,7 +90,8 @@ const BookingIssueETicketReport = ({
             body: emailConfigs?.htmlBody
           });
         }
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

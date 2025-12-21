@@ -57,7 +57,7 @@ const CRMCustomerTravelerInfomation = ({ data = [] }) => {
                   <td>{dateFormatter(item?.dateOfBirth)}</td>
                   <td>{item?.gender ?? 'N/A'}</td>
                   <td>{item?.email ?? 'N/A'}</td>
-                  <td>{item?.phone ?? 'N/A'}</td>
+                  <td>{item?.phoneNumber ?? 'N/A'}</td>
                   <td>{item?.nationality ?? 'N/A'}</td>
                   <td>{item?.passportNumber ?? 'N/A'}</td>
                   <td className="">
@@ -72,7 +72,8 @@ const CRMCustomerTravelerInfomation = ({ data = [] }) => {
                         target="_blank"
                         className="d-flex gap-2 align-items-center"
                         rel="noreferrer">
-                        View Image<i className="fa-solid fa-arrow-up-right-from-square"></i>
+                        View Image
+                        <i className="fa-solid fa-arrow-up-right-from-square"></i>
                       </a>
                     ) : (
                       'N/A'

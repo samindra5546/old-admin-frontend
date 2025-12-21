@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -42,9 +42,14 @@ const TravelInsurance = () => {
     data: travelInsuranceData = {},
     isLoading: travelInsuranceLoading,
     refetch
-  } = useQuery([
-    `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
-  ]);
+  } = useQuery(
+    [
+      `/api/TravelInsurance/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+    ],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   //getting suppliers
   const { data: { data: allSuppliers = [] } = {} } = useQuery([

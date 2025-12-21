@@ -1,62 +1,89 @@
-import { Fragment } from 'react';
+import {
+  Fragment,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef
+} from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 
-const DatePickerController = ({
-  name = '',
-  control = {},
-  defaultValue = null,
-  min = null,
-  max = null,
-  readOnly = false,
-  dateOnly = false,
-  preserveTime = false
-}) => {
-  return (
-    <Controller
-      name={name}
-      control={control}
-      defaultValue={parseDefaultInputValue(defaultValue)}
-      render={({
-        field: { value: fieldValue, onChange: fieldOnChange },
-        fieldState: { error }
-      }) => {
-        return (
-          <Fragment>
-            <DatePicker
-              editable={false}
-              disabled={readOnly}
-              readOnly={readOnly}
-              id={`input-${name}`}
-              placeholder={dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'}
-              classPrefix="custom-date-picker"
-              format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
-              shouldDisableDate={(date) => handleDateDisable(min, max, date)}
-              shouldDisableHour={(hour, date) =>
-                handleHourDisable(min, max, hour, date)
-              }
-              shouldDisableMinute={(minute, date) =>
-                handleMinuteDisable(min, max, minute, date)
-              }
-              value={getInputValue(fieldValue)}
-              onChange={(value) =>
-                fieldOnChange(
-                  handleInputValueChange(
-                    value,
-                    fieldValue,
-                    preserveTime
-                  )
-                )
-              }
-            />
+const DatePickerController = forwardRef(
+  (
+    {
+      name = '',
+      control = {},
+      defaultValue = null,
+      min = null,
+      max = null,
+      readOnly = false,
+      dateOnly = false,
+      preserveTime = false
+    },
+    ref
+  ) => {
+    const datePickerRef = useRef(null);
 
-            {error && <p className="text-danger m-0">{error?.message}</p>}
-          </Fragment>
-        );
-      }}
-    />
-  );
-};
+    useImperativeHandle(ref, () => ({
+      focus: () => {
+        const input = datePickerRef.current?.root?.querySelector('input');
+        if (input) input.focus();
+      }
+    }));
+
+    return (
+      <Controller
+        name={name}
+        control={control}
+        defaultValue={parseDefaultInputValue(defaultValue)}
+        render={({
+          field: { value: fieldValue, onChange: fieldOnChange, ref: fieldRef },
+          fieldState: { error }
+        }) => {
+          useEffect(() => {
+            if (error) {
+              const input = datePickerRef.current?.root?.querySelector('input');
+              if (input) input.focus();
+            }
+          }, [error]);
+
+          return (
+            <Fragment>
+              <DatePicker
+                ref={datePickerRef}
+                editable={false}
+                disabled={readOnly}
+                readOnly={readOnly}
+                id={`input-${name}`}
+                placeholder={dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'}
+                classPrefix="custom-date-picker"
+                format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
+                shouldDisableDate={(date) => handleDateDisable(min, max, date)}
+                shouldDisableHour={(hour, date) =>
+                  handleHourDisable(min, max, hour, date)
+                }
+                shouldDisableMinute={(minute, date) =>
+                  handleMinuteDisable(min, max, minute, date)
+                }
+                value={getInputValue(fieldValue)}
+                onChange={(value) =>
+                  fieldOnChange(
+                    handleInputValueChange(value, fieldValue, preserveTime)
+                  )
+                }
+                inputRef={fieldRef}
+              />
+
+              {error && <p className="text-danger m-0">{error?.message}</p>}
+            </Fragment>
+          );
+        }}
+      />
+    );
+  }
+);
+
+DatePickerController.displayName = 'DatePickerController';
 
 //#region Helper methods
 const isSameDay = (date1, date2) =>

@@ -1,10 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
@@ -38,7 +38,8 @@ const EditRefundedInvoice = ({
         setValue('serviceCharge', data?.serviceCharge);
         setValue('otherCharge', data?.otherCharge);
         setValue('remarks', data?.remarks);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
   // refund schema
@@ -135,7 +136,7 @@ const EditRefundedInvoice = ({
             className="table-responsive"
             onSubmit={handleSubmit(handleFormSubmit)}>
             <table className="table table-information table-borderless">
-              <thead className='d-none'>
+              <thead className="d-none">
                 <tr>
                   <th></th>
                 </tr>

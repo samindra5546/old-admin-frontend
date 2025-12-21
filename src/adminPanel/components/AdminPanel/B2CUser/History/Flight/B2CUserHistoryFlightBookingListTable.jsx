@@ -3,11 +3,12 @@ import { Fragment, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../../common/hooks/useUrlPagination';
+import CommaSeparateValueRender from '../../../../../../flight/components/Common/TableComponents/CommaSeparateValueRender';
 import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../../../flight/components/Common/TableComponents/TablePagination';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import {
   dateFormatter,
-  prettyDateTime,
   timeFormatter
 } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
@@ -29,9 +30,14 @@ export default function B2CUserHistoryFlightBookingListTable() {
   };
 
   const { data: { data: allBookings } = {}, isLoading: allBookingsLoading } =
-    useQuery([
-      `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
-    ]);
+    useQuery(
+      [
+        `/api/CustomerReport/GetTicketBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
+      ],
+      {
+        onError: (error) => handleOnErrorValidationMessage(error)
+      }
+    );
 
   const bookingTabs = [
     {
@@ -86,40 +92,18 @@ export default function B2CUserHistoryFlightBookingListTable() {
     },
     {
       field: 'route',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((route, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {route}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((date, idx) => {
-          return (
-            <p key={idx + 1} className="m-0">
-              {prettyDateTime(date, true)}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => (
+        <CommaSeparateValueRender data={value} isDate />
+      )
     },
     {
       field: 'pax',
       headerName: 'Pax',
-      renderCell: ({ value }) => {
-        return value?.split(',')?.map((p, i) => {
-          return (
-            <p key={i + 1} className="m-0">
-              {p}
-            </p>
-          );
-        });
-      }
+      renderCell: ({ value }) => <CommaSeparateValueRender data={value} />
     },
 
     {

@@ -185,7 +185,8 @@ const DynamicSupplierCommision = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

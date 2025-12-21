@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { Card } from 'react-bootstrap';
+import { handleOnErrorValidationMessage } from '../../../../../flight/helpers/validationMessageHandler';
 
 const TOP_ROUTES_CHART_OPTIONS = {
   chart: {
@@ -22,11 +22,16 @@ const TOP_ROUTES_CHART_OPTIONS = {
 };
 
 const TopRoutesBarChart = ({ filterDateFrom, today }) => {
-  const { data: { data = [] } = {} } = useQuery([
-    `/api/Dashboard/GetDashboardTopRouteInfo?FromDate=${
-      filterDateFrom || today
-    }&ToDate=${today}`
-  ]);
+  const { data: { data = [] } = {} } = useQuery(
+    [
+      `/api/Dashboard/GetDashboardTopRouteInfo?FromDate=${
+        filterDateFrom || today
+      }&ToDate=${today}`
+    ],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   return (
     <Card>

@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -29,6 +29,7 @@ const PaymentReversalInvoice = ({
 
   const schema = yup.object({
     remarks: yup.string().trim().required('Remarks is required'),
+    usdSellingRate: positiveNumberSchema,
     passengersInfo: yup.array().of(
       yup.object({
         serviceCharge: positiveNumberSchema
@@ -37,10 +38,12 @@ const PaymentReversalInvoice = ({
   });
 
   const defaultValues = useMemo(() => {
-    if (!invoiceData) return { remarks: '', passengersInfo: [] };
+    if (!invoiceData)
+      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
 
     return {
       remarks: invoiceData?.remarks || '',
+      usdSellingRate: invoiceData?.usdSellingRate ?? '',
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
         serviceCharge: passenger?.serviceCharge ?? ''
@@ -52,7 +55,10 @@ const PaymentReversalInvoice = ({
     if (invoiceData) {
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
+        usdSellingRate: invoiceData?.usdSellingRate || '',
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
+          bookingInvoicePassengerDetailId:
+            passenger.bookingInvoicePassengerDetailId,
           bookingPassengerId: passenger.bookingPassengerId,
           serviceCharge: passenger?.serviceCharge ?? ''
         }))
@@ -118,6 +124,10 @@ const PaymentReversalInvoice = ({
       );
     }
 
+    if (formData.usdSellingRate <= 0 && !!invoiceData?.isUsdPayment) {
+      return notifyError('USD Rate must be greater than 0');
+    }
+
     const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => {
       // Find the corresponding data from the API
       const apiPassenger = invoiceData?.passengersInfo?.find(
@@ -127,9 +137,8 @@ const PaymentReversalInvoice = ({
       return {
         ...passenger,
         bookingPassengerId: parseFloat(passenger.bookingPassengerId),
-        bookingInvoicePassengerDetailId: parseFloat(
-          passenger.bookingInvoicePassengerDetailId
-        ),
+        bookingInvoicePassengerDetailId:
+          parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
         customerReceivableAmount: apiPassenger?.customerReceivableAmount || 0, // Use value from API
         serviceCharge: passenger.serviceCharge || 0
       };
@@ -139,6 +148,7 @@ const PaymentReversalInvoice = ({
       bookingId: parseFloat(bookingId),
       invoiceId: invoiceData?.invoiceId,
       remarks: formData.remarks,
+      usdSellingRate: formData?.usdSellingRate || 0,
       passengersInfo: sanitizedPassengers
     };
 
@@ -187,6 +197,14 @@ const PaymentReversalInvoice = ({
     } else {
       reset({ ...defaultValues });
     }
+  };
+
+  const calculateUsdAmount = (usdSellingRate) => {
+    if (!!invoiceData?.isUsdPayment && usdSellingRate > 0) {
+      let usd = grandTotal / usdSellingRate;
+      // return (Math.ceil(usd * 100) / 100)?.toLocaleString('en-IN');
+      return usd?.toFixed(2);
+    } else return 0;
   };
 
   const renderRefundInvoice = () => {
@@ -329,6 +347,31 @@ const PaymentReversalInvoice = ({
                     {grandTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
+                {!!invoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={6}></td>
+                      <td className="fw-bold">USD Rate</td>
+                      <td className="text-end fw-bold">
+                        <input
+                          type="text"
+                          onKeyDown={handleNumberInput}
+                          className="form-control table-input text-end fw-bold"
+                          {...register('usdSellingRate', {
+                            valueAsNumber: true
+                          })}
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={6}></td>
+                      <td className="fw-bold">Refund Amount in USD</td>
+                      <td className="text-end fw-bold">
+                        {calculateUsdAmount(allFormData.usdSellingRate)}
+                      </td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </div>

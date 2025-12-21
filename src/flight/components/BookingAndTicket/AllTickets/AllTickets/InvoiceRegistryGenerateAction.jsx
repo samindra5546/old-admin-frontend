@@ -6,8 +6,13 @@ import GenerateInvoice from './Popups/GenerateInvoice';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
+const TicketPaymentReversedStatus = 15;
 
-const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+const NotEditableStatuses = [
+  TicketVoidStatus,
+  TicketRefundedStatus,
+  TicketPaymentReversedStatus
+];
 
 const InvoiceRegistryGenerateAction = ({
   bookingStatuses = {},

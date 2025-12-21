@@ -5,6 +5,7 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import { dateFormatter, timeFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -22,13 +23,15 @@ const ReissueReport = () => {
   const { page, size } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
   };
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useFlightReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useFlightReportDownloader();
 
   const reportDownloadHandler = (downloadType, apiUrl) => {
     reportDownloaderFn({
@@ -211,7 +214,7 @@ const ReissueReport = () => {
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
-                        <th>Firsttrip Service Charge for Re-Issue</th>
+                        <th>{companyName} Service Charge for Re-Issue</th>
                         <th>Other Charges for Re-Issue</th>
                         <th>Re-Issue Invoice Amount</th>
                         <th>Ticket Status</th>

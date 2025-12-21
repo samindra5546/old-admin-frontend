@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation } from 'react-router-dom';
 import * as yup from 'yup';
@@ -9,7 +9,7 @@ import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow
 import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { handleNumberInput } from '../../../flight/helpers/utilities';
-import logo from '../../../images/logo/logo-new.svg';
+import logo from '../../../images/logo/logo.svg';
 import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
 import {
   clearLocalStorage,

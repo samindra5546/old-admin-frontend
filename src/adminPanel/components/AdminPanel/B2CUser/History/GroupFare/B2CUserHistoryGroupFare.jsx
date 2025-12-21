@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Modal, Table } from 'react-bootstrap';
 import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import CustomLoading from '../../../../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import { dateFormatter } from '../../../../../../utilities/dateFormatter';
 
 export default function B2CUserHistoryGroupFare({
@@ -16,7 +17,8 @@ export default function B2CUserHistoryGroupFare({
         refetchOnReconnect: false,
         refetchOnWindowFocus: false,
         cacheTime: 0,
-        enabled: Boolean(bookingId)
+        enabled: Boolean(bookingId),
+        onError: (error) => handleOnErrorValidationMessage(error)
       }
     );
 

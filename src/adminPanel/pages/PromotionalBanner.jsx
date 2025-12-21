@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import * as yup from 'yup';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
@@ -11,6 +11,7 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 const PromotionalBanner = () => {
@@ -106,7 +107,8 @@ const PromotionalBanner = () => {
     isLoading: currentBannerLoading
   } = useQuery(['/api/PromotionalBanner/GetCurrentItem'], {
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false
+    refetchOnReconnect: false,
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   useEffect(() => {

@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../flight/components/SharedLayouts/TableEmptyMessage';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 
 const NotificationSetup = () => {
@@ -10,7 +11,8 @@ const NotificationSetup = () => {
   const { refetch, data: { data: allnotifications = [] } = {} } = useQuery(
     [`/api/NotificationSetup/GetAll`],
     {
-      onSuccess: () => {}
+      onSuccess: () => {},
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

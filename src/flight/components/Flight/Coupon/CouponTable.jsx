@@ -70,12 +70,19 @@ const CouponTable = ({
     {
       field: 'couponPaymentMethods',
       headerName: 'Payment Method',
-      renderCell: ({ value }) =>
-        value?.map((m_type, idx) => (
-          <span className="badge badge-pill badge-primary m-1" key={idx + 1}>
-            {m_type?.paymentMethodName}
-          </span>
-        ))
+      renderCell: ({ value }) => {
+        return (
+          <div>
+            {value?.map((m_type, idx) => (
+              <span
+                className="badge badge-pill badge-primary m-1"
+                key={idx + 1}>
+                {m_type?.paymentMethodName}
+              </span>
+            ))}
+          </div>
+        );
+      }
     },
     {
       field: 'couponTypeName',
@@ -88,12 +95,17 @@ const CouponTable = ({
     {
       field: 'couponMobileOperators',
       headerName: 'Operator',
-      renderCell: ({ value }) =>
-        value?.map((operator, idx) => (
-          <span className="badge badge-pill badge-secondary m-1" key={idx}>
-            {operator?.name}
-          </span>
-        ))
+      renderCell: ({ value }) => {
+        return (
+          <div>
+            {value?.map((operator, idx) => (
+              <span className="badge badge-pill badge-secondary m-1" key={idx}>
+                {operator?.name}
+              </span>
+            ))}
+          </div>
+        );
+      }
     },
     {
       field: 'numberOfCoupon'
@@ -165,7 +177,6 @@ const CouponTable = ({
         )
     },
     {
-      headerName: 'Exteral Link',
       field: 'externalLink',
       renderCell: ({ value }) =>
         value ? (
@@ -195,7 +206,19 @@ const CouponTable = ({
       field: 'comboFare'
     },
     {
+      field: 'isBinFraudAllowed',
+      headerName: 'BIN Fraud Allowed',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+        />
+      )
+    },
+    {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
@@ -209,6 +232,25 @@ const CouponTable = ({
 
         return (
           <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
+              <button
+                title="Edit"
+                onClick={() => setCouponIdFromParent(row?.id)}
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                disabled={couponIdFromParent === row?.id}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
+              <Link to={`/coupon/${row?.id}/dynamic-configuration`}>
+                <button
+                  className="btn btn-secondary shadow btn-xs sharp me-1"
+                  title="Add Dynamic Configuration">
+                  <i className="fa-solid fa-circle-plus text-white"></i>
+                </button>
+              </Link>
+            </PermissionWrapper>
             <PermissionWrapper
               componentCode={FlightComponentCode?.CouponPhoneView}>
               <button
@@ -240,16 +282,6 @@ const CouponTable = ({
               </button>
             </PermissionWrapper>
             <PermissionWrapper
-              componentCode={FlightComponentCode?.CouponDynamicConfiguration}>
-              <Link to={`/coupon/${row?.id}/dynamic-configuration`}>
-                <button
-                  className="btn btn-secondary shadow btn-xs sharp me-1"
-                  title="Add Dynamic Configuration">
-                  <i className="fa-solid fa-circle-plus text-white"></i>
-                </button>
-              </Link>
-            </PermissionWrapper>
-            <PermissionWrapper
               componentCode={FlightComponentCode?.DownloadFile}>
               <button
                 title="Download Excel"
@@ -260,16 +292,6 @@ const CouponTable = ({
                 <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
               </button>
             </PermissionWrapper>
-            <PermissionWrapper componentCode={FlightComponentCode?.Update}>
-              <button
-                title="Edit"
-                onClick={() => setCouponIdFromParent(row?.id)}
-                className="btn btn-primary shadow btn-xs sharp me-1"
-                disabled={couponIdFromParent === row?.id}>
-                <i className="fas fa-edit"></i>
-              </button>
-            </PermissionWrapper>
-
             <PermissionWrapper componentCode={FlightComponentCode?.Delete}>
               <button
                 title="Delete"

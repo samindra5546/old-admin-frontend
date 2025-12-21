@@ -1,11 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 import PaymentEmailConfiguration from './PaymentEmailConfiguration';
 
@@ -31,7 +32,8 @@ const PaymentEmailModal = ({
             body: emailConfigs?.htmlBody
           });
         }
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

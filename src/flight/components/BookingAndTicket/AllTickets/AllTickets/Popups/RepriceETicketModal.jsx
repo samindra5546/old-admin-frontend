@@ -7,10 +7,15 @@ import { AiFillEdit } from 'react-icons/ai';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import { validateNumber } from '../../../../../../utilities/validationUtils';
 import flightAPI from '../../../../../helpers/flightAPI';
-import { handleNumberInput } from '../../../../../helpers/utilities';
+import {
+  handleNumberInput,
+  min1Max16TwoDigitAfterDecimalPointRegExp
+} from '../../../../../helpers/utilities';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 
 const RepriceETicketModal = ({
   open = false,
@@ -19,7 +24,7 @@ const RepriceETicketModal = ({
 }) => {
   const [isUpdate, setIsUpdate] = useState(false);
   const [modifiedPaxPrices, setModifiedPaxPrices] = useState([]);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState({});
+  const [convenienceCharge, setConvenienceCharge] = useState(null);
   const navigate = useNavigate();
   const { parentMenu = '' } = useParams();
 
@@ -42,7 +47,8 @@ const RepriceETicketModal = ({
       );
       const paxTypeWisePricesData = data?.data?.paxTypeWisePrices;
       resetFormValue(paxTypeWisePricesData);
-    }
+    },
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   const {
@@ -61,6 +67,20 @@ const RepriceETicketModal = ({
   } = useQuery([`/api/CommonDropdown/DropdownForOfflinePaymentMethods`]);
 
   const schema = yup.object({
+    convenienceChargeRate:
+      !isUpdate &&
+      yup
+        .number()
+        .typeError('Convenience charge is required')
+        .test(
+          'greaterThanZero',
+          'Convenience charge can up to 2 decimal places',
+          (value) => {
+            return !!min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value);
+          }
+        ),
+    paymentMethodId:
+      !isUpdate && validateNumber().required('Payment method is required'),
     modifiedPaxPrices: yup.array().of(
       yup.object({
         basePurchasePrice: yup
@@ -82,22 +102,15 @@ const RepriceETicketModal = ({
     )
   });
 
-  const handlePaymentMethodSelection = (selectedId) => {
-    const selected = paymentMethodsData?.find((pm) => pm.id == selectedId);
-    if (selected?.id) {
-      setSelectedPaymentMethod(selected);
-    }
-  };
-
-  const convenienceFee = selectedPaymentMethod?.id
+  const convenienceFee = convenienceCharge
     ? Math.ceil(
         repriceETicketData?.grandTotalWithoutConvenience *
-          (selectedPaymentMethod?.convenienceChargeRate / 100)
+          (convenienceCharge / 100)
       )
     : 0;
-  const grandTotal = selectedPaymentMethod?.id
-    ? convenienceFee + repriceETicketData?.grandTotalWithoutConvenience
-    : 0;
+
+  const grandTotal =
+    convenienceFee + repriceETicketData?.grandTotalWithoutConvenience;
 
   // hook form
   const {
@@ -108,21 +121,26 @@ const RepriceETicketModal = ({
     clearErrors
   } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
+    defaultValues: {
+      convenienceChargeRate: 0
+    }
   });
 
   const handleOnSubmit = (data) => {
-    const bId = parseInt(bookingId);
     let payload = {
       ...data,
-      bookingId: bId
+      bookingId: parseInt(bookingId)
     };
 
     if (isUpdate) {
       setModifiedPaxPrices(data?.modifiedPaxPrices);
       setIsUpdate(false);
     } else {
-      (payload.paymentMethodId = selectedPaymentMethod?.id),
+      (payload.paymentMethodId = parseInt(data?.paymentMethodId)),
+        (payload.convenienceChargeRate = parseFloat(
+          data?.convenienceChargeRate
+        )),
         (payload.grandTotalAmount = grandTotal);
       repriceUpdateMutate(payload);
     }
@@ -201,7 +219,6 @@ const RepriceETicketModal = ({
                         </span>
                       </div>
                     )}
-
                   {repriceETicketData?.isPriceChanged && (
                     <div className="alert w-500 alert-primary text-primary fs-16">
                       Price has been changed.
@@ -409,31 +426,34 @@ const RepriceETicketModal = ({
 
                       <tr className="">
                         <td colSpan={5}>
-                          <div className="d-flex w-auto gap-3 sm-table-cell-h align-items-center">
-                            <FormInputLabel
-                              inputName="paymentMethodId"
-                              label="Payment Method:"
-                              required={!isUpdate}
-                            />
-                            <select
-                              disabled={
-                                isPaymentMethodLoading ||
-                                isRepriceUpdateMutationLoading ||
-                                isUpdate
-                              }
-                              onChange={(e) =>
-                                handlePaymentMethodSelection(e?.target?.value)
-                              }
-                              className="form-select sm-table-cell-h">
-                              <option value="" hidden>
-                                -- Select --
-                              </option>
-                              {paymentMethodsData?.map((pm) => (
-                                <option key={pm?.id} value={pm?.id}>
-                                  {pm?.name} - {pm?.convenienceChargeRate}%
+                          <div className="row d-flex justify-content-between align-items-center">
+                            <div className="col-sm-5">
+                              <FormInputLabel
+                                inputName="paymentMethodId"
+                                label="Payment Method:"
+                                required={!isUpdate}
+                              />
+                            </div>
+                            <div className="col-sm-7">
+                              <select
+                                disabled={
+                                  isPaymentMethodLoading ||
+                                  isRepriceUpdateMutationLoading ||
+                                  isUpdate
+                                }
+                                {...register('paymentMethodId')}
+                                className="form-select sm-table-cell-h"
+                                style={{ borderRadius: '5px' }}>
+                                <option value="" hidden>
+                                  -- Select --
                                 </option>
-                              ))}
-                            </select>
+                                {paymentMethodsData?.map((pm) => (
+                                  <option key={pm?.id} value={pm?.id}>
+                                    {pm?.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
                           </div>
                         </td>
                         <td colSpan={4}></td>
@@ -443,7 +463,37 @@ const RepriceETicketModal = ({
                         </td>
                       </tr>
                       <tr className="">
-                        <td colSpan={9}></td>
+                        <td colSpan={5}>
+                          <div className="row d-flex justify-content-between align-items-center">
+                            <div className="col-sm-5">
+                              <FormInputLabel
+                                inputName="convenienceChargeRate"
+                                label="Convenience Charge:"
+                                required={!isUpdate}
+                              />
+                            </div>
+                            <div className="col-sm-7">
+                              <input
+                                type="text"
+                                className="form-control sm-table-cell-h"
+                                {...register('convenienceChargeRate')}
+                                onKeyDown={handleNumberInput}
+                                onChange={(e) => {
+                                  register('convenienceChargeRate').onChange(e);
+                                  setConvenienceCharge(
+                                    parseFloat(e.target.value)
+                                  );
+                                }}
+                                disabled={
+                                  isPaymentMethodLoading ||
+                                  isRepriceUpdateMutationLoading ||
+                                  isUpdate
+                                }
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td colSpan={4}></td>
                         <td className="title my-0 py-0">Grand Total</td>
                         <td className="title text-end">
                           {grandTotal?.toLocaleString('en-IN') ?? 0}
@@ -451,8 +501,20 @@ const RepriceETicketModal = ({
                       </tr>
                     </tbody>
                   </table>
-
-                  <div className="d-flex gap-2 text-end w-100 justify-content-end mb-2">
+                  <div className="d-flex gap-2 w-100 justify-content-between mb-2">
+                    <div className="div">
+                      {errors?.paymentMethodId && (
+                        <span className="text-danger">
+                          {errors?.paymentMethodId?.message}
+                        </span>
+                      )}{' '}
+                      <br />
+                      {errors?.convenienceChargeRate && (
+                        <span className="text-danger">
+                          {errors?.convenienceChargeRate?.message}
+                        </span>
+                      )}
+                    </div>
                     <div className="d-flex gap-2">
                       {isUpdate && (
                         <button
@@ -478,7 +540,9 @@ const RepriceETicketModal = ({
 
                       <button
                         disabled={
-                          (!isUpdate && !selectedPaymentMethod?.id) ||
+                          (!isUpdate &&
+                            !convenienceCharge &&
+                            !convenienceCharge === 0) ||
                           isRepriceUpdateMutationLoading
                         }
                         type="submit"

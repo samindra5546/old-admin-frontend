@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 /// React router dom
 import { Link } from 'react-router-dom';
 
 //images
-import logo2 from '../../../images/logo/logo-new-white-mini.svg';
-import logo1 from '../../../images/logo/logo-new-white.svg';
+import logo2 from '../../../images/logo/logo-white-small.svg';
+import logo1 from '../../../images/logo/logo-white.svg';
 
 // theme context
 // import { ThemeContext } from "../../../../context/ThemeContext";
@@ -28,11 +28,11 @@ const NavHeader = () => {
       style={{
         borderRadius: '0'
       }}>
-      <Link to="/" className="brand-logo">
+      <Link to="/" className="brand-logo d-flex justify-content-center">
         <img
           src={!toggle ? logo1 : logo2}
           className={
-            !toggle ? `width-160 img-fluid mt-4` : `width-40 img-fluid`
+            !toggle ? `width-140 img-fluid mt-4` : `width-40 img-fluid`
           }
           alt=""
           style={{ transitionDuration: '0.8s' }}

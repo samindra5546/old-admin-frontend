@@ -108,6 +108,17 @@ const HotDealsDraggableItem = ({
         )}
       </td>
       <td {...attributes} {...listeners}>
+        {hotDeal?.isBusinessClassAllowed ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Yes
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> No
+          </div>
+        )}
+      </td>
+      <td {...attributes} {...listeners}>
         {hotDeal?.priority}
       </td>
       <td {...attributes} {...listeners}>

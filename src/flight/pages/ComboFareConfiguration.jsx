@@ -13,6 +13,7 @@ import TimePickerController from '../../common/components/FormComponents/TimePic
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
@@ -26,6 +27,8 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 function ComboFareConfiguration() {
   const [comboFareConfigurationId, setComboFareConfigurationId] =
     useState(null);
+  const [supplierOne, setSupplierOne] = useState([]);
+  const [supplierTwo, setSupplierTwo] = useState([]);
 
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
@@ -212,12 +215,36 @@ function ComboFareConfiguration() {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
+        setSupplierOne([
+          {
+            code: data.supplierOneCode,
+            name:
+              data.supplierOneName ?? convertToTitleCase(data?.supplierOneCode)
+          }
+        ]);
+        setSupplierTwo([
+          {
+            code: data.supplierTwoCode,
+            name:
+              data.supplierTwoName ?? convertToTitleCase(data?.supplierTwoCode)
+          }
+        ]);
       },
       onError: (response) => {
         setComboFareConfigurationId(null);
         handleOnErrorValidationMessage(response);
       }
     });
+
+  const updatedSupplierList = [
+    ...supplierList,
+    ...[...supplierOne, ...supplierTwo]
+      .filter(
+        (obj, index, self) =>
+          index === self.findIndex((o) => o.code === obj.code)
+      )
+      .filter((obj) => !supplierList.some((item) => item.code === obj.code))
+  ];
 
   const globalFlightTimeRange = [
     { label: 'Morning Flight', value: new Date(0, 0, 0, 8, 0, 0) },
@@ -247,7 +274,7 @@ function ComboFareConfiguration() {
       controller: ReactSelectInputController,
       inputProps: {
         valueKey: 'code',
-        options: supplierList,
+        options: comboFareConfigurationId ? updatedSupplierList : supplierList,
         isClearable: true
       }
     },
@@ -258,7 +285,7 @@ function ComboFareConfiguration() {
       controller: ReactSelectInputController,
       inputProps: {
         valueKey: 'code',
-        options: supplierList,
+        options: comboFareConfigurationId ? updatedSupplierList : supplierList,
         isClearable: true
       }
     },

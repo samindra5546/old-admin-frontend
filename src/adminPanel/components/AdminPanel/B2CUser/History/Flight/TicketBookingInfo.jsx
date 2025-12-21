@@ -16,7 +16,7 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
 
           <tr className="data">
             <td>{bookingInfo?.bookingCode || 'N/A'}</td>
-            <td>{bookingInfo?.platformType || 'N/A'}</td>
+            <td>{bookingInfo?.platformTypeName || 'N/A'}</td>
             <td>{bookingInfo?.supplierName || 'N/A'}</td>
             <td>{bookingInfo?.supplierPnr || 'N/A'}</td>
             <td>{bookingInfo?.airlinePnr || 'N/A'}</td>

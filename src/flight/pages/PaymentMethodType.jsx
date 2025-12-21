@@ -10,6 +10,7 @@ import PaymentMethodTypeTable from '../components/Flight/PaymentMethodTypeTable'
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const PaymentMethodType = () => {
   const [paymentMethodTypeId, setPaymentMethodTypeId] = useState('');
@@ -31,7 +32,8 @@ const PaymentMethodType = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

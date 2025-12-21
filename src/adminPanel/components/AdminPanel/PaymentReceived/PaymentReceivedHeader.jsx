@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import PaymentReceivedInfoTable from './PaymentReceivedInfoTable';
 import PaymentReceivedSearch from './PaymentReceivedSearch';
 
@@ -14,9 +14,12 @@ const PaymentReceivedHeader = ({
   customerInfoLoading
 }) => {
   //.........getting payment Received service Data.........//
-  const { data: { data: serviceData = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetDropdownForService'
-  ]);
+  const { data: { data: serviceData = [] } = {} } = useQuery(
+    ['/api/PaymentReceive/GetDropdownForService'],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   const schema = yup.object().shape({
     ServiceId: yup.string().required('This is required'),

@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import useUrlPagination from '../../../../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../../../flight/components/Common/TableComponents/TablePagination';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import {
   dateFormatter,
   prettyDateTime
@@ -38,9 +39,14 @@ const B2CUserHistoryGroupFareBookingListTable = () => {
   const {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading
-  } = useQuery([
-    `/api/CustomerReport/GetBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
-  ]);
+  } = useQuery(
+    [
+      `/api/CustomerReport/GetBookingList?UserId=${userId}&IsCurrent=${isCurrent}&PageNumber=${page}&PageSize=${size}`
+    ],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   const tableColumns = [
     {

@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/TableLoaderSkeleton';
@@ -146,7 +146,13 @@ const PaymentMethodTable = ({
             Gateway Charge Rate
           </th>
           <th scope="col" className="">
+            Gateway Charge Rate for other Bank
+          </th>
+          <th scope="col" className="">
             Convenience Charge Rate
+          </th>
+          <th scope="col" className="">
+            USD Rate
           </th>
           <th scope="col" className="">
             Priority
@@ -164,13 +170,16 @@ const PaymentMethodTable = ({
             Is Default Gateway
           </th>
           <th scope="col" className="">
+            Is USD Gateway Channel
+          </th>
+          <th scope="col" className="">
             Status
           </th>
           <th
             scope="col"
             className="text-center sticky-col-right"
             style={{ width: '5%' }}>
-            Action
+            Actions
           </th>
         </tr>
       </thead>

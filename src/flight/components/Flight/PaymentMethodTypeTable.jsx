@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import PropTypes from 'prop-types';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import flightAPI from '../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import TablePagination from '../Common/TableComponents/TablePagination';
 import ConfirmModal from '../SharedLayouts/ConfirmModal';
 import Loader from '../SharedLayouts/Loader';
@@ -33,7 +34,8 @@ const PaymentMethodTypeTable = ({
         onSuccess: (response) => {
           notifySuccess(response.data.message);
           refetch();
-        }
+        },
+        onError: (error) => handleOnErrorValidationMessage(error)
       }
     );
   const paymentDeleteHandler = (id) => {
@@ -129,7 +131,7 @@ PaymentMethodTypeTable.propTypes = {
   size: PropTypes.number,
   paymentUpdateHandler: PropTypes.func,
   allPaymentMethodTypesLoading: PropTypes.bool,
-  refetch: PropTypes.func,
+  refetch: PropTypes.func
 };
 
 export default PaymentMethodTypeTable;

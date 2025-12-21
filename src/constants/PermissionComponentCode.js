@@ -16,6 +16,7 @@ export class AdminComponentCode extends CommonComponentCode {
   static B2CUSerTreeHistoryDetail = '0012';
   static GetApiKey = '0013';
   static UserResetAuthenticator = '0014';
+  static SendEmail = '0015';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';

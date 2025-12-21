@@ -11,6 +11,7 @@ import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import DynamicInvoiceByType from '../../../../Common/ReportTemplates/DynamicInvoiceByType';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import EmailConfigurations from './EmailConfigurations';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 
 const SendInvoiceEmail = ({
   open = false,
@@ -54,7 +55,8 @@ const SendInvoiceEmail = ({
             body: emailConfigs?.htmlBody
           });
         }
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import { Card } from 'react-bootstrap';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const OverviewStatsCard = ({
@@ -18,7 +19,8 @@ const OverviewStatsCard = ({
       filterDateFrom
     ],
     {
-      enabled: !!apiEndpoint
+      enabled: !!apiEndpoint,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

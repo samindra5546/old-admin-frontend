@@ -90,10 +90,10 @@ export default function B2CUserList() {
     {
       field: 'passportImageUrl',
       headerName: <>Passport Image</>,
-      renderCell: ({ value, row }) => {
-        return !!value && !!row?.passportImageFileName ? (
+      renderCell: ({ value }) => {
+        return value ? (
           <a
-            href={`${value}/${row?.passportImageFileName}`}
+            href={value}
             target="_blank"
             className="d-flex gap-2 align-items-center"
             rel="noreferrer">
@@ -107,7 +107,6 @@ export default function B2CUserList() {
 
     {
       field: 'actions',
-      headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

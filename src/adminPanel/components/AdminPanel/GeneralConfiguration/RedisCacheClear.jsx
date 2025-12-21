@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import * as yup from 'yup';
@@ -10,7 +9,8 @@ import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
 const RedisCacheClear = () => {
   const { data: { data: allRedisData = [] } = {}, refetch: dataRefetch } =
     useQuery([`/api/GeneralConfiguration/GetRedisKeyList`], {
-      cacheTime: 0
+      cacheTime: 0,
+      onError: (error) => handleOnErrorValidationMessage(error)
     });
 
   // update mutation

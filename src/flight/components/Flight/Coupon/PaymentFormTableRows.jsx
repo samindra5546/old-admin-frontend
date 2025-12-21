@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useWatch } from 'react-hook-form';
 import ReactSelectAllInputController from '../../../../common/components/FormComponents/ReactSelectAllInputController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const GENERIC = 1;
 
@@ -27,7 +28,8 @@ const PaymentFormTableRows = ({
     [`/api/common/PaymentMethodGetById/${paymentMethodId}`],
     {
       cacheTime: 0,
-      enabled: !!paymentMethodId
+      enabled: !!paymentMethodId,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

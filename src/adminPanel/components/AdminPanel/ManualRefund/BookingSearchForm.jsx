@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import useValidatedForm from '../../../../common/hooks/useValidatedForm';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 
 const BookingSearchForm = ({
   setBookingId,
@@ -25,9 +25,12 @@ const BookingSearchForm = ({
     ServiceId: parseInt(serviceIdFromUrl),
     BookingOrRequestID: requestIdFromUrl
   });
-  const { data: { data: serviceData = [] } = {} } = useQuery([
-    '/api/PaymentReceive/GetDropdownForService'
-  ]);
+  const { data: { data: serviceData = [] } = {} } = useQuery(
+    ['/api/PaymentReceive/GetDropdownForService'],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   const handleFormReset = () => {
     reset({

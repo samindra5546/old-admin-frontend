@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -10,10 +10,14 @@ import ImageInputController from '../../common/components/FormComponents/ImageIn
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
+import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import BlogsTable from '../components/AdminPanel/BlogsTable';
@@ -25,6 +29,13 @@ const Blogs = () => {
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
+
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const BlogWebBannerWidth = ImageConfiguration?.BlogWebBannerWidth;
+  const BlogMobileBannerWidth = ImageConfiguration?.BlogMobileBannerWidth;
+  const BlogWebBannerHeight = ImageConfiguration?.BlogWebBannerHeight;
+  const BlogMobileBannerHeight = ImageConfiguration?.BlogMobileBannerHeight;
 
   // getting All data
   const {
@@ -39,7 +50,8 @@ const Blogs = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -81,9 +93,9 @@ const Blogs = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('This is required field');
+            .required('Web Banner Image is required field');
         } else {
-          return yup.string().required('This is required field');
+          return yup.string().required('Web Banner Image is required field');
         }
       }),
       mobileBannerImage: yup.lazy((value) => {
@@ -93,9 +105,9 @@ const Blogs = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('This is required field');
+            .required('Mobile Banner Image is required field');
         } else {
-          return yup.string().required('This is required field');
+          return yup.string().required('Mobile Banner Image is required field');
         }
       })
     })
@@ -132,6 +144,8 @@ const Blogs = () => {
 
   // on submit
   const onSubmit = (data) => {
+    if (detectUnsafeHtml(data.contentBody)) return;
+
     const payload = {
       ...data,
       webBannerImage:
@@ -159,9 +173,12 @@ const Blogs = () => {
     setValue('contentBody', data.contentBody);
     setValue('webBannerImage', data.webBannerPath);
     setValue('mobileBannerImage', data.mobileBannerPath);
-    setFocus('headerName');
+    setValue('metaTitle', data?.metaTitle);
+    setValue('metaDescription', data?.metaDescription);
+    setValue('isActive', data?.isActive);
 
     scrollToForm();
+    setFocus('headerName');
   };
 
   const formInputs = [
@@ -171,7 +188,7 @@ const Blogs = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: 650px X Height: 200px)`,
+        recommendation: `(Recommended size: Width: ${BlogWebBannerWidth}px X Height: ${BlogWebBannerHeight}px)`,
         aspectRatio: 6 / 2
       }
     },
@@ -182,7 +199,7 @@ const Blogs = () => {
       required: true,
       controller: ImageInputController,
       inputProps: {
-        recommendation: `(Recommended size: Width: 100px X Height: 30px)`,
+        recommendation: `(Recommended size: Width: ${BlogMobileBannerWidth}px X Height: ${BlogMobileBannerHeight}px)`,
         aspectRatio: 6 / 2
       }
     },
@@ -190,6 +207,21 @@ const Blogs = () => {
       name: 'headerName',
       label: 'Blog Title',
       required: true
+    },
+    { name: 'metaTitle' },
+    {
+      name: 'metaDescription',
+      controller: TextAreaInputController,
+      inputProps: { rowNumber: 3 }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
@@ -237,7 +269,7 @@ const Blogs = () => {
                           </div>
                           <div className="col-xl-9 ps-1">
                             <RichTextEditorController
-                              minHeight='500'
+                              minHeight="500"
                               control={control}
                               name="contentBody"
                             />

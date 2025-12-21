@@ -1,4 +1,6 @@
+import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import AttachmentViewTableCell from '../../../../common/components/TableComponents/AttachmentViewTableCell';
+import { AdminComponentCode } from '../../../../constants/PermissionComponentCode';
 import CustomTable from '../../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
@@ -74,22 +76,24 @@ const PaymentReceivedAllTable = ({
     { field: 'paymentReference', headerName: 'Payment Reference' },
     { field: 'remarks', headerName: 'Remarks' },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Email"
-            disabled={row?.transactionNumber}
-            onClick={() => {
-              setId(row?.id);
-              modalShowHandler(true);
-            }}>
-            <i className="fa-solid fa-envelope"></i>
-          </button>
-        </div>
+        <PermissionWrapper componentCode={AdminComponentCode.SendEmail}>
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-warning shadow btn-xs sharp me-1"
+              title="Send Email"
+              disabled={row?.transactionNumber}
+              onClick={() => {
+                setId(row?.id);
+                modalShowHandler(true);
+              }}>
+              <i className="fa-solid fa-envelope"></i>
+            </button>
+          </div>
+        </PermissionWrapper>
       )
     }
   ];

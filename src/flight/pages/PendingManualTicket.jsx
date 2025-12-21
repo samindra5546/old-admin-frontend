@@ -4,6 +4,7 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PendingManualTicketTable from '../components/Flight/PendingManualTicketTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const PendingManualTicket = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -20,7 +21,8 @@ const PendingManualTicket = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

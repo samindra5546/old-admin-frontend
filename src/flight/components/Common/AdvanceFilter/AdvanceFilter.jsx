@@ -189,6 +189,11 @@ const AdvanceFilter = ({
         (location?.pathname === '/ticket-moderation' ||
           location?.pathname === '/all-tickets') &&
         show
+    },
+    {
+      name: 'ComboRefCode',
+      label: 'Combo Reference Code',
+      isShow: show
     }
   ];
 

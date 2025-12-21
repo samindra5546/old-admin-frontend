@@ -1,4 +1,3 @@
-import React from 'react';
 import { Modal } from 'react-bootstrap';
 import TicketImportByPNR from '../../../../pages/TicketImportByPNR';
 import TicketManualRefund from './Actions/TicketManualRefund';
@@ -42,7 +41,12 @@ const getModalActionComponent = (actionType) => {
   }
 };
 
-const TicketActionModal = ({ actionType, handleClose, bookingId }) => {
+const TicketActionModal = ({
+  actionType,
+  handleClose,
+  bookingId,
+  isUsdPayment
+}) => {
   const modalSize = getModalSize(actionType);
   const ActionComponent = getModalActionComponent(actionType);
 
@@ -61,6 +65,7 @@ const TicketActionModal = ({ actionType, handleClose, bookingId }) => {
           actionType={actionType}
           bookingId={bookingId}
           handleClose={handleClose}
+          isUsdPayment={isUsdPayment}
         />
       </Modal.Body>
     </Modal>

@@ -4,10 +4,12 @@ import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
+import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
@@ -15,6 +17,7 @@ import { prettyDateTime } from '../../utilities/dateFormatter';
 import { formatNum } from '../../utilities/helperUtils';
 import SendRefundDetailsEmail from '../components/AdminPanel/SendRefundDetailsEmail';
 import adminPanelAPI from '../helpers/adminPanelAPI';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 
 const RefundDetails = () => {
   const [refundForMail, setRefundForMail] = useState(null);
@@ -53,10 +56,14 @@ const RefundDetails = () => {
     mutate,
     isLoading: refundDetailsListLoading,
     data: { data: { data: refundDetailsList = {} } = {} } = {}
-  } = useMutation(() =>
-    adminPanelAPI.get(
-      `/api/ManualRefund/GetManualRefundDetails?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
-    )
+  } = useMutation(
+    () =>
+      adminPanelAPI.get(
+        `/api/ManualRefund/GetManualRefundDetails?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
+      ),
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
   );
 
   useEffect(() => {
@@ -176,19 +183,21 @@ const RefundDetails = () => {
       headerName: 'Refund Reason'
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
-          <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email"
-              onClick={() => setRefundForMail(row)}>
-              <i className="fas fa-envelope"></i>
-            </button>
-          </div>
+          <PermissionWrapper componentCode={AdminComponentCode.SendEmail}>
+            <div className="d-flex gap-1 justify-content-center">
+              <button
+                className="btn btn-warning shadow btn-xs sharp"
+                title="Send Email"
+                onClick={() => setRefundForMail(row)}>
+                <i className="fas fa-envelope"></i>
+              </button>
+            </div>
+          </PermissionWrapper>
         );
       }
     }

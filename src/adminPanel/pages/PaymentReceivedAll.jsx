@@ -1,10 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import PaymentAdvanceFilter from '../components/AdminPanel/PaymentReceivedAll/PaymentAdvanceFilter';
 import PaymentEmailModal from '../components/AdminPanel/PaymentReceivedAll/PaymentEmailModal';
 import PaymentReceivedAllTable from '../components/AdminPanel/PaymentReceivedAll/PaymentReceivedAllTable';
@@ -104,10 +105,14 @@ const PaymentReceivedAll = () => {
     isLoading: paymentReceivedAllLoading,
     data: { data: { data: paymentReceivedAllData = {} } = {} } = {},
     refetch: refetchPaymentReceivedAll
-  } = useMutation(() =>
-    adminPanelAPI.get(
-      `/api/PaymentReceive/GetPaymentDetails?PageNumber=${page}&PageSize=${size}&${queryFilters}`
-    )
+  } = useMutation(
+    () =>
+      adminPanelAPI.get(
+        `/api/PaymentReceive/GetPaymentDetails?PageNumber=${page}&PageSize=${size}&${queryFilters}`
+      ),
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
   );
 
   useEffect(() => {
@@ -115,7 +120,8 @@ const PaymentReceivedAll = () => {
   }, [page, size, mutate]);
 
   //download excel/CSV file handler
-  const { isDownloadingReport, reportDownloaderFn } = useAdminPanelReportDownloader();
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
 
   const reportDownloadHandler = (downloadType, searchQuery) => {
     const keyValuePairs = searchQuery.split('&');

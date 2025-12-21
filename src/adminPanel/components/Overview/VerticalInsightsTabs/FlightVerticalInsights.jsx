@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import OverviewHeaderWithRange from '../Shared/OverviewHeaderWithRange';
 import FlightTransactionStatCards from './FlightVerticalInsightsComponents/FlightTransactionStatCards';
 import TopAirlinesBarChart from './FlightVerticalInsightsComponents/TopAirlinesBarChart';
@@ -15,11 +16,16 @@ const FlightVerticalInsights = () => {
     moment().format('YYYY-MM-DD')
   );
 
-  const { data: { data = {} } = {}, isLoading } = useQuery([
-    `/api/Dashboard/GetDashboardFlightVerticalInsightInfo?FromDate=${
-      filterDateFrom || today
-    }&ToDate=${today}`
-  ]);
+  const { data: { data = {} } = {}, isLoading } = useQuery(
+    [
+      `/api/Dashboard/GetDashboardFlightVerticalInsightInfo?FromDate=${
+        filterDateFrom || today
+      }&ToDate=${today}`
+    ],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   return (
     <div id="flight-insights">

@@ -32,8 +32,13 @@ import InvoicePreview from './Popups/InvoicePreview';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
+const TicketPaymentReversedStatus = 15;
 
-const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
+const NotEditableStatuses = [
+  TicketVoidStatus,
+  TicketRefundedStatus,
+  TicketPaymentReversedStatus
+];
 
 const InvoiceType = {
   TicketIssue: 1,
@@ -189,7 +194,9 @@ const InvoiceRegistryTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary text-center">
           <tr className="text-white bg-primary">
             <th>
@@ -206,7 +213,12 @@ const InvoiceRegistryTable = ({
             </th>
             <th>Remarks</th>
             <th>
-              Invoice <br /> Amount
+              Invoice Amount
+              <br /> (BDT)
+            </th>
+            <th>
+              Invoice Amount
+              <br /> (USD)
             </th>
             <th>
               Payment <br /> Status
@@ -220,13 +232,18 @@ const InvoiceRegistryTable = ({
               Payment <br /> Method
             </th>
             <th>
-              Payment <br /> Amount
+              Payment Amount
+              <br /> (BDT)
+            </th>
+            <th>
+              Payment Amount
+              <br /> (USD)
             </th>
             <th>
               Gateway <br /> Channel
             </th>
             <th>
-              Issuing <br /> Bank
+              Issuing <br /> Type
             </th>
             <th>
               BIN <br /> Number
@@ -235,7 +252,7 @@ const InvoiceRegistryTable = ({
               CARD /<br /> MFS Number
             </th>
             <th>Attachment</th>
-            <th>Actions</th>
+            <th className="sticky-col-right">Actions</th>
           </tr>
         </thead>
         {allInvoicesLoading ? (
@@ -266,16 +283,16 @@ const InvoiceRegistryTable = ({
                       <td rowSpan={rowSpan}>{invoiceData?.costComponent}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.remarks || 'N/A'}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.amount}</td>
+                      <td rowSpan={rowSpan}>{invoiceData?.amountUsd}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.paymentStatus}</td>
 
                       {/* If no payments, show N/A row */}
                       {paymentDetails.length === 0 ? (
                         <>
-                          <td colSpan={9} className="text-center">
+                          <td colSpan={10} className="text-center">
                             No Payment Data
                           </td>
-                          <td rowSpan={rowSpan}>
-                            {' '}
+                          <td rowSpan={rowSpan} className="sticky-col-right">
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>
@@ -415,6 +432,7 @@ const InvoiceRegistryTable = ({
                           <td>{paymentDetails[0]?.trxId}</td>
                           <td>{paymentDetails[0]?.paymentMethod}</td>
                           <td>{paymentDetails[0]?.paymentAmount}</td>
+                          <td>{paymentDetails[0]?.paymentAmountUsd}</td>
                           <td>{paymentDetails[0]?.paymentGatewayName}</td>
                           <td>{paymentDetails[0]?.issuingBankName || 'N/A'}</td>
                           <td>{paymentDetails[0]?.bankBinNumber || 'N/A'}</td>
@@ -436,8 +454,7 @@ const InvoiceRegistryTable = ({
                               <span>N/A</span>
                             )}
                           </td>
-                          <td rowSpan={rowSpan}>
-                            {' '}
+                          <td rowSpan={rowSpan} className="sticky-col-right">
                             <div className="d-flex gap-1 justify-content-center">
                               <PermissionWrapper
                                 componentCode={FlightComponentCode.ViewInvoice}>
@@ -584,6 +601,7 @@ const InvoiceRegistryTable = ({
                         <td>{payment?.trxId}</td>
                         <td>{payment?.paymentMethod}</td>
                         <td>{payment?.paymentAmount}</td>
+                        <td>{payment?.paymentAmountUsd}</td>
                         <td>{payment?.paymentGatewayName}</td>
                         <td>{payment?.issuingBankName || 'N/A'}</td>
                         <td>{payment?.bankBinNumber || 'N/A'}</td>

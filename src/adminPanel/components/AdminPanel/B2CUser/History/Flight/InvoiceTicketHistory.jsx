@@ -2,8 +2,8 @@ import { Tab, Tabs } from 'react-bootstrap';
 import TicketDetails from './TicketDetails';
 import TicketHistoryTreeView from './TicketHistoryTreeView';
 
-const InvoiceTicketHistory = ({ bookingId = '', ticketHistory = [] }) => {
-  const orderedTicketHistory = ticketHistory?.allTicketsHistory?.toSorted(
+const InvoiceTicketHistory = ({ bookingId = '', invoiceTicketData = {} }) => {
+  const orderedTicketHistory = invoiceTicketData?.allTicketsHistory?.toSorted(
     (a, b) => a.ticketSlNo - b.ticketSlNo
   );
 
@@ -14,7 +14,10 @@ const InvoiceTicketHistory = ({ bookingId = '', ticketHistory = [] }) => {
       className="mb-3 custom-tab">
       {orderedTicketHistory.length > 1 && (
         <Tab title={'Ticket History'} eventKey={0}>
-          <TicketHistoryTreeView bookingId={bookingId} />
+          <TicketHistoryTreeView
+            bookingTree={invoiceTicketData?.bookingHistoryTree}
+            bookingId={bookingId}
+          />
         </Tab>
       )}
       {orderedTicketHistory

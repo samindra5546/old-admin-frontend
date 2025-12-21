@@ -32,7 +32,7 @@ const AncillaryReportTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'invoiceType'
+      field: 'requestType'
     },
     {
       field: 'ancillaryType',
@@ -112,10 +112,8 @@ const AncillaryReportTable = ({ data, dataLoading, page, size }) => {
       field: 'statusName',
       headerName: 'Status',
       renderCell: ({ row }) =>
-        row?.status === 1 ? (
+        row?.statusName === 'Success' ? (
           <span className="text-green">{row?.statusName}</span>
-        ) : row?.status === 2 ? (
-          <span className="text-danger">{row?.statusName}</span>
         ) : (
           <span className="text-warning">{row?.statusName}</span>
         )

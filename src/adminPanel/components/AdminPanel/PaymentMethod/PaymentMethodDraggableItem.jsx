@@ -1,6 +1,5 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../../../constants/PermissionComponentCode';
@@ -66,7 +65,13 @@ const PaymentMethodDraggableItem = ({
         {paymentMethod?.gatewayChargeRate}
       </td>
       <td {...attributes} {...listeners}>
+        {paymentMethod?.gatewayChargeRateForOtherBank}
+      </td>
+      <td {...attributes} {...listeners}>
         {paymentMethod?.convenienceChargeRate}
+      </td>
+      <td {...attributes} {...listeners}>
+        {paymentMethod?.usdSellingRate}
       </td>
       <td {...attributes} {...listeners}>
         {paymentMethod?.priority}
@@ -107,6 +112,17 @@ const PaymentMethodDraggableItem = ({
       </td>
       <td {...attributes} {...listeners}>
         {paymentMethod?.isDefaultPaymentGateway ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Yes
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> No
+          </div>
+        )}
+      </td>
+      <td {...attributes} {...listeners}>
+        {paymentMethod?.usdSellingRate ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Yes
           </div>

@@ -5,10 +5,7 @@ import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers
 import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
-  const {
-    data: { data: ticketHistory = [] } = {},
-    isLoading: ticketHistoryLoading
-  } = useQuery(
+  const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
     [`/api/AllTicket/GetInvoiceRegistryDetails/${bookingId}`, bookingId],
     {
       enabled: !!bookingId,
@@ -31,13 +28,13 @@ const B2CUserHistoryFlight = ({ show, handleClose, bookingId }) => {
       </Modal.Header>
 
       <Modal.Body className="py-3">
-        {ticketHistoryLoading ? (
+        {dataLoading ? (
           <CustomLoading fullscreen={false} />
         ) : (
           <InvoiceTicketHistory
             bookingId={bookingId}
-            ticketHistory={ticketHistory}
-            ticketHistoryLoading={ticketHistoryLoading}
+            invoiceTicketData={data}
+            ticketHistoryLoading={dataLoading}
           />
         )}
       </Modal.Body>

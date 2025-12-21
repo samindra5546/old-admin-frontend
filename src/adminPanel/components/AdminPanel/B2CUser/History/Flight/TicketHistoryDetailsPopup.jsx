@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import FlightSegmentDetails from '../../../../../../flight/components/BookingAndTicket/Shared/FlightSegmentDetails';
 import CustomLoading from '../../../../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../../flight/helpers/validationMessageHandler';
 import FareDetails from './FareDetails';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
 import PassengerDetails from './PassengerDetails';
@@ -13,7 +13,8 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
   const { data: { data: ticketHistoryDetailsData = {} } = {}, isLoading } =
     useQuery([`/api/Booking/BookingTreeHistoryDetail/${ticketBookingId}`], {
       enabled: !!ticketBookingId,
-      cacheTime: 0
+      cacheTime: 0,
+      onError: (error) => handleOnErrorValidationMessage(error)
     });
 
   return (

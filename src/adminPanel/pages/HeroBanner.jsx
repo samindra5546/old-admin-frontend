@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import EmptyAreaController from '../../common/components/FormComponents/EmptyAreaController';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
@@ -14,7 +15,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import CustomLoader from '../../flight/components/SharedLayouts/CustomLoader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
 import HeroBannerTable from '../components/AdminPanel/HeroBannerTable';
@@ -31,6 +31,10 @@ const HeroBanner = () => {
     ImageConfiguration?.HeroBannerImageUrlWidthForWeb;
   const HeroBannerImageUrlHeightForWeb =
     ImageConfiguration?.HeroBannerImageUrlHeightForWeb;
+  const HeroBannerImageUrlWidthForMobile =
+    ImageConfiguration?.HeroBannerImageUrlWidthForMobile;
+  const HeroBannerImageUrlHeightForMobile =
+    ImageConfiguration?.HeroBannerImageUrlHeightForMobile;
 
   // get all platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery([
@@ -42,7 +46,9 @@ const HeroBanner = () => {
     data: heroBannerData = {},
     isLoading: heroBannerDataLoading,
     refetch
-  } = useQuery(['/api/HeroBanner/GetAll']);
+  } = useQuery(['/api/HeroBanner/GetAll'], {
+    onError: (error) => handleOnErrorValidationMessage(error)
+  });
 
   //getting single country data
   const { refetch: singleRefetch } = useQuery(
@@ -102,16 +108,6 @@ const HeroBanner = () => {
         .test('fileSize', 'Maximum file size 2MB', (value) => {
           return value?.size <= 2 * 1024 * 1024;
         })
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        )
         .required('Image is required'),
       homeAdsImage: yup.lazy((value) => {
         if (value && typeof value === 'object') {
@@ -120,16 +116,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .notRequired();
         } else {
           return yup.string().notRequired();
@@ -152,16 +138,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -174,16 +150,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .notRequired();
         } else {
           return yup.string().notRequired();
@@ -193,13 +159,20 @@ const HeroBanner = () => {
     .required();
 
   // hook form
-  const { handleSubmit, setValue, clearErrors, setFocus, control, reset } =
-    useForm({
-      mode: 'onChange',
-      resolver: yupResolver(
-        heroBannerId ? heroBannerUpdateSchema : heroBannerAddSchema
-      )
-    });
+  const {
+    handleSubmit,
+    setValue,
+    clearErrors,
+    setFocus,
+    control,
+    reset,
+    watch
+  } = useForm({
+    mode: 'onChange',
+    resolver: yupResolver(
+      heroBannerId ? heroBannerUpdateSchema : heroBannerAddSchema
+    )
+  });
 
   const handleFormSubmit = (data) => {
     const payload = {
@@ -237,6 +210,8 @@ const HeroBanner = () => {
     });
   };
 
+  const platformType = watch('platformTypes');
+
   const formInputs = [
     {
       name: 'headerText',
@@ -248,17 +223,6 @@ const HeroBanner = () => {
       label: 'Header Sub Text',
       required: true
     },
-
-    {
-      name: 'image',
-      label: 'Hero Banner Image',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        recommendation: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
-        aspectRatio: 6 / 2
-      }
-    },
     {
       name: 'platformTypes',
       label: 'Platform Type',
@@ -266,6 +230,19 @@ const HeroBanner = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: platformTypes
+      }
+    },
+    {
+      controller: EmptyAreaController
+    },
+    {
+      name: 'image',
+      label: 'Hero Banner Image',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        recommendation: `${platformType ? `(Recommended size: Width: ${platformType === 1 ? HeroBannerImageUrlWidthForWeb : HeroBannerImageUrlWidthForMobile}px X Height: ${platformType === 1 ? HeroBannerImageUrlHeightForWeb : HeroBannerImageUrlHeightForMobile}px)` : ''}`,
+        aspectRatio: 6 / 2
       }
     },
     {

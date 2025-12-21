@@ -3,6 +3,8 @@ import { Table } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import PaymentFormTableRows from './PaymentFormTableRows';
 
+const GENERIC = 1;
+
 const PaymentFormTable = ({
   control,
   watch,
@@ -25,7 +27,9 @@ const PaymentFormTable = ({
         <Table className="form-table">
           <thead>
             <tr>
-              <th className="w-50">Payment method </th>
+              <th className="w-50">
+                Payment method {couponType === GENERIC && <span className="text-danger ms-1">*</span>}
+              </th>
               <th className="w-50">Bank Bin&apos;s</th>
               <th className="w-25">
                 <div>

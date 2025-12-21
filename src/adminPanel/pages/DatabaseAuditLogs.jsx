@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import DatabaseAuditLogSearch from '../components/AdminPanel/DatabaseAuditLogs/DatabaseAuditLogSearch';
 import DatabaseAuditLogViewer from '../components/AdminPanel/DatabaseAuditLogs/DatabaseAuditLogViewer';
 
@@ -25,7 +26,8 @@ const DatabaseAuditLogs = () => {
       refetchOnReconnect: false,
       onSuccess: () => {
         setActiveAccordionTabs([]);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

@@ -2,7 +2,7 @@ import moment from 'moment';
 import { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import ETicketLogo from '../../../../../images/report/e-ticket.png';
-import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
+import logo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
 import { getPassengerType } from '../../../../helpers/utilities';
 
 const TicketCopy = ({ ticketData = {} }, ref) => {
@@ -13,7 +13,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
         <div className="row justify-content-between ticket-top-header-container break-avoid">
           <div className="col-3 brand-logo-container">
             <div className="brand-logo">
-              <img src={FirstTripLogo} alt="brand-logo" />
+              <img src={logo} alt="brand-logo" />
             </div>
             <div className="e-ticket-logo">
               <img src={ETicketLogo} alt="e-ticket" />

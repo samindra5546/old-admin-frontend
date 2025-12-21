@@ -1,4 +1,3 @@
-import React from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
@@ -78,6 +77,11 @@ const CouponDynamicConfigurationTable = ({
       field: 'discountValue',
       renderCell: ({ row }) =>
         row?.discountValue + (row?.discountType === 'Percentage' && '%')
+    },
+    {
+      field: 'maximumDiscountAmount',
+      headerName: 'Max Discount',
+      renderCell: ({ value }) => value?.toLocaleString('en-IN')
     },
     {
       field: 'actions',

@@ -9,6 +9,7 @@ import InvoiceRegistryTable from '../components/BookingAndTicket/AllTickets/AllT
 import InvoiceTicketHistory from '../components/BookingAndTicket/AllTickets/AllTickets/InvoiceTicketHistory';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const InvoiceRegistry = () => {
   const { bookingId = '', parentMenu = '' } = useParams();
@@ -18,7 +19,9 @@ const InvoiceRegistry = () => {
     data: { data: data = [] } = {},
     refetch: refetchAllData,
     isLoading: dataLoading
-  } = useQuery([`/api/AllTicket/GetInvoiceRegistryDetails/${bookingId}`]);
+  } = useQuery([`/api/AllTicket/GetInvoiceRegistryDetails/${bookingId}`], {
+    onError: (error) => handleOnErrorValidationMessage(error)
+  });
 
   return (
     <>

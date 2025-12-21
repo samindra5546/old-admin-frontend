@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -34,9 +34,12 @@ const TopAirlines = () => {
   } = useQuery(['/api/TopAirline/GetAll']);
 
   //getting airlines
-  const { data: { data: airlinesData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirlines'
-  ]);
+  const { data: { data: airlinesData = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForAirlines'],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =

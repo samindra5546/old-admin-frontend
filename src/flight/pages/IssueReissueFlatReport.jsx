@@ -6,8 +6,8 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import {
-  prettyDateTime,
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
@@ -26,6 +26,7 @@ import ReportFilter from './ReportFilter';
 
 function IssueReissueFlatReport() {
   const { page, size } = useUrlPagination();
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
 
   const title = 'Issue Reissue Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -274,7 +275,8 @@ function IssueReissueFlatReport() {
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Gateway</th>
                         <th rowSpan={3}>Card No/Mobile No</th>
-                        <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Transaction Amount (BDT)</th>
+                        <th rowSpan={3}>Transaction Amount (USD)</th>
                       </tr>
 
                       <tr>
@@ -344,7 +346,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
-                        <th rowSpan={2}>FTP Redeem Amount</th>
+                        <th rowSpan={2}>{companyPrefix}P Redeem Amount</th>
                         <th rowSpan={2}>Service Charge Amount (re-issue)</th>
                         <th rowSpan={2}>Other Charges</th>
                         <th rowSpan={2}>Convenience Fee</th>
@@ -384,7 +386,7 @@ function IssueReissueFlatReport() {
                         <th>Special Coupon Rate</th>
                         <th>Perk Coupon Code</th>
                         <th>Perk Coupon Rate</th>
-                        <th>FT Points</th>
+                        <th>{companyPrefix} Points</th>
                         {/* All Departures Without segment */}
                         <th>Date</th>
                         <th>Time</th>
@@ -758,12 +760,7 @@ function IssueReissueFlatReport() {
                                   {/* transaction date */}
                                   {index === 0 && (
                                     <td rowSpan={passengerLength?.[i] + 1}>
-                                      {data?.paymentDate
-                                        ?.split(',')
-                                        .map((date) =>
-                                          prettyDateTime(date, true)
-                                        )
-                                        ?.join(' | ')}
+                                      {data?.paymentDate}
                                     </td>
                                   )}
                                   {/* gateway */}
@@ -784,6 +781,13 @@ function IssueReissueFlatReport() {
                                       className="text-end"
                                       rowSpan={passengerLength?.[i] + 1}>
                                       {formatNum(data?.transactionAmount)}
+                                    </td>
+                                  )}
+                                  {index === 0 && (
+                                    <td
+                                      className="text-end"
+                                      rowSpan={passengerLength?.[i] + 1}>
+                                      {formatNum(data?.transactionAmountUsd)}
                                     </td>
                                   )}
                                 </tr>
@@ -809,3 +813,4 @@ function IssueReissueFlatReport() {
   );
 }
 export default IssueReissueFlatReport;
+

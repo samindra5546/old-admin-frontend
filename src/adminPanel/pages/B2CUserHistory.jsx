@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import UserHistoryServiceDetails from '../../shared/components/UserHistoryServiceDetails';
 import B2CUserHistoryHeader from '../components/AdminPanel/B2CUser/History/B2CUserHistoryHeader';
 import B2CUserInformation from '../components/AdminPanel/B2CUser/History/B2CUserInformation';
@@ -23,7 +23,8 @@ export default function B2CUserHistory() {
     queryKey: ['b2cUserDetailsData'],
     queryFn: () =>
       adminPanelAPI(`/api/B2CUser/GetB2CUserInformationById?UserId=${userId}`),
-    enabled: !!userId
+    enabled: !!userId,
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
   //#endregion
 

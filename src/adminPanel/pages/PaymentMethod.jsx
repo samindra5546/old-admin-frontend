@@ -1,8 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -42,9 +41,7 @@ const PaymentMethod = () => {
         setPage((page) => page - 1);
       }
     },
-    onError: (error) => {
-      toast.error(error?.response?.data?.message);
-    }
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   const { refetch: singleRefetch } = useQuery(
@@ -242,7 +239,13 @@ const PaymentMethod = () => {
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),
     defaultValues: {
-      logo: undefined
+      logo: undefined,
+      isCash: false,
+      isApplicableForB2CUser: true,
+      isActive: true,
+      isBank: false,
+      isDefaultPaymentGateway: false,
+      isUsdGatewayChannel: false
     }
   });
 
@@ -258,8 +261,16 @@ const PaymentMethod = () => {
       onSuccess: ({ data }) => {
         setValue('gatewayChargeRate', data.gatewayChargeRate);
         setValue('convenienceChargeRate', data.convenienceChargeRate);
+        setValue('isUsdGatewayChannel', data?.isUsdGatewayChannel);
+        setValue(
+          'gatewayChargeRateForOtherBank',
+          data?.gatewayChargeRateForOtherBank
+        );
+        setValue('usdSellingRate', data?.usdSellingRate);
         clearErrors('gatewayChargeRate');
         clearErrors('convenienceChargeRate');
+        clearErrors('gatewayChargeRateForOtherBank');
+        clearErrors('usdSellingRate');
       },
       onError: (response) => {
         handleOnErrorValidationMessage(response);
@@ -384,6 +395,30 @@ const PaymentMethod = () => {
       inputProps: {
         activeText: 'Yes',
         inactiveText: 'No'
+      }
+    },
+    {
+      name: 'gatewayChargeRateForOtherBank',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'isUsdGatewayChannel',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        readOnly: true
+      }
+    },
+    {
+      name: 'usdSellingRate',
+      label: 'USD Rate',
+      required: true,
+      inputProps: {
+        readOnly: true
       }
     },
     {

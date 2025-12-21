@@ -1,11 +1,11 @@
 import moment from 'moment';
 import {
-    FaDiceD20,
-    FaEnvelope,
-    FaMapMarkerAlt,
-    FaPhoneAlt
+  FaDiceD20,
+  FaEnvelope,
+  FaMapMarkerAlt,
+  FaPhoneAlt
 } from 'react-icons/fa';
-import BrandLogo from '../../../../../../images/logo/logo-full.svg';
+import BrandLogo from '../../../../../../images/logo/logo.svg';
 
 const InvoiceHeaderInfo = ({ invoiceData = {} }) => {
   return (

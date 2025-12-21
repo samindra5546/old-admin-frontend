@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
@@ -50,7 +50,7 @@ const BookingRestrictionsTable = ({
     {
       field: 'actions',
       renderCell: ({ row }) => (
-        <div>
+        <div className="d-flex justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
             <button
               onClick={() => updateHandler(row?.id)}

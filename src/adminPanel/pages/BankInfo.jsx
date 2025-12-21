@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -16,9 +16,8 @@ import SimpleTableBuilder from '../../flight/components/Common/TableComponents/S
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -36,6 +35,9 @@ const BankInfo = () => {
   // get all countries
   const { data: { data: allCountries = [] } = {} } = useQuery([
     'api/Country/DropdownForCountries'
+  ]);
+  const { data: { data: allSuppliers = [] } = {} } = useQuery([
+    '/api/CommonSupplier/DropdownForSuppliers'
   ]);
 
   //getting all data
@@ -109,17 +111,6 @@ const BankInfo = () => {
           if (!value) return true;
           return value.size <= 2 * 1024 * 1024;
         })
-        .test(
-          'fileDimension',
-          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-          async (value) => {
-            if (!value) return true;
-            if (typeof value !== 'string') {
-              return await imageDimensionChecker(value, 1024, 1024);
-            }
-            return true;
-          }
-        )
     })
     .required();
 
@@ -146,16 +137,6 @@ const BankInfo = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .test(
-              'fileDimension',
-              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-              async (value) => {
-                if (typeof value !== 'string') {
-                  return await imageDimensionChecker(value, 1024, 1024);
-                }
-                return true;
-              }
-            )
             .notRequired();
         } else {
           return yup.string().notRequired();
@@ -226,6 +207,15 @@ const BankInfo = () => {
         recommendation: `(Recommended size: Width: ${BankInfoEmiImageUrlHeight}px X Height: ${BankInfoEmiImageUrlWidth}px)`,
         aspectRatio: 6 / 2
       }
+    },
+    {
+      name: 'emiSupplierId',
+      label: 'EMI Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: allSuppliers,
+        isClearable: true
+      }
     }
   ];
 
@@ -282,12 +272,17 @@ const BankInfo = () => {
         )
     },
     {
+      field: 'emiSupplierName',
+      headerName: 'EMI Supplier',
+      renderCell: ({ value }) => convertToTitleCase(value || 'N/A')
+    },
+    {
       field: 'isPaymentGatewayIntegrated',
       headerName: 'Payment Gateway Integrated',
       renderCell: ({ value }) => (value ? 'Yes' : 'No')
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {

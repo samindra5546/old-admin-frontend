@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
-const TicketManualRefund = ({ bookingId = '' }) => {
+const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
   const navigate = useNavigate();
 
   const {
@@ -124,11 +124,19 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             <p className="col-md-7">{invoiceInfo?.bookingInvoiceId}</p>
           </div>
           <div className="row">
-            <p className="col-md-5 fw-bold">Amount:</p>
+            <p className="col-md-5 fw-bold">Amount in BDT:</p>
             <p className="col-md-7">
               {invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0}
             </p>
           </div>
+          {!!isUsdPayment && (
+            <div className="row">
+              <p className="col-md-5 fw-bold">Amount in USD:</p>
+              <p className="col-md-7">
+                {invoiceInfo?.amountUsd?.toLocaleString('en-IN') ?? 0}
+              </p>
+            </div>
+          )}
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(handleRefundSubmit)}>
@@ -286,7 +294,8 @@ const TicketManualRefund = ({ bookingId = '' }) => {
             <button
               type="button"
               className="btn btn-warning"
-              onClick={() => handleReset()}>
+              onClick={() => handleReset()}
+              disabled={paymentRefundLoading}>
               Clear
             </button>
           </div>

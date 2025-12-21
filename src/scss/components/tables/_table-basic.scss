@@ -631,8 +631,26 @@ table.dataTable.display tbody td {
     }
   }
 
+  th.sticky-col-right-prev,
+  td.sticky-col-right-prev {
+    position: sticky;
+    right: var(--sticky-offset, 150px);
+    z-index: 10;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: $border !important;
+    }
+  }
+
   td.sticky-col-left,
-  td.sticky-col-right {
+  td.sticky-col-right,
+  td.sticky-col-right-prev {
     background-color: #fff;
   }
 
@@ -784,11 +802,10 @@ table.dataTable.display tbody td {
 
 // some custom height width for table cell
 .sm-table-cell-h {
-  padding: 0 .125rem;
+  padding: 0 0.125rem;
   height: 1.875rem !important;
   max-height: 1.875rem !important;
 }
-
 
 .custom-tour-table-container.no-sticky {
   .table {

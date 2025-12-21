@@ -9,6 +9,7 @@ import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import InsuranceRequestTable from '../components/Flight/InsuranceRequestTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import flightAPI from '../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const InsuranceRequest = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -95,7 +96,8 @@ const InsuranceRequest = () => {
     {
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

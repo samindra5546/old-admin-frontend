@@ -1,4 +1,3 @@
-import React from 'react';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
@@ -16,7 +15,8 @@ const TransactionLogSearchForm = ({
       uniqueTransId: yup
         .string()
         .trim()
-        .required('Unique Transaction ID required')
+        .required('Unique Transaction ID required'),
+      clientType: yup.string().trim().required('Client type is required')
     })
     .required();
 
@@ -76,7 +76,26 @@ const TransactionLogSearchForm = ({
       name: 'dataType',
       controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: ['Test', 'Live'].map((type) => ({
+          id: `${type}`,
+          name: type
+        }))
+      }
+    },
+    {
+      name: 'clientType',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        isClearable: true,
+        options: [
+          'Firsttrip',
+          'Triplover',
+          'Taketrip',
+          'Takeoff',
+          'Travelchamp'
+        ].map((type) => ({
           id: `${type}`,
           name: type
         }))
@@ -86,13 +105,8 @@ const TransactionLogSearchForm = ({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)}>
-      <SimpleFormBuilder
-        isSingleColumn
-        control={control}
-        formInputs={formInputs}
-      />
+      <SimpleFormBuilder control={control} formInputs={formInputs} />
       <SimpleFormActions
-        isSingleColumn
         saveText="Search"
         onFormReset={onFormReset}
         isLoading={isLoading}

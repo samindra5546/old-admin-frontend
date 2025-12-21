@@ -59,21 +59,27 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Coupon Discount (-)</td>
+            <td>
+              Coupon Discount <b>{ticket?.couponCode}</b> (-)
+            </td>
             <td className="text-end">
               {ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Special Coupon (-)</td>
+            <td>
+              Special Coupon <b>{ticket?.specialCouponCode}</b> (-)
+            </td>
             <td className="text-end">
               {ticket?.totalSpecialCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={6}></td>
-            <td>Perks Discount (-)</td>
+            <td>
+              Perks Discount <b>{ticket?.perkCouponCode}</b> (-)
+            </td>
             <td className="text-end">
               {ticket?.totalPerkCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
@@ -143,6 +149,8 @@ const FareDetails = ({ ticket = {} }) => {
             <td colSpan={6}></td>
             <td className="title">Grand Total</td>
             <td className="title text-end">
+              {ticket?.isUsdPayment &&
+                `(USD ${ticket?.totalCustomerReceivableUsd?.toLocaleString('en-IN')})`}{' '}
               {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
@@ -152,6 +160,8 @@ const FareDetails = ({ ticket = {} }) => {
               <td colSpan={6}></td>
               <td>Reissue Amount</td>
               <td className="text-end">
+                {ticket?.isUsdPayment &&
+                  `(USD ${ticket?.totalReissueAmountUsd?.toLocaleString('en-IN')})`}{' '}
                 {totalReissueAmount?.toLocaleString('en-IN') ?? 0}
               </td>
             </tr>
@@ -162,6 +172,8 @@ const FareDetails = ({ ticket = {} }) => {
               <td colSpan={6}></td>
               <td className="title">Grand Total (Adjusted)</td>
               <td className="title text-end">
+                {ticket?.isUsdPayment &&
+                  `(USD ${ticket?.totalUpdatedCustomerReceivableUsd?.toLocaleString('en-IN')})`}{' '}
                 {ticket?.totalUpdatedCustomerReceivable?.toLocaleString(
                   'en-IN'
                 ) ?? 0}

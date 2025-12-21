@@ -6,6 +6,7 @@ import DatePickerController from '../../common/components/FormComponents/DatePic
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { useUserContext } from '../../context/UserProvider';
 import {
   prettyDateTime,
   reportDateFormatter,
@@ -26,6 +27,7 @@ import ReportFilter from './ReportFilter';
 
 function TicketRefundReport() {
   const { page, size } = useUrlPagination();
+  const companyPrefix = useUserContext()?.userData?.companyPrefix ?? 'FT';
 
   const title = 'Ticket Refund Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -229,12 +231,13 @@ function TicketRefundReport() {
                         <td colSpan={18}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={23}>Refund Info</td>
+                        <td colSpan={24}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Refund Channel</th>
-                        <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Transaction Amount (BDT)</th>
+                        <th rowSpan={3}>Transaction Amount (USD)</th>
                         <th rowSpan={3}>Attachment</th>
                       </tr>
 
@@ -295,13 +298,14 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Special Coupon Amount</th>
                         <th rowSpan={2}>Perk Coupon Code</th>
                         <th rowSpan={2}>Perk Coupon Amount</th>
-                        <th rowSpan={2}>FT Points</th>
-                        <th rowSpan={2}>FTP Redeem Amount</th>
+                        <th rowSpan={2}>{companyPrefix} Points</th>
+                        <th rowSpan={2}>{companyPrefix}P Redeem Amount</th>
                         <th rowSpan={2}>Total Discount</th>
                         <th rowSpan={2}>Service Charges</th>
                         <th rowSpan={2}>Convenience Fees</th>
                         <th rowSpan={2}>Refund Penalty</th>
-                        <th rowSpan={2}>Refund Amount</th>
+                        <th rowSpan={2}>Refund Amount (BDT)</th>
+                        <th rowSpan={2}>Refund Amount (USD)</th>
                         <th rowSpan={2}>Refund Type</th>
                         <th rowSpan={2}>Reservation User</th>
                         <th rowSpan={2}>Reconcile User</th>
@@ -527,9 +531,7 @@ function TicketRefundReport() {
                                       {formatNum(passenger?.perkCouponAmount)}
                                     </td>
                                     <td className="text-end">
-                                      {formatNum(
-                                        passenger?.redeemedLoyaltyPoints
-                                      )}
+                                      {formatNum(data?.redeemedLoyaltyPoints)}
                                     </td>
                                     <td className="text-end">
                                       {formatNum(
@@ -550,6 +552,9 @@ function TicketRefundReport() {
                                     </td>
                                     <td className="text-end">
                                       {formatNum(passenger?.refundAmount)}
+                                    </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundAmountUsd)}
                                     </td>
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
@@ -594,6 +599,13 @@ function TicketRefundReport() {
                                         rowSpan={passengerLength?.[i] + 1}
                                         className="text-end">
                                         {formatNum(data?.transactionAmount)}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength?.[i] + 1}
+                                        className="text-end">
+                                        {formatNum(data?.transactionAmountUsd)}
                                       </td>
                                     )}
                                     {index === 0 && (

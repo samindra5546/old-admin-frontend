@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
@@ -10,6 +10,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../visa/visa-utils/helperUtils';
 import PushNotificationPermissionListForm from '../components/AdminPanel/PushNotificationPermissin/PushNotificationPermissionListForm';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -50,7 +51,8 @@ export default function PushNotificationPermission() {
       `/api/PushNotificationPermission/GetUserwisePushNotificationPermission?PushNotificationTypeId=${pushNotificationTypeId}&RoleId=${roleId}`
     ],
     {
-      enabled: !!roleId && !!pushNotificationTypeId
+      enabled: !!roleId && !!pushNotificationTypeId,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -133,7 +135,8 @@ export default function PushNotificationPermission() {
                 <label
                   className="col-form-label"
                   htmlFor="push-notification-type-input">
-                  Push Notification Type<span className="text-danger">&nbsp;*</span>
+                  Push Notification Type
+                  <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="">
                   <Select

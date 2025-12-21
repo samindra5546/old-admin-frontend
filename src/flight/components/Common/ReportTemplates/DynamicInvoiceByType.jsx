@@ -2,6 +2,7 @@ import { lazy } from '@loadable/component';
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, forwardRef } from 'react';
 import { useParams } from 'react-router-dom';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 
 const CustomInvoice = lazy(() => import('./Invoices/CustomInvoice'));
@@ -94,7 +95,8 @@ const DynamicInvoiceByType = (
   } = useQuery(
     [getApiEndpointByType(invoiceTypeId, bookingInvoiceId, targetBookingId)],
     {
-      enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
+      enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId),
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

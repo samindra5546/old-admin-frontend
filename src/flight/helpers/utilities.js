@@ -2,6 +2,7 @@ import {
   reportDateFormatter,
   timeFormatter
 } from '../../utilities/dateFormatter';
+import { notifyError } from '../components/SharedLayouts/Toaster';
 
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -115,7 +116,8 @@ export const handleNumberInput = (e) => {
     'ArrowDown',
     'Tab',
     'Delete',
-    'Enter'
+    'Enter',
+    '.'
   ];
 
   if (e.key === '+' || e.key === '-') {
@@ -126,4 +128,107 @@ export const handleNumberInput = (e) => {
   if (!allowedKeys.includes(e.key) && !/^[0-9+-]$/.test(e.key)) {
     e.preventDefault();
   }
+};
+
+const forbiddenTags = new Set([
+  'script',
+  'iframe',
+  'object',
+  'embed',
+  'meta',
+  'form',
+  'input',
+  'button'
+]);
+
+export const detectUnsafeHtml = (html = '') => {
+  const issues = [];
+
+  if (html === '<p><br></p>') issues.push('Empty content on Editor');
+  if (html === '<p>&nbsp;<br></p>') issues.push('Space Not Allowed on Editor');
+  if (html === '<p>&nbsp;&nbsp;<br></p>')
+    issues.push('Space Not Allowed on Editor');
+  if (html === '<p>&nbsp;&nbsp;&nbsp;<br></p>')
+    issues.push('Space Not Allowed on Editor');
+  if (html === '<p>&nbsp;&nbsp;&nbsp;&nbsp;<br></p>')
+    issues.push('Space Not Allowed on Editor');
+  if (html === '<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br></p>')
+    issues.push('Space Not Allowed on Editor');
+
+  // quick textual checks
+  if (/<\s*script\b/i.test(html)) issues.push('<script> tag found on Editor');
+  if (/<\s*iframe\b/i.test(html)) issues.push('<iframe> tag found on Editor');
+  if (/<\s*object\b/i.test(html)) issues.push('<object> tag found on Editor');
+  if (/<\s*embed\b/i.test(html)) issues.push('<embed> tag found on Editor');
+  if (/<\s*meta\b/i.test(html)) issues.push('<meta> tag found on Editor');
+  if (/<\s*form\b/i.test(html)) issues.push('<form> tag found on Editor');
+  if (/<\s*input\b/i.test(html)) issues.push('<input> tag found on Editor');
+
+  // parse DOM and do structural checks
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html || '', 'text/html');
+    const walker = doc.createTreeWalker(
+      doc.body,
+      NodeFilter.SHOW_ELEMENT,
+      null,
+      false
+    );
+
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const name = (node.nodeName || '').toLowerCase();
+
+      if (forbiddenTags.has(name)) {
+        // avoid duplicate issue messages
+        if (!issues.includes(`<${name}> tag found`))
+          issues.push(`<${name}> tag found`);
+      }
+
+      // inspect attributes for inline event handlers and javascript URIs
+      if (node.attributes && node.attributes.length) {
+        for (let i = 0; i < node.attributes.length; i++) {
+          const attr = node.attributes[i];
+          const aname = attr.name || '';
+          const aval = (attr.value || '').trim();
+
+          // inline event handler like onerror, onclick
+          if (/^on/i.test(aname)) {
+            issues.push(`Inline event handler "${aname}" found`);
+          }
+
+          // javascript: scheme in href/src/style URIs
+          if (/^\s*javascript\s*:/i.test(aval)) {
+            issues.push(`Use of "javascript:" URI in attribute "${aname}"`);
+          }
+
+          // data URIs are allowed for images, but very large base64 images may be problematic.
+          // (optional) detect suspicious non-image data URIs:
+          if (
+            /^data:/i.test(aval) &&
+            !/^data:image\/(png|jpeg|jpg|gif)/i.test(aval)
+          ) {
+            issues.push(`Non-image data URI in "${aname}"`);
+          }
+
+          if (
+            aname.toLowerCase() === 'style' &&
+            /url\s*\(.*javascript\s*:/i.test(aval)
+          ) {
+            issues.push(`Style contains javascript: in url()`);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    issues.push('Unable to parse HTML (treated as unsafe)');
+  }
+
+  // dedupe messages, keep order
+  if (issues.length > 0) {
+    const message = [...new Set(issues)].join('\n');
+    notifyError(message);
+    return true; // 🚨 indicate unsafe content
+  }
+  return false; // ✅ content appears safe
 };

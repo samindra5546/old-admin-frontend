@@ -4,7 +4,7 @@ import FlightDetailsForGroupFare from '../../../../flight/components/BookingAndT
 import NoticeForGroupFareNGreetTravellers from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/NoticeForGroupFareNGreetTravellers';
 import OrderDetailsForGroupFare from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/OrderDetailsForGroupFare';
 import SectionHeader from '../../../../flight/components/BookingAndTicket/Shared/InvoiceTemplates/Common/SectionHeader';
-import FirstTripLogoRed from '../../../../images/logo/firsttrip-red-logo.svg';
+import logo from '../../../../images/logo/logo.svg';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const noticeData = [
@@ -107,7 +107,7 @@ const GroupFareBookingInvoicePreview = ({ invoiceData = {} }, ref) => {
       <div className="row">
         <div className="col-6 d-flex flex-column justify-content-between align-items-start">
           <div className="brand-logo-container">
-            <img className="w-100" src={FirstTripLogoRed} alt="brand-logo" />
+            <img className="w-100" src={logo} alt="brand-logo" />
           </div>
           <table className="mt-3">
             <thead>

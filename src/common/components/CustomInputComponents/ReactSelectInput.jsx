@@ -1,64 +1,83 @@
-import { useMemo } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import Select from 'react-select';
 import { FixedSizeList } from 'react-window';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 
-const ReactSelectInput = ({
-  id = '',
-  className = '',
-  options = [],
-  isMulti = false,
-  isLoading = false,
-  readOnly = false,
-  isClearable = false,
-  labelKey = 'name',
-  valueKey = 'id',
-  onChange = () => {},
-  value = ''
-}) => {
-  const getOptionLabel = useMemo(
-    () => (option) => convertToTitleCase(option?.[labelKey]),
-    [labelKey]
-  );
-  const getOptionValue = useMemo(
-    () => (option) => option?.[valueKey],
-    [valueKey]
-  );
-  const placeholder = useMemo(
-    () => (isMulti ? 'Select one or more' : '--- Select ---'),
-    [isMulti]
-  );
+const ReactSelectInput = forwardRef(
+  (
+    {
+      id = '',
+      className = '',
+      options = [],
+      isMulti = false,
+      isLoading = false,
+      readOnly = false,
+      isClearable = false,
+      labelKey = 'name',
+      valueKey = 'id',
+      onChange = () => {},
+      value = '',
+      placeholder = null,
+      showLabelForSlug = false
+    },
+    ref
+  ) => {
+    const internalRef = useRef(null);
 
-  const selectedOption = useMemo(() => {
-    const selected = options.find((o) => o?.[valueKey] === value);
-    return selected ? { id: value, name: selected?.[labelKey] } : null;
-  }, [value, options, valueKey, labelKey]);
+    useImperativeHandle(ref, () => ({
+      focus: () => {
+        internalRef.current?.focus?.();
+      }
+    }));
 
-  const handleSelectChange = (newValue) => {
-    const selectedOption = isMulti ? newValue : newValue?.[valueKey];
-    onChange(selectedOption);
-  };
+    const getOptionLabel = useMemo(
+      () => (option) =>
+        !showLabelForSlug
+          ? convertToTitleCase(option?.[labelKey])
+          : option?.[labelKey],
+      [labelKey, showLabelForSlug]
+    );
 
-  return (
-    <Select
-      isMulti={isMulti}
-      inputId={id ? `${id}` : null}
-      classNamePrefix="select"
-      className={className}
-      placeholder={placeholder}
-      isClearable={isClearable}
-      isLoading={isLoading}
-      isDisabled={readOnly}
-      options={options}
-      getOptionLabel={getOptionLabel}
-      getOptionValue={getOptionValue}
-      onChange={handleSelectChange}
-      value={isMulti ? value : selectedOption}
-      components={{ MenuList: VirtualizedReactSelectMenu }}
-      menuPortalTarget={window?.document?.body}
-    />
-  );
-};
+    const getOptionValue = useMemo(
+      () => (option) => option?.[valueKey],
+      [valueKey]
+    );
+
+    const placeholderText =
+      placeholder ?? (isMulti ? 'Select one or more' : '--- Select ---');
+
+    const selectedOption = useMemo(() => {
+      const selected = options.find((o) => o?.[valueKey] === value);
+      return selected ? { id: value, name: selected?.[labelKey] } : null;
+    }, [value, options, valueKey, labelKey]);
+
+    const handleSelectChange = (newValue) => {
+      const selectedOption = isMulti ? newValue : newValue?.[valueKey];
+      onChange(selectedOption);
+    };
+
+    return (
+      <Select
+        ref={internalRef}
+        isMulti={isMulti}
+        inputId={id ? `${id}` : null}
+        classNamePrefix="select"
+        className={className}
+        placeholder={placeholderText}
+        isClearable={isClearable}
+        isLoading={isLoading}
+        isDisabled={readOnly}
+        options={options}
+        getOptionLabel={getOptionLabel}
+        getOptionValue={getOptionValue}
+        onChange={handleSelectChange}
+        value={isMulti ? value : selectedOption}
+        components={{ MenuList: VirtualizedReactSelectMenu }}
+        menuPortalTarget={window?.document?.body}
+      />
+    );
+  }
+);
 
 const VirtualizedReactSelectMenu = ({
   options = [],
@@ -96,5 +115,7 @@ const VirtualizedReactSelectMenu = ({
     </FixedSizeList>
   );
 };
+
+ReactSelectInput.displayName = 'ReactSelectInput';
 
 export default ReactSelectInput;

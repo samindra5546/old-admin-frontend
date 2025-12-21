@@ -56,7 +56,8 @@ const AncillaryReport = () => {
       `/api/CommonDropdown/DropdownForAncillaryServiceCoverageTypes?Id=${serviceTypeId}`
     ],
     {
-      enabled: !!serviceTypeId
+      enabled: !!serviceTypeId,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -170,8 +171,11 @@ const AncillaryReport = () => {
   );
 
   useEffect(() => {
-    !!searchQueryFilters && mutate();
-  }, [page, size, mutate]);
+    const timer = setTimeout(() => {
+      mutate();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [page, size, searchQueryFilters]);
 
   return (
     <>

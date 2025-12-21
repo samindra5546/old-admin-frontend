@@ -230,12 +230,13 @@ function PaymentReversalReport() {
                         <td colSpan={12}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
-                        <td colSpan={6}>Refund Info</td>
+                        <td colSpan={7}>Refund Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
                         <th rowSpan={3}>Refund Channel</th>
-                        <th rowSpan={3}>Transaction Amount</th>
+                        <th rowSpan={3}>Transaction Amount (BDT)</th>
+                        <th rowSpan={3}>Transaction Amount (USD)</th>
                         <th rowSpan={3}>Attachment</th>
                       </tr>
 
@@ -283,7 +284,8 @@ function PaymentReversalReport() {
                         {/* Refund Info */}
                         <th rowSpan={2}>Received Amount</th>
                         <th rowSpan={2}>Service Charges</th>
-                        <th rowSpan={2}>Refund Amount</th>
+                        <th rowSpan={2}>Refund Amount (BDT)</th>
+                        <th rowSpan={2}>Refund Amount (USD)</th>
                         <th rowSpan={2}>Reservation User</th>
                         <th rowSpan={2}>Reconcile User</th>
                         <th rowSpan={2}>Revenue User</th>
@@ -445,6 +447,9 @@ function PaymentReversalReport() {
                                     <td className="text-end">
                                       {formatNum(passenger?.refundAmount)}
                                     </td>
+                                    <td className="text-end">
+                                      {formatNum(passenger?.refundAmountUsd)}
+                                    </td>
                                     {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
                                         {data?.reservationUserName}
@@ -486,10 +491,18 @@ function PaymentReversalReport() {
                                       </td>
                                     )}
                                     {index === 0 && (
+                                      <td
+                                        rowSpan={passengerLength?.[i] + 1}
+                                        className="text-end">
+                                        {formatNum(data?.transactionAmountUsd)}
+                                      </td>
+                                    )}
+                                    {index === 0 && (
                                       <td rowSpan={passengerLength?.[i] + 1}>
-                                        {data?.paymentAttachment ? (
+                                        {data?.attachmentUrl &&
+                                        data?.attachmentPath ? (
                                           <a
-                                            href={`${data?.paymentAttachment}`}
+                                            href={`${data?.attachmentUrl}/${data?.attachmentPath}`}
                                             target="_blank"
                                             className="d-flex gap-2 align-items-center"
                                             rel="noreferrer">

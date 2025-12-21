@@ -1,3 +1,4 @@
+import millify from 'millify';
 import { useEffect, useState } from 'react';
 import { GoDotFill } from 'react-icons/go';
 import { Cell, Pie, PieChart, Tooltip } from 'recharts';
@@ -90,7 +91,18 @@ const GMVWiseRatio = ({ data, isLoading }) => {
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={15}>
-                {formatNum(data?.total).split('.')[0]}
+                <tspan x={cx} dy="-0.3em">
+                  {formatNum(data?.total).split('.')[0]}
+                </tspan>
+                {data?.total?.toString()?.length > 3 && (
+                  <tspan x={cx} dy="1.3em">
+                    {millify(data?.total, {
+                      units: ['', 'K', 'M', 'B', 'T', 'P', 'E'],
+                      space: true,
+                      precision: 2
+                    })}
+                  </tspan>
+                )}
               </text>
             </PieChart>
           </div>

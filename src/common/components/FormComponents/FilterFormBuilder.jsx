@@ -93,7 +93,7 @@ const FilterFormBuilder = ({
                 <div className={'form-group mb-3 col-xl-3'} key={name + idx}>
                   <div>
                     <label className="fs-5" htmlFor={`input-${name}`}>
-                      {`${label || convertToTitleCase(name)}:`}
+                      {`${label || convertToTitleCase(name)}${label || name ? ':' : ''}`}
                       {required ? (
                         <span className="text-danger ms-1">*</span>
                       ) : (

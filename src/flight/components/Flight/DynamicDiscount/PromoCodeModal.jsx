@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { startOfToday } from 'date-fns';
 import moment from 'moment';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Modal, Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { DateRangePicker } from 'rsuite';
@@ -10,6 +10,7 @@ import { FlightComponentCode } from '../../../../constants/PermissionComponentCo
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 function PromoCodeModal({
   openPromoModal,
@@ -40,7 +41,8 @@ function PromoCodeModal({
       }));
 
       setTempTableData(formatDateArray(cData));
-    }
+    },
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   // PUT mutation

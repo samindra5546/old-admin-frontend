@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import ReactSelectInput from '../../common/components/CustomInputComponents/ReactSelectInput';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -17,6 +18,8 @@ import TableSearchBar from '../components/Common/TableComponents/TableSearchBar'
 import CouponBlackoutDateTable from '../components/Flight/Coupon/CouponBlackoutDateTable';
 import CouponDynamicConfigurationTable from '../components/Flight/Coupon/CouponDynamicConfigurationTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { notifyError } from '../components/SharedLayouts/Toaster';
+import { min1Max16TwoDigitAfterDecimalPointRegExp } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
@@ -25,6 +28,7 @@ const CouponDynamicConfiguration = () => {
   // coupon id setup
   const [dynamicConfigId, setDynamicConfigId] = useState(null);
   const [isDomestic, setIsDomestic] = useState(null);
+  const [couponId, setCouponId] = useState(null);
 
   // page and size for pagination
   const { id } = useParams();
@@ -62,7 +66,8 @@ const CouponDynamicConfiguration = () => {
       enabled: !!id && !!singleCoupon?.id,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -104,6 +109,10 @@ const CouponDynamicConfiguration = () => {
 
   const { data: { data: discountTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForDiscountTypes'
+  ]);
+
+  const { data: { data: coupons = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCoupon'
   ]);
 
   const blackoutDateSchema = yup
@@ -199,10 +208,18 @@ const CouponDynamicConfiguration = () => {
       .test('isValue', 'Please select discount type', (_, context) => {
         return !!context.parent.discountType;
       })
+      .test(
+        'notMoreThanMaximumDiscount',
+        'Discount Value cannot exceed Maximum Discount Amount',
+        function (value) {
+          const max = parseFloat(this.parent.maximumDiscountAmount);
+          return isNaN(max) || parseFloat(value) <= max;
+        }
+      )
       .when('discount-type', (_, schema, context) => {
         if (context.parent.discountType === 'P') {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZero',
               'Discount Rate must be greater than 0 and less than or equal to 50',
@@ -212,7 +229,7 @@ const CouponDynamicConfiguration = () => {
             );
         } else {
           return schema
-            .required('The field cannot be left blank.')
+            .required('Discount Value is required.')
             .test(
               'greaterThanZeroLessThan100000',
               'Dicount Value must be greater than 0 and less than or equal to 100000, with up to 2 decimal places',
@@ -226,6 +243,20 @@ const CouponDynamicConfiguration = () => {
             );
         }
       }),
+    maximumDiscountAmount: yup
+      .string()
+      .trim()
+      .required('Maximum Discount Amount is required.')
+      .test(
+        'greaterThanZero',
+        'Value must be greater than 0 with up to 2 decimal places',
+        (value) => {
+          return !!(
+            parseFloat(value) > 0 &&
+            min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value)
+          );
+        }
+      ),
     blackOutDates: yup.array().of(blackoutDateSchema)
   });
 
@@ -239,6 +270,7 @@ const CouponDynamicConfiguration = () => {
     rbds: null,
     discountType: null,
     discountValue: null,
+    maximumDiscountAmount: singleCoupon?.maximumDiscountAmount || '',
     blackOutDates: [{}]
   };
 
@@ -256,6 +288,14 @@ const CouponDynamicConfiguration = () => {
     resolver: yupResolver(couponSchema),
     defaultValues
   });
+
+  useEffect(() => {
+    !dynamicConfigId &&
+      setValue(
+        'maximumDiscountAmount',
+        singleCoupon?.maximumDiscountAmount || ''
+      );
+  }, [singleCoupon, dynamicConfigId]);
 
   // form submit handler
   const onSubmit = (data) => {
@@ -298,6 +338,18 @@ const CouponDynamicConfiguration = () => {
         refetch();
         reset(defaultValues);
         setDynamicConfigId(null);
+      }
+    });
+
+  // Import Mutation
+  const { mutate: importMutation, isLoading: importMutationLoading } =
+    useFlightCreate({
+      endpoint: '/api/Coupon/CouponDynamicConfigurationImport',
+      onSuccess: () => {
+        refetch();
+        reset(defaultValues);
+        setDynamicConfigId(null);
+        setCouponId(null);
       }
     });
 
@@ -380,6 +432,14 @@ const CouponDynamicConfiguration = () => {
       }
     },
     {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
       name: 'rbds',
       label: 'RBD',
       controller: MultiRbdController,
@@ -412,6 +472,7 @@ const CouponDynamicConfiguration = () => {
       rbds: data?.rbds,
       discountType: data?.discountType,
       discountValue: data?.discountValue,
+      maximumDiscountAmount: data?.maximumDiscountAmount,
       blackOutDates: data?.blackOutDates[0]?.blackOutFrom
         ? data?.blackOutDates
         : [{ blackOutFrom: '', blackOutTo: '' }]
@@ -429,6 +490,20 @@ const CouponDynamicConfiguration = () => {
   const handleFormReset = () => {
     setDynamicConfigId(null);
     reset(defaultValues);
+  };
+
+  const handleImportConfiguration = () => {
+    if (!couponId) {
+      notifyError('Please select a coupon to import configuration.');
+      return;
+    }
+
+    const payload = {
+      couponId: id,
+      importCouponId: couponId
+    };
+
+    importMutation(payload);
   };
 
   return (
@@ -449,11 +524,31 @@ const CouponDynamicConfiguration = () => {
           <div className="col-lg-12">
             <div ref={inputFormRef} />
             <div className="card">
-              <div className="card-header">
+              <div className="card-header d-flex justify-content-between">
                 <h4 className="card-title">
                   {dynamicConfigId ? 'Update' : 'Create'} Coupon Dynamic
                   Configuration
                 </h4>
+                <div className="d-flex gap-2">
+                  <div style={{ width: '300px' }}>
+                    <ReactSelectInput
+                      placeholder="-- Select a Coupon --"
+                      options={coupons}
+                      onChange={(e) => setCouponId(e)}
+                      className="w-full"
+                      value={couponId}
+                      isClearable
+                      readOnly={allCouponsData?.data?.length > 0}
+                    />
+                  </div>
+                  <button
+                    disabled={!couponId || importMutationLoading}
+                    style={{ width: '140px' }}
+                    className="btn btn-primary"
+                    onClick={() => handleImportConfiguration()}>
+                    {importMutationLoading ? 'Importing...' : 'Import'}
+                  </button>
+                </div>
               </div>
               <div className="card-body">
                 <div className="form-validation">

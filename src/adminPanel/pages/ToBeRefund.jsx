@@ -15,6 +15,7 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase, formatNum } from '../../utilities/helperUtils';
 import adminPanelAPI from '../helpers/adminPanelAPI';
@@ -29,10 +30,14 @@ const ToBeRefund = () => {
     mutate,
     isLoading: isAllToBeRefundLoading,
     data: { data: { data: allToBeRefund = {} } = {} } = {}
-  } = useMutation(() =>
-    adminPanelAPI.get(
-      `/api/ManualRefund/GetAllToBeRefund?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
-    )
+  } = useMutation(
+    () =>
+      adminPanelAPI.get(
+        `/api/ManualRefund/GetAllToBeRefund?PageNumber=${page}&PageSize=${size}&${searchQueryFilter}`
+      ),
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
   );
 
   useEffect(() => {

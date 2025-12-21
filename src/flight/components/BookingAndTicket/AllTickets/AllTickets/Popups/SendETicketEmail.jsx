@@ -8,6 +8,7 @@ import * as yup from 'yup';
 import { exportPdfToBase64Async } from '../../../../../../utilities/exportPdfUtils';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import EmailConfigurations from './EmailConfigurations';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 
 const SendETicketEmail = ({
   open = false,
@@ -49,7 +50,8 @@ const SendETicketEmail = ({
           body: emailConfigs?.htmlBody
         });
       }
-    }
+    },
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   const handleEmailSend = async (data) => {
@@ -92,7 +94,8 @@ const SendETicketEmail = ({
               </Nav.Item>
               <Nav.Item as="li">
                 <Nav.Link eventKey={'ticket'}>
-                  <i className="material-icons">confirmation_number</i>E-Ticket Preview
+                  <i className="material-icons">confirmation_number</i>E-Ticket
+                  Preview
                 </Nav.Link>
               </Nav.Item>
             </Nav>

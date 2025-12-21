@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -9,6 +9,7 @@ import SplitTicketFormContainer from '../components/BookingAndTicket/AllTickets/
 import SplitTicketNumberForm from '../components/BookingAndTicket/AllTickets/SplitTicket/SplitTicketNumberForm';
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 
 const SplitTicket = () => {
@@ -139,7 +140,8 @@ const SplitTicket = () => {
           reset({
             splitTicket: [data]
           });
-        }
+        },
+        onError: (error) => handleOnErrorValidationMessage(error)
       }
     );
 

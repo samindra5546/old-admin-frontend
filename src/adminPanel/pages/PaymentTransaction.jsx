@@ -10,6 +10,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import copyToClipboard from '../../flight/helpers/copyToClipboard';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import PaymentTransactionTable from '../components/AdminPanel/PaymentTransactionTable';
+import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 
 const PaymentTransaction = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
@@ -53,7 +54,8 @@ const PaymentTransaction = () => {
     {
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
   return (

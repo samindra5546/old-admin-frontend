@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { CrmComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
@@ -240,9 +241,12 @@ const CRMAllSupportRequestsTable = ({
   ];
 
   // getting user data
-  const { data: { data: usersData = [] } = {} } = useQuery([
-    `/api/Support/DropdownForHandOverToAdminUsers`
-  ]);
+  const { data: { data: usersData = [] } = {} } = useQuery(
+    [`/api/Support/DropdownForHandOverToAdminUsers`],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   //AssignToMe Mutation
   const { mutate: assignToMeMutate } = useCrmUpdate({

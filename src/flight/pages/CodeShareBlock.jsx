@@ -109,7 +109,8 @@ function CodeShareBlock() {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -153,7 +154,6 @@ function CodeShareBlock() {
       name: 'isActive',
       controller: SwitchInputController,
       inputProps: {
-        // label: 'Status',
         activeText: 'Active',
         inactiveText: 'Inactive'
       }

@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
@@ -9,6 +9,7 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { saveConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
@@ -32,9 +33,12 @@ const ManualRefundSubmission = ({
     }
   });
 
-  const { data: { data: paymentMethodData = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
-  ]);
+  const { data: { data: paymentMethodData = [] } = {} } = useQuery(
+    ['/api/PaymentMethod/DropdownForPaymentMethods'],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   const schema = yup.object().shape({
     paymentMethodId: yup

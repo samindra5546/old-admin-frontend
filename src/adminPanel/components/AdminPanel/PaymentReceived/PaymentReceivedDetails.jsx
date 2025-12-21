@@ -9,6 +9,7 @@ import ReactSelectInputController from '../../../../common/components/FormCompon
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { saveConfirmation } from '../../../../flight/helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../../flight/helpers/validationMessageHandler';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import useAdminPanelCreate from '../../../hooks/useAdminPanelCreate';
@@ -17,12 +18,16 @@ const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
   minPaymentDate = null,
+  setQuery,
   refetch = () => {}
 }) => {
   //.........getting payment Method Data.........//
-  const { data: { data: paymentMethodData = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
-  ]);
+  const { data: { data: paymentMethodData = [] } = {} } = useQuery(
+    ['/api/PaymentMethod/DropdownForPaymentMethods'],
+    {
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
 
   // schema
   const schema = yup.object().shape({
@@ -68,6 +73,7 @@ const PaymentReceivedDetails = ({
     onSuccess: () => {
       resetForm();
       refetch();
+      setQuery('');
     }
   });
 

@@ -1,7 +1,9 @@
-import React from 'react';
 import { Table } from 'react-bootstrap';
 import customerImg from '../../../../../images/contacts/5.jpg';
-import { dateFormatter, timeFormatter } from '../../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  timeFormatter
+} from '../../../../../utilities/dateFormatter';
 
 const B2CUserHistoryHeader = ({ data }) => {
   return (
@@ -56,7 +58,7 @@ const B2CUserHistoryHeader = ({ data }) => {
                   )}
                 </td>
                 <td className="">{data.secondaryPhone ?? 'N/A'}</td>
-                <td className="">{data?.customerId ?? 'N/A'}</td>
+                <td className="">{data?.userCode ?? 'N/A'}</td>
                 <td className="">
                   {data?.createDate ? (
                     <>

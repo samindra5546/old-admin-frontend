@@ -1,12 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { toFormData } from 'multipart-object';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
 import useAdminPanelCreate from '../../hooks/useAdminPanelCreate';
 
 const SendRefundDetailsEmail = ({
@@ -49,7 +50,8 @@ const SendRefundDetailsEmail = ({
             body: emailConfigs?.htmlBody
           });
         }
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

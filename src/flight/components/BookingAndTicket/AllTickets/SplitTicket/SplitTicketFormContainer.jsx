@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
+import { handleOnErrorValidationMessage } from '../../../../helpers/validationMessageHandler';
 import SplitTicketFormTable from './SplitTicketFormTable';
 
 const SplitTicketFormContainer = ({
@@ -36,7 +37,8 @@ const SplitTicketFormContainer = ({
       `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`
     ],
     {
-      enabled: !!invoiceIdRequired
+      enabled: !!invoiceIdRequired,
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 

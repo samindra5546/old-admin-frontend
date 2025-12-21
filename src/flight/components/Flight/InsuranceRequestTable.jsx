@@ -125,7 +125,7 @@ const InsuranceRequestTable = ({ data, dataLoading, page, size, refetch }) => {
       }
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (

@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -13,7 +13,6 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { imageDimensionChecker } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import BannerTable from '../components/AdminPanel/Banner/BannerTable';
@@ -91,22 +90,7 @@ const Banner = () => {
       .test('fileSize', 'Maximum file size 2MB', (value) => {
         return value?.size <= 2 * 1024 * 1024;
       })
-      .test(
-        'fileDimension',
-        `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-        async (value) => {
-          if (typeof value !== 'string') {
-            return await imageDimensionChecker(value, 1024, 1024);
-          }
-          return true;
-        }
-      )
       .required('Image is required')
-    //   }
-    //  else {
-    //     return yup.string().notRequired();
-    //   }
-    // })
   });
   const bannerUpdateSchema = yup.object().shape({
     name: yup
@@ -134,16 +118,6 @@ const Banner = () => {
         }
         return true;
       })
-      .test(
-        'fileDimension',
-        `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-        async (value) => {
-          if (typeof value !== 'string') {
-            return await imageDimensionChecker(value, 1024, 1024);
-          }
-          return true;
-        }
-      )
   });
 
   // hook form

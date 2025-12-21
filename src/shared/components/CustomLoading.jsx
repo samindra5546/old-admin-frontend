@@ -7,10 +7,9 @@ const CustomLoading = ({ fullscreen = false }) => {
       className={`d-flex justify-content-center align-items-center ${
         fullscreen ? 'vh-100' : 'p-5'
       }`}>
-      <HashLoader color="#9568ff" size={40} loading={true} />
+      <HashLoader color="#000" size={40} loading={true} />
     </div>
   );
 };
 
 export default CustomLoading;
-

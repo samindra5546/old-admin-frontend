@@ -1,10 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
@@ -28,12 +28,7 @@ const EditCustomInvoice = ({
 }) => {
   const { bookingId = '' } = useParams();
   const {
-    data: {
-      data: {
-        invoiceCode = 0,
-        invoiceId = 0
-      } = {}
-    } = {},
+    data: { data: { invoiceCode = 0, invoiceId = 0 } = {} } = {},
     isLoading: invoiceDataLoading
   } = useQuery(
     [
@@ -46,7 +41,8 @@ const EditCustomInvoice = ({
       onSuccess: ({ data }) => {
         setValue('otherCharge', data?.otherCharge);
         setValue('remarks', data?.remarks);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
   const {
@@ -100,7 +96,7 @@ const EditCustomInvoice = ({
             className="table-responsive "
             onSubmit={handleSubmit(handleFormSubmit)}>
             <table className="table table-information table-borderless">
-              <thead className='d-none'>
+              <thead className="d-none">
                 <tr>
                   <th></th>
                 </tr>

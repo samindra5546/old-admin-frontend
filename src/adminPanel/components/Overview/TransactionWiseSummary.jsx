@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import ReactPaginationFrontEnd from '../../../flight/components/SharedLayouts/ReactPaginationFrontEnd';
 import TableEmptyMessage from '../../../flight/components/SharedLayouts/TableEmptyMessage';
@@ -27,7 +27,7 @@ const TransactionWiseSummary = ({ data, isLoading }) => {
               <td>{field.paymentMethodName}</td>
               <td className="text-end">{formatNum(field.received)}</td>
               <td className="text-end">{formatNum(field.actualReceived)}</td>
-              <td className="text-end">{formatNum(field.tickets)}</td>
+              <td className="text-end">{field.tickets}</td>
             </tr>
           );
         })}

@@ -1,7 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 import FileSaver from 'file-saver';
 import { toast } from 'react-toastify';
-import { notifyError, notifySuccess } from '../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../flight/components/SharedLayouts/Toaster';
 import crmAPI from '../utilities/crmAPI';
 
 const fileDownloadMutationFn = async ({
@@ -14,9 +17,6 @@ const fileDownloadMutationFn = async ({
   if (!apiEndpoint) throw new Error('Invalid API endpoint');
 
   const method = requestType.trim().toLowerCase();
-  const type = fileType.trim().toLowerCase();
-  
-  const ext = type === 'excel' ? '.xlsx' : type === 'csv' ? '.csv' : `.${type}`;
 
   const response = await toast.promise(
     crmAPI({
@@ -42,7 +42,7 @@ const fileDownloadMutationFn = async ({
     response.headers['content-type'] ||
     'application/octet-stream';
 
-  return new File([response.data], `${fileName}${ext}`, {
+  return new File([response.data], `${fileName}`, {
     type: contentType
   });
 };
@@ -64,7 +64,10 @@ export default function useCRMReportDownloader() {
           notifyError(error.message || 'An error occurred');
         }
       } catch (e) {
-        notifyError(e.message || "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk.");
+        notifyError(
+          e.message ||
+            "We're unable to process your request because we didn't receive a response from backend service. Please contact the help desk."
+        );
       }
     }
   });

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { isValidElement, memo, useCallback, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
@@ -70,6 +70,8 @@ const SimpleTableBuilder = ({
                 headerName={column.headerName}
                 headerClasses={column.headerClasses}
                 field={column.field}
+                colSpan={column.colSpan}
+                rowSpan={column.rowSpan}
               />
             ))}
         </tr>
@@ -89,13 +91,47 @@ const TableHeader = ({
   headerClasses = 'text-capitalize',
   headerName = '',
   field = '',
+  colSpan,
+  rowSpan,
   index
 }) => {
+  const [stickyOffset, setStickyOffset] = useState('0px');
+
+  useEffect(() => {
+    // Calculate sticky offset for headers as well
+    const timer = setTimeout(() => {
+      const table = document.querySelector('.primary-table-bordered');
+      if (!table) return;
+
+      const rightCol = table.querySelector(
+        'th.sticky-col-right, td.sticky-col-right'
+      );
+      const right2Cols = table.querySelectorAll(
+        'th.sticky-col-right-prev, td.sticky-col-right-prev'
+      );
+
+      if (rightCol && right2Cols.length > 0) {
+        const width = rightCol.offsetWidth;
+        setStickyOffset(`${width}px`);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Apply sticky offset as inline style if this is a sticky-col-right-prev header
+  const style = headerClasses.includes('sticky-col-right-prev')
+    ? { '--sticky-offset': stickyOffset }
+    : {};
+
   return (
     <th
       key={`table-header-cell-for-${field}-${index}`}
       scope="col"
-      className={headerClasses}>
+      className={headerClasses}
+      colSpan={colSpan}
+      rowSpan={rowSpan}
+      style={style}>
       {headerName || convertToTitleCase(field)}
     </th>
   );
@@ -114,34 +150,114 @@ const TableBody = ({ data, columns }) => {
     setClickedRowIndex(null);
   }, [data]);
 
+  // Track which cells are hidden due to rowSpan/colSpan
+  const hiddenCells = new Set();
+  // This is for sticky ore than 1 columns. use sticky-col-right-prev
+  useEffect(() => {
+    // Wait for DOM layout to complete
+    const timer = setTimeout(() => {
+      const table = document.querySelector('.primary-table-bordered');
+      if (!table) return;
+
+      const rightCol = table.querySelector(
+        'th.sticky-col-right, td.sticky-col-right'
+      );
+      const right2Cols = table.querySelectorAll(
+        'th.sticky-col-right-prev, td.sticky-col-right-prev'
+      );
+
+      if (rightCol && right2Cols.length > 0) {
+        const width = rightCol.offsetWidth;
+
+        right2Cols.forEach((col) => {
+          col.style.setProperty('--sticky-offset', `${width}px`);
+        });
+      }
+    }, 100); // slight delay ensures rendering done
+
+    return () => clearTimeout(timer);
+  }, [data, columns]);
+
   return (
     <tbody>
-      {data.map((item, idx) => (
+      {data.map((item, rowIdx) => (
         <tr
-          key={`table-body-row-${idx + 1}`}
-          className={clickedRowIndex === idx ? 'selected-row' : ''}>
+          key={`table-body-row-${rowIdx + 1}`}
+          className={clickedRowIndex === rowIdx ? 'selected-row' : ''}>
           {columns.map(
-            ({ field = '', bodyClasses = '', renderCell } = {}, colIndex) => (
-              <td
-                key={`table-body-cell-for-${field}-${colIndex}`}
-                className={bodyClasses ?? ''}
-                onClick={() => {
-                  if (
-                    field !== 'actions' &&
-                    !bodyClasses.includes('form-field')
-                  ) {
-                    handleClick(idx);
-                  }
-                }}>
-                {renderCell
-                  ? renderCell({
-                      index: idx,
-                      row: item,
-                      value: item[field] ?? ''
-                    })
-                  : item[field] ?? ''}
-              </td>
-            )
+            (
+              {
+                field = '',
+                bodyClasses = '',
+                renderCell,
+                colSpan,
+                rowSpan
+              } = {},
+              colIdx
+            ) => {
+              const cellKey = `${rowIdx}-${colIdx}`;
+
+              // If this cell was hidden by a previous colSpan/rowSpan, skip it
+              if (hiddenCells.has(cellKey)) {
+                return null;
+              }
+
+              let cellContent = item[field] ?? '';
+              let cellColSpan = colSpan;
+              let cellRowSpan = rowSpan;
+
+              if (renderCell) {
+                const rendered = renderCell({
+                  index: rowIdx,
+                  row: item,
+                  value: item[field] ?? ''
+                });
+
+                if (
+                  rendered &&
+                  typeof rendered === 'object' &&
+                  !isValidElement(rendered)
+                ) {
+                  cellContent = rendered.content ?? '';
+                  cellColSpan = rendered.colSpan ?? colSpan;
+                  cellRowSpan = rendered.rowSpan ?? rowSpan;
+                } else {
+                  cellContent = rendered;
+                }
+              }
+
+              // Mark cells hidden for rowSpan
+              if (cellRowSpan && cellRowSpan > 1) {
+                for (let r = rowIdx + 1; r < rowIdx + cellRowSpan; r++) {
+                  hiddenCells.add(`${r}-${colIdx}`);
+                }
+              }
+
+              // Mark cells hidden for colSpan
+              if (cellColSpan && cellColSpan > 1) {
+                for (let c = colIdx + 1; c < colIdx + cellColSpan; c++) {
+                  hiddenCells.add(`${rowIdx}-${c}`);
+                }
+              }
+
+              return (
+                <td
+                  key={`table-body-cell-for-${field}-${colIdx}`}
+                  className={bodyClasses ?? ''}
+                  colSpan={cellColSpan}
+                  rowSpan={cellRowSpan}
+                  onClick={() => {
+                    if (
+                      field !== 'actions' &&
+                      !bodyClasses.includes('form-field')
+                    ) {
+                      handleClick(rowIdx);
+                    }
+                  }}>
+                  {cellContent}
+                </td>
+              );
+            }
           )}
         </tr>
       ))}

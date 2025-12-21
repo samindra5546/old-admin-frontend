@@ -18,7 +18,6 @@ import TableSearchBar from '../components/Common/TableComponents/TableSearchBar'
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import copyToClipboard from '../helpers/copyToClipboard';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
-import { imageDimensionChecker } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
@@ -62,16 +61,6 @@ const LoyaltyCategories = () => {
       .test('fileSize', 'Logo required with Maximum file size 2MB', (value) => {
         return value?.size <= 2 * 1024 * 1024;
       })
-      .test(
-        'fileDimension',
-        `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-        async (value) => {
-          if (typeof value !== 'string') {
-            return await imageDimensionChecker(value, 1024, 1024);
-          }
-          return true;
-        }
-      )
   });
 
   const updateSchema = yup.object({
@@ -83,16 +72,6 @@ const LoyaltyCategories = () => {
           .test('fileSize', 'Maximum file size 2MB', (value) => {
             return value?.size <= 2 * 1024 * 1024;
           })
-          .test(
-            'fileDimension',
-            `Maximum size: Width: ${1024}px and Height: ${1024}px`,
-            async (value) => {
-              if (typeof value !== 'string') {
-                return await imageDimensionChecker(value, 1024, 1024);
-              }
-              return true;
-            }
-          )
           .required('Logo is required');
       } else {
         return yup.string().notRequired();

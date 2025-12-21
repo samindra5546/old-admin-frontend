@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
@@ -28,7 +28,7 @@ const airline_schema = yup
       .required('Airline Name is required')
       .max(200, 'Airline Name should not be more than 200 characters')
       .matches(
-        /^[a-zA-Z\s]+$/,
+        /^[a-zA-Z\s-]+$/,
         'Airline Name should not contain special characters or numbers'
       ),
     code: yup

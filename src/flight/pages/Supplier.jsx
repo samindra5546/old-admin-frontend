@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -54,7 +55,8 @@ const Supplier = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -226,6 +228,12 @@ const Supplier = () => {
   }, [selectedAirlinePreferenceType]);
 
   const onSubmit = (data) => {
+    if (data?.isAutoIntlTicketOneWay && data?.isAutoIntlTicketOneWayToBD) {
+      return toast.error(
+        "Both One Way and Outbound to BD (One Way) can't be enabled"
+      );
+    }
+
     if (supplierId) {
       data.id = supplierId;
       supplierUpdateMutate(
@@ -256,6 +264,7 @@ const Supplier = () => {
     setValue('name', data?.name);
     setValue('description', data?.description);
     setValue('isActive', data?.isActive);
+    setValue('isColorCodeVisible', data?.isColorCodeVisible);
     setValue('feesType', `${data?.feesType}`);
     setValue('feesValue', data?.feesValue);
     setValue('supplierType', `${data?.supplierType}`);
@@ -265,11 +274,13 @@ const Supplier = () => {
     setValue('airlinePreferenceType', data?.airlinePreferenceType ?? 0);
     setValue('airlines', data?.airlines);
     setValue('supplierColorCode', `${data?.supplierColorCode}`);
-    setValue(
-      'isAutoTicketForInternational',
-      data?.isAutoTicketForInternational
-    );
     setValue('isBrandedFareEnabled', data?.isBrandedFareEnabled);
+
+    setValue('isAutoIntlTicketOneWay', data?.isAutoIntlTicketOneWay);
+    setValue('isAutoIntlTicketOneWayToBD', data?.isAutoIntlTicketOneWayToBD);
+    setValue('isAutoIntlTicketRoundTrip', data?.isAutoIntlTicketRoundTrip);
+    setValue('isAutoIntlTicketMultiCity', data?.isAutoIntlTicketMultiCity);
+
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -335,7 +346,7 @@ const Supplier = () => {
     {
       name: 'feesType',
       required: true,
-      hideField: !isAggreator,
+      showField: !isAggreator,
       controller: SelectInputController,
       inputProps: {
         options: feesType
@@ -345,7 +356,7 @@ const Supplier = () => {
     {
       name: 'feesValue',
       required: true,
-      hideField: !isAggreator,
+      showField: !isAggreator,
       inputProps: {
         type: 'number'
       }
@@ -362,7 +373,7 @@ const Supplier = () => {
     {
       name: 'airlinePreferenceType',
       controller: ReactSelectInputController,
-      hideField: !(isGds || isAggreator),
+      showField: !(isGds || isAggreator),
       inputProps: {
         options: airlniesPreferenceTypesOptions,
         defaultValue: 0
@@ -371,7 +382,7 @@ const Supplier = () => {
     {
       label: 'Airlines',
       name: 'airlines',
-      hideField: !(isGds || isAggreator),
+      showField: !(isGds || isAggreator),
       controller: ReactSelectInputController,
       required: !!watch('airlinePreferenceType'),
       inputProps: {
@@ -390,8 +401,18 @@ const Supplier = () => {
       }
     },
     {
-      name: 'isAutoTicketForInternational',
-      label: 'Auto Ticket For International',
+      name: 'isBrandedFareEnabled',
+      label: 'Branded Fare',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
+      name: 'isColorCodeVisible',
+      label: 'Color Code Visible',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
@@ -409,18 +430,55 @@ const Supplier = () => {
       }
     },
     {
-      name: 'isBrandedFareEnabled',
-      label: 'Branded Fare',
+      name: 'isAutoIntlTicketOneWay',
+      label: 'Allow One Way',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: true
+      },
+      showField: 'isAutoTicketForInternational'
+    },
+    {
+      name: 'isAutoIntlTicketOneWayToBD',
+      label: 'Outbound to BD(One Way)',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
         inactiveText: 'No',
         defaultValue: false
-      }
+      },
+      showField: 'isAutoTicketForInternational'
+    },
+    {
+      name: 'isAutoIntlTicketRoundTrip',
+      label: 'Allow Round Trip',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      },
+      showField: 'isAutoTicketForInternational'
+    },
+    {
+      name: 'isAutoIntlTicketMultiCity',
+      label: 'Allow Multi City',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      },
+      showField: 'isAutoTicketForInternational'
     }
   ];
 
-  const filterFromInputs = formInputs?.filter((item) => !item?.hideField);
+  const filterFromInputs = formInputs?.filter((item) => !item?.showField);
+  const isInternationalFormInputs = formInputs?.filter(
+    (item) => item?.showField === 'isAutoTicketForInternational'
+  );
 
   const handleFormReset = () => {
     reset();
@@ -475,8 +533,48 @@ const Supplier = () => {
       )
     },
     {
-      field: 'isAutoTicketForInternational',
-      headerName: 'Auto Ticket For International',
+      field: 'isColorCodeVisible',
+      headerName: 'Color Code Visible',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'isAutoIntlTicketOneWay',
+      headerName: 'Allow One Way',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'isAutoIntlTicketOneWayToBD',
+      headerName: 'Outbound to Bangladesh',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'isAutoIntlTicketRoundTrip',
+      headerName: 'Allow Round Trip',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'isAutoIntlTicketMultiCity',
+      headerName: 'Allow Multi City',
       renderCell: ({ value }) =>
         value ? (
           <span className="text-success">Yes</span>
@@ -567,6 +665,7 @@ const Supplier = () => {
           onSubmit={onSubmit}
           control={control}
           filterFromInputs={filterFromInputs}
+          isInternationalFormInputs={isInternationalFormInputs}
         />
       </FormPermissionWrapper>
     </Fragment>

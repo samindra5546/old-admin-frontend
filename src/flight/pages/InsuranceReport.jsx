@@ -132,9 +132,8 @@ const InsuranceRequest = () => {
 
   const {
     mutate,
-    data: { data: { data: insuranceRequestData = {} } = {} } = {},
-    isLoading: insuranceRequestLoading,
-    refetch: refetchInsuranceRequest
+    data: { data: { data: insuranceReportData = {} } = {} } = {},
+    isLoading: insuranceReportLoading
   } = useMutation(
     () =>
       flightAPI.get(
@@ -172,23 +171,22 @@ const InsuranceRequest = () => {
             filterButtonText="Search"
             submitActionButtons={submitActionButtons}
             mutate={mutate}
-            disableButtons={insuranceRequestLoading || isDownloadingReport}
+            disableButtons={insuranceReportLoading || isDownloadingReport}
             validationSchema={schema}
             reportDownloadHandler={reportDownloadHandler}
           />
         </div>
         <PermissionWrapper componentCode={FlightComponentCode?.View}>
-          {insuranceRequestLoading && <CustomLoading />}
-          {searchQueryFilters && insuranceRequestData?.data && (
+          {insuranceReportLoading && <CustomLoading />}
+          {searchQueryFilters && insuranceReportData?.data && (
             <div className="card-body table-container">
               <InsuranceReportTable
-                data={insuranceRequestData}
-                dataLoading={insuranceRequestLoading}
+                data={insuranceReportData}
+                dataLoading={insuranceReportLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                refetch={refetchInsuranceRequest}
               />
             </div>
           )}

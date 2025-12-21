@@ -11,6 +11,7 @@ import { getPassengerType } from '../../../../../helpers/utilities';
 import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomTable from '../../../../Common/TableComponents/SimpleTableBuilder';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 
 const EditETicket = ({
   open = false,
@@ -68,7 +69,8 @@ const EditETicket = ({
     cacheTime: 0,
     onSuccess: ({ data }) => {
       setValue('passengerInfo', data);
-    }
+    },
+    onError: (error) => handleOnErrorValidationMessage(error)
   });
 
   const {

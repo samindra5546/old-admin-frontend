@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
 import CustomTable from '../../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
@@ -19,6 +20,7 @@ const BlogsTable = ({
   blogId
 }) => {
   const [blogDeleteId, setBlogDeleteId] = useState('');
+
   const columns = [
     {
       field: 'id',
@@ -29,9 +31,7 @@ const BlogsTable = ({
     },
     {
       field: 'headerName',
-      headerName: 'Title',
-      headerClasses: ' sticky-col-left',
-      bodyClasses: ' sticky-col-left'
+      headerName: 'Title'
     },
     {
       field: 'contentBody',
@@ -43,7 +43,7 @@ const BlogsTable = ({
         }
         const truncatedContent = plainContent.slice(0, 30);
         const suffix = plainContent.length > 30 ? '...' : '';
-        return truncatedContent + suffix;
+        return <span title={plainContent}>{truncatedContent + suffix}</span>;
       }
     },
     {
@@ -101,7 +101,27 @@ const BlogsTable = ({
         );
       }
     },
-
+    {
+      field: 'metaTitle',
+      renderCell: ({ value }) => value || 'N/A'
+    },
+    {
+      field: 'metaDescription',
+      renderCell: ({ value }) => (
+        <span title={value}>
+          {value?.length > 20
+            ? `${value?.slice(0, 20)}...`
+            : !value
+              ? 'N/A'
+              : value}
+        </span>
+      )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
     {
       field: 'actions',
       headerClasses: 'text-center sticky-col-right',

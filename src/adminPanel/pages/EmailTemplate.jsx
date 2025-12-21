@@ -1,8 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import JoditEditor from 'jodit-react';
-import React, { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -13,14 +14,52 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
+import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import EmailTemplateTable from '../components/AdminPanel/EmailTemplateTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
+const modules = {
+  toolbar: {
+    container: [
+      [{ header: [1, 2, 3, 4, 5, 6, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ color: [] }, { background: [] }],
+      [{ script: 'sub' }, { script: 'super' }],
+      [{ align: [] }],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      [{ indent: '-1' }, { indent: '+1' }],
+      ['link', 'image'],
+      ['clean']
+    ]
+  }
+};
+
+const formats = [
+  'font',
+  'size',
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'color',
+  'background',
+  'script',
+  'header',
+  'align',
+  'list',
+  'indent',
+  'blockquote',
+  'code-block',
+  'link',
+  'image'
+];
+
 const EmailTemplate = () => {
-  const joditEditorRef = useRef(null);
+  const quillRef = useRef(null);
   const [emailId, setEmailId] = useState('');
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -43,7 +82,15 @@ const EmailTemplate = () => {
     .required();
 
   // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    watch,
+    formState: { errors }
+  } = useForm({
     mode: 'onChange',
     resolver: yupResolver(validationSchema)
   });
@@ -60,7 +107,8 @@ const EmailTemplate = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
@@ -127,6 +175,8 @@ const EmailTemplate = () => {
   });
 
   const formSubmitHandler = (data) => {
+    if (detectUnsafeHtml(data.body)) return;
+
     const payload = { ...data };
 
     if (!emailId) {
@@ -224,25 +274,33 @@ const EmailTemplate = () => {
                               }) => {
                                 const handleCopy = (text) => {
                                   try {
-                                    const textToCopy = text;
-                                    let insertIndex = editorData.length - 4;
-                                    let modifiedString =
-                                      editorData.slice(0, insertIndex) +
-                                      textToCopy +
-                                      editorData.slice(insertIndex);
+                                    const quill = quillRef.current?.getEditor();
+                                    if (!quill) return;
 
-                                    setEditorData(modifiedString);
+                                    const cursorPosition =
+                                      quill.getSelection()?.index;
+
+                                    if (
+                                      cursorPosition !== undefined &&
+                                      cursorPosition !== null
+                                    ) {
+                                      quill.insertText(cursorPosition, text);
+
+                                      setEditorData(quill.root.innerHTML);
+                                    } else {
+                                      quill.insertText(quill.getLength(), text);
+                                      setEditorData(quill.root.innerHTML);
+                                    }
                                   } catch (error) {
-                                    console.error(
-                                      'Failed to copy text:',
-                                      error
+                                    notifyError(
+                                      'Failed to insert text:' + error
                                     );
                                   }
                                 };
 
                                 return (
                                   <>
-                                    <div className="pb-3">
+                                    <div className="pb-3 ms-2">
                                       Format:
                                       {notificationOptionData?.length > 0 ? (
                                         notificationOptionData?.map(
@@ -262,16 +320,19 @@ const EmailTemplate = () => {
                                         </span>
                                       )}
                                     </div>
-                                    <JoditEditor
-                                      ref={joditEditorRef}
-                                      config={{
-                                        minHeight: 350,
-                                        uploader: {
-                                          insertImageAsBase64URI: true
-                                        }
+                                    <ReactQuill
+                                      style={{
+                                        minHeight: '350px',
+                                        height: '0px',
+                                        marginLeft: '5px'
                                       }}
+                                      ref={quillRef}
+                                      modules={modules}
+                                      formats={formats}
+                                      theme="snow"
+                                      placeholder="Enter Body"
                                       value={editorData}
-                                      onBlur={(newContent) => {
+                                      onChange={(newContent) => {
                                         if (newContent !== '<p><br></p>') {
                                           setEditorData(newContent);
                                         }
@@ -279,9 +340,8 @@ const EmailTemplate = () => {
                                     />
 
                                     {!!error && (
-                                      <p className="text-danger m-0">
-                                        {error?.message ??
-                                          'This field is required'}
+                                      <p className="text-danger m-0 pt-5 ps-1">
+                                        {error?.message ?? 'Body is required'}
                                       </p>
                                     )}
                                   </>
@@ -292,6 +352,9 @@ const EmailTemplate = () => {
                         </div>
                       </div>
                     </div>
+                    {!errors?.body?.message && (
+                      <div className="py-4 my-2"></div>
+                    )}
                     <SimpleFormActions
                       onFormReset={() => {
                         setEmailId('');

@@ -2,11 +2,13 @@ import { Helmet } from 'react-helmet-async';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMenuContext } from '../../context/MenuProvider';
+import { useUserContext } from '../../context/UserProvider';
 
 export const Breadcrumb = ({ isBack }) => {
   const { menuData } = useMenuContext() ?? {};
   const location = useLocation();
   const navigate = useNavigate();
+  const companyName = useUserContext()?.userData?.companyName ?? 'FirstTrip';
 
   const findMenuByPathName = () => {
     const currentPath = location.pathname.startsWith('/')
@@ -36,7 +38,7 @@ export const Breadcrumb = ({ isBack }) => {
       <Helmet>
         <title>{`${submenuName ? submenuName + ' - ' : ''}${
           parentMenu ? parentMenu + ' - ' : ''
-        }Firsttrip - Admin`}</title>
+        }${companyName} - Admin`}</title>
       </Helmet>
       <div className="row page-titles mx-0">
         <div className="d-flex justify-content-between align-items-center">

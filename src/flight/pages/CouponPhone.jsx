@@ -19,6 +19,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightDelete from '../hooks/useFlightDelete';
+import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 
 const CouponPhone = () => {
   const { id: couponId } = useParams();
@@ -44,7 +45,8 @@ const CouponPhone = () => {
       onSuccess: () => {
         reset();
         refetch();
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     });
 
   //bank info create schema
