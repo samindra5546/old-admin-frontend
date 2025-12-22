@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -10,15 +10,24 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
+import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
+import TablePagination from '../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
+import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const FlightExchangeRules = () => {
+  const [exchangeId, setExchageId] = useState(null);
+  const { page, size } = useUrlPagination();
+
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
   ]);
@@ -103,8 +112,16 @@ const FlightExchangeRules = () => {
       endpoint: '/api/FlightExchangeRule/Update',
       onSuccess: () => {
         dataRefetch();
+        setExchageId(null);
       }
     });
+
+  const { mutate: deleteMutation } = useFlightDelete({
+    endpoint: '/api/FlightExchangeRule/Delete',
+    onSuccess: () => {
+      dataRefetch();
+    }
+  });
 
   const setFormValues = (data) => {
     reset();
@@ -118,8 +135,8 @@ const FlightExchangeRules = () => {
 
   // submit form
   const onSubmit = (data) => {
-    if (allData?.id) {
-      data['id'] = allData?.id;
+    if (exchangeId) {
+      data['id'] = exchangeId;
       updateMutate(data);
       return;
     }
@@ -137,6 +154,16 @@ const FlightExchangeRules = () => {
       reissueCabinClassUpgradeAllowed: true
     }
   });
+
+  const handleDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    deleteMutation(id);
+    reset();
+  };
 
   // common form inputs
   const formInputs = [
@@ -439,6 +466,48 @@ const FlightExchangeRules = () => {
     }
   ];
 
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: 'Organization Name'
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <PermissionWrapper componentCode={FlightComponentCode.Update}>
+              <button
+                className="btn btn-primary shadow btn-xs sharp me-1"
+                title="Edit"
+                disabled={exchangeId === row?.id}
+                onClick={() => setFormValues(row)}>
+                <i className="fas fa-edit"></i>
+              </button>
+            </PermissionWrapper>
+            <PermissionWrapper componentCode={FlightComponentCode.Delete}>
+              <button
+                onClick={() => handleDelete(row?.id)}
+                className="btn btn-danger shadow btn-xs sharp"
+                title="Delete">
+                <i className="fas fa-trash"></i>
+              </button>
+            </PermissionWrapper>
+          </div>
+        );
+      }
+    }
+  ];
+
   return (
     <Fragment>
       <PageTitle
@@ -501,7 +570,10 @@ const FlightExchangeRules = () => {
 
                       {/* Actions  */}
                       <SimpleFormActions
-                        onFormReset={() => setFormValues(allData)}
+                        onFormReset={() => {
+                          reset();
+                          setExchageId(null);
+                        }}
                         onUpdateReset={() => setFormValues(allData)}
                         isLoading={addMutateLoading || updateMutateLoading}
                         disableActions={isLoading}
@@ -513,6 +585,32 @@ const FlightExchangeRules = () => {
             </div>
           </div>
         </FormPermissionWrapper>
+      </PermissionWrapper>
+
+      <PermissionWrapper componentCode={FlightComponentCode.View}>
+        <div className="card">
+          <div className="card-header d-block">
+            <div className="d-flex justify-content-between gap-2">
+              <h4 className="card-title">Organization List</h4>
+              <div className="d-flex gap-2 align-items-center">
+                <TableSearchBar placeholderText="Name" />
+              </div>
+            </div>
+          </div>
+
+          <div className="card-body">
+            <SimpleTableBuilder
+              columns={tableColumns}
+              data={allData?.data}
+              tableLoading={isLoading}
+            />
+
+            <TablePagination
+              totalPages={allData?.totalPages}
+              totalRecords={allData?.totalRecords}
+            />
+          </div>
+        </div>
       </PermissionWrapper>
     </Fragment>
   );
