@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment } from 'react';
+import { Fragment, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -11,6 +11,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
+import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
@@ -23,7 +24,7 @@ const FlightExchangeRules = () => {
   ]);
 
   const { data: { data: airlines = [] } = {} } = useQuery([
-    '/api/Supplier/DropdownForAirlines'
+    '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
   const schema = yup
@@ -50,11 +51,19 @@ const FlightExchangeRules = () => {
       refundPaxSelectionType: validateNumber().required(
         'Refund Pax Type is Required'
       ),
-      refundFullPaxType: validateNumber().required(
-        'Refund Full Pax Type is Required'
+      refundFullPaxType: validateNumber().when(
+        'refundDecideAutoOnPaxSelection',
+        (value, schema) =>
+          !value[0]
+            ? schema.notRequired()
+            : schema.required('Refund Full Pax Type is Required')
       ),
-      refundPartialPaxType: validateNumber().required(
-        'Refund Partial Pax Type is Required'
+      refundPartialPaxType: validateNumber().when(
+        'refundDecideAutoOnPaxSelection',
+        (value, schema) =>
+          !value[0]
+            ? schema.notRequired()
+            : schema.required('Refund Partial Pax Type is Required')
       ),
       reissueConfigurationType: validateNumber().required(
         'Reissue Config Type is Required'
@@ -72,7 +81,7 @@ const FlightExchangeRules = () => {
     data: { data: allData = {} } = {},
     isLoading,
     refetch: dataRefetch
-  } = useQuery([`/api/FlightExchangeRule/GetCurrentItem`], {
+  } = useQuery([`/api/FlightExchangeRule/GetAll`], {
     cacheTime: 0,
     onSuccess: (res) => {
       setFormValues(res.data);
@@ -99,47 +108,18 @@ const FlightExchangeRules = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('reissuePenalty', 0);
-    setValue('reissueServiceCharge', 0);
-    setValue('reissueConvenienceRate', `${data.reissueConvenienceRate}`);
-    setValue('refundPenalty', 0);
-    setValue('refundServiceCharge', 0);
-    setValue('refundConvenienceRate', `${data.refundConvenienceRate}`);
-    setValue('aitFees', data.aitFees);
-    setValue('reissueChargeDomesticAdult', data.reissueChargeDomesticAdult);
-    setValue('reissueChargeDomesticChild', data.reissueChargeDomesticChild);
-    setValue('reissueChargeDomesticInfant', data.reissueChargeDomesticInfant);
-    setValue(
-      'reissueChargeInternationalAdult',
-      data.reissueChargeInternationalAdult
-    );
-    setValue(
-      'reissueChargeInternationalChild',
-      data.reissueChargeInternationalChild
-    );
-    setValue(
-      'reissueChargeInternationalInfant',
-      data.reissueChargeInternationalInfant
-    );
-    setValue('refundChargeDomesticAdult', data.refundChargeDomesticAdult);
-    setValue('refundChargeDomesticChild', data.refundChargeDomesticChild);
-    setValue('refundChargeDomesticInfant', data.refundChargeDomesticInfant);
-    setValue(
-      'refundChargeInternationalAdult',
-      data.refundChargeInternationalAdult
-    );
-    setValue(
-      'refundChargeInternationalChild',
-      data.refundChargeInternationalChild
-    );
-    setValue(
-      'refundChargeInternationalInfant',
-      data.refundChargeInternationalInfant
-    );
+
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    scrollToForm();
   };
 
   // submit form
   const onSubmit = (data) => {
+    console.log(data);
+    return;
     if (allData?.id) {
       data['id'] = allData?.id;
       updateMutate(data);
@@ -149,15 +129,12 @@ const FlightExchangeRules = () => {
   };
 
   // markup submit form
-  const { control, handleSubmit, reset, setValue } = useForm({
+  const { control, handleSubmit, watch, setValue, reset } = useForm({
     mode: 'onChange',
     resolver: yupResolver(schema),
     defaultValues: {
-      voidJourneySelectionType: 30,
-      refundJourneySelectionType: 30,
-      reissueJourneySelectionType: 30,
       isActive: true,
-      refundDecideAutoOnPaxSelection: true,
+      refundDecideAutoOnPaxSelection: false,
       reissueJourneyChangeAllowed: true,
       reissueCabinClassUpgradeAllowed: true
     }
@@ -261,6 +238,7 @@ const FlightExchangeRules = () => {
     }
   ];
 
+  const autoPaxSelection = watch('refundDecideAutoOnPaxSelection');
   // refund config form inputs
   const refundConfigInputs = [
     {
@@ -341,6 +319,7 @@ const FlightExchangeRules = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
+        readOnly: !autoPaxSelection,
         options: [
           {
             id: 1,
@@ -358,6 +337,7 @@ const FlightExchangeRules = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
+        readOnly: !autoPaxSelection,
         options: [
           {
             id: 1,
@@ -371,6 +351,13 @@ const FlightExchangeRules = () => {
       }
     }
   ];
+
+  useEffect(() => {
+    if (autoPaxSelection) {
+      setValue('refundFullPaxType', null);
+      setValue('refundPartialPaxType', null);
+    }
+  }, [autoPaxSelection]);
 
   // reissue config form inputs
   const reissueConfigInputs = [
@@ -402,6 +389,7 @@ const FlightExchangeRules = () => {
     {
       name: 'reissueJourneySelectionType',
       label: 'Full Journey Type',
+      controller: ReactSelectInputController,
       inputProps: {
         options: [
           {
@@ -418,6 +406,7 @@ const FlightExchangeRules = () => {
     {
       name: 'reissuePaxSelectionType',
       label: 'Pax Selection Type',
+      controller: ReactSelectInputController,
       required: true,
       inputProps: {
         options: [
