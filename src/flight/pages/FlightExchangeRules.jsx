@@ -639,7 +639,6 @@ const FlightExchangeRules = () => {
                             <td>{data?.voidPaxSelectionType}</td>
                             {/* refund */}
                             <td>{data?.refundConfigurationType}</td>
-                            <td>{data?.refundDecideAutoOnPaxSelection}</td>
                             <td>{data?.refundFullPaxType}</td>
                             <td>{data?.refundPartialPaxType}</td>
                             <td>{data?.refundBeforeInMinutes}</td>
