@@ -118,8 +118,6 @@ const FlightExchangeRules = () => {
 
   // submit form
   const onSubmit = (data) => {
-    console.log(data);
-    return;
     if (allData?.id) {
       data['id'] = allData?.id;
       updateMutate(data);
