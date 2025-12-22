@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
+import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
@@ -14,10 +15,12 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
-import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
+import TableEmptyMessage from '../components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../components/SharedLayouts/TableLoaderSkeleton';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
@@ -27,6 +30,11 @@ import useFlightUpdate from '../hooks/useFlightUpdate';
 const FlightExchangeRules = () => {
   const [exchangeId, setExchageId] = useState(null);
   const { page, size } = useUrlPagination();
+  const [clickedRowIndex, setClickedRowIndex] = useState(null);
+
+  const handleClick = (idx) => {
+    setClickedRowIndex(idx);
+  };
 
   const { data: { data: suppliers = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForSuppliers'
@@ -591,7 +599,7 @@ const FlightExchangeRules = () => {
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
-              <h4 className="card-title">Organization List</h4>
+              <h4 className="card-title">Flight Exchange Rules List</h4>
               <div className="d-flex gap-2 align-items-center">
                 <TableSearchBar placeholderText="Name" />
               </div>
@@ -599,11 +607,102 @@ const FlightExchangeRules = () => {
           </div>
 
           <div className="card-body">
-            <SimpleTableBuilder
-              columns={tableColumns}
-              data={allData?.data}
-              tableLoading={isLoading}
-            />
+            {isLoading && <CustomLoading fullscreen={false} />}
+            {!allData?.data && (
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered">
+                  <thead className="thead-primary text-center">
+                    <tr
+                      className="text-white bg-primary"
+                      style={{
+                        whiteSpace: 'nowrap',
+                        fontWeight: 'bold'
+                      }}>
+                      <td rowSpan={3}>SL</td>
+                      <td rowSpan={3}>Name</td>
+                      <td rowSpan={3}>Supplier</td>
+                      <td rowSpan={3}>Airline</td>
+                      <td colSpan={4}>Void</td>
+                      <td colSpan={6}>Reissue</td>
+                      <td colSpan={6}>Refund</td>
+                    </tr>
+
+                    <tr>
+                      {/* void */}
+                      <th rowSpan={2}>Type</th>
+                      <th rowSpan={2}>Before</th>
+                      <th rowSpan={2}>Journey Type</th>
+                      <th rowSpan={2}>Pax Selction</th>
+                      {/* <th colSpan={2}>Type On Pax Selection</th> */}
+                      {/* refund */}
+                      {/* <th colSpan={2}>Type On Pax Selection</th> */}
+                      {/* reissue */}
+                      <th rowSpan={2}>Type</th>
+                      <th rowSpan={2}>Before</th>
+                      <th rowSpan={2}>Journey Type</th>
+                      <th rowSpan={2}>Pax Selction</th>
+                      <th rowSpan={2}>Journey Change</th>
+                      <th rowSpan={2}>Cabin Upgradable</th>
+                      {/* refund */}
+                      <th rowSpan={2}>Default Type</th>
+                      <th rowSpan={2}>Before</th>
+                      <th rowSpan={2}>Journey Type</th>
+                      <th rowSpan={2}>Pax Selction</th>
+                      <th rowSpan={2}>Decide Auto Pax</th>
+                      <th rowSpan={2}>Journey Change</th>
+                    </tr>
+
+                    <tr>
+                      {/* void */}
+                      <th>Full Pax</th>
+                      <th>Partial Pax</th>
+                      {/* refund */}
+                      <th>Full Pax</th>
+                      <th>Partial Pax</th>
+                      {/* reissue */}
+                      <th>Full Pax</th>
+                      <th>Partial Pax</th>
+                    </tr>
+                  </thead>
+                  {isLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <>
+                      {allData?.data?.length === 0 && <TableEmptyMessage />}
+                      <tbody>
+                        {allData?.data?.map((data, i) => (
+                          <Fragment key={i + 1}>
+                            <tr
+                              onClick={() => handleClick(i)}
+                              className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
+                              <td rowSpan={3}>{(page - 1) * size + (i + 1)}</td>
+                              {/* document info */}
+                            </tr>
+
+                            <tr>
+                              {/* no-names */}
+                              <td rowSpan={3}>{data.transactionId}</td>
+                              <td rowSpan={3}>{data.transactionDate}</td>
+                              <td rowSpan={3}>{data.gateway}</td>
+                              <td rowSpan={3}>{data.cardOrMobileNo}</td>
+                              <td rowSpan={3}>{data.transactionAmountBDT}</td>
+                              <td rowSpan={3}>{data.transactionAmountUSD}</td>
+                            </tr>
+                          </Fragment>
+                        ))}
+                      </tbody>
+                    </>
+                  )}
+                </Table>
+
+                <TablePagination
+                  totalPages={allData?.data?.totalPages}
+                  totalRecords={allData?.data?.totalRecords}
+                />
+              </div>
+            )}
 
             <TablePagination
               totalPages={allData?.totalPages}
