@@ -11,6 +11,7 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { scrollToForm } from '../../utilities/helperUtils';
@@ -28,9 +29,9 @@ import useFlightDelete from '../hooks/useFlightDelete';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const FlightExchangeRules = () => {
-  const [exchangeId, setExchageId] = useState(null);
-  const { page, size } = useUrlPagination();
+  const [exchangeId, setExchangeId] = useState(null);
   const [clickedRowIndex, setClickedRowIndex] = useState(null);
+  const { page, size, searchParam } = useUrlPagination();
 
   const handleClick = (idx) => {
     setClickedRowIndex(idx);
@@ -43,6 +44,28 @@ const FlightExchangeRules = () => {
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAirlines'
   ]);
+
+  const configurationModes = [
+    {
+      id: 1,
+      name: 'Auto'
+    },
+    {
+      id: 2,
+      name: 'Manual'
+    }
+  ];
+
+  const selectionTypes = [
+    {
+      id: 1,
+      name: 'All'
+    },
+    {
+      id: 2,
+      name: 'Partial'
+    }
+  ];
 
   const schema = yup
     .object()
@@ -98,19 +121,38 @@ const FlightExchangeRules = () => {
     data: { data: allData = {} } = {},
     isLoading,
     refetch: dataRefetch
-  } = useQuery([`/api/FlightExchangeRule/GetAll`], {
-    cacheTime: 0,
-    onSuccess: (res) => {
-      setFormValues(res.data);
-    },
-    onError: (error) => {
-      handleOnErrorValidationMessage(error);
+  } = useQuery(
+    [
+      `/api/FlightExchangeRule/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    ],
+    {
+      cacheTime: 0,
+      onError: (error) => {
+        handleOnErrorValidationMessage(error);
+      }
     }
-  });
+  );
+
+  //getting Single Data
+  const { refetch: flightExchangeRuleRefetch } = useQuery(
+    [`/api/FlightExchangeRule/Get/${exchangeId}`],
+    {
+      enabled: !!exchangeId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+      onError: (response) => {
+        ('');
+        handleOnErrorValidationMessage(response);
+      }
+    }
+  );
 
   const { mutate: addMutate, isLoading: addMutateLoading } = useFlightCreate({
     endpoint: '/api/FlightExchangeRule/Add',
     onSuccess: () => {
+      reset();
       dataRefetch();
     }
   });
@@ -119,8 +161,9 @@ const FlightExchangeRules = () => {
     useFlightUpdate({
       endpoint: '/api/FlightExchangeRule/Update',
       onSuccess: () => {
+        reset();
+        setExchangeId(null);
         dataRefetch();
-        setExchageId(null);
       }
     });
 
@@ -133,11 +176,18 @@ const FlightExchangeRules = () => {
 
   const setFormValues = (data) => {
     reset();
-
-    formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+    formInputs?.forEach((el) => {
+      setValue(el?.name, data[el?.name]);
     });
-
+    voidConfigInputs?.forEach((el) => {
+      setValue(el?.name, data[el?.name]);
+    });
+    reissueConfigInputs?.forEach((el) => {
+      setValue(el?.name, data[el?.name]);
+    });
+    refundConfigInputs?.forEach((el) => {
+      setValue(el?.name, data[el?.name]);
+    });
     scrollToForm();
   };
 
@@ -215,16 +265,7 @@ const FlightExchangeRules = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'Auto'
-          },
-          {
-            id: 2,
-            name: 'Manual'
-          }
-        ]
+        options: configurationModes
       }
     },
     {
@@ -239,16 +280,7 @@ const FlightExchangeRules = () => {
       label: 'Full Journey Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     },
     {
@@ -257,21 +289,13 @@ const FlightExchangeRules = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     }
   ];
 
   const autoPaxSelection = watch('refundDecideAutoOnPaxSelection');
+
   // refund config form inputs
   const refundConfigInputs = [
     {
@@ -280,16 +304,7 @@ const FlightExchangeRules = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'Auto'
-          },
-          {
-            id: 2,
-            name: 'Manual'
-          }
-        ]
+        options: configurationModes
       }
     },
     {
@@ -304,16 +319,7 @@ const FlightExchangeRules = () => {
       label: 'Full Journey Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     },
     {
@@ -322,16 +328,7 @@ const FlightExchangeRules = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     },
     {
@@ -353,16 +350,7 @@ const FlightExchangeRules = () => {
       controller: ReactSelectInputController,
       inputProps: {
         readOnly: !autoPaxSelection,
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     },
     {
@@ -371,16 +359,7 @@ const FlightExchangeRules = () => {
       controller: ReactSelectInputController,
       inputProps: {
         readOnly: !autoPaxSelection,
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     }
   ];
@@ -400,16 +379,7 @@ const FlightExchangeRules = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'Auto'
-          },
-          {
-            id: 2,
-            name: 'Manual'
-          }
-        ]
+        options: configurationModes
       }
     },
     {
@@ -424,16 +394,7 @@ const FlightExchangeRules = () => {
       label: 'Full Journey Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     },
     {
@@ -442,21 +403,12 @@ const FlightExchangeRules = () => {
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: [
-          {
-            id: 1,
-            name: 'All'
-          },
-          {
-            id: 2,
-            name: 'Partial'
-          }
-        ]
+        options: selectionTypes
       }
     },
     {
       name: 'reissueJourneyChangeAllowed',
-      label: 'Journey Change',
+      label: 'Journey Changeable',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
@@ -538,10 +490,11 @@ const FlightExchangeRules = () => {
                       <SimpleFormActions
                         onFormReset={() => {
                           reset();
-                          setExchageId(null);
+                          setExchangeId(null);
                         }}
-                        onUpdateReset={() => setFormValues(allData)}
+                        onUpdateReset={() => flightExchangeRuleRefetch()}
                         isLoading={addMutateLoading || updateMutateLoading}
+                        isUpdating={exchangeId}
                         disableActions={isLoading}
                       />
                     </form>
@@ -604,7 +557,7 @@ const FlightExchangeRules = () => {
                     <th rowSpan={2}>Before</th>
                     <th rowSpan={2}>Journey Type</th>
                     <th rowSpan={2}>Pax Selction</th>
-                    <th rowSpan={2}>Journey Change</th>
+                    <th rowSpan={2}>Journey Changeable</th>
                     <th rowSpan={2}>Cabin Upgradable</th>
                     <th className="text-center sticky-col-right" rowSpan={2}>
                       Actions
@@ -633,36 +586,49 @@ const FlightExchangeRules = () => {
                             <td>{data?.supplierName}</td>
                             <td>{data?.airlineName}</td>
                             {/* void */}
-                            <td>{data?.voidConfigurationType}</td>
+                            <td>{data?.voidConfigurationTypeName}</td>
                             <td>{data?.voidBeforeInMinutes}</td>
-                            <td>{data?.voidJourneySelectionType}</td>
-                            <td>{data?.voidPaxSelectionType}</td>
+                            <td>{data?.voidJourneySelectionTypeName}</td>
+                            <td>{data?.voidPaxSelectionTypeName}</td>
                             {/* refund */}
-                            <td>{data?.refundConfigurationType}</td>
-                            <td>{data?.refundFullPaxType}</td>
-                            <td>{data?.refundPartialPaxType}</td>
+                            <td>{data?.refundConfigurationTypeName}</td>
+                            <td>{data?.refundFullPaxTypeName}</td>
+                            <td>{data?.refundPartialPaxTypeName}</td>
                             <td>{data?.refundBeforeInMinutes}</td>
-                            <td>{data?.refundJourneySelectionType}</td>
-                            <td>{data?.refundPaxSelectionType}</td>
+                            <td>{data?.refundJourneySelectionTypeName}</td>
+                            <td>{data?.refundPaxSelectionTypeName}</td>
                             {/* reissue */}
-                            <td>{data?.reissueConfigurationType}</td>
+                            <td>{data?.reissueConfigurationTypeName}</td>
                             <td>{data?.reissueBeforeInMinutes}</td>
-                            <td>{data?.reissueJourneySelectionType}</td>
-                            <td>{data?.reissuePaxSelectionType}</td>
-                            <td>{data?.reissueJourneyChangeAllowed}</td>
-                            <td>{data?.reissueCabinClassUpgradeAllowed}</td>
+                            <td>{data?.reissueJourneySelectionTypeName}</td>
+                            <td>{data?.reissuePaxSelectionTypeName}</td>
+                            <td>
+                              <ActiveStatusTableCell
+                                activeText="Yes"
+                                inactiveText="No"
+                                isActive={data?.reissueJourneyChangeAllowed}
+                              />
+                            </td>
+                            <td>
+                              <ActiveStatusTableCell
+                                activeText="Yes"
+                                inactiveText="No"
+                                isActive={data?.reissueCabinClassUpgradeAllowed}
+                              />
+                            </td>
                             {/* actions  */}
                             <td className="text-center sticky-col-right">
                               <div className="d-flex gap-1 justify-content-center">
                                 <PermissionWrapper
                                   componentCode={FlightComponentCode.Update}>
                                   <button
-                                    onClick={() => setExchageId(data?.id)}
+                                    onClick={() => setExchangeId(data?.id)}
                                     disabled={exchangeId === data?.id}
                                     className="btn btn-primary shadow btn-xs sharp me-1">
                                     <i className="fas fa-edit"></i>
                                   </button>
                                 </PermissionWrapper>
+
                                 <PermissionWrapper
                                   componentCode={FlightComponentCode.Delete}>
                                   {deleteLoading && exchangeId === data?.id ? (
