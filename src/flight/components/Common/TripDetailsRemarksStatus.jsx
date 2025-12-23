@@ -8,78 +8,81 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
 
   return (
     <div className="row">
-      <div className="col-xl-6">
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="val-validFrom">
-            Valid From<small className="fs-12"> (Flight Date)</small>
-            <span className="text-danger">&nbsp;*</span>
-          </label>
-          <div className="col-lg-6">
-            <DatePickerController
-              id="val-validFrom"
-              name={'validFrom'}
-              control={control}
-              readOnly={isBeforeCurrentDateTime(updateHanderData?.validFrom)}
-              min={new Date()}
-            />
+      {pathname !== '/alliance-configuration' && (
+        <div className="col-xl-6">
+          <div className="form-group mb-3 row">
+            <label className="col-lg-4 col-form-label" htmlFor="val-validFrom">
+              Valid From<small className="fs-12"> (Flight Date)</small>
+              <span className="text-danger">&nbsp;*</span>
+            </label>
+            <div className="col-lg-6">
+              <DatePickerController
+                id="val-validFrom"
+                name={'validFrom'}
+                control={control}
+                readOnly={isBeforeCurrentDateTime(updateHanderData?.validFrom)}
+                min={new Date()}
+              />
+            </div>
+          </div>
+          {/* Valid to date input */}
+          <div className="form-group mb-3 row">
+            <label className="col-lg-4 col-form-label" htmlFor="val-validTo">
+              Valid To<span className="text-danger">&nbsp;*</span>
+            </label>
+            <div className="col-lg-6">
+              <DatePickerController
+                id="val-validTo"
+                name={'validTo'}
+                control={control}
+                readOnly={isBeforeCurrentDateTime(updateHanderData?.validTo)}
+                min={watch('validFrom') || new Date()}
+              />
+            </div>
+          </div>
+          {/* Activation start date input */}
+          <div className="form-group mb-3 row">
+            <label
+              className="col-lg-4 col-form-label"
+              htmlFor="val-activationStart">
+              Activation Start<small className="fs-12"> (Search Date)</small>
+            </label>
+            <div className="col-lg-6">
+              <DatePickerController
+                id="val-activationStart"
+                name={'activationStart'}
+                control={control}
+                readOnly={isBeforeCurrentDateTime(
+                  updateHanderData?.activationStart ??
+                    updateHanderData?.validFrom
+                )}
+                min={new Date()}
+                max={watch('validFrom')}
+              />
+            </div>
+          </div>
+          {/* Activation end date input */}
+          <div className="form-group mb-3 row">
+            <label
+              className="col-lg-4 col-form-label"
+              htmlFor="val-activationEnd">
+              Activation End
+            </label>
+            <div className="col-lg-6">
+              <DatePickerController
+                id="val-activationEnd"
+                name={'activationEnd'}
+                control={control}
+                readOnly={isBeforeCurrentDateTime(
+                  updateHanderData?.activationEnd ?? updateHanderData?.validTo
+                )}
+                min={watch('activationStart') || new Date()}
+                max={watch('validTo')}
+              />
+            </div>
           </div>
         </div>
-        {/* Valid to date input */}
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="val-validTo">
-            Valid To<span className="text-danger">&nbsp;*</span>
-          </label>
-          <div className="col-lg-6">
-            <DatePickerController
-              id="val-validTo"
-              name={'validTo'}
-              control={control}
-              readOnly={isBeforeCurrentDateTime(updateHanderData?.validTo)}
-              min={watch('validFrom') || new Date()}
-            />
-          </div>
-        </div>
-        {/* Activation start date input */}
-        <div className="form-group mb-3 row">
-          <label
-            className="col-lg-4 col-form-label"
-            htmlFor="val-activationStart">
-            Activation Start<small className="fs-12"> (Search Date)</small>
-          </label>
-          <div className="col-lg-6">
-            <DatePickerController
-              id="val-activationStart"
-              name={'activationStart'}
-              control={control}
-              readOnly={isBeforeCurrentDateTime(
-                updateHanderData?.activationStart ?? updateHanderData?.validFrom
-              )}
-              min={new Date()}
-              max={watch('validFrom')}
-            />
-          </div>
-        </div>
-        {/* Activation end date input */}
-        <div className="form-group mb-3 row">
-          <label
-            className="col-lg-4 col-form-label"
-            htmlFor="val-activationEnd">
-            Activation End
-          </label>
-          <div className="col-lg-6">
-            <DatePickerController
-              id="val-activationEnd"
-              name={'activationEnd'}
-              control={control}
-              readOnly={isBeforeCurrentDateTime(
-                updateHanderData?.activationEnd ?? updateHanderData?.validTo
-              )}
-              min={watch('activationStart') || new Date()}
-              max={watch('validTo')}
-            />
-          </div>
-        </div>
-      </div>
+      )}
 
       <div className="col-lg-6">
         {pathname === '/dynamic-discount' && (
