@@ -135,6 +135,9 @@ const SupplierAddOn = lazy(() => import('./pages/SupplierAddOn.jsx'));
 const EmiReport = lazy(() => import('./pages/EmiReport.jsx'));
 const CouponReport = lazy(() => import('./pages/CouponReport.jsx'));
 const FarePolicy = lazy(() => import('./pages/FarePolicy.jsx'));
+const AllianceConfiguration = lazy(
+  () => import('./pages/AllianceConfiguration.jsx')
+);
 //#endregion
 
 const FlightRoutes = [
@@ -461,6 +464,10 @@ const FlightRoutes = [
   {
     path: 'fare-policy',
     element: <FarePolicy />
+  },
+  {
+    path: 'alliance-configuration',
+    element: <AllianceConfiguration />
   },
   {
     path: 'flight-exchange-rules',
