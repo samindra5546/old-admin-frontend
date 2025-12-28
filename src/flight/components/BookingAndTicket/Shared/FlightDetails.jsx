@@ -10,7 +10,12 @@ const FlightDetails = ({ flightSegment = [] }) => {
             <th>Arrival</th>
             <th>Flight Number</th>
             <th>Duration</th>
-            <th>Baggage</th>
+            <th>
+              Baggage <small>(Carry On)</small>
+            </th>
+            <th>
+              Baggage <small>(Check In)</small>
+            </th>
           </tr>
           {flightSegment?.map((flight, idx) => {
             return (
@@ -57,6 +62,28 @@ const FlightDetails = ({ flightSegment = [] }) => {
                   )}
                 </td>
 
+                <td>
+                  {!!flight?.carryOnBaggageForAdult && (
+                    <span>
+                      <b>Adult: </b>
+                      {flight?.carryOnBaggageForAdult}
+                      <br />
+                    </span>
+                  )}
+                  {!!flight?.carryOnBaggageForChild && (
+                    <span>
+                      <b>Child: </b>
+                      {flight?.carryOnBaggageForChild}
+                      <br />
+                    </span>
+                  )}
+                  {!!flight?.carryOnBaggageForInfant && (
+                    <span>
+                      <b>Infant: </b>
+                      {flight?.carryOnBaggageForInfant}
+                    </span>
+                  )}
+                </td>
                 <td>
                   {!!flight?.checkInBaggageForAdult && (
                     <span>
