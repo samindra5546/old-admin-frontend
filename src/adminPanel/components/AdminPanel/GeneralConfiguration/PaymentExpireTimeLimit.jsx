@@ -48,6 +48,7 @@ const PaymentExpireTimeLimit = () => {
       greetingExpireTimeLimit: paymentExpireTimeLimitSchema,
       insurancePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       tourPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      flightRefundQuotationExpireTimeLimit: paymentExpireTimeLimitSchema,
       visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       minimumEligibleEMIAmount: validateAmount()
         .min(1, "Minimum Eligible EMI Amount can't be zero")
@@ -207,6 +208,18 @@ const PaymentExpireTimeLimit = () => {
       ),
       inputProps: {
         placeholder: 'Enter User Inactive Duration',
+        type: 'number'
+      }
+    },
+    {
+      name: 'flightRefundQuotationExpireTimeLimit',
+      label: (
+        <>
+          Refund Quotation Expire <small className="fs-12">(Minutes)</small>
+        </>
+      ),
+      inputProps: {
+        placeholder: 'Enter Refund Quotation Expire',
         type: 'number'
       }
     }
