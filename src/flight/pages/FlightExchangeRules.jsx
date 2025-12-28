@@ -294,7 +294,7 @@ const FlightExchangeRules = () => {
     }
   ];
 
-  const autoPaxSelection = watch('refundDecideAutoOnPaxSelection');
+  const refundAutoPaxSelection = watch('refundDecideAutoOnPaxSelection');
 
   // refund config form inputs
   const refundConfigInputs = [
@@ -346,30 +346,30 @@ const FlightExchangeRules = () => {
     },
     {
       name: 'refundFullPaxType',
-      required: true,
+      required: refundAutoPaxSelection,
       controller: ReactSelectInputController,
       inputProps: {
-        readOnly: !autoPaxSelection,
+        readOnly: !refundAutoPaxSelection,
         options: configurationModes
       }
     },
     {
       name: 'refundPartialPaxType',
-      required: true,
+      required: refundAutoPaxSelection,
       controller: ReactSelectInputController,
       inputProps: {
-        readOnly: !autoPaxSelection,
+        readOnly: !refundAutoPaxSelection,
         options: configurationModes
       }
     }
   ];
 
   useEffect(() => {
-    if (autoPaxSelection) {
+    if (refundAutoPaxSelection) {
       setValue('refundFullPaxType', null);
       setValue('refundPartialPaxType', null);
     }
-  }, [autoPaxSelection]);
+  }, [refundAutoPaxSelection]);
 
   // reissue config form inputs
   const reissueConfigInputs = [
@@ -582,38 +582,54 @@ const FlightExchangeRules = () => {
                             onClick={() => handleClick(i)}
                             className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                             <td>{(page - 1) * size + (i + 1)}</td>
-                            <td>{data?.name || "N/A"}</td>
-                            <td>{data?.supplierName || "N/A"}</td>
-                            <td>{data?.airlineName || "N/A"}</td>
+                            <td>{data?.name || 'N/A'}</td>
+                            <td>{data?.supplierName || 'N/A'}</td>
+                            <td>{data?.airlineName || 'N/A'}</td>
                             {/* void */}
-                            <td>{data?.voidConfigurationTypeName || "N/A"}</td>
-                            <td>{data?.voidBeforeInMinutes || "N/A"}</td>
-                            <td>{data?.voidJourneySelectionTypeName || "N/A"}</td>
-                            <td>{data?.voidPaxSelectionTypeName || "N/A"}</td>
+                            <td>{data?.voidConfigurationTypeName || 'N/A'}</td>
+                            <td>{data?.voidBeforeInMinutes || 'N/A'}</td>
+                            <td>
+                              {data?.voidJourneySelectionTypeName || 'N/A'}
+                            </td>
+                            <td>{data?.voidPaxSelectionTypeName || 'N/A'}</td>
                             {/* refund */}
-                            <td>{data?.refundConfigurationTypeName || "N/A"}</td>
-                            <td>{data?.refundFullPaxTypeName || "N/A"}</td>
-                            <td>{data?.refundPartialPaxTypeName || "N/A"}</td>
-                            <td>{data?.refundBeforeInMinutes || "N/A"}</td>
-                            <td>{data?.refundJourneySelectionTypeName || "N/A"}</td>
-                            <td>{data?.refundPaxSelectionTypeName || "N/A"}</td>
+                            <td>
+                              {data?.refundConfigurationTypeName || 'N/A'}
+                            </td>
+                            <td>{data?.refundFullPaxTypeName || 'N/A'}</td>
+                            <td>{data?.refundPartialPaxTypeName || 'N/A'}</td>
+                            <td>{data?.refundBeforeInMinutes || 'N/A'}</td>
+                            <td>
+                              {data?.refundJourneySelectionTypeName || 'N/A'}
+                            </td>
+                            <td>{data?.refundPaxSelectionTypeName || 'N/A'}</td>
                             {/* reissue */}
-                            <td>{data?.reissueConfigurationTypeName || "N/A"}</td>
-                            <td>{data?.reissueBeforeInMinutes || "N/A"}</td>
-                            <td>{data?.reissueJourneySelectionTypeName || "N/A"}</td>
-                            <td>{data?.reissuePaxSelectionTypeName || "N/A"}</td>
+                            <td>
+                              {data?.reissueConfigurationTypeName || 'N/A'}
+                            </td>
+                            <td>{data?.reissueBeforeInMinutes || 'N/A'}</td>
+                            <td>
+                              {data?.reissueJourneySelectionTypeName || 'N/A'}
+                            </td>
+                            <td>
+                              {data?.reissuePaxSelectionTypeName || 'N/A'}
+                            </td>
                             <td>
                               <ActiveStatusTableCell
                                 activeText="Yes"
                                 inactiveText="No"
-                                isActive={data?.reissueJourneyChangeAllowed || "N/A"}
+                                isActive={
+                                  data?.reissueJourneyChangeAllowed || 'N/A'
+                                }
                               />
                             </td>
                             <td>
                               <ActiveStatusTableCell
                                 activeText="Yes"
                                 inactiveText="No"
-                                isActive={data?.reissueCabinClassUpgradeAllowed || "N/A"}
+                                isActive={
+                                  data?.reissueCabinClassUpgradeAllowed || 'N/A'
+                                }
                               />
                             </td>
                             {/* actions  */}
