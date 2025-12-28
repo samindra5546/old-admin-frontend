@@ -62,13 +62,13 @@ const TicketImportByPNR = () => {
     yup
       .string()
       .nullable()
-      .test('contains-kg', 'Must number and include "kg"', (value) => {
+      .test('contains-kg', 'Must number and include "KG"', (value) => {
         if (!value) return true;
         const [numStr, unit] = value.trim().split(/\s+/);
         const num = Number(numStr);
         if (isNaN(num)) return false;
         if (num === 0) return false;
-        return unit === 'kg';
+        return unit === 'KG';
       });
 
   const piecesValidator = () =>
@@ -91,14 +91,14 @@ const TicketImportByPNR = () => {
             message: 'Must be greater than 0'
           });
         }
-        if (num === 1 && unit !== 'piece') {
+        if (num === 1 && unit !== 'PC') {
           return this.createError({
-            message: 'Must include "piece"'
+            message: 'Must include "PC"'
           });
         }
-        if (num > 1 && unit !== 'pieces') {
+        if (num > 1 && unit !== 'PCS') {
           return this.createError({
-            message: 'Must include "pieces"'
+            message: 'Must include "PCS"'
           });
         }
         return true;

@@ -256,14 +256,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                                 control={control}
                                 // type="number"
                                 name={`flightDetails[${index}].${field}CarryOnBaggageInKg`}
-                                placeholder="Amount in KG (Ex: 10 kg)"
+                                placeholder="Amount in KG (Ex: 10 KG)"
                               />
                             </div>
                             <div className="col-3">
                               <TextInputController
                                 control={control}
                                 name={`flightDetails[${index}].${field}CarryOnBaggageInPieces`}
-                                placeholder="Piece (EX: 10 pieces)"
+                                placeholder="Piece (EX: 1 PC)"
                               />
                             </div>
                             <div className="col-3">
@@ -304,14 +304,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                               <TextInputController
                                 control={control}
                                 name={`flightDetails[${index}].${field}CheckInBaggageInKg`}
-                                placeholder="Amount in KG (Ex: 10 kg)"
+                                placeholder="Amount in KG (Ex: 10 KG)"
                               />
                             </div>
                             <div className="col-3">
                               <TextInputController
                                 control={control}
                                 name={`flightDetails[${index}].${field}CheckInBaggageInPieces`}
-                                placeholder="Piece (EX: 10 pieces)"
+                                placeholder="Piece (EX: 10 PCS)"
                               />
                             </div>
                             <div className="col-3">
