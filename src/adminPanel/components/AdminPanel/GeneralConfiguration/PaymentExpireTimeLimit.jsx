@@ -266,4 +266,3 @@ const PaymentExpireTimeLimit = () => {
 };
 
 export default PaymentExpireTimeLimit;
-
