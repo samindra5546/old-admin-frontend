@@ -456,6 +456,7 @@ const RefundInvoiceV2 = ({
                         type="text"
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
                         value={passengersInfo[index]?.refundPenalty || ''}
                         {...register(`passengersInfo.${index}.refundPenalty`, {
                           valueAsNumber: true
@@ -473,6 +474,7 @@ const RefundInvoiceV2 = ({
                         type="text"
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
                         value={passengersInfo[index]?.serviceCharge || ''}
                         {...register(`passengersInfo.${index}.serviceCharge`, {
                           valueAsNumber: true
