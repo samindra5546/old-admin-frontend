@@ -265,7 +265,7 @@ function IssueReissueFlatReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={35}>Booking Info</td>
+                        <td colSpan={36}>Booking Info</td>
                         <td colSpan={10}>Flight Info</td>
                         <td colSpan={9}>Passenger Info</td>
                         <td colSpan={20}>Purchase Info</td>
@@ -301,7 +301,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Combo Fare</th>
                         <th rowSpan={2}>Platform Type</th>
                         <th rowSpan={2}>Other Platform Type</th>
-                        <th colSpan={2}>Supplier Info</th>
+                        <th colSpan={3}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
                         <th colSpan={7}>Charge Rates</th>
@@ -368,6 +368,7 @@ function IssueReissueFlatReport() {
                         {/* supplier info */}
                         <th>Supplier Name</th>
                         <th>Supplier Type</th>
+                        <th>Alliance</th>
                         {/* charge rates */}
                         <th>Purchase AIT</th>
                         <th>Supplier Commission</th>
@@ -476,6 +477,7 @@ function IssueReissueFlatReport() {
                                   <td>{ticket?.otherPlatformType}</td>
                                   <td>{ticket?.supplierName}</td>
                                   <td>{ticket?.supplierType}</td>
+                                  <td>{ticket?.allianceName}</td>
                                   <td>{ticket?.supplierPnr}</td>
                                   <td>{ticket?.airlinePnr}</td>
                                   <td className="text-end">
@@ -813,4 +815,3 @@ function IssueReissueFlatReport() {
   );
 }
 export default IssueReissueFlatReport;
-
