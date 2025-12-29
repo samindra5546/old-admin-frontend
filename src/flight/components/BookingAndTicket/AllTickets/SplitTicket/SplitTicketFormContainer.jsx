@@ -25,7 +25,8 @@ const SplitTicketFormContainer = ({
     exact: true,
     defaultValue: ''
   });
-  const invoiceIdRequired = !!nextAction && `${nextAction}` === '2';
+  const invoiceIdRequired =
+    !!nextAction && (`${nextAction}` === '2' || `${nextAction}` === '3');
 
   const ticketPassengersErrors =
     errors?.splitTicket?.[ticketIndex]?.passengersInfoSplitETicket ?? {};
@@ -49,7 +50,7 @@ const SplitTicketFormContainer = ({
   ];
 
   useEffect(() => {
-    if (nextAction === '1' || nextAction === '3') {
+    if (nextAction === '1') {
       setValue(`splitTicket.${ticketIndex}.invoiceIds`, []);
     }
   }, [nextAction, setValue, ticketIndex]);
