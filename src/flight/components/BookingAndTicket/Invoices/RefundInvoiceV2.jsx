@@ -202,7 +202,7 @@ const RefundInvoiceV2 = ({
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddUpdateRefundInvoiceByPassenger',
-      onSuccess: () => 
+      onSuccess: () => {
         navigate(-1);
       }
     });
