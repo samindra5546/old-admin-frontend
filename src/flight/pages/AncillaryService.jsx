@@ -323,7 +323,7 @@ const AncillaryService = () => {
       commonSupplierId: data?.commonSupplierId,
       purchasePriceBDT: data?.purchasePriceBDT,
       sellingPriceBDT: data?.sellingPriceBDT,
-      IsActive: data?.isActive
+      isActive: data?.isActive
     };
 
     const commonImageFields = {
