@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -21,7 +21,7 @@ const GenerateNewInvoice = () => {
     {}
   );
   const [invoiceType, setInvoiceType] = useState(null);
-  const { register, handleSubmit, setValue } = useForm();
+  const { register, handleSubmit, setValue, reset } = useForm();
   const { search } = useLocation();
   const invoiceTypeFromParent = parseInt(search.slice(6));
 
@@ -242,6 +242,16 @@ const GenerateNewInvoice = () => {
                         type="submit"
                         className="btn btn-primary me-2">
                         Apply
+                      </button>
+                      <button
+                        disabled={!!invoiceId}
+                        type="button"
+                        onClick={() => {
+                          setInvoiceType(null);
+                          reset();
+                        }}
+                        className="btn btn-danger me-2">
+                        Reset
                       </button>
                     </div>
                   </div>
