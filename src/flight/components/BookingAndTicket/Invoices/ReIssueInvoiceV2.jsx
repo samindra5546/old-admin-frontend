@@ -130,17 +130,6 @@ const ReIssueInvoiceV2 = ({
     recalculateTotals();
   }, [passengersInfo, allFormData]);
 
-  // const handleCheckboxChange = (index, value) => {
-  //   setValue(`passengersInfo.${index}.isChecked`, value);
-  //   if (!value) {
-  //     setValue(`passengersInfo.${index}.increasedBasePurchasePrice`, '');
-  //     setValue(`passengersInfo.${index}.increasedTaxPurchasePrice`, '');
-  //     setValue(`passengersInfo.${index}.exemptAITTax`, '');
-  //     setValue(`passengersInfo.${index}.reissuePenalty`, '');
-  //     setValue(`passengersInfo.${index}.serviceCharge`, '');
-  //   }
-  // };
-
   useEffect(() => {
     if (invoiceData?.passengersInfo?.length) {
       setInitialPassengers(
@@ -159,14 +148,12 @@ const ReIssueInvoiceV2 = ({
     setValue(`passengersInfo.${index}.isChecked`, checked);
 
     if (!checked) {
-      // Clear values when unchecked
       setValue(`passengersInfo.${index}.increasedBasePurchasePrice`, '');
       setValue(`passengersInfo.${index}.increasedTaxPurchasePrice`, '');
       setValue(`passengersInfo.${index}.exemptAITTax`, '');
       setValue(`passengersInfo.${index}.reissuePenalty`, '');
       setValue(`passengersInfo.${index}.serviceCharge`, '');
     } else {
-      // Restore original API values when re-checked
       const original = initialPassengers[index] || {};
 
       setValue(
@@ -189,19 +176,37 @@ const ReIssueInvoiceV2 = ({
   const handleGlobalCheckboxChange = (e) => {
     const checked = e.target.checked;
     setIsAllChecked(checked);
-    const updatedInfo = passengersInfo.map((passenger) => ({
-      ...passenger,
-      isChecked: checked,
-      increasedBasePurchasePrice: checked
-        ? passenger.increasedBasePurchasePrice
-        : '',
-      increasedTaxPurchasePrice: checked
-        ? passenger.increasedTaxPurchasePrice
-        : '',
-      reissuePenalty: checked ? passenger.reissuePenalty : '',
-      serviceCharge: checked ? passenger.serviceCharge : ''
-    }));
-    setValue('passengersInfo', updatedInfo);
+
+    const updatedInfo = passengersInfo.map((passenger, index) => {
+      if (!checked) {
+        return {
+          ...passenger,
+          isChecked: false,
+          increasedBasePurchasePrice: '',
+          increasedTaxPurchasePrice: '',
+          exemptAITTax: '',
+          reissuePenalty: '',
+          serviceCharge: ''
+        };
+      }
+
+      const original = initialPassengers[index] || {};
+
+      return {
+        ...passenger,
+        isChecked: true,
+        increasedBasePurchasePrice: original.increasedBasePurchasePrice ?? '',
+        increasedTaxPurchasePrice: original.increasedTaxPurchasePrice ?? '',
+        exemptAITTax: original.exemptAITTax ?? '',
+        reissuePenalty: original.reissuePenalty ?? '',
+        serviceCharge: original.serviceCharge ?? ''
+      };
+    });
+
+    setValue('passengersInfo', updatedInfo, {
+      shouldDirty: true,
+      shouldTouch: true
+    });
   };
 
   const calculatePassengerTotal = (index) => {
