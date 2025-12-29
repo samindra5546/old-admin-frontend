@@ -20,6 +20,8 @@ const RefundInvoiceV2 = ({
   const [convenienceFee, setConvenienceFee] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
+  const [isAllChecked, setIsAllChecked] = useState(true);
+  const [initialPassengers, setInitialPassengers] = useState([]);
   const navigate = useNavigate();
   const positiveNumberSchema = yup
     .number()
@@ -68,6 +70,17 @@ const RefundInvoiceV2 = ({
           serviceCharge: passenger?.serviceCharge ?? ''
         }))
       });
+    }
+  }, [invoiceData]);
+
+  useEffect(() => {
+    if (invoiceData?.passengersInfo?.length) {
+      setInitialPassengers(
+        invoiceData.passengersInfo.map((p) => ({
+          refundPenalty: p.refundPenalty ?? '',
+          serviceCharge: p.serviceCharge ?? ''
+        }))
+      );
     }
   }, [invoiceData]);
 
@@ -143,10 +156,53 @@ const RefundInvoiceV2 = ({
     );
   };
 
+  const handleCheckboxChange = (index, checked) => {
+    setValue(`passengersInfo.${index}.isChecked`, checked);
+
+    if (!checked) {
+      setValue(`passengersInfo.${index}.refundPenalty`, '');
+      setValue(`passengersInfo.${index}.serviceCharge`, '');
+    } else {
+      const original = initialPassengers[index] || {};
+      setValue(`passengersInfo.${index}.refundPenalty`, original.refundPenalty);
+      setValue(`passengersInfo.${index}.serviceCharge`, original.serviceCharge);
+    }
+  };
+
+  const handleGlobalCheckboxChange = (e) => {
+    const checked = e.target.checked;
+    setIsAllChecked(checked);
+
+    const updatedInfo = passengersInfo.map((passenger, index) => {
+      if (!checked) {
+        return {
+          ...passenger,
+          isChecked: false,
+          refundPenalty: '',
+          serviceCharge: ''
+        };
+      }
+
+      const original = initialPassengers[index] || {};
+
+      return {
+        ...passenger,
+        isChecked: true,
+        refundPenalty: original.refundPenalty ?? '',
+        serviceCharge: original.serviceCharge ?? ''
+      };
+    });
+
+    setValue('passengersInfo', updatedInfo, {
+      shouldDirty: true,
+      shouldTouch: true
+    });
+  };
+
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddUpdateRefundInvoiceByPassenger',
-      onSuccess: () => {
+      onSuccess: () => 
         navigate(-1);
       }
     });
@@ -301,6 +357,16 @@ const RefundInvoiceV2 = ({
             <table className="table table-information table-borderless">
               <tbody className="title fw-bold">
                 <tr>
+                  <td>
+                    <div className="form-check">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={isAllChecked}
+                        onChange={handleGlobalCheckboxChange}
+                      />
+                    </div>
+                  </td>
                   <td>SL</td>
                   <td className="d-none">bookingPassengerId</td>
                   <td className="d-none">bookingInvoicePassengerDetailId</td>
@@ -321,6 +387,18 @@ const RefundInvoiceV2 = ({
               <tbody>
                 {invoiceData?.passengersInfo?.map((_, index) => (
                   <tr key={index + 1}>
+                    <td>
+                      <div className="form-check">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          {...register(`passengersInfo.${index}.isChecked`)}
+                          onChange={(e) =>
+                            handleCheckboxChange(index, e.target.checked)
+                          }
+                        />
+                      </div>
+                    </td>
                     <td>{index + 1}</td>
                     <td className="d-none">
                       <input
