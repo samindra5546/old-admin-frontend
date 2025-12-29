@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import EmptyAreaController from '../../../../common/components/FormComponents/EmptyAreaController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
@@ -48,6 +49,7 @@ const PaymentExpireTimeLimit = () => {
       greetingExpireTimeLimit: paymentExpireTimeLimitSchema,
       insurancePaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       tourPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
+      flightReissueQuotationExpireTimeLimit: paymentExpireTimeLimitSchema,
       flightRefundQuotationExpireTimeLimit: paymentExpireTimeLimitSchema,
       visaPaymentExpireTimeLimit: paymentExpireTimeLimitSchema,
       minimumEligibleEMIAmount: validateAmount()
@@ -114,6 +116,7 @@ const PaymentExpireTimeLimit = () => {
           Flight <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -126,6 +129,7 @@ const PaymentExpireTimeLimit = () => {
           Flight Invoice <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -138,6 +142,7 @@ const PaymentExpireTimeLimit = () => {
           Group Fare <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -150,6 +155,7 @@ const PaymentExpireTimeLimit = () => {
           Greeting <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -162,6 +168,7 @@ const PaymentExpireTimeLimit = () => {
           Tour <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -174,6 +181,7 @@ const PaymentExpireTimeLimit = () => {
           Visa <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -186,6 +194,7 @@ const PaymentExpireTimeLimit = () => {
           Insurance <small className="fs-12"> (Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter your value',
         type: 'number'
@@ -194,6 +203,7 @@ const PaymentExpireTimeLimit = () => {
     {
       name: 'minimumEligibleEMIAmount',
       label: 'Minimum EMI Amount',
+      required: true,
       inputProps: {
         placeholder: 'Enter Minimum Eligible EMI Amount',
         type: 'number'
@@ -206,8 +216,26 @@ const PaymentExpireTimeLimit = () => {
           User Inactive Duration <small className="fs-12">(Days)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter User Inactive Duration',
+        type: 'number'
+      }
+    },
+    {
+      name: '',
+      controller: EmptyAreaController
+    },
+    {
+      name: 'flightReissueQuotationExpireTimeLimit',
+      label: (
+        <>
+          Reissue Quotation Expire <small className="fs-12">(Minutes)</small>
+        </>
+      ),
+      required: true,
+      inputProps: {
+        placeholder: 'Enter Refund Quotation Expire',
         type: 'number'
       }
     },
@@ -218,6 +246,7 @@ const PaymentExpireTimeLimit = () => {
           Refund Quotation Expire <small className="fs-12">(Minutes)</small>
         </>
       ),
+      required: true,
       inputProps: {
         placeholder: 'Enter Refund Quotation Expire',
         type: 'number'
