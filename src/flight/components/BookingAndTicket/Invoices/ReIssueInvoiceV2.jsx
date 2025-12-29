@@ -20,6 +20,8 @@ const ReIssueInvoiceV2 = ({
   const [subTotal, setSubTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
   const [isAllChecked, setIsAllChecked] = useState(true);
+  const [initialPassengers, setInitialPassengers] = useState([]);
+
   const navigate = useNavigate();
   const positiveNumberSchema = yup
     .number()
@@ -128,14 +130,59 @@ const ReIssueInvoiceV2 = ({
     recalculateTotals();
   }, [passengersInfo, allFormData]);
 
-  const handleCheckboxChange = (index, value) => {
-    setValue(`passengersInfo.${index}.isChecked`, value);
-    if (!value) {
+  // const handleCheckboxChange = (index, value) => {
+  //   setValue(`passengersInfo.${index}.isChecked`, value);
+  //   if (!value) {
+  //     setValue(`passengersInfo.${index}.increasedBasePurchasePrice`, '');
+  //     setValue(`passengersInfo.${index}.increasedTaxPurchasePrice`, '');
+  //     setValue(`passengersInfo.${index}.exemptAITTax`, '');
+  //     setValue(`passengersInfo.${index}.reissuePenalty`, '');
+  //     setValue(`passengersInfo.${index}.serviceCharge`, '');
+  //   }
+  // };
+
+  useEffect(() => {
+    if (invoiceData?.passengersInfo?.length) {
+      setInitialPassengers(
+        invoiceData.passengersInfo.map((p) => ({
+          increasedBasePurchasePrice: p.increasedBasePurchasePrice ?? '',
+          increasedTaxPurchasePrice: p.increasedTaxPurchasePrice ?? '',
+          exemptAITTax: p.exemptAITTax ?? '',
+          reissuePenalty: p.reissuePenalty ?? '',
+          serviceCharge: p.serviceCharge ?? ''
+        }))
+      );
+    }
+  }, [invoiceData]);
+
+  const handleCheckboxChange = (index, checked) => {
+    setValue(`passengersInfo.${index}.isChecked`, checked);
+
+    if (!checked) {
+      // Clear values when unchecked
       setValue(`passengersInfo.${index}.increasedBasePurchasePrice`, '');
       setValue(`passengersInfo.${index}.increasedTaxPurchasePrice`, '');
       setValue(`passengersInfo.${index}.exemptAITTax`, '');
       setValue(`passengersInfo.${index}.reissuePenalty`, '');
       setValue(`passengersInfo.${index}.serviceCharge`, '');
+    } else {
+      // Restore original API values when re-checked
+      const original = initialPassengers[index] || {};
+
+      setValue(
+        `passengersInfo.${index}.increasedBasePurchasePrice`,
+        original.increasedBasePurchasePrice
+      );
+      setValue(
+        `passengersInfo.${index}.increasedTaxPurchasePrice`,
+        original.increasedTaxPurchasePrice
+      );
+      setValue(`passengersInfo.${index}.exemptAITTax`, original.exemptAITTax);
+      setValue(
+        `passengersInfo.${index}.reissuePenalty`,
+        original.reissuePenalty
+      );
+      setValue(`passengersInfo.${index}.serviceCharge`, original.serviceCharge);
     }
   };
 
