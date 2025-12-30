@@ -570,7 +570,6 @@ const FlightExchangeRules = () => {
                     <th>Partial Pax</th>
                   </tr>
                 </thead>
-                {console.log(allData?.data)}
                 {isLoading ? (
                   <TableLoaderSkeleton />
                 ) : (
