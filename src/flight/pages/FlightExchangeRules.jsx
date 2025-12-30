@@ -570,11 +570,12 @@ const FlightExchangeRules = () => {
                     <th>Partial Pax</th>
                   </tr>
                 </thead>
+                {console.log(allData?.data)}
                 {isLoading ? (
                   <TableLoaderSkeleton />
                 ) : (
                   <>
-                    {!allData?.data && <TableEmptyMessage />}
+                    {!allData?.data?.length && <TableEmptyMessage />}
                     <tbody>
                       {allData?.data?.map((data, i) => (
                         <Fragment key={i + 1}>

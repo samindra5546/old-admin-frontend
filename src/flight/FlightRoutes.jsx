@@ -7,6 +7,9 @@ import { lazy } from '@loadable/component';
 const FlightExchangeRules = lazy(
   () => import('./pages/FlightExchangeRules.jsx')
 );
+const DynamicChargeManagement = lazy(
+  () => import('./pages/DynamicChargeManagement.jsx')
+);
 const PointsLedger = lazy(() => import('./pages/PointsLedger.jsx'));
 const SendMailSms = lazy(() => import('./pages/SendMailSms.jsx'));
 const LoyaltyUsageReport = lazy(() => import('./pages/LoyaltyUsageReport.jsx'));
@@ -472,6 +475,10 @@ const FlightRoutes = [
   {
     path: 'flight-exchange-rules',
     element: <FlightExchangeRules />
+  },
+  {
+    path: 'dynamic-charge-management',
+    element: <DynamicChargeManagement />
   }
 ];
 
