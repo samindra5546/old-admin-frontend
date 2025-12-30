@@ -227,7 +227,7 @@ function PaymentReversalReport() {
                         <td></td>
                         <td colSpan={3}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
-                        <td colSpan={12}>Booking Info</td>
+                        <td colSpan={13}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
                         <td colSpan={7}>Passenger Info</td>
                         <td colSpan={7}>Refund Info</td>
@@ -259,7 +259,7 @@ function PaymentReversalReport() {
                         <th rowSpan={2}>Other Platform Type</th>
                         <th rowSpan={2}>Branded Fare</th>
                         <th rowSpan={2}>Combo Fare</th>
-                        <th colSpan={2}>Supplier Info</th>
+                        <th colSpan={3}>Supplier Info</th>
                         <th rowSpan={2}>Supplier PNR</th>
                         <th rowSpan={2}>Airline PNR</th>
                         {/* flight info */}
@@ -296,6 +296,7 @@ function PaymentReversalReport() {
                         <th>Time</th>
                         <th>Supplier Name</th>
                         <th>Supplier Type</th>
+                        <th>Alliance</th>
                         {/* All Departures */}
                         <th>Date</th>
                         <th>Time</th>
@@ -373,6 +374,9 @@ function PaymentReversalReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.allianceName}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.supplierPnr}

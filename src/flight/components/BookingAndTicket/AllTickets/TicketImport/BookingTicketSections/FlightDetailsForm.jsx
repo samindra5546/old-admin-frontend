@@ -238,11 +238,11 @@ const FlightDetailsForm = ({ control = {} }) => {
                     <div className="col-xl-12 form-group mb-2 row">
                       <div className="col-lg-2">
                         <FormInputLabel
-                          required
+                          required={field !== 'infant'}
                           label={
                             <span>
                               {convertToTitleCase(`${field}Baggage`)}{' '}
-                              <small>(Carry On)</small>
+                              <small>(Cabin)</small>
                             </span>
                           }
                           inputName={`flightDetails[${index}].${field}BaggageAmount`}
@@ -287,7 +287,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                     <div className="col-xl-12 form-group mb-2 row">
                       <div className="col-lg-2">
                         <FormInputLabel
-                          required
+                          required={field !== 'infant'}
                           label={
                             <span>
                               {convertToTitleCase(`${field}Baggage`)}

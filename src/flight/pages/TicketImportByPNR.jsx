@@ -54,9 +54,6 @@ const TicketImportByPNR = () => {
   const isChildAvailable = ticketInfo?.passengerDetails?.some(
     (pax) => pax?.passengerType === 'CHD' || pax?.passengerType === 'CNN'
   );
-  const isInfantAvailable = ticketInfo?.passengerDetails?.some(
-    (pax) => pax?.passengerType === 'INF'
-  );
 
   const kgValidator = () =>
     yup
@@ -251,15 +248,11 @@ const TicketImportByPNR = () => {
             childCarryOnBaggageInKg: kgValidator(),
             childCarryOnBaggageInPieces: piecesValidator(),
             childCheckInBaggageInKg: kgValidator(),
-            childCheckInBaggageInPieces: piecesValidator(),
-            infantCarryOnBaggageInKg: kgValidator(),
-            infantCarryOnBaggageInPieces: piecesValidator(),
-            infantCheckInBaggageInKg: kgValidator(),
-            infantCheckInBaggageInPieces: piecesValidator()
+            childCheckInBaggageInPieces: piecesValidator()
           })
           .test(
             'adult-carry-on-required',
-            'Either Adult carry on baggage amount or pieces is required',
+            'Either Adult cabin baggage amount or pieces is required',
             (value) => {
               if (!isAdultAvailable) return true; // skip if no adults
               return !!(
@@ -281,7 +274,7 @@ const TicketImportByPNR = () => {
           )
           .test(
             'child-carry-on-required',
-            'Either child carry on baggage amount or pieces is required',
+            'Either child cabin baggage amount or pieces is required',
             (value) => {
               if (!isChildAvailable) return true; // skip if no childs
               return !!(
@@ -298,28 +291,6 @@ const TicketImportByPNR = () => {
               return !!(
                 value?.childCheckInBaggageInKg ||
                 value?.childCheckInBaggageInPieces
-              );
-            }
-          )
-          .test(
-            'infant-carry-on-required',
-            'Either infant carry on baggage amount or pieces is required',
-            (value) => {
-              if (!isInfantAvailable) return true; // skip if no infants
-              return !!(
-                value?.infantCarryOnBaggageInKg ||
-                value?.infantCarryOnBaggageInPieces
-              );
-            }
-          )
-          .test(
-            'infant-checkin-required',
-            'Either infant check-in baggage amount or pieces is required',
-            (value) => {
-              if (!isInfantAvailable) return true; // skip if no infants
-              return !!(
-                value?.infantCheckInBaggageInKg ||
-                value?.infantCheckInBaggageInPieces
               );
             }
           )
