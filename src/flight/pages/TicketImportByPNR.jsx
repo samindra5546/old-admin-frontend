@@ -252,7 +252,7 @@ const TicketImportByPNR = () => {
           })
           .test(
             'adult-carry-on-required',
-            'Either Adult carry on baggage amount or pieces is required',
+            'Either Adult cabin baggage amount or pieces is required',
             (value) => {
               if (!isAdultAvailable) return true; // skip if no adults
               return !!(
@@ -274,7 +274,7 @@ const TicketImportByPNR = () => {
           )
           .test(
             'child-carry-on-required',
-            'Either child carry on baggage amount or pieces is required',
+            'Either child cabin baggage amount or pieces is required',
             (value) => {
               if (!isChildAvailable) return true; // skip if no childs
               return !!(
