@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
@@ -44,11 +45,17 @@ const RefundInvoiceV2 = ({
 
   const defaultValues = useMemo(() => {
     if (!invoiceData)
-      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
+      return {
+        remarks: '',
+        usdSellingRate: 0,
+        passengersInfo: [],
+        quotationExpireTime: null
+      };
 
     return {
       remarks: invoiceData?.remarks || '',
       usdSellingRate: invoiceData?.usdSellingRate ?? '',
+      quotationExpireTime: invoiceData?.quotationExpireTime,
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
         refundPenalty: passenger?.refundPenalty ?? '',
@@ -62,6 +69,7 @@ const RefundInvoiceV2 = ({
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
         usdSellingRate: invoiceData?.usdSellingRate || '',
+        quotationExpireTime: invoiceData?.quotationExpireTime,
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
           bookingInvoicePassengerDetailId:
             passenger.bookingInvoicePassengerDetailId,
@@ -90,6 +98,7 @@ const RefundInvoiceV2 = ({
     watch,
     reset,
     setValue,
+    control,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
@@ -242,7 +251,8 @@ const RefundInvoiceV2 = ({
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
       usdSellingRate: formData?.usdSellingRate || 0,
-      passengersInfo: sanitizedPassengers
+      passengersInfo: sanitizedPassengers,
+      quotationExpireTime: formData.quotationExpireTime
     };
 
     const totalValue = formData?.passengersInfo?.reduce((total, passenger) => {
@@ -347,6 +357,16 @@ const RefundInvoiceV2 = ({
                 <td className="text-end">
                   <span className="fw-bold">Airline PNR: </span>
                   {invoiceData.airlinePNR ?? 'N/A'}
+                </td>
+                <td className="text-end">
+                  <div className="d-flex gap-2 align-items-center justify-content-end">
+                    <span className="fw-bold">Quotation Expire Time: </span>
+                    <DatePickerController
+                      control={control}
+                      name="quotationExpireTime"
+                      isClearable={false}
+                    />
+                  </div>
                 </td>
               </tr>
             </tbody>

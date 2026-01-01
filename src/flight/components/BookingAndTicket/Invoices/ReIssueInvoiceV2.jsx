@@ -1,10 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import moment from 'moment';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
-import { DatePicker } from 'rsuite';
 import * as yup from 'yup';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
@@ -23,7 +22,6 @@ const ReIssueInvoiceV2 = ({
   const [grandTotal, setGrandTotal] = useState(0);
   const [isAllChecked, setIsAllChecked] = useState(true);
   const [initialPassengers, setInitialPassengers] = useState([]);
-  const [quotationExpireTime, setQuotationExpireTime] = useState(null);
 
   const navigate = useNavigate();
   const positiveNumberSchema = yup
@@ -51,12 +49,18 @@ const ReIssueInvoiceV2 = ({
 
   const defaultValues = useMemo(() => {
     if (!invoiceData)
-      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
+      return {
+        remarks: '',
+        usdSellingRate: 0,
+        passengersInfo: [],
+        quotationExpireTime: null
+      };
 
     setIsAllChecked(true);
     return {
       remarks: invoiceData?.remarks ?? '',
       usdSellingRate: invoiceData?.usdSellingRate || '',
+      quotationExpireTime: invoiceData?.quotationExpireTime,
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
         isChecked: passenger?.isChecked ?? false,
@@ -75,6 +79,7 @@ const ReIssueInvoiceV2 = ({
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
         usdSellingRate: invoiceData?.usdSellingRate || '',
+        quotationExpireTime: invoiceData?.quotationExpireTime,
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
           bookingInvoicePassengerDetailId:
             passenger.bookingInvoicePassengerDetailId,
@@ -98,6 +103,7 @@ const ReIssueInvoiceV2 = ({
     watch,
     setValue,
     reset,
+    control,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
@@ -263,14 +269,6 @@ const ReIssueInvoiceV2 = ({
     }
   };
 
-  const getQuotationCurrentValue = invoiceData?.quotationExpireTime
-    ? new Date(invoiceData.quotationExpireTime)
-    : new Date(Date.now() + 6 * 60 * 60 * 1000 + 10 * 60 * 1000);
-  const quotationValue =
-    getQuotationCurrentValue.toString() !== 'Invalid Date'
-      ? new Date(getQuotationCurrentValue.toISOString().slice(0, -1))
-      : null;
-
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddUpdateReissueInvoiceByPassenger',
@@ -333,7 +331,7 @@ const ReIssueInvoiceV2 = ({
       remarks: formData.remarks,
       usdSellingRate: formData?.usdSellingRate || 0,
       passengersInfo: filteredPassengers,
-      quotationExpireTime: quotationExpireTime ?? quotationValue
+      quotationExpireTime: formData.quotationExpireTime
     };
 
     invoiceAddMutate(payload);
@@ -418,43 +416,14 @@ const ReIssueInvoiceV2 = ({
                   {invoiceData.airlinePNR ?? 'N/A'}
                 </td>
                 <td className="text-end">
-                  <span className="fw-bold">Quotation Expire Time: </span>
-                  <DatePicker
-                    cleanable={false}
-                    format="dd MMM, yyyy HH:mm"
-                    defaultValue={quotationValue}
-                    onChange={(e) =>
-                      setQuotationExpireTime(
-                        e
-                          ? moment(e).format('YYYY-MM-DDTHH:mm:ss') + '.000Z'
-                          : null
-                      )
-                    }
-                    disabledDate={(date) =>
-                      date < new Date(new Date().setHours(0, 0, 0, 0))
-                    }
-                    disabledHours={(hour, date) => {
-                      if (!date) return false;
-
-                      const current = new Date();
-
-                      return (
-                        date.toDateString() === current.toDateString() &&
-                        hour < current.getHours()
-                      );
-                    }}
-                    disabledMinutes={(minute, date) => {
-                      if (!date) return false;
-
-                      const current = new Date();
-
-                      return (
-                        date.toDateString() === current.toDateString() &&
-                        date.getHours() === current.getHours() &&
-                        minute < current.getMinutes()
-                      );
-                    }}
-                  />
+                  <div className="d-flex gap-2 align-items-center justify-content-end">
+                    <span className="fw-bold">Quotation Expire Time: </span>
+                    <DatePickerController
+                      control={control}
+                      name="quotationExpireTime"
+                      isClearable={false}
+                    />
+                  </div>
                 </td>
               </tr>
             </tbody>

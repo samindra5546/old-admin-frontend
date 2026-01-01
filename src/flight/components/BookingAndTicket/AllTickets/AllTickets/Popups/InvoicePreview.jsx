@@ -342,7 +342,7 @@ const InvoicePreview = ({
                   <td className="text-end">
                     <span className="fw-bold">Quotation Expire Time: </span>
                     {prettyDateTime(
-                      filteredReissueInvoiceData.quotationExpireTime,
+                      refundInvoiceData.quotationExpireTime,
                       true
                     ) ?? 'N/A'}
                   </td>
