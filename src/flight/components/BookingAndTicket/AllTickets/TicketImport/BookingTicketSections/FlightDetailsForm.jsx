@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useFieldArray, useFormState, useWatch } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
@@ -34,8 +34,6 @@ const FlightDetailsForm = ({ control = {} }) => {
     name: 'passengerDetails',
     exact: true
   });
-
-  const { errors } = useFormState({ control });
 
   const isAdultAvailable = passengerDetails?.some(
     (pax) => pax?.passengerType === 'ADT'
@@ -334,18 +332,6 @@ const FlightDetailsForm = ({ control = {} }) => {
                     </div>
                   </div>
                 ))}
-              {errors?.flightDetails?.[index]?.root?.message && (
-                <div className="col-xl-12" style={{ width: '96%' }}>
-                  <div className="row">
-                    <div className="col-xl-2"></div>
-                    <div className="col-xl-9">
-                      <span role="alert" className="d-block text-danger">
-                        {errors?.flightDetails?.[index]?.root?.message}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           );
         })}

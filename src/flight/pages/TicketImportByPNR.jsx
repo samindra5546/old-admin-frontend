@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
@@ -250,58 +250,92 @@ const TicketImportByPNR = () => {
             childCheckInBaggageInKg: kgValidator(),
             childCheckInBaggageInPieces: piecesValidator()
           })
-          .test(
-            'adult-carry-on-required',
-            'Either Adult cabin baggage amount or pieces is required',
-            (value) => {
-              if (!isAdultAvailable) return true; // skip if no adults
-              return !!(
-                value?.adultCarryOnBaggageInKg ||
-                value?.adultCarryOnBaggageInPieces
-              );
+          .test('adult-carry-on-required', '', function (value) {
+            if (!isAdultAvailable) return true;
+            if (
+              value?.adultCarryOnBaggageInKg ||
+              value?.adultCarryOnBaggageInPieces
+            ) {
+              return true;
             }
-          )
-          .test(
-            'adult-checkin-required',
-            'Either Adult check-in baggage amount or pieces is required',
-            (value) => {
-              if (!isAdultAvailable) return true; // skip if no adults
-              return !!(
-                value?.adultCheckInBaggageInKg ||
-                value?.adultCheckInBaggageInPieces
-              );
+            return this.createError({
+              path: `${this.path}.adultCarryOnBaggageInKg`,
+              message: 'Either Adult cabin baggage amount or pieces is required'
+            });
+          })
+          .test('adult-checkin-required', '', function (value) {
+            if (!isAdultAvailable) return true;
+            if (
+              value?.adultCheckInBaggageInKg ||
+              value?.adultCheckInBaggageInPieces
+            ) {
+              return true;
             }
-          )
-          .test(
-            'child-carry-on-required',
-            'Either child cabin baggage amount or pieces is required',
-            (value) => {
-              if (!isChildAvailable) return true; // skip if no childs
-              return !!(
-                value?.childCarryOnBaggageInKg ||
-                value?.childCarryOnBaggageInPieces
-              );
+            return this.createError({
+              path: `${this.path}.adultCheckInBaggageInKg`,
+              message:
+                'Either Adult check-in baggage amount or pieces is required'
+            });
+          })
+          .test('child-carry-on-required', '', function (value) {
+            if (!isChildAvailable) return true;
+
+            if (
+              value?.childCarryOnBaggageInKg ||
+              value?.childCarryOnBaggageInPieces
+            ) {
+              return true;
             }
-          )
-          .test(
-            'child-checkin-required',
-            'Either child check-in baggage amount or pieces is required',
-            (value) => {
-              if (!isChildAvailable) return true; // skip if no childs
-              return !!(
-                value?.childCheckInBaggageInKg ||
-                value?.childCheckInBaggageInPieces
-              );
+            return this.createError({
+              path: `${this.path}.childCarryOnBaggageInKg`,
+              message: 'Either Child cabin baggage amount or pieces is required'
+            });
+          })
+          .test('child-checkin-required', '', function (value) {
+            if (!isChildAvailable) return true;
+
+            if (
+              value?.childCheckInBaggageInKg ||
+              value?.childCheckInBaggageInPieces
+            ) {
+              return true;
             }
-          )
+            return this.createError({
+              path: `${this.path}.childCheckInBaggageInKg`,
+              message:
+                'Either Child check-in baggage amount or pieces is required'
+            });
+          })
       )
       .min(1, 'Minimum one flight segment is required')
   });
 
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, setValue, trigger } = useForm({
     mode: 'onChange',
     resolver: yupResolver(ticketImportSchema)
   });
+
+  const watchedFlightDetails = useWatch({
+    control,
+    name: 'flightDetails'
+  });
+
+  useEffect(() => {
+    if (!watchedFlightDetails) return;
+
+    watchedFlightDetails.forEach((_, index) => {
+      trigger([
+        `flightDetails.${index}.adultCarryOnBaggageInKg`,
+        `flightDetails.${index}.adultCarryOnBaggageInPieces`,
+        `flightDetails.${index}.adultCheckInBaggageInKg`,
+        `flightDetails.${index}.adultCheckInBaggageInPieces`,
+        `flightDetails.${index}.childCarryOnBaggageInKg`,
+        `flightDetails.${index}.childCarryOnBaggageInPieces`,
+        `flightDetails.${index}.childCheckInBaggageInKg`,
+        `flightDetails.${index}.childCheckInBaggageInPieces`
+      ]);
+    });
+  }, [watchedFlightDetails, trigger]);
 
   const setFormValue = ({ data }) => {
     setValue('bookingCode', data?.bookingCode);
