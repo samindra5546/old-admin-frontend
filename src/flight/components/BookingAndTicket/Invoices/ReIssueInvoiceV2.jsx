@@ -1,7 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import moment from 'moment';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
+import { DatePicker } from 'rsuite';
 import * as yup from 'yup';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
@@ -21,6 +23,7 @@ const ReIssueInvoiceV2 = ({
   const [grandTotal, setGrandTotal] = useState(0);
   const [isAllChecked, setIsAllChecked] = useState(true);
   const [initialPassengers, setInitialPassengers] = useState([]);
+  const [quotationExpireTime, setQuotationExpireTime] = useState(null);
 
   const navigate = useNavigate();
   const positiveNumberSchema = yup
@@ -260,6 +263,14 @@ const ReIssueInvoiceV2 = ({
     }
   };
 
+  const getQuotationCurrentValue = invoiceData?.quotationExpireTime
+    ? new Date(invoiceData.quotationExpireTime)
+    : new Date(Date.now() + 6 * 60 * 60 * 1000 + 10 * 60 * 1000);
+  const quotationValue =
+    getQuotationCurrentValue.toString() !== 'Invalid Date'
+      ? new Date(getQuotationCurrentValue.toISOString().slice(0, -1))
+      : null;
+
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddUpdateReissueInvoiceByPassenger',
@@ -321,7 +332,8 @@ const ReIssueInvoiceV2 = ({
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
       usdSellingRate: formData?.usdSellingRate || 0,
-      passengersInfo: filteredPassengers
+      passengersInfo: filteredPassengers,
+      quotationExpireTime: quotationExpireTime ?? quotationValue
     };
 
     invoiceAddMutate(payload);
@@ -404,6 +416,45 @@ const ReIssueInvoiceV2 = ({
                 <td className="text-end">
                   <span className="fw-bold">Airline PNR: </span>
                   {invoiceData.airlinePNR ?? 'N/A'}
+                </td>
+                <td className="text-end">
+                  <span className="fw-bold">Quotation Expire Time: </span>
+                  <DatePicker
+                    cleanable={false}
+                    format="dd MMM, yyyy HH:mm"
+                    defaultValue={quotationValue}
+                    onChange={(e) =>
+                      setQuotationExpireTime(
+                        e
+                          ? moment(e).format('YYYY-MM-DDTHH:mm:ss') + '.000Z'
+                          : null
+                      )
+                    }
+                    disabledDate={(date) =>
+                      date < new Date(new Date().setHours(0, 0, 0, 0))
+                    }
+                    disabledHours={(hour, date) => {
+                      if (!date) return false;
+
+                      const current = new Date();
+
+                      return (
+                        date.toDateString() === current.toDateString() &&
+                        hour < current.getHours()
+                      );
+                    }}
+                    disabledMinutes={(minute, date) => {
+                      if (!date) return false;
+
+                      const current = new Date();
+
+                      return (
+                        date.toDateString() === current.toDateString() &&
+                        date.getHours() === current.getHours() &&
+                        minute < current.getMinutes()
+                      );
+                    }}
+                  />
                 </td>
               </tr>
             </tbody>
