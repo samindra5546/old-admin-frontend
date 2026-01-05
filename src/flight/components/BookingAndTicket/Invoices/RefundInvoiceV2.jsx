@@ -516,21 +516,21 @@ const RefundInvoiceV2 = ({
                   <td colSpan={11} style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
+                  <td colSpan={10}></td>
                   <td className="fw-bold">Sub Total</td>
                   <td className="text-end fw-bold">
                     {subTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
+                  <td colSpan={10}></td>
                   <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(-)`}</td>
                   <td className="text-end fw-bold">
                     {convenienceFee?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
+                  <td colSpan={10}></td>
                   <td className="fw-bold">Refund Amount</td>
                   <td className="text-end fw-bold">
                     {grandTotal?.toLocaleString('en-IN')}
