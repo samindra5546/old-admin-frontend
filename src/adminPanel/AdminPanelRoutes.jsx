@@ -4,6 +4,9 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Admin Panel Components Lazy Imports
+const AirlineWisePageSetup = lazy(
+  () => import('./pages/AirlineWisePageSetup.jsx')
+);
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
@@ -282,6 +285,10 @@ const AdminPanelRoutes = [
   {
     path: 'point-of-contact',
     element: <PointOfContact />
+  },
+  {
+    path: 'airline-wise-page-setup',
+    element: <AirlineWisePageSetup />
   },
   {
     path: '/b2c-user-list',
