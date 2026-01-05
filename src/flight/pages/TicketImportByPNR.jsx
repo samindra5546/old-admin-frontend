@@ -59,12 +59,12 @@ const TicketImportByPNR = () => {
     yup
       .string()
       .nullable()
-      .test('contains-kg', 'Must number and include "KG"', (value) => {
+      .test('contains-kg', 'Non negative number and include "KG"', (value) => {
         if (!value) return true;
         const [numStr, unit] = value.trim().split(/\s+/);
         const num = Number(numStr);
         if (isNaN(num)) return false;
-        if (num === 0) return false;
+        if (num < 0) return false;
         return unit === 'KG';
       });
 
@@ -83,9 +83,9 @@ const TicketImportByPNR = () => {
             message: 'Must start with a number'
           });
         }
-        if (num === 0) {
+        if (num < 0) {
           return this.createError({
-            message: 'Must be greater than 0'
+            message: 'Must be non negative number'
           });
         }
         if (num === 1 && unit !== 'PC') {
