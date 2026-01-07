@@ -268,8 +268,8 @@ function IssueReissueFlatReport() {
                         <td colSpan={36}>Booking Info</td>
                         <td colSpan={10}>Flight Info</td>
                         <td colSpan={9}>Passenger Info</td>
-                        <td colSpan={20}>Purchase Info</td>
-                        <td colSpan={23}>Selling Info</td>
+                        <td colSpan={21}>Purchase Info</td>
+                        <td colSpan={24}>Selling Info</td>
                         {/* no-names */}
                         <th rowSpan={3}>Transaction ID</th>
                         <th rowSpan={3}>Transaction Date</th>
@@ -333,7 +333,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={3}>Penalty (Re-issue)</th>
                         <th rowSpan={2}>Supplier Commission</th>
                         <th rowSpan={2}>Supplier Price</th>
-                        <th colSpan={10}>Ancillary Services</th>
+                        <th colSpan={11}>Ancillary Services</th>
                         <th rowSpan={2}>Gateway charge</th>
                         <th rowSpan={2}>EMI Charge</th>
                         <th rowSpan={2}>Purchase Price</th>
@@ -341,7 +341,7 @@ function IssueReissueFlatReport() {
                         <th rowSpan={2}>Penalty (Re-issue)</th>
                         <th rowSpan={2}>AIT</th>
                         <th rowSpan={2}>Markup Amount</th>
-                        <th colSpan={10}>Ancillary Services</th>
+                        <th colSpan={11}>Ancillary Services</th>
                         <th rowSpan={2}>Dynamic Discount Amount</th>
                         <th rowSpan={2}>Coupon Discount Amount</th>
                         <th rowSpan={2}>Special Coupon Amount</th>
@@ -400,7 +400,8 @@ function IssueReissueFlatReport() {
                         <th>Seat</th>
                         <th>Wheel Chair</th>
                         <th>Insurance Fee</th>
-                        <th>Baggage protection</th>
+                        <th>Baggage Protection</th>
+                        <th>Refund Protection</th>
                         <th>Smart Delay</th>
                         <th>Flight Alerts</th>
                         <th>Weather Updates</th>
@@ -411,7 +412,8 @@ function IssueReissueFlatReport() {
                         <th>Seat</th>
                         <th>Wheel Chair</th>
                         <th>Insurance Fee</th>
-                        <th>Baggage protection</th>
+                        <th>Baggage Protection</th>
+                        <th>Refund Protection</th>
                         <th>Smart Delay</th>
                         <th>Flight Alerts</th>
                         <th>Weather Updates</th>
@@ -621,6 +623,12 @@ function IssueReissueFlatReport() {
                                       ticket?.baggageProtectionPurchasePrice
                                     )}
                                   </td>
+                                  {/* refund protection */}
+                                  <td className="text-end">
+                                    {formatNum(
+                                      ticket?.refundProtectionPurchasePrice
+                                    )}
+                                  </td>
                                   {/* purchase smart delay */}
                                   <td className="text-end">
                                     {formatNum(
@@ -691,6 +699,12 @@ function IssueReissueFlatReport() {
                                   <td className="text-end">
                                     {formatNum(
                                       ticket?.baggageProtectionSellingPrice
+                                    )}
+                                  </td>
+                                  {/* refund protection */}
+                                  <td className="text-end">
+                                    {formatNum(
+                                      ticket?.refundProtectionSellingPrice
                                     )}
                                   </td>
                                   {/* Selling smart delay */}
