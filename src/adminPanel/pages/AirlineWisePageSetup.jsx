@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -17,14 +18,11 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
-import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWisePageSetup = () => {
@@ -39,7 +37,7 @@ const AirlineWisePageSetup = () => {
     data: { data: allData = {} } = {}
   } = useQuery(
     [
-      `/api/AirlinePageSetup/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/AirlinePage/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -59,7 +57,7 @@ const AirlineWisePageSetup = () => {
 
   // getting single Airline Wise Page Setup data
   const { refetch: singleRefetch } = useQuery(
-    [`/api/AirlinePageSetup/Get/${airlineId}`],
+    [`/api/AirlinePage/Get/${airlineId}`],
     {
       enabled: !!airlineId,
       onSuccess: ({ data = {} }) => {
@@ -74,7 +72,8 @@ const AirlineWisePageSetup = () => {
 
   // Add Mutation
   const { mutate: addMutation, isLoading: addLoading } = useAdminPanelCreate({
-    endpoint: '/api/AirlinePageSetup/Add',
+    endpoint: '/api/AirlinePage/Add',
+    isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
@@ -84,7 +83,8 @@ const AirlineWisePageSetup = () => {
   // Update Mutation
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
-      endpoint: '/api/AirlinePageSetup/Update',
+      endpoint: '/api/AirlinePage/Update',
+      isMultiPart: true,
       onSuccess: () => {
         setAirlineId(null);
         refetch();
@@ -92,96 +92,12 @@ const AirlineWisePageSetup = () => {
       }
     });
 
-  const { mutate: deleteMutate, isLoading: deleteLoading } =
-    useAdminPanelDelete({
-      endpoint: '/api/AirlinePageSetup/Delete',
-      onSuccess: () => {
-        refetch();
-      }
-    });
-
-  const deleteHandler = async (id) => {
-    if (!id) return;
-
-    const { isConfirmed } = await deleteConfirmation();
-    if (!isConfirmed) return;
-
-    deleteMutate(id);
-    reset();
-  };
-
-  const columns = [
-    {
-      field: 'id',
-      headerName: 'SL',
-      headerClasses: 'w-5 text-center',
-      bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => (page - 1) * size + (index + 1)
-    },
-    {
-      field: 'slugName'
-    },
-    {
-      field: 'title'
-    },
-    {
-      field: 'contactDetails'
-    },
-    {
-      field: 'isActive',
-      headerName: 'Status',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
-    },
-    {
-      field: 'actions',
-      headerClasses: 'w-10 text-center sticky-col-right',
-      bodyClasses: 'w-10 text-center sticky-col-right',
-      renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
-            <button
-              onClick={() => setAirlineId(row?.id)}
-              disabled={airlineId === row?.id}
-              className="btn btn-primary shadow btn-xs sharp me-1">
-              <i className="fas fa-edit"></i>
-            </button>
-          </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            {deleteLoading && airlineId === row?.id ? (
-              <Loader />
-            ) : (
-              <button
-                className="btn btn-danger shadow btn-xs sharp"
-                onClick={() => {
-                  deleteHandler(row?.id);
-                }}>
-                <i className="fa fa-trash"></i>
-              </button>
-            )}
-          </PermissionWrapper>
-        </div>
-      )
-    }
-  ];
-
   // Airline Wise Page Setup validation schema
-  const schema = yup
+  const baseSchema = yup
     .object()
     .shape({
       airlineId: validateNumber().required('Airline is Required'),
       hubAirportId: validateNumber().required('Hub Airport is Required'),
-      slugName: yup
-        .string()
-        .trim()
-        .required('Slug Name is Required')
-        .max(200, 'Slug Name must be at most 200 characters'),
       title: yup
         .string()
         .trim()
@@ -209,11 +125,6 @@ const AirlineWisePageSetup = () => {
         .max(100, 'ICAO Code must be at most 100 characters'),
       fleetSize: yup.string().trim().required('Fleet Size is Required'),
       foundedYear: yup.string().trim().required('Founded Year is Required'),
-      heroImagePathName: yup
-        .string()
-        .trim()
-        .required('Hero Image Path Name is Required')
-        .max(200, 'Hero Image Path Name must be at most 200 characters'),
       destinationDetails: yup
         .string()
         .trim()
@@ -232,16 +143,79 @@ const AirlineWisePageSetup = () => {
     })
     .required();
 
+  const addSchema = baseSchema
+    .shape({
+      heroImagePathName: yup
+        .mixed()
+        .required('Hero Image is required')
+        .test('fileSize', 'Maximum file size 2MB', (value) => {
+          return value?.size <= 2 * 1024 * 1024;
+        }),
+      metaImageFileName: yup.lazy((value) => {
+        if (value && typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .notRequired();
+        } else {
+          return yup.string().notRequired();
+        }
+      })
+    })
+    .required();
+
+  const updateSchema = baseSchema
+    .shape({
+      heroImagePathName: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .required('Hero Image is required');
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+      metaImageFileName: yup.lazy((value) => {
+        if (value && typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
+            })
+            .notRequired();
+        } else {
+          return yup.string().notRequired();
+        }
+      })
+    })
+    .required();
+
   // Module submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(schema)
+    resolver: yupResolver(airlineId ? updateSchema : addSchema)
   });
 
   const formSubmitHandler = (data) => {
     const playLoad = {
-      ...data
+      ...data,
+      heroImagePathName:
+        typeof data.heroImagePathName === 'object'
+          ? data.heroImagePathName
+          : null,
+      metaImageFileName:
+        typeof data.metaImageFileName === 'object'
+          ? data.metaImageFileName
+          : null,
+      isMetaImageDeleted: !data.metaImageFileName
     };
+    console.log(data);
+    console.log(playLoad);
 
     if (!airlineId) {
       addMutation(playLoad);
@@ -260,6 +234,9 @@ const AirlineWisePageSetup = () => {
       setValue(el.name, data[el.name]);
     });
 
+    setValue('heroImagePathName', data?.heroImageURL || '');
+    setValue('metaImageFileName', data?.metaImageURL || '');
+
     setFocus(inputFields[0].name);
     scrollToForm();
   };
@@ -271,7 +248,8 @@ const AirlineWisePageSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airlines
+        options: airlines,
+        readOnly: !!airlineId
       }
     },
     {
@@ -282,10 +260,6 @@ const AirlineWisePageSetup = () => {
       inputProps: {
         options: airports
       }
-    },
-    {
-      name: 'slugName',
-      required: true
     },
     {
       name: 'title',
@@ -321,10 +295,6 @@ const AirlineWisePageSetup = () => {
       controller: DatePickerController
     },
     {
-      name: 'heroImagePathName',
-      required: true
-    },
-    {
       name: 'destinationDetails',
       required: true
     },
@@ -335,17 +305,13 @@ const AirlineWisePageSetup = () => {
       name: 'metaDescription'
     },
     {
-      name: 'metaImageFileName'
+      name: 'heroImagePathName',
+      required: true,
+      controller: ImageInputController
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      switchLabel: 'Is Active',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      }
+      name: 'metaImageFileName',
+      controller: ImageInputController
     },
     {
       name: 'description',
@@ -362,6 +328,84 @@ const AirlineWisePageSetup = () => {
       inputProps: {
         rowNumber: 3
       }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      switchLabel: 'Is Active',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    }
+  ];
+
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'slugName'
+    },
+    {
+      field: 'title'
+    },
+    {
+      field: 'contactDetails'
+    },
+    {
+      field: 'heroImageURL',
+      renderCell: ({ value }) => (
+        <img
+          src={value ?? 'https://via.placeholder.com/1920x456'}
+          alt=""
+          className="rounded d-block table-image-view"
+          width={'100px'}
+          height={'40px'}
+        />
+      )
+    },
+    {
+      field: 'metaImageURL',
+      renderCell: ({ value }) =>
+        value ? (
+          <img
+            src={value ?? 'https://via.placeholder.com/1920x456'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
+        ) : (
+          'N/A'
+        )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'w-10 text-center sticky-col-right',
+      bodyClasses: 'w-10 text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <button
+              onClick={() => setAirlineId(row?.id)}
+              disabled={airlineId === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+        </div>
+      )
     }
   ];
 
