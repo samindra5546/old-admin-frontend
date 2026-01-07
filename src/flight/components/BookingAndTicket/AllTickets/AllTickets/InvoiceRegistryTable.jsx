@@ -223,6 +223,9 @@ const InvoiceRegistryTable = ({
             <th>
               Payment <br /> Status
             </th>
+            <th>
+              Quotation <br /> Status
+            </th>
             {/* list of data */}
             <th>
               Paid <br /> on
@@ -285,6 +288,9 @@ const InvoiceRegistryTable = ({
                       <td rowSpan={rowSpan}>{invoiceData?.amount}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.amountUsd}</td>
                       <td rowSpan={rowSpan}>{invoiceData?.paymentStatus}</td>
+                      <td rowSpan={rowSpan}>
+                        {invoiceData?.quotationStatus ?? 'N/A'}
+                      </td>
 
                       {/* If no payments, show N/A row */}
                       {paymentDetails.length === 0 ? (

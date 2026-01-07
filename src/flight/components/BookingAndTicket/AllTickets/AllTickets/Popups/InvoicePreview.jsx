@@ -150,6 +150,13 @@ const InvoicePreview = ({
                     <span className="fw-bold">Airline PNR: </span>
                     {filteredReissueInvoiceData.airlinePNR ?? 'N/A'}
                   </td>
+                  <td className="text-end">
+                    <span className="fw-bold">Quotation Expire Time: </span>
+                    {prettyDateTime(
+                      filteredReissueInvoiceData.quotationExpireTime,
+                      true
+                    ) ?? 'N/A'}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -331,6 +338,13 @@ const InvoicePreview = ({
                   <td className="text-end">
                     <span className="fw-bold">Airline PNR: </span>
                     {refundInvoiceData.airlinePNR ?? 'N/A'}
+                  </td>
+                  <td className="text-end">
+                    <span className="fw-bold">Quotation Expire Time: </span>
+                    {prettyDateTime(
+                      refundInvoiceData.quotationExpireTime,
+                      true
+                    ) ?? 'N/A'}
                   </td>
                 </tr>
               </tbody>

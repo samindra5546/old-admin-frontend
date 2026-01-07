@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
@@ -20,6 +21,8 @@ const RefundInvoiceV2 = ({
   const [convenienceFee, setConvenienceFee] = useState(0);
   const [subTotal, setSubTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
+  const [isAllChecked, setIsAllChecked] = useState(true);
+  const [initialPassengers, setInitialPassengers] = useState([]);
   const navigate = useNavigate();
   const positiveNumberSchema = yup
     .number()
@@ -42,11 +45,17 @@ const RefundInvoiceV2 = ({
 
   const defaultValues = useMemo(() => {
     if (!invoiceData)
-      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
+      return {
+        remarks: '',
+        usdSellingRate: 0,
+        passengersInfo: [],
+        quotationExpireTime: null
+      };
 
     return {
       remarks: invoiceData?.remarks || '',
       usdSellingRate: invoiceData?.usdSellingRate ?? '',
+      quotationExpireTime: invoiceData?.quotationExpireTime,
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
         refundPenalty: passenger?.refundPenalty ?? '',
@@ -60,6 +69,7 @@ const RefundInvoiceV2 = ({
       setFormValues({
         remarks: invoiceData?.remarks ?? '',
         usdSellingRate: invoiceData?.usdSellingRate || '',
+        quotationExpireTime: invoiceData?.quotationExpireTime,
         passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
           bookingInvoicePassengerDetailId:
             passenger.bookingInvoicePassengerDetailId,
@@ -71,12 +81,24 @@ const RefundInvoiceV2 = ({
     }
   }, [invoiceData]);
 
+  useEffect(() => {
+    if (invoiceData?.passengersInfo?.length) {
+      setInitialPassengers(
+        invoiceData.passengersInfo.map((p) => ({
+          refundPenalty: p.refundPenalty ?? '',
+          serviceCharge: p.serviceCharge ?? ''
+        }))
+      );
+    }
+  }, [invoiceData]);
+
   const {
     register,
     handleSubmit,
     watch,
     reset,
     setValue,
+    control,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
@@ -143,6 +165,49 @@ const RefundInvoiceV2 = ({
     );
   };
 
+  const handleCheckboxChange = (index, checked) => {
+    setValue(`passengersInfo.${index}.isChecked`, checked);
+
+    if (!checked) {
+      setValue(`passengersInfo.${index}.refundPenalty`, '');
+      setValue(`passengersInfo.${index}.serviceCharge`, '');
+    } else {
+      const original = initialPassengers[index] || {};
+      setValue(`passengersInfo.${index}.refundPenalty`, original.refundPenalty);
+      setValue(`passengersInfo.${index}.serviceCharge`, original.serviceCharge);
+    }
+  };
+
+  const handleGlobalCheckboxChange = (e) => {
+    const checked = e.target.checked;
+    setIsAllChecked(checked);
+
+    const updatedInfo = passengersInfo.map((passenger, index) => {
+      if (!checked) {
+        return {
+          ...passenger,
+          isChecked: false,
+          refundPenalty: '',
+          serviceCharge: ''
+        };
+      }
+
+      const original = initialPassengers[index] || {};
+
+      return {
+        ...passenger,
+        isChecked: true,
+        refundPenalty: original.refundPenalty ?? '',
+        serviceCharge: original.serviceCharge ?? ''
+      };
+    });
+
+    setValue('passengersInfo', updatedInfo, {
+      shouldDirty: true,
+      shouldTouch: true
+    });
+  };
+
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
       endpoint: '/api/AllTicket/AddUpdateRefundInvoiceByPassenger',
@@ -186,7 +251,8 @@ const RefundInvoiceV2 = ({
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
       usdSellingRate: formData?.usdSellingRate || 0,
-      passengersInfo: sanitizedPassengers
+      passengersInfo: sanitizedPassengers,
+      quotationExpireTime: formData.quotationExpireTime
     };
 
     const totalValue = formData?.passengersInfo?.reduce((total, passenger) => {
@@ -292,6 +358,16 @@ const RefundInvoiceV2 = ({
                   <span className="fw-bold">Airline PNR: </span>
                   {invoiceData.airlinePNR ?? 'N/A'}
                 </td>
+                <td className="text-end">
+                  <div className="d-flex gap-2 align-items-center justify-content-end">
+                    <span className="fw-bold">Quotation Expire Time: </span>
+                    <DatePickerController
+                      control={control}
+                      name="quotationExpireTime"
+                      isClearable={false}
+                    />
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -301,6 +377,16 @@ const RefundInvoiceV2 = ({
             <table className="table table-information table-borderless">
               <tbody className="title fw-bold">
                 <tr>
+                  <td>
+                    <div className="form-check">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={isAllChecked}
+                        onChange={handleGlobalCheckboxChange}
+                      />
+                    </div>
+                  </td>
                   <td>SL</td>
                   <td className="d-none">bookingPassengerId</td>
                   <td className="d-none">bookingInvoicePassengerDetailId</td>
@@ -321,6 +407,18 @@ const RefundInvoiceV2 = ({
               <tbody>
                 {invoiceData?.passengersInfo?.map((_, index) => (
                   <tr key={index + 1}>
+                    <td>
+                      <div className="form-check">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          {...register(`passengersInfo.${index}.isChecked`)}
+                          onChange={(e) =>
+                            handleCheckboxChange(index, e.target.checked)
+                          }
+                        />
+                      </div>
+                    </td>
                     <td>{index + 1}</td>
                     <td className="d-none">
                       <input
@@ -378,6 +476,7 @@ const RefundInvoiceV2 = ({
                         type="text"
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
                         value={passengersInfo[index]?.refundPenalty || ''}
                         {...register(`passengersInfo.${index}.refundPenalty`, {
                           valueAsNumber: true
@@ -395,6 +494,7 @@ const RefundInvoiceV2 = ({
                         type="text"
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
+                        disabled={!passengersInfo[index].isChecked}
                         value={passengersInfo[index]?.serviceCharge || ''}
                         {...register(`passengersInfo.${index}.serviceCharge`, {
                           valueAsNumber: true
@@ -416,21 +516,21 @@ const RefundInvoiceV2 = ({
                   <td colSpan={11} style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
+                  <td colSpan={10}></td>
                   <td className="fw-bold">Sub Total</td>
                   <td className="text-end fw-bold">
                     {subTotal?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
+                  <td colSpan={10}></td>
                   <td className="fw-bold">{`Convenience Fee(${invoiceData.convenienceFeeRate}%)(-)`}</td>
                   <td className="text-end fw-bold">
                     {convenienceFee?.toLocaleString('en-IN')}
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={9}></td>
+                  <td colSpan={10}></td>
                   <td className="fw-bold">Refund Amount</td>
                   <td className="text-end fw-bold">
                     {grandTotal?.toLocaleString('en-IN')}

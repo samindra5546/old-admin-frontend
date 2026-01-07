@@ -521,7 +521,7 @@ const FlightExchangeRules = () => {
             <div className="card-body">
               <Table
                 responsive
-                className="primary-table-bordered table-bordered">
+                className="primary-table-bordered table-bordered table-container">
                 <thead className="thead-primary text-center">
                   <tr
                     className="text-white bg-primary"
@@ -533,7 +533,7 @@ const FlightExchangeRules = () => {
                     <th colSpan={4}>Void</th>
                     <th colSpan={6}>Refund</th>
                     <th colSpan={6}>Reissue</th>
-                    <th></th>
+                    <th className="text-center sticky-col-right"></th>
                   </tr>
 
                   <tr>
@@ -574,7 +574,7 @@ const FlightExchangeRules = () => {
                   <TableLoaderSkeleton />
                 ) : (
                   <>
-                    {!allData?.data && <TableEmptyMessage />}
+                    {!allData?.data?.length && <TableEmptyMessage />}
                     <tbody>
                       {allData?.data?.map((data, i) => (
                         <Fragment key={i + 1}>
