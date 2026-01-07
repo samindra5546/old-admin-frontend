@@ -4,6 +4,9 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const FlightExchangeRules = lazy(
+  () => import('./pages/FlightExchangeRules.jsx')
+);
 const PointsLedger = lazy(() => import('./pages/PointsLedger.jsx'));
 const SendMailSms = lazy(() => import('./pages/SendMailSms.jsx'));
 const LoyaltyUsageReport = lazy(() => import('./pages/LoyaltyUsageReport.jsx'));
@@ -465,6 +468,10 @@ const FlightRoutes = [
   {
     path: 'alliance-configuration',
     element: <AllianceConfiguration />
+  },
+  {
+    path: 'flight-exchange-rules',
+    element: <FlightExchangeRules />
   }
 ];
 
