@@ -197,6 +197,15 @@ const PopularDestination = () => {
       }
     },
     {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
+    },
+    {
       name: 'heroImage',
       required: true,
       controller: ImageInputController,
@@ -212,15 +221,6 @@ const PopularDestination = () => {
       inputProps: {
         recommendation: `(Recommended size: Width: ${DestinationImageWidth}px X Height: ${DestinationImageWidthHeight}px)`,
         aspectRatio: 7 / 2
-      }
-    },
-    {
-      name: 'isActive',
-      label: 'Status',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
       }
     }
   ];
