@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -399,10 +400,21 @@ const AirlineWisePageSetup = () => {
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
               onClick={() => setAirlineId(row?.id)}
+              title="Edit"
               disabled={airlineId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <Link
+              to={`/airline-wise-page-setup/${row?.id}/popular-destination`}>
+              <button
+                title="Popular Destination"
+                className="btn btn-secondary shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-plane-departure"></i>
+              </button>
+            </Link>
           </PermissionWrapper>
         </div>
       )

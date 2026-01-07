@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import PopularDestination from './pages/PopularDestination.jsx';
 
 /**
  Always convert imports to lazy imports
@@ -289,6 +290,10 @@ const AdminPanelRoutes = [
   {
     path: 'airline-wise-page-setup',
     element: <AirlineWisePageSetup />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlineId/popular-destination',
+    element: <PopularDestination />
   },
   {
     path: '/b2c-user-list',
