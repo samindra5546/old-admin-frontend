@@ -14,7 +14,6 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
-import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -29,11 +28,6 @@ const PopularDestination = () => {
   const [destinationId, setDestinationId] = useState(null);
   const { page, size, searchParam } = useUrlPagination();
   const inputFormRef = useRef(null);
-  const { ImageConfiguration = {} } = useConfigurationContext();
-
-  const DestinationImageWidth = ImageConfiguration?.HotDealImageWidth;
-  const DestinationImageWidthHeight =
-    ImageConfiguration?.HotDealImageWidthHeight;
 
   const {
     isLoading: allDataLoading,
@@ -174,11 +168,7 @@ const PopularDestination = () => {
       label: 'Destination Image',
       name: 'imagePathName',
       required: true,
-      controller: ImageInputController,
-      inputProps: {
-        recommendation: `(Recommended size: Width: ${DestinationImageWidth}px X Height: ${DestinationImageWidthHeight}px)`,
-        aspectRatio: 7 / 2
-      }
+      controller: ImageInputController
     },
     {
       name: 'isActive',
