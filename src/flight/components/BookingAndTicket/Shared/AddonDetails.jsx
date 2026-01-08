@@ -49,9 +49,7 @@ export default function AddonDetails({ addonsData = [] }) {
                           wordBreak: 'break-word',
                           whiteSpace: 'normal'
                         }}>
-                        {addOn?.addOnType === 5 || addOn?.addOnType === 6
-                          ? addOn?.code || ''
-                          : addOn?.shortDescription || 'N/A'}
+                        {addOn?.shortDescription || 'N/A'}
                       </td>
                       <td className="align-top">
                         {addOn?.statusName || 'N/A'}
