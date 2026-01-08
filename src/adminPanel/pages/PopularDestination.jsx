@@ -212,7 +212,7 @@ const PopularDestination = () => {
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'w-10 text-center sticky-col-right',
       bodyClasses: 'w-10 text-center sticky-col-right',
       renderCell: ({ row }) => (

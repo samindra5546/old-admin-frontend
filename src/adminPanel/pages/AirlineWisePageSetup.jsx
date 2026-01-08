@@ -419,7 +419,7 @@ const AirlineWisePageSetup = () => {
             componentCode={AdminComponentCode.FleetOfAirlineView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/fleet-of-airline`}>
               <button
-                title="Popular Destination"
+                title="Fleet of Airline"
                 className="btn btn-warning shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane-departure"></i>
               </button>
