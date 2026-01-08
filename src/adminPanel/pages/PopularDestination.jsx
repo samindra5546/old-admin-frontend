@@ -51,7 +51,10 @@ const PopularDestination = () => {
     destinationAirportId: validateNumber().required(
       'Destination Airport is Required'
     ),
-    startingPrice: validateNumber().required('Starting Price is required'),
+    startingPrice: validateNumber()
+      .required('Starting Price is required')
+      .integer('Starting price should be integer')
+      .max(99999, 'Starting price should not more than 5 digits'),
     imagePathName: !destinationId
       ? yup
           .mixed()

@@ -43,7 +43,7 @@ const FleetOfAirline = () => {
       numberOfAircraft: validateNumber()
         .required('Number of Aircraft is Required')
         .integer('Number of Aircraft must be an integer')
-        .max(99999, 'Number of Aircraft should be less than 5 digits')
+        .max(99999, 'Number of Aircraft should not more than 5 digits')
     })
     .required();
 
@@ -194,7 +194,11 @@ const FleetOfAirline = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Fleet of Airline" motherMenu="Configuration" />
+      <PageTitle
+        activeMenu="Fleet of Airline"
+        motherMenu="Configuration"
+        isBack
+      />
 
       <FormPermissionWrapper
         addComponentCode={AdminComponentCode.FleetOfAirlineAdd}
