@@ -9,14 +9,20 @@ export class AdminComponentCode extends CommonComponentCode {
   static HeroBannerStatusUpdate = '0005';
   static DownloadReport = '0006';
   static UserResetPassword = '0007';
+
   static B2CUserResetPassword = '0008';
   static B2CUserUpdateStatus = '0009';
   static B2CUserHistory = '0010';
   static B2CUserTreeViewHistory = '0011';
   static B2CUSerTreeHistoryDetail = '0012';
+
   static GetApiKey = '0013';
   static UserResetAuthenticator = '0014';
   static SendEmail = '0015';
+
+  static PopularDestinationView = '0016';
+  static PopularDestinationAdd = '0017';
+  static PopularDestinationUpdate = '0018';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';

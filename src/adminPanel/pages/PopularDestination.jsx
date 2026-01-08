@@ -12,10 +12,12 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { validateNumber } from '../../utilities/validationUtils';
@@ -25,6 +27,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const PopularDestination = () => {
   const { airlineId } = useParams();
   const [destinationId, setDestinationId] = useState(null);
+  const { page, size, searchParam } = useUrlPagination();
   const inputFormRef = useRef(null);
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -35,11 +38,13 @@ const PopularDestination = () => {
   const {
     isLoading: allDataLoading,
     refetch,
-    data: allData
-  } = useQuery([`/api/PopularDestination/GetAll/${airlineId}`]);
+    data: { data: allData = {} } = {}
+  } = useQuery([
+    `/api/AirlineWisePopularDestination/GetAll?AirlineName=${searchParam}&PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
+  ]);
 
-  const { data: { data: airlines = [] } = {} } = useQuery(
-    [`/api/CommonDropdown/DropdownForAirlines`],
+  const { data: { data: airports = [] } = {} } = useQuery(
+    [`/api/CommonDropdown/DropdownForAirports`],
     {
       cacheTime: 0,
       onError: (error) => {
@@ -49,61 +54,33 @@ const PopularDestination = () => {
   );
 
   const baseSchema = yup.object({
-    name: yup
-      .string()
-      .trim()
-      .required('Popular Destination name is required')
-      .max(200, 'Popular Destination name should be less than 200 characters'),
-
-    description: yup
-      .string()
-      .trim()
-      .required('Description is required')
-      .max(200, 'Max character limit is 200'),
-    platformType: validateNumber().required('Choose a platform type'),
-    serviceCode: validateNumber().required('Choose a service'),
-    resourcePath: yup
-      .string()
-      .max(2000, 'Blog Resource Path should be less than 2000 characters')
-      .notRequired(),
-    externalLink: yup
-      .string()
-      .url('Please input valid url')
-      .max(2000, 'External Link should be less than 2000 characters')
-      .notRequired()
+    destinationAirportId: validateNumber().required(
+      'Destination Airport is Required'
+    ),
+    startingPrice: validateNumber().required('Starting Price is required'),
+    imagePathName: !destinationId
+      ? yup
+          .mixed()
+          .required('Destination Image is required')
+          .test('fileSize', 'Maximum file size 2MB', (value) => {
+            return value?.size <= 2 * 1024 * 1024;
+          })
+      : yup.lazy((value) => {
+          if (typeof value === 'object') {
+            return yup
+              .mixed()
+              .test('fileSize', 'Maximum file size 2MB', (value) => {
+                return value?.size <= 2 * 1024 * 1024;
+              })
+              .required('Destination Image is required');
+          } else {
+            return yup.string().notRequired();
+          }
+        })
   });
 
-  //Popular Destination create schema
-  const addSchema = baseSchema
-    .shape({
-      image: yup
-        .mixed()
-        .test('fileSize', 'Maximum file size 2MB', (value) => {
-          return value?.size <= 2 * 1024 * 1024;
-        })
-        .required('Image is required')
-    })
-    .required();
-
-  const updateSchema = baseSchema
-    .shape({
-      image: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Image is required');
-        } else {
-          return yup.string().notRequired();
-        }
-      })
-    })
-    .required();
-
   const { refetch: singleRefetch } = useQuery(
-    [`/api/PopularDestination/Get/${destinationId}`],
+    [`/api/AirlineWisePopularDestination/Get/${destinationId}`],
     {
       enabled: !!destinationId,
       cacheTime: 0,
@@ -118,7 +95,7 @@ const PopularDestination = () => {
   );
 
   const { mutate: addMutate, isLoading: addLoading } = useAdminPanelCreate({
-    endpoint: '/api/PopularDestination/Add',
+    endpoint: '/api/AirlineWisePopularDestination/Add',
     isMultiPart: true,
     onSuccess: () => {
       reset();
@@ -128,7 +105,7 @@ const PopularDestination = () => {
 
   const { mutate: updateMutate, isLoading: updateLoading } =
     useAdminPanelUpdate({
-      endpoint: '/api/PopularDestination/Update',
+      endpoint: '/api/AirlineWisePopularDestination/Update',
       isMultiPart: true,
       onSuccess: () => {
         refetch();
@@ -140,16 +117,15 @@ const PopularDestination = () => {
   // hot deals submit form
   const { handleSubmit, setValue, setFocus, reset, control } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(destinationId ? updateSchema : addSchema),
-    defaultValues: {
-      isBusinessClassAllowed: false
-    }
+    resolver: yupResolver(baseSchema)
   });
 
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      image: typeof data.image === 'object' ? data.image : null
+      airlinePageId: airlineId,
+      imagePathName:
+        typeof data.imagePathName === 'object' ? data.imagePathName : null
     };
 
     if (destinationId) {
@@ -168,7 +144,9 @@ const PopularDestination = () => {
       setValue(el.name, data[el.name]);
     });
 
-    setFocus('airlineId');
+    setValue('imagePathName', data?.imageUrl);
+
+    setFocus('destinationAirportId');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
@@ -177,23 +155,29 @@ const PopularDestination = () => {
 
   const formInputs = [
     {
-      name: 'airlineId',
-      label: 'Airline',
+      name: 'destinationAirportId',
+      label: 'Destination Airport',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airlines
+        options: airports
       }
     },
     {
-      name: 'destination',
-      required: true
-    },
-    {
-      name: 'price',
+      name: 'startingPrice',
       required: true,
       inputProps: {
         type: 'number'
+      }
+    },
+    {
+      label: 'Destination Image',
+      name: 'imagePathName',
+      required: true,
+      controller: ImageInputController,
+      inputProps: {
+        recommendation: `(Recommended size: Width: ${DestinationImageWidth}px X Height: ${DestinationImageWidthHeight}px)`,
+        aspectRatio: 7 / 2
       }
     },
     {
@@ -204,63 +188,57 @@ const PopularDestination = () => {
         activeText: 'Active',
         inactiveText: 'Inactive'
       }
-    },
-    {
-      name: 'heroImage',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        recommendation: `(Recommended size: Width: ${DestinationImageWidth}px X Height: ${DestinationImageWidthHeight}px)`,
-        aspectRatio: 7 / 2
-      }
-    },
-    {
-      name: 'destinationImage',
-      required: true,
-      controller: ImageInputController,
-      inputProps: {
-        recommendation: `(Recommended size: Width: ${DestinationImageWidth}px X Height: ${DestinationImageWidthHeight}px)`,
-        aspectRatio: 7 / 2
-      }
     }
   ];
 
   const tableColumns = [
     {
-      field: 'airlineName'
+      field: 'airlineName',
+      headerName: 'Airline'
     },
     {
-      field: 'destination'
+      field: 'destinationAirportName',
+      headerName: 'Destination Airport'
     },
     {
-      field: 'price'
+      field: 'startingPrice'
     },
     {
-      field: 'heroImage',
-      renderCell: (row) =>
-        row?.heroImageUrl ? (
-          <img src={row.heroImageUrl} alt="Hero Image" width={100} />
-        ) : (
-          'N/A'
-        )
-    },
-    {
-      field: 'destinationImage',
-      renderCell: (row) =>
-        row?.destinationImageUrl ? (
-          <img
-            src={row.destinationImageUrl}
-            alt="Destination Image"
-            width={100}
-          />
-        ) : (
-          'N/A'
-        )
+      field: 'imageUrl',
+      headerName: 'Destination Image',
+      renderCell: ({ value }) => (
+        <img
+          src={value ?? 'https://via.placeholder.com/1920x456'}
+          alt=""
+          className="rounded d-block table-image-view"
+          width={'100px'}
+          height={'40px'}
+        />
+      )
     },
     {
       field: 'isActive',
       headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'w-10 text-center sticky-col-right',
+      bodyClasses: 'w-10 text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <PermissionWrapper
+            componentCode={AdminComponentCode.PopularDestinationUpdate}>
+            <button
+              onClick={() => setDestinationId(row?.id)}
+              title="Edit"
+              disabled={destinationId === row?.id}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+          </PermissionWrapper>
+        </div>
+      )
     }
   ];
 
@@ -271,12 +249,13 @@ const PopularDestination = () => {
         activeMenu="Popular Destination"
         motherMenu="Features"
         pageContent="Popular Destination"
+        isBack
       />
 
       <div className="row">
         <FormPermissionWrapper
-          addComponentCode={AdminComponentCode.Add}
-          updateComponentCode={AdminComponentCode.Update}>
+          addComponentCode={AdminComponentCode.PopularDestinationAdd}
+          updateComponentCode={AdminComponentCode.PopularDestinationUpdate}>
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
@@ -308,11 +287,13 @@ const PopularDestination = () => {
             </div>
           </div>
         </FormPermissionWrapper>
-        <PermissionWrapper componentCode={AdminComponentCode.View}>
+        <PermissionWrapper
+          componentCode={AdminComponentCode.PopularDestinationView}>
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Popular Destination List</h4>
+                <TableSearchBar placeholderText="Enter Airline Name" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

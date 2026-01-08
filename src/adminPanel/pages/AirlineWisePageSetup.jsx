@@ -215,8 +215,6 @@ const AirlineWisePageSetup = () => {
           : null,
       isMetaImageDeleted: !data.metaImageFileName
     };
-    console.log(data);
-    console.log(playLoad);
 
     if (!airlineId) {
       addMutation(playLoad);
@@ -406,7 +404,8 @@ const AirlineWisePageSetup = () => {
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.PopularDestinationView}>
             <Link
               to={`/airline-wise-page-setup/${row?.id}/popular-destination`}>
               <button
