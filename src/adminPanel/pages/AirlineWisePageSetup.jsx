@@ -411,6 +411,16 @@ const AirlineWisePageSetup = () => {
               <button
                 title="Popular Destination"
                 className="btn btn-secondary shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-map-location"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.FleetOfAirlineView}>
+            <Link to={`/airline-wise-page-setup/${row?.id}/fleet-of-airline`}>
+              <button
+                title="Popular Destination"
+                className="btn btn-warning shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane-departure"></i>
               </button>
             </Link>

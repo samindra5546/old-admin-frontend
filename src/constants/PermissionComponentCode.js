@@ -23,6 +23,10 @@ export class AdminComponentCode extends CommonComponentCode {
   static PopularDestinationView = '0016';
   static PopularDestinationAdd = '0017';
   static PopularDestinationUpdate = '0018';
+
+  static FleetOfAirlineView = '0019';
+  static FleetOfAirlineAdd = '0020';
+  static FleetOfAirlineUpdate = '0021';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';
