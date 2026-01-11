@@ -199,15 +199,18 @@ const PopularDestination = () => {
     {
       field: 'imageUrl',
       headerName: 'Destination Image',
-      renderCell: ({ value }) => (
-        <img
-          src={value ?? 'https://via.placeholder.com/1920x456'}
-          alt=""
-          className="rounded d-block table-image-view"
-          width={'100px'}
-          height={'40px'}
-        />
-      )
+      renderCell: ({ value }) =>
+        value ? (
+          <img
+            src={value}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
+        ) : (
+          'N/A'
+        )
     },
     {
       field: 'isActive',

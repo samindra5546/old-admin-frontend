@@ -31,6 +31,10 @@ export class AdminComponentCode extends CommonComponentCode {
   static BaggageAllowanceView = '0022';
   static BaggageAllowanceAdd = '0023';
   static BaggageAllowanceUpdate = '0024';
+
+  static FlightFacilityView = '0025';
+  static FlightFacilityAdd = '0026';
+  static FlightFacilityUpdate = '0027';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';

@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import { Fragment, useState } from 'react';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
 import { AdminComponentCode } from '../../../constants/PermissionComponentCode';
@@ -95,7 +95,7 @@ const HeroBannerTable = ({
       renderCell: ({ row }) => {
         return row.imageUrl ? (
           <img
-            src={row.imageUrl ?? 'https://via.placeholder.com/1920x456'}
+            src={row.imageUrl}
             alt=""
             className="rounded d-block table-image-view"
             width={'100px'}
@@ -112,7 +112,7 @@ const HeroBannerTable = ({
       renderCell: ({ row }) => {
         return row?.homeAdsUrl ? (
           <img
-            src={row?.homeAdsUrl ?? 'https://via.placeholder.com/1920x456'}
+            src={row?.homeAdsUrl}
             alt=""
             className="rounded d-block table-image-view"
             width={'100px'}

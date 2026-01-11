@@ -8,6 +8,7 @@ import { lazy } from '@loadable/component';
 const AirlineWisePageSetup = lazy(
   () => import('./pages/AirlineWisePageSetup.jsx')
 );
+const FlightFacility = lazy(() => import('./pages/FlightFacility.jsx'));
 const BaggageAllowance = lazy(() => import('./pages/BaggageAllowance.jsx'));
 const FleetOfAirline = lazy(() => import('./pages/FleetOfAirline.jsx'));
 const PopularDestination = lazy(() => import('./pages/PopularDestination.jsx'));
@@ -303,6 +304,10 @@ const AdminPanelRoutes = [
   {
     path: 'airline-wise-page-setup/:airlineId/baggage-allowance',
     element: <BaggageAllowance />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlineId/flight-facility',
+    element: <FlightFacility />
   },
   {
     path: '/b2c-user-list',

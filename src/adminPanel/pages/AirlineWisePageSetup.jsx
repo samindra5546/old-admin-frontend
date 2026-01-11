@@ -305,11 +305,13 @@ const AirlineWisePageSetup = () => {
     },
     {
       name: 'heroImagePathName',
+      label: 'Hero Image',
       required: true,
       controller: ImageInputController
     },
     {
       name: 'metaImageFileName',
+      label: 'Meta Image',
       controller: ImageInputController
     },
     {
@@ -359,22 +361,27 @@ const AirlineWisePageSetup = () => {
     },
     {
       field: 'heroImageURL',
-      renderCell: ({ value }) => (
-        <img
-          src={value ?? 'https://via.placeholder.com/1920x456'}
-          alt=""
-          className="rounded d-block table-image-view"
-          width={'100px'}
-          height={'40px'}
-        />
-      )
-    },
-    {
-      field: 'metaImageURL',
+      headerName: 'Hero Image',
       renderCell: ({ value }) =>
         value ? (
           <img
-            src={value ?? 'https://via.placeholder.com/1920x456'}
+            src={value}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
+        ) : (
+          'N/A'
+        )
+    },
+    {
+      field: 'metaImageURL',
+      headerName: 'Meta Image',
+      renderCell: ({ value }) =>
+        value ? (
+          <img
+            src={value}
             alt=""
             className="rounded d-block table-image-view"
             width={'100px'}
@@ -420,7 +427,7 @@ const AirlineWisePageSetup = () => {
             <Link to={`/airline-wise-page-setup/${row?.id}/fleet-of-airline`}>
               <button
                 title="Fleet of Airline"
-                className="btn btn-warning shadow btn-xs sharp me-1">
+                className="btn btn-info shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane-departure"></i>
               </button>
             </Link>
@@ -429,9 +436,19 @@ const AirlineWisePageSetup = () => {
             componentCode={AdminComponentCode.BaggageAllowanceView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/baggage-allowance`}>
               <button
-                title="Baggae Allowance"
-                className="btn btn-info shadow btn-xs sharp me-1">
+                title="Baggage Allowance"
+                className="btn btn-warning shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-suitcase-rolling"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.FlightFacilityView}>
+            <Link to={`/airline-wise-page-setup/${row?.id}/flight-facility`}>
+              <button
+                title="Flight Facility"
+                className="btn btn-info shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-plane-circle-check"></i>
               </button>
             </Link>
           </PermissionWrapper>
