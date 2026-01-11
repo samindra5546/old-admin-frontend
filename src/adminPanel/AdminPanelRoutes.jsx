@@ -1,20 +1,21 @@
 import { lazy } from '@loadable/component';
-import FleetOfAirline from './pages/FleetOfAirline.jsx';
-import PopularDestination from './pages/PopularDestination.jsx';
 
 /**
  Always convert imports to lazy imports
  **/
 //#region Admin Panel Components Lazy Imports
+
 const AirlineWisePageSetup = lazy(
   () => import('./pages/AirlineWisePageSetup.jsx')
 );
+const BaggageAllowance = lazy(() => import('./pages/BaggageAllowance.jsx'));
+const FleetOfAirline = lazy(() => import('./pages/FleetOfAirline.jsx'));
+const PopularDestination = lazy(() => import('./pages/PopularDestination.jsx'));
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
 const TransactionLogs = lazy(() => import('./pages/TransactionLogs.jsx'));
 const DatabaseAuditLogs = lazy(() => import('./pages/DatabaseAuditLogs.jsx'));
-
 const CommonSupplier = lazy(() => import('./pages/CommonSupplier.jsx'));
 const B2CUserList = lazy(() => import('./pages/B2CUserList.jsx'));
 const B2CUserHistory = lazy(() => import('./pages/B2CUserHistory.jsx'));
@@ -64,7 +65,6 @@ const PaymentSummaryReport = lazy(
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-// const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
@@ -299,6 +299,10 @@ const AdminPanelRoutes = [
   {
     path: 'airline-wise-page-setup/:airlineId/fleet-of-airline',
     element: <FleetOfAirline />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlineId/baggage-allowance',
+    element: <BaggageAllowance />
   },
   {
     path: '/b2c-user-list',

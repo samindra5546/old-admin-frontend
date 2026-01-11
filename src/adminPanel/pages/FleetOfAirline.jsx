@@ -22,7 +22,7 @@ import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const FleetOfAirline = () => {
-  const [fleetId, setFelletId] = useState('');
+  const [fleetId, setFleetId] = useState('');
   const { airlineId } = useParams();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
@@ -108,7 +108,7 @@ const FleetOfAirline = () => {
         setFormValues(data);
       },
       onError: (response) => {
-        setFelletId('');
+        setFleetId('');
         handleOnErrorValidationMessage(response);
       }
     }
@@ -149,7 +149,7 @@ const FleetOfAirline = () => {
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
                 disabled={fleetId === row?.id}
-                onClick={() => setFelletId(row?.id)}>
+                onClick={() => setFleetId(row?.id)}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
@@ -173,7 +173,7 @@ const FleetOfAirline = () => {
       endpoint: '/api/AirlineWiseFleet/Update',
       onSuccess: () => {
         reset();
-        setFelletId(null);
+        setFleetId(null);
         allDataRefetch();
       }
     });
@@ -188,7 +188,7 @@ const FleetOfAirline = () => {
   };
 
   const handleFormReset = () => {
-    setFelletId(null);
+    setFleetId(null);
     reset();
   };
 

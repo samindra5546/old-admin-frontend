@@ -425,6 +425,16 @@ const AirlineWisePageSetup = () => {
               </button>
             </Link>
           </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.BaggageAllowanceView}>
+            <Link to={`/airline-wise-page-setup/${row?.id}/baggage-allowance`}>
+              <button
+                title="Baggae Allowance"
+                className="btn btn-info shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-suitcase-rolling"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
         </div>
       )
     }
