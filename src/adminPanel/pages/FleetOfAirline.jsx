@@ -196,7 +196,7 @@ const FleetOfAirline = () => {
     <div>
       <PageTitle
         activeMenu="Fleet of Airline"
-        motherMenu="Configuration"
+        motherMenu="Airline Wise Page Setup"
         isBack
       />
 

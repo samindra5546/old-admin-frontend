@@ -197,7 +197,7 @@ const BaggageAllowance = () => {
     <div>
       <PageTitle
         activeMenu="Baggage Allowance"
-        motherMenu="Configuration"
+        motherMenu="Airline Wise Page Setup"
         isBack
       />
 

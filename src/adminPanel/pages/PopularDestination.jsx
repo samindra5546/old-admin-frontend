@@ -243,7 +243,7 @@ const PopularDestination = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Popular Destination"
-        motherMenu="Features"
+        motherMenu="Airline Wise Page Setup"
         pageContent="Popular Destination"
         isBack
       />
