@@ -34,7 +34,7 @@ const PopularDestination = () => {
     refetch,
     data: { data: allData = {} } = {}
   } = useQuery([
-    `/api/AirlineWisePopularDestination/GetAll?AirlineName=${searchParam}&PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
+    `/api/AirlineWisePopularDestination/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery(
@@ -54,7 +54,7 @@ const PopularDestination = () => {
     startingPrice: validateNumber()
       .required('Starting Price is required')
       .integer('Starting price should be integer')
-      .max(99999, 'Starting price should not more than 5 digits'),
+      .max(9999999999, 'Starting price should not more than 10 digits'),
     imagePathName: !destinationId
       ? yup
           .mixed()
@@ -122,7 +122,8 @@ const PopularDestination = () => {
       ...data,
       airlinePageId: airlineId,
       imagePathName:
-        typeof data.imagePathName === 'object' ? data.imagePathName : null
+        typeof data.imagePathName === 'object' ? data.imagePathName : null,
+      isImageDeleted: !data.imagePathName
     };
 
     if (destinationId) {
@@ -289,7 +290,7 @@ const PopularDestination = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Popular Destination List</h4>
-                <TableSearchBar placeholderText="Enter Airline Name" />
+                <TableSearchBar placeholderText="Enter Destination Airport" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

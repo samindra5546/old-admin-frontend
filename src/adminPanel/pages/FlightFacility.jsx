@@ -17,6 +17,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/SimpleTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
@@ -69,6 +70,8 @@ const FlightFacility = () => {
       setValue(el.name, data[el.name]);
     });
 
+    setValue('description', data?.description);
+
     setFocus(formInputs[0].name);
     scrollToForm();
   };
@@ -120,8 +123,8 @@ const FlightFacility = () => {
       renderCell: ({ value }) => {
         return !value
           ? 'N/A'
-          : value?.length > 15
-            ? value?.replace(/<[^>]*>|&[\w#]+;/gi, ' ').slice(0, 15) + '...'
+          : value?.length > 30
+            ? value?.replace(/<[^>]*>|&[\w#]+;/gi, ' ').slice(0, 30) + '...'
             : value;
       }
     },
@@ -173,6 +176,8 @@ const FlightFacility = () => {
     });
 
   const handleFormSubmit = (data) => {
+    if (detectUnsafeHtml(data.description)) return;
+
     if (faciltiyId) {
       data['id'] = faciltiyId;
       updateMutation({ ...data, airlinePageId: parseInt(airlineId) });

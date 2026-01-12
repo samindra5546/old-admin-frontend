@@ -17,18 +17,18 @@ import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 
 const SeatClass = () => {
   const [seatId, setSeatId] = useState('');
   const { airlineId } = useParams();
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup
     .object()
@@ -101,6 +101,7 @@ const SeatClass = () => {
       setValue(el.name, data[el.name]);
     });
 
+    setValue('description', data?.description);
     setFocus(formInputs[0].name);
     scrollToForm();
   };
@@ -111,7 +112,7 @@ const SeatClass = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseSeatClass/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseSeatClass/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -169,8 +170,8 @@ const SeatClass = () => {
       renderCell: ({ value }) => {
         return !value
           ? 'N/A'
-          : value?.length > 15
-            ? value?.replace(/<[^>]*>|&[\w#]+;/gi, ' ').slice(0, 15) + '...'
+          : value?.length > 30
+            ? value?.replace(/<[^>]*>|&[\w#]+;/gi, ' ').slice(0, 30) + '...'
             : value;
       }
     },
@@ -205,6 +206,7 @@ const SeatClass = () => {
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
       endpoint: '/api/AirlineWiseSeatClass/Add',
+      isMultiPart: true,
       onSuccess: () => {
         allDataRefetch();
         reset();
@@ -214,6 +216,7 @@ const SeatClass = () => {
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
       endpoint: '/api/AirlineWiseSeatClass/Update',
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         setSeatId(null);
@@ -222,6 +225,8 @@ const SeatClass = () => {
     });
 
   const handleFormSubmit = (data) => {
+    if (detectUnsafeHtml(data.description)) return;
+
     if (seatId) {
       data['id'] = seatId;
       updateMutation({ ...data, airlinePageId: parseInt(airlineId) });
@@ -293,9 +298,6 @@ const SeatClass = () => {
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
               <h4 className="card-title">Seat Class List</h4>
-              <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText="Airline Name" />
-              </div>
             </div>
           </div>
 

@@ -7,8 +7,10 @@ import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -20,6 +22,7 @@ import SimpleTableBuilder from '../../flight/components/Common/TableComponents/S
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
@@ -49,7 +52,7 @@ const AirlineWisePageSetup = () => {
   );
 
   const { data: { data: airlines = [] } = {} } = useQuery([
-    '/api/Airline/DropdownForAirlines'
+    `/api/CommonDropdown/DropdownForTopAirlines`
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery([
@@ -97,7 +100,7 @@ const AirlineWisePageSetup = () => {
   const baseSchema = yup
     .object()
     .shape({
-      airlineId: validateNumber().required('Airline is Required'),
+      topAirlineId: validateNumber().required('Airline is Required'),
       hubAirportId: validateNumber().required('Hub Airport is Required'),
       title: yup
         .string()
@@ -203,6 +206,8 @@ const AirlineWisePageSetup = () => {
   });
 
   const formSubmitHandler = (data) => {
+    if (detectUnsafeHtml(data.description)) return;
+
     const playLoad = {
       ...data,
       heroImagePathName:
@@ -233,6 +238,7 @@ const AirlineWisePageSetup = () => {
       setValue(el.name, data[el.name]);
     });
 
+    setValue('description', data.description);
     setValue('heroImagePathName', data?.heroImageURL || '');
     setValue('metaImageFileName', data?.metaImageURL || '');
 
@@ -242,7 +248,7 @@ const AirlineWisePageSetup = () => {
 
   const inputFields = [
     {
-      name: 'airlineId',
+      name: 'topAirlineId',
       label: 'Airline',
       required: true,
       controller: ReactSelectInputController,
@@ -315,14 +321,6 @@ const AirlineWisePageSetup = () => {
       controller: ImageInputController
     },
     {
-      name: 'description',
-      required: true,
-      controller: TextAreaInputController,
-      inputProps: {
-        rowNumber: 3
-      }
-    },
-    {
       name: 'address',
       required: true,
       controller: TextAreaInputController,
@@ -349,6 +347,10 @@ const AirlineWisePageSetup = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'airlineName',
+      headerName: 'Airline'
     },
     {
       field: 'slugName'
@@ -452,6 +454,16 @@ const AirlineWisePageSetup = () => {
               </button>
             </Link>
           </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.FlightFacilityView}>
+            <Link to={`/airline-wise-page-setup/${row?.id}/seat-class`}>
+              <button
+                title="Flight Facility"
+                className="btn btn-secondary shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-chair"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
         </div>
       )
     }
@@ -487,6 +499,27 @@ const AirlineWisePageSetup = () => {
                       formInputs={inputFields}
                       control={control}
                     />
+                    <div className="row form-group">
+                      <div className="col-xl-12">
+                        {/* description */}
+                        <div className="form-group mb-3 row">
+                          <div className="col-xl-2">
+                            <FormInputLabel
+                              label={'Description'}
+                              inputName={'description'}
+                              required
+                            />
+                          </div>
+                          <div className="col-xl-9 ps-1">
+                            <RichTextEditorController
+                              minHeight="400"
+                              control={control}
+                              name="description"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
                     <SimpleFormActions
                       saveText={'Save'}
@@ -509,7 +542,7 @@ const AirlineWisePageSetup = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Airline Wise Page Setup List</h4>
-                <TableSearchBar placeholderText="Enter Text" />
+                <TableSearchBar placeholderText="Search with Airline Code(Ex: EK)" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

@@ -162,6 +162,7 @@ const FleetOfAirline = () => {
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
       endpoint: '/api/AirlineWiseFleet/Add',
+      isMultiPart: true,
       onSuccess: () => {
         allDataRefetch();
         reset();
@@ -171,6 +172,7 @@ const FleetOfAirline = () => {
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
       endpoint: '/api/AirlineWiseFleet/Update',
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         setFleetId(null);
