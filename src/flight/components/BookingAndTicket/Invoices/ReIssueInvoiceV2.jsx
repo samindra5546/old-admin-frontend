@@ -100,29 +100,6 @@ const ReIssueInvoiceV2 = ({
     setIsAllChecked(allChecked);
   }, [invoiceData]);
 
-  // useEffect(() => {
-  //   if (invoiceData) {
-  //     setFormValues({
-  //       remarks: invoiceData?.remarks ?? '',
-  //       usdSellingRate: invoiceData?.usdSellingRate || '',
-  //       quotationExpireTime: invoiceData?.quotationExpireTime,
-  //       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-  //         bookingInvoicePassengerDetailId:
-  //           passenger.bookingInvoicePassengerDetailId,
-  //         bookingPassengerId: passenger.bookingPassengerId,
-  //         isChecked: passenger?.isChecked ?? false,
-  //         increasedBasePurchasePrice:
-  //           passenger?.increasedBasePurchasePrice ?? '',
-  //         increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
-  //         exemptAITTax: passenger?.exemptAITTax ?? '',
-  //         increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
-  //         reissuePenalty: passenger?.reissuePenalty ?? '',
-  //         serviceCharge: passenger?.serviceCharge ?? ''
-  //       }))
-  //     });
-  //   }
-  // }, [invoiceData]);
-
   const {
     register,
     handleSubmit,
@@ -193,6 +170,7 @@ const ReIssueInvoiceV2 = ({
       );
     }
   }, [invoiceData]);
+
   const handleCheckboxChange = (index, checked) => {
     setValue(`passengersInfo.${index}.isChecked`, checked);
 
@@ -382,29 +360,8 @@ const ReIssueInvoiceV2 = ({
     invoiceAddMutate(payload);
   };
 
-  const setFormValues = (data, prefix = '') => {
-    Object.keys(data).forEach((key) => {
-      const value = data[key];
-      const fieldName = prefix ? `${prefix}.${key}` : key;
-
-      if (Array.isArray(value)) {
-        value.forEach((item, index) => {
-          setFormValues(item, `${fieldName}[${index}]`);
-        });
-      } else if (typeof value === 'object' && value !== null) {
-        setFormValues(value, fieldName);
-      } else {
-        setValue(fieldName, value);
-      }
-    });
-  };
-
   const handleReset = () => {
-    if (invoiceId) {
-      setFormValues(invoiceData);
-    } else {
-      reset({ ...defaultValues });
-    }
+    reset(defaultValues);
   };
 
   const calculateUsdAmount = (usdSellingRate) => {
