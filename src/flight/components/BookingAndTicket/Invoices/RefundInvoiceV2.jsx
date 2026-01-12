@@ -52,12 +52,14 @@ const RefundInvoiceV2 = ({
         quotationExpireTime: null
       };
 
+    setIsAllChecked(true);
     return {
       remarks: invoiceData?.remarks || '',
       usdSellingRate: invoiceData?.usdSellingRate ?? '',
       quotationExpireTime: invoiceData?.quotationExpireTime,
       passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
         bookingPassengerId: passenger.bookingPassengerId,
+        isChecked: passenger?.isChecked ?? false,
         refundPenalty: passenger?.refundPenalty ?? '',
         serviceCharge: passenger?.serviceCharge ?? ''
       }))
@@ -74,6 +76,7 @@ const RefundInvoiceV2 = ({
           bookingInvoicePassengerDetailId:
             passenger.bookingInvoicePassengerDetailId,
           bookingPassengerId: passenger.bookingPassengerId,
+          isChecked: passenger?.isChecked ?? false,
           refundPenalty: passenger?.refundPenalty ?? '',
           serviceCharge: passenger?.serviceCharge ?? ''
         }))
