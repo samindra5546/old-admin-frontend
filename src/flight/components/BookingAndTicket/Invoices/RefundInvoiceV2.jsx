@@ -52,7 +52,11 @@ const RefundInvoiceV2 = ({
         quotationExpireTime: null
       };
 
-    setIsAllChecked(true);
+    const passengers = invoiceData?.passengersInfo ?? [];
+    const allAreChecked =
+      passengers.length > 0 && passengers.every((p) => p.isChecked === true);
+
+    setIsAllChecked(allAreChecked);
     return {
       remarks: invoiceData?.remarks || '',
       usdSellingRate: invoiceData?.usdSellingRate ?? '',
