@@ -103,10 +103,9 @@ const RefundInvoiceV2 = ({
 
   useEffect(() => {
     if (invoiceData?.quotationExpireTime) {
-      const dateValue = new Date(invoiceData.quotationExpireTime);
-      if (!isNaN(dateValue.getTime())) {
-        setValue('quotationExpireTime', dateValue, { shouldDirty: false });
-      }
+      setValue('quotationExpireTime', invoiceData?.quotationExpireTime, {
+        shouldDirty: false
+      });
     }
   }, [invoiceData, setValue]);
 
