@@ -454,13 +454,21 @@ const AirlineWisePageSetup = () => {
               </button>
             </Link>
           </PermissionWrapper>
-          <PermissionWrapper
-            componentCode={AdminComponentCode.FlightFacilityView}>
+          <PermissionWrapper componentCode={AdminComponentCode.SeatClassView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/seat-class`}>
               <button
-                title="Flight Facility"
+                title="Seat Class"
                 className="btn btn-secondary shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-chair"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.FlightView}>
+            <Link to={`/airline-wise-page-setup/${row?.id}/flight`}>
+              <button
+                title="Flight"
+                className="btn btn-primary shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-plane"></i>
               </button>
             </Link>
           </PermissionWrapper>

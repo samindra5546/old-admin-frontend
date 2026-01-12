@@ -2,14 +2,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
-import TimePickerController from '../../common/components/FormComponents/TimePickerController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -17,12 +18,11 @@ import SimpleTableBuilder from '../../flight/components/Common/TableComponents/S
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import { prettyDateTime } from '../../utilities/dateFormatter';
 import { scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
-import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const formatDays = (activeDays = []) => {
@@ -55,23 +55,58 @@ const formatDays = (activeDays = []) => {
 const AirlineWiseFlight = () => {
   const [flightId, setFlightId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { airlineId } = useParams();
+
+  const activedays = [
+    { id: 'Saturday', name: 'Saturday' },
+    { id: 'Sunday', name: 'Sunday' },
+    { id: 'Monday', name: 'Monday' },
+    { id: 'Tuesday', name: 'Tuesday' },
+    { id: 'Wednesday', name: 'Wednesday' },
+    { id: 'Thursday', name: 'Thursday' },
+    { id: 'Friday', name: 'Friday' }
+  ];
 
   const schema = yup
     .object()
     .shape({
-      slugId: yup
-        .number()
-        .typeError('Please select a Slug')
-        .required('Please select a Slug'),
-      startingprice: validateNumber().required('Price is required'),
-      airlineId: validateNumber().required('Airline is required'),
-      days: yup
+      departureAirportId: yup
+        .string()
+        .typeError('Departure Airport is required')
+        .required('Departure Airport Is Required')
+        .test(
+          'not-same-airport',
+          'Departure Airport must be different from Arrival Airport',
+          function (value, context) {
+            return value !== context?.parent?.arrivalAirportId;
+          }
+        ),
+      arrivalAirportId: yup
+        .string()
+        .typeError('Arrival Airport is required')
+        .required('Arrival Airport Is Required')
+        .test(
+          'not-same-airport',
+          'Arrival Airport must be different from Departure Airport',
+          function (value, context) {
+            return value !== context?.parent?.departureAirportId;
+          }
+        ),
+      activedays: yup
         .array()
-        .nullable()
-        .transform((val) => (val === '' ? [] : val)),
-      duration: yup.string().trim().required('Duration is required'),
-      departureTime: yup.string().trim().required('Departure Time is required'),
-      arrivalTime: yup.string().trim().required('Arrival Time is required')
+        .of(
+          yup.object().shape({
+            id: yup.string().required(),
+            name: yup.string().required()
+          })
+        )
+        .min(1, 'Please select at least one day')
+        .required('Please select at least one day'),
+      duration: validateNumber().required('Duration is required'),
+      departureDate: yup.string().trim().required('Departure Date is required'),
+      arrivalDate: yup.string().trim().required('Arrival Date is required'),
+      tripTypeId: validateNumber().required('Trip Type is required'),
+      startingPrice: validateNumber().required('Starting Price is required')
     })
     .required();
 
@@ -90,7 +125,7 @@ const AirlineWiseFlight = () => {
     refetch
   } = useQuery(
     [
-      `/api/Flights/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}`
+      `/api/AirlineWiseFlight/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}&AirlinePageId=${airlineId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -101,7 +136,7 @@ const AirlineWiseFlight = () => {
   );
 
   const { refetch: singleRefetch } = useQuery(
-    [`/api/Flights/Get/${flightId}`, flightId],
+    [`/api/AirlineWiseFlight/Get/${flightId}`, flightId],
     {
       enabled: !!flightId,
       onSuccess: ({ data = {} }) => {
@@ -114,18 +149,18 @@ const AirlineWiseFlight = () => {
     }
   );
 
-  const { data: { data: slugs = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForTripTypes'
   ]);
 
-  const { data: { data: airlines = [] } = {} } = useQuery([
-    '/api/Airline/DropdownForAirlines'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    `/api/CommonDropdown/DropdownForAirportWithCities`
   ]);
 
   // Post Mutation
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/Flights/Add',
+      endpoint: '/api/AirlineWiseFlight/Add',
       onSuccess: () => {
         refetch();
         reset();
@@ -135,7 +170,7 @@ const AirlineWiseFlight = () => {
   // Update Mutation
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
-      endpoint: '/api/Flights/Update',
+      endpoint: '/api/AirlineWiseFlight/Update',
       onSuccess: () => {
         setFlightId();
         refetch();
@@ -143,16 +178,13 @@ const AirlineWiseFlight = () => {
       }
     });
 
-  const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/Flights/Delete',
-    onSuccess: () => {
-      refetch();
-    }
-  });
-
   // Form submit handler
   const handleFormSubmit = (data) => {
-    const payload = { ...data, days: data.days?.map((d) => d.name) };
+    const payload = {
+      ...data,
+      activedays: data.activedays?.map((d) => d.name),
+      airlinePageId: airlineId
+    };
 
     if (!flightId) {
       createMutation(payload);
@@ -169,90 +201,66 @@ const AirlineWiseFlight = () => {
     });
 
     setValue(
-      'days',
-      data.daysList?.map((d) => ({ id: d, name: d }))
+      'activedays',
+      data.activedays?.map((d) => ({ id: d, name: d }))
     );
 
     setFocus(inputFields[0].name);
     scrollToForm();
   };
 
-  const handleDelete = async (id) => {
-    if (!id) return;
-
-    const { isConfirmed } = await deleteConfirmation();
-    if (!isConfirmed) return;
-
-    deleteMutation(id);
-    reset();
-  };
-
   const inputFields = [
     {
-      name: 'slugId',
-      label: 'Slug',
+      name: 'departureAirportId',
+      label: 'Departure Ariport',
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: slugs,
-        showLabelForSlug: true
+        options: airports
       }
     },
     {
-      name: 'days',
+      name: 'arrivalAirportId',
+      label: 'Arrival Ariport',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: airports
+      }
+    },
+    {
+      name: 'departureDate',
+      controller: DatePickerController,
+      required: true
+    },
+    {
+      name: 'arrivalDate',
+      controller: DatePickerController,
+      required: true
+    },
+    {
+      name: 'activedays',
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
-        options: [
-          { id: 'Saturday', name: 'Saturday' },
-          { id: 'Sunday', name: 'Sunday' },
-          { id: 'Monday', name: 'Monday' },
-          { id: 'Tuesday', name: 'Tuesday' },
-          { id: 'Wednesday', name: 'Wednesday' },
-          { id: 'Thursday', name: 'Thursday' },
-          { id: 'Friday', name: 'Friday' }
-        ]
-      }
-    },
-    {
-      name: 'airlineId',
-      label: 'Airline',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: airlines
+        options: activedays
       }
     },
     {
       name: 'duration',
-      controller: TimePickerController,
       required: true,
-      inputProps: { isSecond: false }
+      inputProps: { type: 'number' }
     },
     {
-      name: 'departureTime',
-      controller: TimePickerController,
+      name: 'tripTypeId',
+      label: 'Trip Type',
+      controller: ReactSelectInputController,
       required: true,
-      inputProps: { isSecond: false }
+      inputProps: { options: tripTypes }
     },
     {
-      name: 'arrivalTime',
-      controller: TimePickerController,
-      required: true,
-      inputProps: { isSecond: false }
-    },
-    {
-      name: 'startingprice',
+      name: 'startingPrice',
       required: true
-    },
-    {
-      name: 'isFeatured',
-      switchLabel: 'Is Featured',
-      controller: SwitchInputController,
-      inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
-      }
     },
     {
       name: 'isActive',
@@ -281,25 +289,15 @@ const AirlineWiseFlight = () => {
       field: 'airlineName'
     },
     {
-      field: 'isFeatured',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          isActive={value}
-          activeText="Yes"
-          inactiveText="No"
-        />
-      )
-    },
-    {
-      field: 'departureTime',
-      renderCell: ({ value }) => value?.slice(0, 5)
+      field: 'departureDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'departureAirportName'
     },
     {
-      field: 'arrivalTime',
-      renderCell: ({ value }) => value?.slice(0, 5)
+      field: 'arrivalDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'arrivalAirportName'
@@ -308,12 +306,12 @@ const AirlineWiseFlight = () => {
       field: 'duration'
     },
     {
-      field: 'days',
+      field: 'activedays',
       headerName: 'Days (S M T W T F S)',
       renderCell: ({ value }) => <div>{formatDays(value)}</div>
     },
     {
-      field: 'startingprice'
+      field: 'startingPrice'
     },
     {
       field: 'isActive',
@@ -327,20 +325,12 @@ const AirlineWiseFlight = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper componentCode={AdminComponentCode.FlightUpdate}>
             <button
               onClick={() => setFlightId(row?.id)}
               disabled={flightId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
-            </button>
-          </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            <button
-              onClick={() => handleDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
             </button>
           </PermissionWrapper>
         </div>
@@ -352,8 +342,9 @@ const AirlineWiseFlight = () => {
     <Fragment>
       <PageTitle
         activeMenu="Flights"
-        motherMenu="Route Wise Page"
+        motherMenu="Airline Wise Page Setup"
         pageContent="Flights"
+        isBack
       />
       <div className="row">
         <div className="col-lg-12">
