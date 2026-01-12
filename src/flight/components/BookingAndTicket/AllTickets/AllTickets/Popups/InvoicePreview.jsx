@@ -70,6 +70,17 @@ const InvoicePreview = ({
     }
   );
 
+  const filteredRefundInvoiceData = {
+    ...refundInvoiceData,
+    passengersInfo: refundInvoiceData?.passengersInfo?.filter(
+      (passenger) => passenger.isChecked
+    )
+  };
+
+  filteredRefundInvoiceData?.passengersInfo?.sort(
+    (a, b) => a?.passengerTypeId - b?.passengerTypeId
+  );
+
   // payment Reversel
   const {
     isLoading: paymentReverseInvoiceDataLoading,
@@ -111,7 +122,7 @@ const InvoicePreview = ({
         </div>
       );
     }
-    if (invoiceTypeId === 3 && !refundInvoiceData.bookingDate) {
+    if (invoiceTypeId === 3 && !filteredRefundInvoiceData.bookingDate) {
       return (
         <div className="alert alert-warning text-center" role="alert">
           No Data Found!
@@ -329,20 +340,20 @@ const InvoicePreview = ({
                 <tr>
                   <td>
                     <span className="fw-bold">Booking Date: </span>
-                    {prettyDateTime(refundInvoiceData.bookingDate)}
+                    {prettyDateTime(filteredRefundInvoiceData.bookingDate)}
                   </td>
                   <td>
                     <span className="fw-bold">PNR: </span>
-                    {refundInvoiceData.pnr ?? 'N/A'}
+                    {filteredRefundInvoiceData.pnr ?? 'N/A'}
                   </td>
                   <td className="text-end">
                     <span className="fw-bold">Airline PNR: </span>
-                    {refundInvoiceData.airlinePNR ?? 'N/A'}
+                    {filteredRefundInvoiceData.airlinePNR ?? 'N/A'}
                   </td>
                   <td className="text-end">
                     <span className="fw-bold">Quotation Expire Time: </span>
                     {prettyDateTime(
-                      refundInvoiceData.quotationExpireTime,
+                      filteredRefundInvoiceData.quotationExpireTime,
                       true
                     ) ?? 'N/A'}
                   </td>
@@ -370,54 +381,57 @@ const InvoicePreview = ({
                 </tr>
               </tbody>
               <tbody>
-                {refundInvoiceData?.passengersInfo?.map((_, index) => (
+                {filteredRefundInvoiceData?.passengersInfo?.map((_, index) => (
                   <tr key={index + 1}>
                     <td>{index + 1}</td>
                     <td>
-                      {refundInvoiceData?.passengersInfo[index]?.ticketNumber ??
-                        'N/A'}
-                    </td>
-                    <td>
-                      {refundInvoiceData?.passengersInfo[index]?.passengerName}
+                      {filteredRefundInvoiceData?.passengersInfo[index]
+                        ?.ticketNumber ?? 'N/A'}
                     </td>
                     <td>
                       {
-                        refundInvoiceData?.passengersInfo[index]
+                        filteredRefundInvoiceData?.passengersInfo[index]
+                          ?.passengerName
+                      }
+                    </td>
+                    <td>
+                      {
+                        filteredRefundInvoiceData?.passengersInfo[index]
                           ?.passengerTypeName
                       }
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].basePurchasePrice?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].taxPurchasePrice?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].markup?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].discount?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].refundPenalty?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].serviceCharge?.toLocaleString('en-IN') ?? 0}
                     </td>
                     <td className="text-end">
-                      {refundInvoiceData.passengersInfo[
+                      {filteredRefundInvoiceData.passengersInfo[
                         index
                       ].total?.toLocaleString('en-IN') ?? 0}
                     </td>
@@ -432,17 +446,19 @@ const InvoicePreview = ({
                     Sub Total
                   </td>
                   <td className="text-end fw-bold">
-                    {refundInvoiceData?.subTotal?.toLocaleString('en-IN')}
+                    {filteredRefundInvoiceData?.subTotal?.toLocaleString(
+                      'en-IN'
+                    )}
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={8}></td>
                   <td className="fw-bold" colSpan={2}>
                     Convenience Fee
-                    {`(${refundInvoiceData.convenienceFeeRate}%)(-)`}
+                    {`(${filteredRefundInvoiceData.convenienceFeeRate}%)(-)`}
                   </td>
                   <td className="text-end fw-bold">
-                    {refundInvoiceData.convenienceFeeAmount?.toLocaleString(
+                    {filteredRefundInvoiceData.convenienceFeeAmount?.toLocaleString(
                       'en-IN'
                     )}
                   </td>
@@ -453,10 +469,12 @@ const InvoicePreview = ({
                     Refund Amount
                   </td>
                   <td className="text-end fw-bold">
-                    {refundInvoiceData?.grandTotal?.toLocaleString('en-IN')}
+                    {filteredRefundInvoiceData?.grandTotal?.toLocaleString(
+                      'en-IN'
+                    )}
                   </td>
                 </tr>
-                {!!refundInvoiceData?.isUsdPayment && (
+                {!!filteredRefundInvoiceData?.isUsdPayment && (
                   <>
                     <tr>
                       <td colSpan={8}></td>
@@ -464,7 +482,7 @@ const InvoicePreview = ({
                         USD Rate
                       </td>
                       <td className="text-end fw-bold">
-                        {refundInvoiceData?.usdSellingRate?.toLocaleString(
+                        {filteredRefundInvoiceData?.usdSellingRate?.toLocaleString(
                           'en-IN'
                         )}
                       </td>
@@ -473,7 +491,7 @@ const InvoicePreview = ({
                       <td colSpan={8}></td>
                       <td className="fw-bold">Amount in USD</td>
                       <td className="text-end fw-bold" colSpan={2}>
-                        {refundInvoiceData?.grandTotalUsd?.toLocaleString(
+                        {filteredRefundInvoiceData?.grandTotalUsd?.toLocaleString(
                           'en-IN'
                         )}
                       </td>
@@ -483,7 +501,7 @@ const InvoicePreview = ({
               </tbody>
             </table>
           </div>
-          <p>Remarks: {refundInvoiceData?.remarks || 'N/A'}</p>
+          <p>Remarks: {filteredRefundInvoiceData?.remarks || 'N/A'}</p>
           <p className="text-red">
             Total = Base Fare + Tax + Markup - Discount - Refund Penalty -
             Service Charge <br />

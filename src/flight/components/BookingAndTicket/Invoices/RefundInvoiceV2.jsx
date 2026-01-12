@@ -157,6 +157,7 @@ const RefundInvoiceV2 = ({
     const convFee = Math.ceil(
       (subTotalSum * invoiceData.convenienceFeeRate) / 100
     );
+    
     const gTotal = subTotalSum - convFee;
 
     setSubTotal(subTotalSum);
