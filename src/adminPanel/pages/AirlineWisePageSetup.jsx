@@ -6,7 +6,6 @@ import { Link } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
-import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -128,7 +127,11 @@ const AirlineWisePageSetup = () => {
         .required('ICAO Code is Required')
         .max(100, 'ICAO Code must be at most 100 characters'),
       fleetSize: yup.string().trim().required('Fleet Size is Required'),
-      foundedYear: yup.string().trim().required('Founded Year is Required'),
+      foundedYear: yup
+        .string()
+        .trim()
+        .required('Founded Year is Required')
+        .length(4, 'Founded Year must be 4 digits'),
       destinationDetails: yup
         .string()
         .trim()
@@ -149,7 +152,7 @@ const AirlineWisePageSetup = () => {
 
   const addSchema = baseSchema
     .shape({
-      heroImagePathName: yup
+      heroImageFileName: yup
         .mixed()
         .required('Hero Image is required')
         .test('fileSize', 'Maximum file size 2MB', (value) => {
@@ -172,7 +175,7 @@ const AirlineWisePageSetup = () => {
 
   const updateSchema = baseSchema
     .shape({
-      heroImagePathName: yup.lazy((value) => {
+      heroImageFileName: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
             .mixed()
@@ -210,9 +213,9 @@ const AirlineWisePageSetup = () => {
 
     const playLoad = {
       ...data,
-      heroImagePathName:
-        typeof data.heroImagePathName === 'object'
-          ? data.heroImagePathName
+      heroImageFileName:
+        typeof data.heroImageFileName === 'object'
+          ? data.heroImageFileName
           : null,
       metaImageFileName:
         typeof data.metaImageFileName === 'object'
@@ -239,7 +242,7 @@ const AirlineWisePageSetup = () => {
     });
 
     setValue('description', data.description);
-    setValue('heroImagePathName', data?.heroImageURL || '');
+    setValue('heroImageFileName', data?.heroImageURL || '');
     setValue('metaImageFileName', data?.metaImageURL || '');
 
     setFocus(inputFields[0].name);
@@ -296,8 +299,7 @@ const AirlineWisePageSetup = () => {
     },
     {
       name: 'foundedYear',
-      required: true,
-      controller: DatePickerController
+      required: true
     },
     {
       name: 'destinationDetails',
@@ -310,7 +312,7 @@ const AirlineWisePageSetup = () => {
       name: 'metaDescription'
     },
     {
-      name: 'heroImagePathName',
+      name: 'heroImageFileName',
       label: 'Hero Image',
       required: true,
       controller: ImageInputController
