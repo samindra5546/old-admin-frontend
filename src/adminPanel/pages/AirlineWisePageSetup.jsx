@@ -472,7 +472,8 @@ const AirlineWisePageSetup = () => {
               </button>
             </Link>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.FlightView}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.FlightScheduleView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/flight-schedule`}>
               <button
                 title="Airline Wise Flight Schedule"

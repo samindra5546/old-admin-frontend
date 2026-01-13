@@ -230,7 +230,8 @@ const AirlineWiseFlightSchedule = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <PermissionWrapper componentCode={AdminComponentCode.Update}>
+            <PermissionWrapper
+              componentCode={AdminComponentCode.FlightScheduleUpdate}>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -292,8 +293,8 @@ const AirlineWiseFlightSchedule = () => {
       />
 
       <FormPermissionWrapper
-        addComponentCode={AdminComponentCode.Add}
-        updateComponentCode={AdminComponentCode.Update}
+        addComponentCode={AdminComponentCode.FlightScheduleAdd}
+        updateComponentCode={AdminComponentCode.FlightScheduleUpdate}
         isUpdating={!!flightId}>
         <div className="card">
           <div className="card-header">
@@ -315,7 +316,7 @@ const AirlineWiseFlightSchedule = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentCode={AdminComponentCode.View}>
+      <PermissionWrapper componentCode={AdminComponentCode.FlightScheduleView}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
