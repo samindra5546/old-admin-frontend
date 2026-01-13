@@ -100,34 +100,38 @@ const TripDetailsInputs = ({
       </div>
 
       {/* cabin class */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="cabin-class-switch" className="mb-1 ms-4 ps-1">
-            Cabin Class<span className="text-danger">&nbsp;*</span>
-          </label>
+      {pathname !== '/dynamic-charge-management' && (
+        <div className="form-group mb-3 row">
+          <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+            <label htmlFor="cabin-class-switch" className="mb-1 ms-4 ps-1">
+              Cabin Class<span className="text-danger">&nbsp;*</span>
+            </label>
+          </div>
+          <div className="col-lg-8">
+            <MultiSelectController
+              control={control}
+              listFieldName="cabinClasses"
+              listOptions={cabinClassesOptions}
+            />
+          </div>
         </div>
-        <div className="col-lg-8">
-          <MultiSelectController
-            control={control}
-            listFieldName="cabinClasses"
-            listOptions={cabinClassesOptions}
-          />
-        </div>
-      </div>
+      )}
 
       {/* rbd class */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label
-            htmlFor="bookingRestrictionRBDs-switch"
-            className="mb-1 ms-4 ps-1">
-            RBD
-          </label>
+      {pathname !== '/dynamic-charge-management' && (
+        <div className="form-group mb-3 row">
+          <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+            <label
+              htmlFor="bookingRestrictionRBDs-switch"
+              className="mb-1 ms-4 ps-1">
+              RBD
+            </label>
+          </div>
+          <div className="col-lg-8">
+            <MultiRbdController control={control} listFieldName="rbds" />
+          </div>
         </div>
-        <div className="col-lg-8">
-          <MultiRbdController control={control} listFieldName="rbds" />
-        </div>
-      </div>
+      )}
 
       {/* airlines */}
       <div className="form-group mb-3 row">

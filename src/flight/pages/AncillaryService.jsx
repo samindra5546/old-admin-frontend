@@ -282,14 +282,17 @@ const AncillaryService = () => {
         NOTIFICATION_ANCILLARY_TYPE,
         MOBILE_CATEGORY_ANCILLARY_TYPE
       ],
-      yup.string().trim(),
+      yup
+        .string()
+        .trim()
+        .max(200, 'Name should not be more than 200 characters'),
       'Name'
     ),
     mobileImageUrl: yup.lazy((value) =>
-      commonImageSchemaValidation(value, 'Mobile Image url')
+      commonImageSchemaValidation(value, 'Mobile Image')
     ),
     webImageUrl: yup.lazy((value) =>
-      commonImageSchemaValidation(value, 'Web Image url')
+      commonImageSchemaValidation(value, 'Web Image')
     )
   });
 

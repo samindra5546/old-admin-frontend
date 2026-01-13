@@ -3,6 +3,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { handleNumberInput } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
@@ -20,6 +21,8 @@ const ReIssueInvoiceV2 = ({
   const [subTotal, setSubTotal] = useState(0);
   const [grandTotal, setGrandTotal] = useState(0);
   const [isAllChecked, setIsAllChecked] = useState(true);
+  const [initialPassengers, setInitialPassengers] = useState([]);
+
   const navigate = useNavigate();
   const positiveNumberSchema = yup
     .number()
@@ -33,6 +36,10 @@ const ReIssueInvoiceV2 = ({
   const schema = yup.object({
     remarks: yup.string().optional(),
     usdSellingRate: positiveNumberSchema,
+    quotationExpireTime: yup
+      .string()
+      .trim()
+      .required('Quotation Expire Time is required'),
     passengersInfo: yup.array().of(
       yup.object({
         increasedBasePurchasePrice: positiveNumberSchema,
@@ -45,46 +52,52 @@ const ReIssueInvoiceV2 = ({
   });
 
   const defaultValues = useMemo(() => {
-    if (!invoiceData)
-      return { remarks: '', usdSellingRate: 0, passengersInfo: [] };
+    if (!invoiceData) {
+      return {
+        remarks: '',
+        usdSellingRate: 0,
+        passengersInfo: [],
+        quotationExpireTime: null
+      };
+    }
 
-    setIsAllChecked(true);
+    const passengers = invoiceData.passengersInfo ?? [];
+
     return {
       remarks: invoiceData?.remarks ?? '',
       usdSellingRate: invoiceData?.usdSellingRate || '',
-      passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-        bookingPassengerId: passenger.bookingPassengerId,
-        isChecked: passenger?.isChecked ?? false,
-        increasedBasePurchasePrice: passenger?.increasedBasePurchasePrice ?? '',
-        increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
-        exemptAITTax: passenger?.exemptAITTax ?? '',
-        increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
-        reissuePenalty: passenger?.reissuePenalty ?? '',
-        serviceCharge: passenger?.serviceCharge ?? ''
+      quotationExpireTime: invoiceData?.quotationExpireTime,
+      passengersInfo: passengers.map((p) => ({
+        bookingPassengerId: p.bookingPassengerId,
+        bookingInvoicePassengerDetailId: p.bookingInvoicePassengerDetailId ?? 0,
+        isChecked: !!p.isChecked, // force boolean
+        increasedBasePurchasePrice: p.isChecked
+          ? (p.increasedBasePurchasePrice ?? '')
+          : '',
+        increasedTaxPurchasePrice: p.isChecked
+          ? (p.increasedTaxPurchasePrice ?? '')
+          : '',
+        exemptAITTax: p.isChecked ? (p.exemptAITTax ?? '') : '',
+        increasedMarkupAmount: p.isChecked
+          ? (p.increasedMarkupAmount ?? '')
+          : '',
+        reissuePenalty: p.isChecked ? (p.reissuePenalty ?? '') : '',
+        serviceCharge: p.isChecked ? (p.serviceCharge ?? '') : ''
       }))
     };
   }, [invoiceData]);
 
   useEffect(() => {
-    if (invoiceData) {
-      setFormValues({
-        remarks: invoiceData?.remarks ?? '',
-        usdSellingRate: invoiceData?.usdSellingRate || '',
-        passengersInfo: invoiceData?.passengersInfo?.map((passenger) => ({
-          bookingInvoicePassengerDetailId:
-            passenger.bookingInvoicePassengerDetailId,
-          bookingPassengerId: passenger.bookingPassengerId,
-          isChecked: passenger?.isChecked ?? false,
-          increasedBasePurchasePrice:
-            passenger?.increasedBasePurchasePrice ?? '',
-          increasedTaxPurchasePrice: passenger?.increasedTaxPurchasePrice ?? '',
-          exemptAITTax: passenger?.exemptAITTax ?? '',
-          increasedMarkupAmount: passenger?.increasedMarkupAmount ?? '',
-          reissuePenalty: passenger?.reissuePenalty ?? '',
-          serviceCharge: passenger?.serviceCharge ?? ''
-        }))
-      });
+    if (!invoiceData?.passengersInfo) {
+      setIsAllChecked(false);
+      return;
     }
+
+    const allChecked =
+      invoiceData.passengersInfo.length > 0 &&
+      invoiceData.passengersInfo.every((p) => p.isChecked === true);
+
+    setIsAllChecked(allChecked);
   }, [invoiceData]);
 
   const {
@@ -93,11 +106,20 @@ const ReIssueInvoiceV2 = ({
     watch,
     setValue,
     reset,
+    control,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: defaultValues
   });
+
+  useEffect(() => {
+    if (invoiceData?.quotationExpireTime) {
+      setValue('quotationExpireTime', invoiceData?.quotationExpireTime, {
+        shouldDirty: false
+      });
+    }
+  }, [invoiceData, setValue]);
 
   const allFormData = watch();
   const passengersInfo = watch('passengersInfo');
@@ -128,33 +150,94 @@ const ReIssueInvoiceV2 = ({
     recalculateTotals();
   }, [passengersInfo, allFormData]);
 
-  const handleCheckboxChange = (index, value) => {
-    setValue(`passengersInfo.${index}.isChecked`, value);
-    if (!value) {
+  useEffect(() => {
+    if (invoiceData?.passengersInfo?.length) {
+      setInitialPassengers(
+        invoiceData.passengersInfo.map((p) => ({
+          increasedBasePurchasePrice:
+            p.increasedBasePurchasePrice > 0
+              ? String(p.increasedBasePurchasePrice)
+              : '',
+          increasedTaxPurchasePrice:
+            p.increasedTaxPurchasePrice > 0
+              ? String(p.increasedTaxPurchasePrice)
+              : '',
+          exemptAITTax: p.exemptAITTax > 0 ? String(p.exemptAITTax) : '',
+          reissuePenalty: p.reissuePenalty > 0 ? String(p.reissuePenalty) : '',
+          serviceCharge: p.serviceCharge > 0 ? String(p.serviceCharge) : ''
+        }))
+      );
+    }
+  }, [invoiceData]);
+
+  const handleCheckboxChange = (index, checked) => {
+    setValue(`passengersInfo.${index}.isChecked`, checked);
+
+    if (!checked) {
       setValue(`passengersInfo.${index}.increasedBasePurchasePrice`, '');
       setValue(`passengersInfo.${index}.increasedTaxPurchasePrice`, '');
       setValue(`passengersInfo.${index}.exemptAITTax`, '');
       setValue(`passengersInfo.${index}.reissuePenalty`, '');
       setValue(`passengersInfo.${index}.serviceCharge`, '');
+    } else {
+      const original = initialPassengers[index] || {};
+      setValue(
+        `passengersInfo.${index}.increasedBasePurchasePrice`,
+        original.increasedBasePurchasePrice ?? ''
+      );
+      setValue(
+        `passengersInfo.${index}.increasedTaxPurchasePrice`,
+        original.increasedTaxPurchasePrice ?? ''
+      );
+      setValue(
+        `passengersInfo.${index}.exemptAITTax`,
+        original.exemptAITTax ?? ''
+      );
+      setValue(
+        `passengersInfo.${index}.reissuePenalty`,
+        original.reissuePenalty ?? ''
+      );
+      setValue(
+        `passengersInfo.${index}.serviceCharge`,
+        original.serviceCharge ?? ''
+      );
     }
   };
 
   const handleGlobalCheckboxChange = (e) => {
     const checked = e.target.checked;
     setIsAllChecked(checked);
-    const updatedInfo = passengersInfo.map((passenger) => ({
-      ...passenger,
-      isChecked: checked,
-      increasedBasePurchasePrice: checked
-        ? passenger.increasedBasePurchasePrice
-        : '',
-      increasedTaxPurchasePrice: checked
-        ? passenger.increasedTaxPurchasePrice
-        : '',
-      reissuePenalty: checked ? passenger.reissuePenalty : '',
-      serviceCharge: checked ? passenger.serviceCharge : ''
-    }));
-    setValue('passengersInfo', updatedInfo);
+
+    const updatedInfo = passengersInfo.map((passenger, index) => {
+      if (!checked) {
+        return {
+          ...passenger,
+          isChecked: false,
+          increasedBasePurchasePrice: '',
+          increasedTaxPurchasePrice: '',
+          exemptAITTax: '',
+          reissuePenalty: '',
+          serviceCharge: ''
+        };
+      }
+
+      const original = initialPassengers[index] || {};
+
+      return {
+        ...passenger,
+        isChecked: true,
+        increasedBasePurchasePrice: original.increasedBasePurchasePrice ?? '',
+        increasedTaxPurchasePrice: original.increasedTaxPurchasePrice ?? '',
+        exemptAITTax: original.exemptAITTax ?? '',
+        reissuePenalty: original.reissuePenalty ?? '',
+        serviceCharge: original.serviceCharge ?? ''
+      };
+    });
+
+    setValue('passengersInfo', updatedInfo, {
+      shouldDirty: true,
+      shouldTouch: true
+    });
   };
 
   const calculatePassengerTotal = (index) => {
@@ -269,36 +352,15 @@ const ReIssueInvoiceV2 = ({
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
       usdSellingRate: formData?.usdSellingRate || 0,
-      passengersInfo: filteredPassengers
+      passengersInfo: filteredPassengers,
+      quotationExpireTime: formData.quotationExpireTime
     };
 
     invoiceAddMutate(payload);
   };
 
-  const setFormValues = (data, prefix = '') => {
-    Object.keys(data).forEach((key) => {
-      const value = data[key];
-      const fieldName = prefix ? `${prefix}.${key}` : key;
-
-      if (Array.isArray(value)) {
-        value.forEach((item, index) => {
-          setFormValues(item, `${fieldName}[${index}]`);
-        });
-      } else if (typeof value === 'object' && value !== null) {
-        setFormValues(value, fieldName);
-      } else {
-        setValue(fieldName, value);
-      }
-    });
-  };
-
   const handleReset = () => {
-    if (invoiceId) {
-      setFormValues(invoiceData);
-    } else {
-      reset({ ...defaultValues });
-      setIsAllChecked(true);
-    }
+    reset(defaultValues);
   };
 
   const calculateUsdAmount = (usdSellingRate) => {
@@ -352,6 +414,18 @@ const ReIssueInvoiceV2 = ({
                 <td className="text-end">
                   <span className="fw-bold">Airline PNR: </span>
                   {invoiceData.airlinePNR ?? 'N/A'}
+                </td>
+                <td className="text-end">
+                  <div className="d-flex gap-2 align-items-center justify-content-end">
+                    <span className="fw-bold">Quotation Expire Time: </span>
+                    <div>
+                      <DatePickerController
+                        control={control}
+                        name="quotationExpireTime"
+                        isClearable={false}
+                      />
+                    </div>
+                  </div>
                 </td>
               </tr>
             </tbody>

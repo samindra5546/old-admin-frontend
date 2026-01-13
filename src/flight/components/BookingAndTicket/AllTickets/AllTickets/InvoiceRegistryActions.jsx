@@ -8,6 +8,7 @@ import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import EditETicket from './Popups/EditETicket';
 import FlightLogHistoryTimeline from './Popups/FlightLogHistoryTimeline';
 import RepriceETicketModal from './Popups/RepriceETicketModal';
+import RequestOfETicketModal from './Popups/RequestOfETicketModal';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
@@ -27,6 +28,7 @@ const InvoiceRegistryActions = ({
   const [eTicketEditModal, setETicketEditModal] = useState(false);
   const [eTicketLogModal, setETicketLogModal] = useState(false);
   const [repriceETicketModal, setRepriceETicketModal] = useState(false);
+  const [requestOfETicketModal, setRequestOfETicketModal] = useState(false);
   const { parentMenu = '', bookingId = '' } = useParams();
 
   const [previewType, setPreviewType] = useState('');
@@ -106,16 +108,24 @@ const InvoiceRegistryActions = ({
       componentCode: FlightComponentCode.DownloadEticket,
       action: () => {
         setPreviewType('invoice');
-      },
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      }
+      // enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
     },
     {
       title: 'MAIL',
       componentCode: FlightComponentCode.MailEticket,
       action: () => {
         setPreviewType('mail');
+      }
+      // enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+    },
+    {
+      title: 'REQUEST OF',
+      componentCode: FlightComponentCode.RequestOfETicket,
+      action: () => {
+        setRequestOfETicketModal(true);
       },
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      enabled: ['reissue-requests', 'refund-requests'].includes(parentMenu)
     },
     {
       title: 'APPROVE',
@@ -214,6 +224,15 @@ const InvoiceRegistryActions = ({
             bookingId={bookingId}
             open={!!repriceETicketModal}
             handleClose={() => setRepriceETicketModal(false)}
+          />
+        )}
+
+        {/* request of e ticket Modal */}
+        {!!requestOfETicketModal && (
+          <RequestOfETicketModal
+            bookingId={bookingId}
+            open={!!requestOfETicketModal}
+            handleClose={() => setRequestOfETicketModal(false)}
           />
         )}
       </div>

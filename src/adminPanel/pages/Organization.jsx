@@ -67,7 +67,7 @@ const Organization = () => {
   //#region Organization Queries
   const {
     data: { data: allOrganization = {} } = {},
-    isLoading: allOrganizationSupplierLoading,
+    isLoading: allOrganizationLoading,
     refetch: allOrganizationRefetch
   } = useQuery(
     [
@@ -242,7 +242,7 @@ const Organization = () => {
             <CustomTable
               columns={tableColumns}
               data={allOrganization?.data}
-              tableLoading={allOrganizationSupplierLoading}
+              tableLoading={allOrganizationLoading}
             />
 
             <TablePagination

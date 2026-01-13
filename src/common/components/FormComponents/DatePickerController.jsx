@@ -18,7 +18,8 @@ const DatePickerController = forwardRef(
       max = null,
       readOnly = false,
       dateOnly = false,
-      preserveTime = false
+      preserveTime = false,
+      isClearable = false
     },
     ref
   ) => {
@@ -72,6 +73,7 @@ const DatePickerController = forwardRef(
                   )
                 }
                 inputRef={fieldRef}
+                cleanable={isClearable}
               />
 
               {error && <p className="text-danger m-0">{error?.message}</p>}
