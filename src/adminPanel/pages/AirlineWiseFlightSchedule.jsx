@@ -299,7 +299,7 @@ const AirlineWiseFlightSchedule = () => {
   return (
     <div>
       <PageTitle
-        activeMenu="AirlineWiseFlightSchedule"
+        activeMenu="Airline Wise Flight Schedule"
         motherMenu="Configuration"
         isBack
       />
