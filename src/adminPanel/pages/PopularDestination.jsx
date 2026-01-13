@@ -187,6 +187,13 @@ const PopularDestination = () => {
 
   const tableColumns = [
     {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
       field: 'airlineName',
       headerName: 'Airline'
     },

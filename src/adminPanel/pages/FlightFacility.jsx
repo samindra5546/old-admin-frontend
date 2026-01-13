@@ -15,7 +15,6 @@ import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -26,7 +25,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const FlightFacility = () => {
   const [faciltiyId, setFacilityId] = useState('');
   const { airlineId } = useParams();
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup
     .object()
@@ -82,7 +81,7 @@ const FlightFacility = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseFlightFacility/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseFlightFacility/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -113,6 +112,9 @@ const FlightFacility = () => {
       headerClasses: 'w-5 text-center sticky-col-left',
       bodyClasses: 'text-center fw-bold sticky-col-left',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'airlineName'
     },
     {
       field: 'title'
@@ -249,9 +251,6 @@ const FlightFacility = () => {
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
               <h4 className="card-title">Flight Facility List</h4>
-              <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText="Airline Name" />
-              </div>
             </div>
           </div>
 

@@ -121,6 +121,9 @@ const BaggageAllowance = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
+      field: 'airlineName'
+    },
+    {
       field: 'cabinClass'
     },
     {
@@ -231,7 +234,7 @@ const BaggageAllowance = () => {
                     </div>
                     <div className="col-xl-9 ps-1">
                       <RichTextEditorController
-                        minHeight="500"
+                        minHeight="400"
                         control={control}
                         name="description"
                       />

@@ -92,7 +92,7 @@ const AirlineWiseFlight = () => {
             return value !== context?.parent?.departureAirportId;
           }
         ),
-      activedays: yup
+      activeDays: yup
         .array()
         .of(
           yup.object().shape({
@@ -239,7 +239,7 @@ const AirlineWiseFlight = () => {
       required: true
     },
     {
-      name: 'activedays',
+      name: 'activeDays',
       controller: ReactSelectInputController,
       inputProps: {
         isMulti: true,
@@ -306,7 +306,7 @@ const AirlineWiseFlight = () => {
       field: 'duration'
     },
     {
-      field: 'activedays',
+      field: 'activeDays',
       headerName: 'Days (S M T W T F S)',
       renderCell: ({ value }) => <div>{formatDays(value)}</div>
     },
