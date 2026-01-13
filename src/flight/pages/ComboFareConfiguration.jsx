@@ -477,6 +477,10 @@ function ComboFareConfiguration() {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
+    },
+    {
       field: 'comboCode'
     },
     {
@@ -544,6 +548,8 @@ function ComboFareConfiguration() {
     {
       field: 'isActive',
       headerName: 'Status',
+      headerClasses: 'text-center sticky-col-right-prev',
+      bodyClasses: 'text-center sticky-col-right-prev',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
