@@ -25,47 +25,10 @@ import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const formatDays = (activeDays = []) => {
-  if (!activeDays) return 'S · M · T · W · T · F · S';
-  const daysArray = Array.isArray(activeDays)
-    ? activeDays
-    : typeof activeDays === 'string'
-      ? activeDays.split(',').map((d) => d.trim())
-      : [];
-
-  if (daysArray.length === 0) return 'S · M · T · W · T · F · S';
-
-  const allDays = [
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday'
-  ];
-  const shortDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-  const activeSet = new Set(daysArray);
-
-  return allDays
-    .map((day, i) => (activeSet.has(day) ? shortDays[i] : '-'))
-    .join(' · ');
-};
-
 const AirlineWiseFlight = () => {
   const [flightId, setFlightId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
   const { airlineId } = useParams();
-
-  const activedays = [
-    { id: 'Saturday', name: 'Saturday' },
-    { id: 'Sunday', name: 'Sunday' },
-    { id: 'Monday', name: 'Monday' },
-    { id: 'Tuesday', name: 'Tuesday' },
-    { id: 'Wednesday', name: 'Wednesday' },
-    { id: 'Thursday', name: 'Thursday' },
-    { id: 'Friday', name: 'Friday' }
-  ];
 
   const schema = yup
     .object()
@@ -92,16 +55,6 @@ const AirlineWiseFlight = () => {
             return value !== context?.parent?.departureAirportId;
           }
         ),
-      activeDays: yup
-        .array()
-        .of(
-          yup.object().shape({
-            id: yup.string().required(),
-            name: yup.string().required()
-          })
-        )
-        .min(1, 'Please select at least one day')
-        .required('Please select at least one day'),
       duration: validateNumber().required('Duration is required'),
       departureDate: yup.string().trim().required('Departure Date is required'),
       arrivalDate: yup.string().trim().required('Arrival Date is required'),
@@ -239,14 +192,6 @@ const AirlineWiseFlight = () => {
       required: true
     },
     {
-      name: 'activeDays',
-      controller: ReactSelectInputController,
-      inputProps: {
-        isMulti: true,
-        options: activedays
-      }
-    },
-    {
       name: 'duration',
       required: true,
       inputProps: { type: 'number' }
@@ -304,11 +249,6 @@ const AirlineWiseFlight = () => {
     },
     {
       field: 'duration'
-    },
-    {
-      field: 'activeDays',
-      headerName: 'Days (S M T W T F S)',
-      renderCell: ({ value }) => <div>{formatDays(value)}</div>
     },
     {
       field: 'startingPrice'
