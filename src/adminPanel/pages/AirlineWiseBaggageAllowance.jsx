@@ -16,7 +16,6 @@ import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import CustomTable from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -28,7 +27,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const AirlineWiseBaggageAllowance = () => {
   const [allowanceId, setAllowanceId] = useState('');
   const { airlinePageId } = useParams();
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup
     .object()
@@ -88,7 +87,7 @@ const AirlineWiseBaggageAllowance = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseBaggageAllowance/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlinePageId}`
+      `/api/AirlineWiseBaggageAllowance/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -261,9 +260,6 @@ const AirlineWiseBaggageAllowance = () => {
               <h4 className="card-title">
                 Airline Wise Baggage Allowance List
               </h4>
-              <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText="Airline Name" />
-              </div>
             </div>
           </div>
 

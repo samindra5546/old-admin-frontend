@@ -90,7 +90,7 @@ const AirlineWiseFleet = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseFleet/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlinePageId}`
+      `/api/AirlineWiseFleet/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -232,7 +232,7 @@ const AirlineWiseFleet = () => {
             <div className="d-flex justify-content-between gap-2">
               <h4 className="card-title">Airline Wise Fleet List</h4>
               <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText="Airline Name" />
+                <TableSearchBar placeholderText="Aircraft Model" />
               </div>
             </div>
           </div>

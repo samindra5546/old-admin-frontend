@@ -102,6 +102,7 @@ const AirlineWiseSeatClass = () => {
     });
 
     setValue('description', data?.description);
+    setValue('imagePathName', data?.imageUrl);
     setFocus(formInputs[0].name);
     scrollToForm();
   };
@@ -152,7 +153,7 @@ const AirlineWiseSeatClass = () => {
       headerName: 'Cabin Class'
     },
     {
-      field: 'imagePathName',
+      field: 'imageUrl',
       headerName: 'Image',
       renderCell: ({ value }) =>
         value ? (

@@ -146,6 +146,7 @@ const AirlineWiseFlightSchedule = () => {
     {
       name: 'activeDays',
       controller: ReactSelectInputController,
+      required: true,
       inputProps: {
         isMulti: true,
         options: days
@@ -160,6 +161,13 @@ const AirlineWiseFlightSchedule = () => {
       setValue(el.name, data[el.name]);
     });
 
+    setValue(
+      'activeDays',
+      data.activeDays.split(',').map((day) => ({
+        id: day.trim(),
+        name: day.trim()
+      }))
+    );
     setFocus(formInputs[0].name);
     scrollToForm();
   };
@@ -171,7 +179,7 @@ const AirlineWiseFlightSchedule = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseFlightSchedule/GetAll?PageNumber=${page}&PageSize=${size}&FlightNumber=${searchParam}&AirlinePageId=${airlinePageId}`
+      `/api/AirlineWiseFlightSchedule/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -221,10 +229,11 @@ const AirlineWiseFlightSchedule = () => {
     {
       field: 'activeDays',
       headerName: 'Days (S M T W T F S)',
+      bodyClasses: 'text-center',
       renderCell: ({ value }) => <div>{formatDays(value)}</div>
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
@@ -236,7 +245,7 @@ const AirlineWiseFlightSchedule = () => {
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
                 disabled={flightId === row?.id}
-                onClick={() => setFlightId(row)}>
+                onClick={() => setFlightId(row?.id)}>
                 <i className="fas fa-edit"></i>
               </button>
             </PermissionWrapper>
@@ -267,13 +276,16 @@ const AirlineWiseFlightSchedule = () => {
     });
 
   const handleFormSubmit = (data) => {
+    const payload = {
+      ...data,
+      activeDays: data.activeDays.map((d) => d.id),
+      airlinePageId: parseInt(airlinePageId)
+    };
     if (flightId) {
-      data['id'] = flightId;
-      data['airlinePageId'] = airlinePageId;
-      updateMutation(data);
+      payload.id = flightId;
+      updateMutation(payload);
     } else {
-      data['airlinePageId'] = airlinePageId;
-      createMutation(data);
+      createMutation(payload);
     }
   };
 
