@@ -4,6 +4,9 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const AirlineCabinClassWiseRbd = lazy(
+  () => import('./pages/AirlineCabinClassWiseRbd.jsx')
+);
 const FlightExchangeRules = lazy(
   () => import('./pages/FlightExchangeRules.jsx')
 );
@@ -479,6 +482,10 @@ const FlightRoutes = [
   {
     path: 'dynamic-charge-management',
     element: <DynamicChargeManagement />
+  },
+  {
+    path: 'airline-cabin-class-rbd',
+    element: <AirlineCabinClassWiseRbd />
   }
 ];
 
