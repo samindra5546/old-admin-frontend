@@ -281,9 +281,9 @@ const AirlineWiseFlight = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Flights"
+        activeMenu="Airline Wise Flight"
         motherMenu="Airline Wise Page Setup"
-        pageContent="Flights"
+        pageContent="Airline Wise Flight"
         isBack
       />
       <div className="row">
@@ -295,7 +295,7 @@ const AirlineWiseFlight = () => {
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {flightId ? 'Update' : 'Create'} Flight
+                  {flightId ? 'Update' : 'Create'} Airline Wise Flight
                 </h4>
               </div>
               <div className="card-body">
@@ -328,7 +328,7 @@ const AirlineWiseFlight = () => {
           <PermissionWrapper permissionCode={AdminComponentCode.View}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Flights List</h4>
+                <h4 className="card-title">Airline Wise Flight List</h4>
                 <TableSearchBar placeholderText="Slug or Airline" />
               </div>
 
