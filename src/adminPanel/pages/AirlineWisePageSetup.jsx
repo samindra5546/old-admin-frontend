@@ -418,7 +418,7 @@ const AirlineWisePageSetup = () => {
             <Link
               to={`/airline-wise-page-setup/${row?.id}/popular-destination`}>
               <button
-                title="Popular Destination"
+                title="Airline Wise Popular Destination"
                 className="btn btn-secondary shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-map-location"></i>
               </button>
@@ -428,7 +428,7 @@ const AirlineWisePageSetup = () => {
             componentCode={AdminComponentCode.FleetOfAirlineView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/fleet-of-airline`}>
               <button
-                title="Fleet of Airline"
+                title="Airline Wise Fleet"
                 className="btn btn-info shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane-departure"></i>
               </button>
@@ -438,7 +438,7 @@ const AirlineWisePageSetup = () => {
             componentCode={AdminComponentCode.BaggageAllowanceView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/baggage-allowance`}>
               <button
-                title="Baggage Allowance"
+                title="Airline Wise Baggage Allowance"
                 className="btn btn-warning shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-suitcase-rolling"></i>
               </button>
@@ -448,7 +448,7 @@ const AirlineWisePageSetup = () => {
             componentCode={AdminComponentCode.FlightFacilityView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/flight-facility`}>
               <button
-                title="Flight Facility"
+                title="Airline Wise Flight Facility"
                 className="btn btn-info shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane-circle-check"></i>
               </button>
@@ -457,7 +457,7 @@ const AirlineWisePageSetup = () => {
           <PermissionWrapper componentCode={AdminComponentCode.SeatClassView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/seat-class`}>
               <button
-                title="Seat Class"
+                title="Airline Wise Seat Class"
                 className="btn btn-secondary shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-chair"></i>
               </button>
@@ -466,7 +466,7 @@ const AirlineWisePageSetup = () => {
           <PermissionWrapper componentCode={AdminComponentCode.FlightView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/flight`}>
               <button
-                title="Flight"
+                title="Airline Wise Flight"
                 className="btn btn-primary shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane"></i>
               </button>

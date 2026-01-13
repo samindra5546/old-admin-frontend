@@ -8,12 +8,20 @@ import { lazy } from '@loadable/component';
 const AirlineWisePageSetup = lazy(
   () => import('./pages/AirlineWisePageSetup.jsx')
 );
-const SeatClass = lazy(() => import('./pages/SeatClass.jsx'));
+const AirlineWiseSeatClass = lazy(
+  () => import('./pages/AirlineWiseSeatClass.jsx')
+);
 const AirlineWiseFlight = lazy(() => import('./pages/AirlineWiseFlight.jsx'));
-const FlightFacility = lazy(() => import('./pages/FlightFacility.jsx'));
-const BaggageAllowance = lazy(() => import('./pages/BaggageAllowance.jsx'));
-const FleetOfAirline = lazy(() => import('./pages/FleetOfAirline.jsx'));
-const PopularDestination = lazy(() => import('./pages/PopularDestination.jsx'));
+const AirlineWiseFlightFacility = lazy(
+  () => import('./pages/AirlineWiseFlightFacility.jsx')
+);
+const AirlineWiseBaggageAllowance = lazy(
+  () => import('./pages/AirlineWiseBaggageAllowance.jsx')
+);
+const AirlineWiseFleet = lazy(() => import('./pages/AirlineWiseFleet.jsx'));
+const AirlineWisePopularDestination = lazy(
+  () => import('./pages/AirlineWisePopularDestination.jsx')
+);
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
@@ -297,23 +305,23 @@ const AdminPanelRoutes = [
   },
   {
     path: 'airline-wise-page-setup/:airlineId/popular-destination',
-    element: <PopularDestination />
+    element: <AirlineWisePopularDestination />
   },
   {
     path: 'airline-wise-page-setup/:airlineId/fleet-of-airline',
-    element: <FleetOfAirline />
+    element: <AirlineWiseFleet />
   },
   {
     path: 'airline-wise-page-setup/:airlineId/baggage-allowance',
-    element: <BaggageAllowance />
+    element: <AirlineWiseBaggageAllowance />
   },
   {
     path: 'airline-wise-page-setup/:airlineId/flight-facility',
-    element: <FlightFacility />
+    element: <AirlineWiseFlightFacility />
   },
   {
     path: 'airline-wise-page-setup/:airlineId/seat-class',
-    element: <SeatClass />
+    element: <AirlineWiseSeatClass />
   },
   {
     path: 'airline-wise-page-setup/:airlineId/flight',

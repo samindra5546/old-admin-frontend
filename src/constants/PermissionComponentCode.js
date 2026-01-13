@@ -20,6 +20,7 @@ export class AdminComponentCode extends CommonComponentCode {
   static UserResetAuthenticator = '0014';
   static SendEmail = '0015';
 
+  // Airline Wise Page Setup
   static PopularDestinationView = '0016';
   static PopularDestinationAdd = '0017';
   static PopularDestinationUpdate = '0018';
