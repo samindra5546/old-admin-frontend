@@ -27,7 +27,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWiseSeatClass = () => {
   const [seatId, setSeatId] = useState('');
-  const { airlineId } = useParams();
+  const { airlinePageId } = useParams();
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup
@@ -112,7 +112,7 @@ const AirlineWiseSeatClass = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseSeatClass/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseSeatClass/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -232,9 +232,9 @@ const AirlineWiseSeatClass = () => {
 
     if (seatId) {
       data['id'] = seatId;
-      updateMutation({ ...data, airlinePageId: parseInt(airlineId) });
+      updateMutation({ ...data, airlinePageId: parseInt(airlinePageId) });
     } else {
-      createMutation({ ...data, airlinePageId: parseInt(airlineId) });
+      createMutation({ ...data, airlinePageId: parseInt(airlinePageId) });
     }
   };
 

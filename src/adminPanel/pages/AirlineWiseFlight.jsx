@@ -16,7 +16,6 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { prettyDateTime } from '../../utilities/dateFormatter';
@@ -27,8 +26,8 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWiseFlight = () => {
   const [flightId, setFlightId] = useState('');
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
-  const { airlineId } = useParams();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { airlinePageId } = useParams();
 
   const schema = yup
     .object()
@@ -63,7 +62,7 @@ const AirlineWiseFlight = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
     mode: 'onChange',
     resolver: yupResolver(schema),
     defaultValues: {
@@ -78,7 +77,7 @@ const AirlineWiseFlight = () => {
     refetch
   } = useQuery(
     [
-      `/api/AirlineWiseFlight/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseFlight/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -135,8 +134,7 @@ const AirlineWiseFlight = () => {
   const handleFormSubmit = (data) => {
     const payload = {
       ...data,
-      activedays: data.activedays?.map((d) => d.name),
-      airlinePageId: airlineId
+      airlinePageId: airlinePageId
     };
 
     if (!flightId) {
@@ -152,11 +150,6 @@ const AirlineWiseFlight = () => {
     inputFields.forEach(({ name }) => {
       setValue(name, data[name]);
     });
-
-    setValue(
-      'activedays',
-      data.activedays?.map((d) => ({ id: d, name: d }))
-    );
 
     setFocus(inputFields[0].name);
     scrollToForm();
@@ -184,12 +177,18 @@ const AirlineWiseFlight = () => {
     {
       name: 'departureDate',
       controller: DatePickerController,
-      required: true
+      required: true,
+      inputProps: {
+        min: new Date()
+      }
     },
     {
       name: 'arrivalDate',
       controller: DatePickerController,
-      required: true
+      required: true,
+      inputProps: {
+        min: watch('departureDate')?.slice(0, 19) || new Date()
+      }
     },
     {
       name: 'duration',
@@ -329,7 +328,6 @@ const AirlineWiseFlight = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Airline Wise Flight List</h4>
-                <TableSearchBar placeholderText="Slug or Airline" />
               </div>
 
               <div className="card-body">

@@ -439,7 +439,7 @@ const AirlineWisePageSetup = () => {
             <Link to={`/airline-wise-page-setup/${row?.id}/baggage-allowance`}>
               <button
                 title="Airline Wise Baggage Allowance"
-                className="btn btn-warning shadow btn-xs sharp me-1">
+                className="btn btn-dark shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-suitcase-rolling"></i>
               </button>
             </Link>
@@ -467,8 +467,17 @@ const AirlineWisePageSetup = () => {
             <Link to={`/airline-wise-page-setup/${row?.id}/flight`}>
               <button
                 title="Airline Wise Flight"
-                className="btn btn-primary shadow btn-xs sharp me-1">
+                className="btn btn-info shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-plane"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper componentCode={AdminComponentCode.FlightView}>
+            <Link to={`/airline-wise-page-setup/${row?.id}/flight-schedule`}>
+              <button
+                title="Airline Wise Flight Schedule"
+                className="btn btn-danger shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-calendar-days"></i>
               </button>
             </Link>
           </PermissionWrapper>

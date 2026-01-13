@@ -24,7 +24,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWiseFlightFacility = () => {
   const [faciltiyId, setFacilityId] = useState('');
-  const { airlineId } = useParams();
+  const { airlinePageId } = useParams();
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup
@@ -81,7 +81,7 @@ const AirlineWiseFlightFacility = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseFlightFacility/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseFlightFacility/GetAll?PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -182,9 +182,9 @@ const AirlineWiseFlightFacility = () => {
 
     if (faciltiyId) {
       data['id'] = faciltiyId;
-      updateMutation({ ...data, airlinePageId: parseInt(airlineId) });
+      updateMutation({ ...data, airlinePageId: parseInt(airlinePageId) });
     } else {
-      createMutation({ ...data, airlinePageId: parseInt(airlineId) });
+      createMutation({ ...data, airlinePageId: parseInt(airlinePageId) });
     }
   };
 

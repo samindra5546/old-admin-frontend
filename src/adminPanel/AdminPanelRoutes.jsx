@@ -12,6 +12,9 @@ const AirlineWiseSeatClass = lazy(
   () => import('./pages/AirlineWiseSeatClass.jsx')
 );
 const AirlineWiseFlight = lazy(() => import('./pages/AirlineWiseFlight.jsx'));
+const AirlineWiseFlightSchedule = lazy(
+  () => import('./pages/AirlineWiseFlightSchedule.jsx')
+);
 const AirlineWiseFlightFacility = lazy(
   () => import('./pages/AirlineWiseFlightFacility.jsx')
 );
@@ -304,28 +307,32 @@ const AdminPanelRoutes = [
     element: <AirlineWisePageSetup />
   },
   {
-    path: 'airline-wise-page-setup/:airlineId/popular-destination',
+    path: 'airline-wise-page-setup/:airlinePageId/popular-destination',
     element: <AirlineWisePopularDestination />
   },
   {
-    path: 'airline-wise-page-setup/:airlineId/fleet-of-airline',
+    path: 'airline-wise-page-setup/:airlinePageId/fleet-of-airline',
     element: <AirlineWiseFleet />
   },
   {
-    path: 'airline-wise-page-setup/:airlineId/baggage-allowance',
+    path: 'airline-wise-page-setup/:airlinePageId/baggage-allowance',
     element: <AirlineWiseBaggageAllowance />
   },
   {
-    path: 'airline-wise-page-setup/:airlineId/flight-facility',
+    path: 'airline-wise-page-setup/:airlinePageId/flight-facility',
     element: <AirlineWiseFlightFacility />
   },
   {
-    path: 'airline-wise-page-setup/:airlineId/seat-class',
+    path: 'airline-wise-page-setup/:airlinePageId/seat-class',
     element: <AirlineWiseSeatClass />
   },
   {
-    path: 'airline-wise-page-setup/:airlineId/flight',
+    path: 'airline-wise-page-setup/:airlinePageId/flight',
     element: <AirlineWiseFlight />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/flight-schedule',
+    element: <AirlineWiseFlightSchedule />
   },
   {
     path: '/b2c-user-list',

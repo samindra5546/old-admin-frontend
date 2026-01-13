@@ -23,7 +23,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWiseFleet = () => {
   const [fleetId, setFleetId] = useState('');
-  const { airlineId } = useParams();
+  const { airlinePageId } = useParams();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const defaultValues = {
@@ -90,7 +90,7 @@ const AirlineWiseFleet = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseFleet/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseFleet/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -183,9 +183,9 @@ const AirlineWiseFleet = () => {
   const handleFormSubmit = (data) => {
     if (fleetId) {
       data['id'] = fleetId;
-      updateMutation({ ...data, airlinePageId: airlineId });
+      updateMutation({ ...data, airlinePageId: airlinePageId });
     } else {
-      createMutation({ ...data, airlinePageId: airlineId });
+      createMutation({ ...data, airlinePageId: airlinePageId });
     }
   };
 

@@ -44,6 +44,10 @@ export class AdminComponentCode extends CommonComponentCode {
   static FlightView = '0031';
   static FlightAdd = '0032';
   static FlightUpdate = '0033';
+
+  static FlightScheduleView = '0034';
+  static FlightScheduleAdd = '0035';
+  static FlightScheduleUpdate = '0036';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';

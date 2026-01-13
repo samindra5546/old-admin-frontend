@@ -27,7 +27,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWiseBaggageAllowance = () => {
   const [allowanceId, setAllowanceId] = useState('');
-  const { airlineId } = useParams();
+  const { airlinePageId } = useParams();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const schema = yup
@@ -88,7 +88,7 @@ const AirlineWiseBaggageAllowance = () => {
     refetch: allDataRefetch
   } = useQuery(
     [
-      `/api/AirlineWiseBaggageAllowance/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlineId}`
+      `/api/AirlineWiseBaggageAllowance/GetAll?PageNumber=${page}&PageSize=${size}&AirlineName=${searchParam}&AirlinePageId=${airlinePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -189,9 +189,9 @@ const AirlineWiseBaggageAllowance = () => {
 
     if (allowanceId) {
       data['id'] = allowanceId;
-      updateMutation({ ...data, airlinePageId: parseInt(airlineId) });
+      updateMutation({ ...data, airlinePageId: parseInt(airlinePageId) });
     } else {
-      createMutation({ ...data, airlinePageId: parseInt(airlineId) });
+      createMutation({ ...data, airlinePageId: parseInt(airlinePageId) });
     }
   };
 

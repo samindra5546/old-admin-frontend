@@ -24,7 +24,7 @@ import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
 const AirlineWisePopularDestination = () => {
-  const { airlineId } = useParams();
+  const { airlinePageId } = useParams();
   const [destinationId, setDestinationId] = useState(null);
   const { page, size, searchParam } = useUrlPagination();
   const inputFormRef = useRef(null);
@@ -34,7 +34,7 @@ const AirlineWisePopularDestination = () => {
     refetch,
     data: { data: allData = {} } = {}
   } = useQuery([
-    `/api/AirlineWisePopularDestination/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlineId}`
+    `/api/AirlineWisePopularDestination/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&AirlinePageId=${airlinePageId}`
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery(
@@ -120,7 +120,7 @@ const AirlineWisePopularDestination = () => {
   const onSubmit = (data) => {
     const payload = {
       ...data,
-      airlinePageId: airlineId,
+      airlinePageId: airlinePageId,
       imagePathName:
         typeof data.imagePathName === 'object' ? data.imagePathName : null,
       isImageDeleted: !data.imagePathName
