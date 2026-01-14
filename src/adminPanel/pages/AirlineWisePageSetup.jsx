@@ -421,7 +421,7 @@ const AirlineWisePageSetup = () => {
               to={`/airline-wise-page-setup/${row?.id}/popular-destination`}>
               <button
                 title="Airline Wise Popular Destination"
-                className="btn btn-secondary shadow btn-xs sharp me-1">
+                className="btn btn-danger shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-map-location"></i>
               </button>
             </Link>
@@ -441,7 +441,7 @@ const AirlineWisePageSetup = () => {
             <Link to={`/airline-wise-page-setup/${row?.id}/baggage-allowance`}>
               <button
                 title="Airline Wise Baggage Allowance"
-                className="btn btn-dark shadow btn-xs sharp me-1">
+                className="btn btn-secondary shadow btn-xs sharp me-1">
                 <i className="fa-solid fa-suitcase-rolling"></i>
               </button>
             </Link>
@@ -451,7 +451,8 @@ const AirlineWisePageSetup = () => {
             <Link to={`/airline-wise-page-setup/${row?.id}/flight-facility`}>
               <button
                 title="Airline Wise Flight Facility"
-                className="btn btn-info shadow btn-xs sharp me-1">
+                className="btn shadow btn-xs sharp me-1"
+                style={{ backgroundColor: '#2ba81b', color: 'white' }}>
                 <i className="fa-solid fa-plane-circle-check"></i>
               </button>
             </Link>
