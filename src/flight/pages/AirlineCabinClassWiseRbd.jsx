@@ -33,7 +33,19 @@ const AirlineCabinClassWiseRbd = () => {
 
   const schema = yup.object().shape({
     airlineId: validateNumber().required('Airline is Required'),
-    cabinClassId: validateNumber().required('Cabin Class is Required')
+    cabinClassId: validateNumber().required('Cabin Class is Required'),
+    details: yup.array().of(
+      yup.object({
+        rbd: yup
+          .string()
+          .trim()
+          .required('RBD is required')
+          .max(50, 'RBD can be more than 50 charecters'),
+        displayOrder: validateNumber()
+          .required('Display order is required')
+          .min(1, 'Display Order must be a positive number')
+      })
+    )
   });
 
   const defaultValues = {
@@ -187,6 +199,12 @@ const AirlineCabinClassWiseRbd = () => {
       field: 'cabinClass'
     },
     {
+      field: 'RBD',
+      renderCell: ({ row }) => {
+        return <div>{row?.details?.map((r) => r?.rbd)?.join(', ')}</div>;
+      }
+    },
+    {
       field: 'isActive',
       headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
@@ -228,6 +246,8 @@ const AirlineCabinClassWiseRbd = () => {
       setValue(el.name, data[el.name]);
     });
 
+    setValue('details', data.details);
+
     setFocus('airlineId');
     window.scrollTo({
       behavior: 'smooth',
@@ -258,7 +278,6 @@ const AirlineCabinClassWiseRbd = () => {
               <div className="card-header">
                 <h4 className="card-title">
                   {rbdId ? 'Update' : 'Create'} Airline & Cabin Class Wise RBD
-                  Block
                 </h4>
               </div>
               <div className="card-body">
@@ -271,32 +290,25 @@ const AirlineCabinClassWiseRbd = () => {
                       formInputs={formInputs}
                     />
 
-                    <div className="row">
-                      <div>
-                        <h4 className="card-title mt-3">RBD</h4>
-                        <hr />
-                      </div>
-                      <div>
-                        <AirlineRbdDetailsTable
-                          control={control}
-                          watch={watch}
-                          errors={errors}
-                          setValue={setValue}
-                        />
-                        {!!errors?.details?.root && (
-                          <p className="text-danger mb-4 mx-2">
-                            {errors?.details?.root?.message}
-                          </p>
-                        )}
-                      </div>
-                      <SimpleFormActions
-                        isNoColumn
-                        onFormReset={handleFormReset}
-                        onUpdateReset={() => setFormValues(singleData)}
-                        isUpdating={!!rbdId}
-                        isLoading={createIsLoading || updateIsLoading}
-                      />
-                    </div>
+                    <AirlineRbdDetailsTable
+                      control={control}
+                      watch={watch}
+                      errors={errors}
+                      setValue={setValue}
+                    />
+                    {!!errors?.details?.root && (
+                      <p className="text-danger mb-4 mx-2">
+                        {errors?.details?.root?.message}
+                      </p>
+                    )}
+
+                    <SimpleFormActions
+                      isNoColumn
+                      onFormReset={handleFormReset}
+                      onUpdateReset={() => setFormValues(singleData)}
+                      isUpdating={!!rbdId}
+                      isLoading={createIsLoading || updateIsLoading}
+                    />
                   </form>
                 </div>
               </div>
