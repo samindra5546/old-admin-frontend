@@ -54,7 +54,6 @@ const AirlineWiseFlight = () => {
             return value !== context?.parent?.departureAirportId;
           }
         ),
-      duration: validateNumber().required('Duration is required'),
       departureDate: yup.string().trim().required('Departure Date is required'),
       arrivalDate: yup.string().trim().required('Arrival Date is required'),
       tripTypeId: validateNumber().required('Trip Type is required'),
@@ -191,11 +190,6 @@ const AirlineWiseFlight = () => {
       }
     },
     {
-      name: 'duration',
-      required: true,
-      inputProps: { type: 'number' }
-    },
-    {
       name: 'tripTypeId',
       label: 'Trip Type',
       controller: ReactSelectInputController,
@@ -245,9 +239,6 @@ const AirlineWiseFlight = () => {
     },
     {
       field: 'arrivalAirportName'
-    },
-    {
-      field: 'duration'
     },
     {
       field: 'startingPrice'
