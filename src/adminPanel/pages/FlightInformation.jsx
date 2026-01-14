@@ -36,8 +36,8 @@ const FlightInformationSetup = () => {
   // getting all flight information data
   const {
     refetch,
-    isLoading: titleSummaryAllDataLoading,
-    data: { data: titleSummaryAllData = {} } = {}
+    isLoading: allDataLoading,
+    data: { data: allData = {} } = {}
   } = useQuery(
     [
       `/api/FlightInformations/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
@@ -71,7 +71,7 @@ const FlightInformationSetup = () => {
   );
 
   // Add Mutation
-  const { mutate: addTitleSummaryMutation, isLoading: addTitleSummaryLoading } =
+  const { mutate: addMutation, isLoading: addLoading } =
     useAdminPanelCreate({
       endpoint: '/api/FlightInformations/Add',
       onSuccess: () => {
@@ -82,8 +82,8 @@ const FlightInformationSetup = () => {
 
   // Update Mutation
   const {
-    mutate: updateTitleSummaryMutation,
-    isLoading: updateTitleSummaryLoading
+    mutate: updateMutation,
+    isLoading: updateLoading
   } = useAdminPanelUpdate({
     endpoint: '/api/FlightInformations/Update',
     onSuccess: () => {
@@ -236,9 +236,9 @@ const FlightInformationSetup = () => {
     };
 
     if (!flightInformationId) {
-      addTitleSummaryMutation(playLoad);
+      addMutation(playLoad);
     } else {
-      updateTitleSummaryMutation({
+      updateMutation({
         id: flightInformationId,
         ...playLoad
       });
@@ -355,7 +355,7 @@ const FlightInformationSetup = () => {
                     <SimpleFormActions
                       saveText={'Save'}
                       isLoading={
-                        addTitleSummaryLoading || updateTitleSummaryLoading
+                        addLoading || updateLoading
                       }
                       onFormReset={() => {
                         reset();
@@ -380,13 +380,13 @@ const FlightInformationSetup = () => {
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={titleSummaryAllData?.data}
-                  tableLoading={titleSummaryAllDataLoading}
+                  data={allData?.data}
+                  tableLoading={allDataLoading}
                 />
 
                 <TablePagination
-                  totalPages={titleSummaryAllData?.totalPages}
-                  totalRecords={titleSummaryAllData?.totalRecords}
+                  totalPages={allData?.totalPages}
+                  totalRecords={allData?.totalRecords}
                 />
               </div>
             </div>

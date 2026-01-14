@@ -9,6 +9,7 @@ import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import TopAirlinesDraggableItem from './TopAirlinesDraggableItem';
 
@@ -148,15 +149,7 @@ function TbodyDataContainer({
 }
 
 function TbodyEmptyContainer() {
-  return (
-    <tbody>
-      <tr>
-        <td colSpan={99} className="text-center py-3">
-          <div className="text-primary fs-5">No data available.</div>
-        </td>
-      </tr>
-    </tbody>
-  );
+  return <TableEmptyMessage />;
 }
 
 export default TopAirlinesTable;

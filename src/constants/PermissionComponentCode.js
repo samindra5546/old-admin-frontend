@@ -9,14 +9,45 @@ export class AdminComponentCode extends CommonComponentCode {
   static HeroBannerStatusUpdate = '0005';
   static DownloadReport = '0006';
   static UserResetPassword = '0007';
+
   static B2CUserResetPassword = '0008';
   static B2CUserUpdateStatus = '0009';
   static B2CUserHistory = '0010';
   static B2CUserTreeViewHistory = '0011';
   static B2CUSerTreeHistoryDetail = '0012';
+
   static GetApiKey = '0013';
   static UserResetAuthenticator = '0014';
   static SendEmail = '0015';
+
+  // Airline Wise Page Setup
+  static PopularDestinationView = '0016';
+  static PopularDestinationAdd = '0017';
+  static PopularDestinationUpdate = '0018';
+
+  static FleetOfAirlineView = '0019';
+  static FleetOfAirlineAdd = '0020';
+  static FleetOfAirlineUpdate = '0021';
+
+  static BaggageAllowanceView = '0022';
+  static BaggageAllowanceAdd = '0023';
+  static BaggageAllowanceUpdate = '0024';
+
+  static FlightFacilityView = '0025';
+  static FlightFacilityAdd = '0026';
+  static FlightFacilityUpdate = '0027';
+
+  static SeatClassView = '0028';
+  static SeatClassAdd = '0029';
+  static SeatClassUpdate = '0030';
+
+  static FlightView = '0031';
+  static FlightAdd = '0032';
+  static FlightUpdate = '0033';
+
+  static FlightScheduleView = '0034';
+  static FlightScheduleAdd = '0035';
+  static FlightScheduleUpdate = '0036';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';

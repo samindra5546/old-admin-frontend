@@ -4,12 +4,32 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Admin Panel Components Lazy Imports
+
+const AirlineWisePageSetup = lazy(
+  () => import('./pages/AirlineWisePageSetup.jsx')
+);
+const AirlineWiseSeatClass = lazy(
+  () => import('./pages/AirlineWiseSeatClass.jsx')
+);
+const AirlineWiseFlight = lazy(() => import('./pages/AirlineWiseFlight.jsx'));
+const AirlineWiseFlightSchedule = lazy(
+  () => import('./pages/AirlineWiseFlightSchedule.jsx')
+);
+const AirlineWiseFlightFacility = lazy(
+  () => import('./pages/AirlineWiseFlightFacility.jsx')
+);
+const AirlineWiseBaggageAllowance = lazy(
+  () => import('./pages/AirlineWiseBaggageAllowance.jsx')
+);
+const AirlineWiseFleet = lazy(() => import('./pages/AirlineWiseFleet.jsx'));
+const AirlineWisePopularDestination = lazy(
+  () => import('./pages/AirlineWisePopularDestination.jsx')
+);
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
 const TransactionLogs = lazy(() => import('./pages/TransactionLogs.jsx'));
 const DatabaseAuditLogs = lazy(() => import('./pages/DatabaseAuditLogs.jsx'));
-
 const CommonSupplier = lazy(() => import('./pages/CommonSupplier.jsx'));
 const B2CUserList = lazy(() => import('./pages/B2CUserList.jsx'));
 const B2CUserHistory = lazy(() => import('./pages/B2CUserHistory.jsx'));
@@ -59,7 +79,6 @@ const PaymentSummaryReport = lazy(
 const ManualRefund = lazy(() => import('./pages/ManualRefund.jsx'));
 const RefundDetails = lazy(() => import('./pages/RefundDetails.jsx'));
 const ToBeRefund = lazy(() => import('./pages/ToBeRefund.jsx'));
-// const Overview = lazy(() => import('./pages/Overview2.jsx'));
 const PromotionalBanner = lazy(() => import('./pages/PromotionalBanner.jsx'));
 const Banner = lazy(() => import('./pages/Banner.jsx'));
 const BankInfo = lazy(() => import('./pages/BankInfo.jsx'));
@@ -282,6 +301,38 @@ const AdminPanelRoutes = [
   {
     path: 'point-of-contact',
     element: <PointOfContact />
+  },
+  {
+    path: 'airline-wise-page-setup',
+    element: <AirlineWisePageSetup />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/popular-destination',
+    element: <AirlineWisePopularDestination />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/fleet-of-airline',
+    element: <AirlineWiseFleet />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/baggage-allowance',
+    element: <AirlineWiseBaggageAllowance />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/flight-facility',
+    element: <AirlineWiseFlightFacility />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/seat-class',
+    element: <AirlineWiseSeatClass />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/flight',
+    element: <AirlineWiseFlight />
+  },
+  {
+    path: 'airline-wise-page-setup/:airlinePageId/flight-schedule',
+    element: <AirlineWiseFlightSchedule />
   },
   {
     path: '/b2c-user-list',
