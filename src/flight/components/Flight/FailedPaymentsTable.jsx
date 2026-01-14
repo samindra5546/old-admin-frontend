@@ -111,12 +111,14 @@ const FailedPaymentsTable = ({
       headerName: 'Wheelchair'
     },
     {
-      field: 'travelInsuranceAddOns',
+      field: 'healthCoverage',
       headerName: 'Travel Insurance'
     },
     {
-      field: 'hasBaggageProtection',
-      headerName: 'Baggage Protection'
+      field: 'refundProtection'
+    },
+    {
+      field: 'baggageProtection'
     },
     {
       field: 'emiAddOns',
@@ -194,5 +196,3 @@ const FailedPaymentsTable = ({
 };
 
 export default FailedPaymentsTable;
-
-

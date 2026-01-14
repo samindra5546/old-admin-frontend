@@ -51,7 +51,10 @@ const RefundApprovalQueueTable = ({
       renderCell: ({ value }) =>
         value ? (
           <div>
-            Yes<span className='' style={{ fontSize: '10px'}}>({value})</span>
+            Yes
+            <span className="" style={{ fontSize: '10px' }}>
+              ({value})
+            </span>
           </div>
         ) : (
           'No'
@@ -110,16 +113,30 @@ const RefundApprovalQueueTable = ({
       headerName: 'Wheelchair'
     },
     {
-      field: 'travelInsuranceAddOns',
+      field: 'healthCoverage',
       headerName: 'Travel Insurance'
     },
     {
-      field: 'hasBaggageProtection',
-      headerName: 'Baggage Protection'
+      field: 'refundProtection'
+    },
+    {
+      field: 'baggageProtection'
     },
     {
       field: 'emiAddOns',
       headerName: 'EMI'
+    },
+    {
+      field: 'flightDelayProtection'
+    },
+    {
+      field: 'flightNotification'
+    },
+    {
+      field: 'weatherNotification'
+    },
+    {
+      field: 'esim'
     },
     {
       field: 'customerStatus',

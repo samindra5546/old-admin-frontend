@@ -126,12 +126,14 @@ const CancelledTickets = () => {
       headerName: 'Wheelchair'
     },
     {
-      field: 'travelInsuranceAddOns',
+      field: 'healthCoverage',
       headerName: 'Travel Insurance'
     },
     {
-      field: 'hasBaggageProtection',
-      headerName: 'Baggage Protection'
+      field: 'refundProtection'
+    },
+    {
+      field: 'baggageProtection'
     },
     {
       field: 'emiAddOns',
