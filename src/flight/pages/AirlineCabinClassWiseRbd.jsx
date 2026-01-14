@@ -16,6 +16,7 @@ import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../components/Common/TableComponents/TableSearchBar';
+import AirlineRbdDetailsTable from '../components/Flight/AirlineRbdDetails/AirlineRbdDetailsTable';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
@@ -35,8 +36,24 @@ const AirlineCabinClassWiseRbd = () => {
     cabinClassId: validateNumber().required('Cabin Class is Required')
   });
 
-  const { handleSubmit, setFocus, control, reset, setValue } = useForm({
-    resolver: yupResolver(schema)
+  const defaultValues = {
+    airlineId: null,
+    cabinClassId: null,
+    isActive: true,
+    details: [{}]
+  };
+
+  const {
+    handleSubmit,
+    setFocus,
+    control,
+    reset,
+    setValue,
+    watch,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: defaultValues
   });
 
   const onSubmit = (data) => {
@@ -108,7 +125,7 @@ const AirlineCabinClassWiseRbd = () => {
   );
 
   const { mutate: deleteMutation } = useFlightDelete({
-    endpoint: '/api/Organization/Delete',
+    endpoint: '/api/AirlineCabinRbdMapping/Delete',
     onSuccess: () => {
       allDataRefetch();
     }
@@ -146,6 +163,7 @@ const AirlineCabinClassWiseRbd = () => {
     },
     {
       name: 'isActive',
+      label: 'Status',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Active',
@@ -218,7 +236,7 @@ const AirlineCabinClassWiseRbd = () => {
   };
 
   const handleFormReset = () => {
-    reset();
+    reset({ ...defaultValues });
     setRbdId(null);
   };
 
@@ -253,12 +271,32 @@ const AirlineCabinClassWiseRbd = () => {
                       formInputs={formInputs}
                     />
 
-                    <SimpleFormActions
-                      onFormReset={handleFormReset}
-                      onUpdateReset={() => setFormValues(singleData)}
-                      isUpdating={!!rbdId}
-                      isLoading={createIsLoading || updateIsLoading}
-                    />
+                    <div className="row">
+                      <div>
+                        <h4 className="card-title mt-3">RBD</h4>
+                        <hr />
+                      </div>
+                      <div>
+                        <AirlineRbdDetailsTable
+                          control={control}
+                          watch={watch}
+                          errors={errors}
+                          setValue={setValue}
+                        />
+                        {!!errors?.details?.root && (
+                          <p className="text-danger mb-4 mx-2">
+                            {errors?.details?.root?.message}
+                          </p>
+                        )}
+                      </div>
+                      <SimpleFormActions
+                        isNoColumn
+                        onFormReset={handleFormReset}
+                        onUpdateReset={() => setFormValues(singleData)}
+                        isUpdating={!!rbdId}
+                        isLoading={createIsLoading || updateIsLoading}
+                      />
+                    </div>
                   </form>
                 </div>
               </div>
