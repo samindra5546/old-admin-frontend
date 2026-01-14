@@ -38,7 +38,7 @@ const AirlineWiseSeatClass = () => {
         .string()
         .trim()
         .required('Description required')
-        .max(500, 'Description should be less than 500 characters'),
+        .max(5000, 'Description should be less than 5000 characters'),
       imagePathName: !seatId
         ? yup
             .mixed()
@@ -279,7 +279,7 @@ const AirlineWiseSeatClass = () => {
                     </div>
                     <div className="col-xl-9 ps-1">
                       <RichTextEditorController
-                        minHeight="500"
+                        minHeight="400"
                         control={control}
                         name="description"
                       />

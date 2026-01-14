@@ -37,7 +37,7 @@ const AirlineWiseBaggageAllowance = () => {
         .string()
         .trim()
         .required('Description required')
-        .max(500, 'Description should be less than 500 characters')
+        .max(5000, 'Description should be less than 5000 characters')
     })
     .required();
 
