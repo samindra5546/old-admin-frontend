@@ -99,10 +99,12 @@ function ComboFareConfiguration() {
 
   const comboFareConfigurationValidationSchema = yup.object().shape({
     flightTypeId: validateNumber().required('Flight Type is Required'),
-    comboCode: requiredString('Combo Fare Code is Required').max(
-      50,
-      'Combo Fare Code must be at most 50 characters'
-    ),
+    comboCode: requiredString('Combo Fare Code is Required')
+      .max(30, 'Combo Fare Code must be at most 30 characters')
+      .matches(
+        /^[a-zA-Z0-9_]+$/,
+        'Code must contain only letters, numbers or underscore'
+      ),
     comboFareName: requiredString('Combo Fare Name is Required').max(
       100,
       'Combo Fare Name must be at most 100 characters'
