@@ -20,7 +20,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -150,7 +150,8 @@ const AirlineWiseSeatClass = () => {
     },
     {
       field: 'cabinClassName',
-      headerName: 'Cabin Class'
+      headerName: 'Cabin Class',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'imageUrl',

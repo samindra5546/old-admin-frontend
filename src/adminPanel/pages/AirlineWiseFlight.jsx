@@ -19,7 +19,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { prettyDateTime } from '../../utilities/dateFormatter';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -241,6 +241,15 @@ const AirlineWiseFlight = () => {
       field: 'arrivalAirportName'
     },
     {
+      field: 'duration',
+      headerName: 'Duration (Days)'
+    },
+    {
+      field: 'tripTypeName',
+      headerName: 'Trip Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'startingPrice'
     },
     {
@@ -250,7 +259,7 @@ const AirlineWiseFlight = () => {
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
-      field: 'actions',
+      field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
