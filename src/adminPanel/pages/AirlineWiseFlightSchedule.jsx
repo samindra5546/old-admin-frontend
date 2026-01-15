@@ -7,6 +7,8 @@ import PermissionWrapper from '../../common/components/AuthorizationComponents/P
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -151,6 +153,15 @@ const AirlineWiseFlightSchedule = () => {
         isMulti: true,
         options: days
       }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     }
   ];
 
@@ -231,6 +242,11 @@ const AirlineWiseFlightSchedule = () => {
       headerName: 'Days (S M T W T F S)',
       bodyClasses: 'text-center',
       renderCell: ({ value }) => <div>{formatDays(value)}</div>
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'action',
