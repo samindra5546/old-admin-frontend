@@ -16,7 +16,6 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
@@ -55,7 +54,7 @@ const formatDays = (activeDays = []) => {
 
 const RouteWiseFlightSetup = () => {
   const [flightId, setFlightId] = useState('');
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const { routePageId } = useParams(0);
 
   const defaultValues = {
@@ -94,7 +93,7 @@ const RouteWiseFlightSetup = () => {
     refetch
   } = useQuery(
     [
-      `/api/Flights/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}&SlugId=${routePageId}`
+      `/api/Flights/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -395,7 +394,6 @@ const RouteWiseFlightSetup = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Route Wise Flight Setup List</h4>
-                <TableSearchBar placeholderText="Slug or Airline" />
               </div>
 
               <div className="card-body">

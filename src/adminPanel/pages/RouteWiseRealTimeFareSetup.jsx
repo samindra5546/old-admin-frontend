@@ -335,7 +335,7 @@ const RouteWiseRealTimeFareSetup = () => {
                 <h4 className="card-title">
                   Route Wise Real Time Fare Setup List
                 </h4>
-                <TableSearchBar placeholderText="Enter Text" />
+                <TableSearchBar placeholderText="Enter Airline Name" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

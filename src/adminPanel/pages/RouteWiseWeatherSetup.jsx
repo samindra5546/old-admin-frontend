@@ -318,7 +318,7 @@ const RouteWiseWeatherSetup = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Route Wise Weather Setup List</h4>
-                <TableSearchBar placeholderText="Enter Text" />
+                <TableSearchBar placeholderText="Enter Title" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

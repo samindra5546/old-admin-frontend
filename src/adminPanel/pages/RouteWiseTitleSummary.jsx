@@ -18,7 +18,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
@@ -31,7 +30,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const RouteWiseTitleAndSummary = () => {
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [titleSummaryId, setTitleSummaryId] = useState(null);
   const { ImageConfiguration = {} } = useConfigurationContext();
   const { routePageId } = useParams();
@@ -46,7 +45,7 @@ const RouteWiseTitleAndSummary = () => {
     data: { data: titleSummaryAllData = {} } = {}
   } = useQuery(
     [
-      `/api/Basics/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
+      `/api/Basics/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -428,7 +427,6 @@ const RouteWiseTitleAndSummary = () => {
                 <h4 className="card-title">
                   Route Wise Title And Summary List
                 </h4>
-                <TableSearchBar placeholderText="Enter Slug Name" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder

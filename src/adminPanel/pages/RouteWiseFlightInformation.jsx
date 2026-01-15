@@ -14,7 +14,6 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
@@ -27,7 +26,7 @@ import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 const RouteWiseFlightInformation = () => {
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [flightInformationId, setFlightInformationId] = useState(null);
   const { routePageId } = useParams();
 
@@ -38,7 +37,7 @@ const RouteWiseFlightInformation = () => {
     data: { data: allData = {} } = {}
   } = useQuery(
     [
-      `/api/FlightInformations/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
+      `/api/FlightInformations/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -349,7 +348,6 @@ const RouteWiseFlightInformation = () => {
                 <h4 className="card-title">
                   Route Wise Flight Information List
                 </h4>
-                <TableSearchBar placeholderText="Enter Text" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
