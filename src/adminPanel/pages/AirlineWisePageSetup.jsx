@@ -137,11 +137,7 @@ const AirlineWisePageSetup = () => {
         .trim()
         .required('Destination Details is Required')
         .max(200, 'Destination Details must be at most 200 characters'),
-      description: yup
-        .string()
-        .trim()
-        .required('Description is Required')
-        .max(25000, 'Description must be at most 25000 characters'),
+      description: yup.string().trim().required('Description is Required'),
       address: yup
         .string()
         .trim()

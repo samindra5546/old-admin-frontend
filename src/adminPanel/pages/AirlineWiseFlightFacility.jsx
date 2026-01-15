@@ -33,13 +33,9 @@ const AirlineWiseFlightFacility = () => {
       title: yup
         .string()
         .trim()
-        .required('Description required')
+        .required('Title is required')
         .max(200, 'Title should be less than 200 characters'),
-      description: yup
-        .string()
-        .trim()
-        .required('Description required')
-        .max(5000, 'Description should be less than 5000 characters')
+      description: yup.string().trim().required('Description required')
     })
     .required();
 

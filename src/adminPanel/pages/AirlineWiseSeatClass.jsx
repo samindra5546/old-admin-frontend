@@ -34,11 +34,7 @@ const AirlineWiseSeatClass = () => {
     .object()
     .shape({
       cabinClassId: validateNumber().required('Cabin Class is required'),
-      description: yup
-        .string()
-        .trim()
-        .required('Description required')
-        .max(5000, 'Description should be less than 5000 characters'),
+      description: yup.string().trim().required('Description required'),
       imagePathName: !seatId
         ? yup
             .mixed()
