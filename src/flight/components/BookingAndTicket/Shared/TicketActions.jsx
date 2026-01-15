@@ -158,9 +158,8 @@ const TicketActions = ({ ticketData = {} }) => {
           }
         ),
       enabled:
-        ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
-          parentMenu
-        ) && !NotEditableStatuses.includes(finalStatus)
+        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(finalStatus)
     },
     {
       title: 'REFUNDED',
@@ -170,9 +169,7 @@ const TicketActions = ({ ticketData = {} }) => {
         [
           'failed-auto-tickets',
           'refund-requests',
-          'reissue-requests',
           'escalated-tickets',
-          'reissue-requests',
           'all-tickets'
         ].includes(parentMenu) && !NotEditableStatuses.includes(finalStatus)
     },
