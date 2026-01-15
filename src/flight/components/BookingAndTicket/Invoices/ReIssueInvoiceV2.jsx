@@ -98,6 +98,8 @@ const ReIssueInvoiceV2 = ({
       invoiceData.passengersInfo.every((p) => p.isChecked === true);
 
     setIsAllChecked(allChecked);
+    
+    reset(defaultValues);
   }, [invoiceData]);
 
   const {

@@ -68,7 +68,7 @@ const RefundInvoiceV2 = ({
       passengersInfo: passengers.map((p) => ({
         bookingPassengerId: p.bookingPassengerId,
         bookingInvoicePassengerDetailId: p.bookingInvoicePassengerDetailId ?? 0,
-        isChecked: !!p.isChecked,
+        isChecked: p.isChecked || false,
         refundPenalty: p.isChecked ? (p.refundPenalty ?? '') : '',
         serviceCharge: p.isChecked ? (p.serviceCharge ?? '') : ''
       }))
@@ -86,6 +86,8 @@ const RefundInvoiceV2 = ({
       invoiceData.passengersInfo.every((p) => p.isChecked === true);
 
     setIsAllChecked(allChecked);
+
+    reset(defaultValues);
   }, [invoiceData]);
 
   const {
@@ -157,7 +159,7 @@ const RefundInvoiceV2 = ({
     const convFee = Math.ceil(
       (subTotalSum * invoiceData.convenienceFeeRate) / 100
     );
-    
+
     const gTotal = subTotalSum - convFee;
 
     setSubTotal(subTotalSum);
