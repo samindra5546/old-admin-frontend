@@ -48,6 +48,42 @@ export class AdminComponentCode extends CommonComponentCode {
   static FlightScheduleView = '0034';
   static FlightScheduleAdd = '0035';
   static FlightScheduleUpdate = '0036';
+
+  // Route Wise Page Setup
+  static RouteWiseTitleAndSummaryView = '0037';
+  static RouteWiseTitleAndSummaryAdd = '0038';
+  static RouteWiseTitleAndSummaryUpdate = '0039';
+  static RouteWiseTitleAndSummaryDelete = '0040';
+
+  static RouteWiseFlightSetupView = '0041';
+  static RouteWiseFlightSetupAdd = '0042';
+  static RouteWiseFlightSetupUpdate = '0043';
+  static RouteWiseFlightSetupDelete = '0044';
+
+  static RouteWiseBaggageSetupView = '0045';
+  static RouteWiseBaggageSetupAdd = '0046';
+  static RouteWiseBaggageSetupUpdate = '0047';
+  static RouteWiseBaggageSetupDelete = '0048';
+
+  static RouteWiseMonthlyPriceView = '0049';
+  static RouteWiseMonthlyPriceAdd = '0050';
+  static RouteWiseMonthlyPriceUpdate = '0051';
+  static RouteWiseMonthlyPriceDelete = '0052';
+
+  static RouteWiseRealTimeFareSetupView = '0053';
+  static RouteWiseRealTimeFareSetupAdd = '0054';
+  static RouteWiseRealTimeFareSetupUpdate = '0055';
+  static RouteWiseRealTimeFareSetupDelete = '0056';
+
+  static RouteWiseWeatherSetupView = '0057';
+  static RouteWiseWeatherSetupAdd = '0058';
+  static RouteWiseWeatherSetupUpdate = '0059';
+  static RouteWiseWeatherSetupDelete = '0060';
+
+  static RouteWiseFlightInformationView = '0057';
+  static RouteWiseFlightInformationAdd = '0058';
+  static RouteWiseFlightInformationUpdate = '0059';
+  static RouteWiseFlightInformationDelete = '0060';
 }
 export class FlightComponentCode extends CommonComponentCode {
   static SendEmail = '0005';

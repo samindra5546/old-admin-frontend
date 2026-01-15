@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -18,14 +19,15 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
-import { validateAmount } from '../../utilities/validationUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const MonthlyPrice = () => {
-  const [priceId, setPriceId] = useState('');
+const RouteWiseBaggageSetup = () => {
+  const [baggageId, setBaggageId] = useState('');
   const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { routePageId } = useParams();
 
   const defaultValues = {
     isActive: true
@@ -34,14 +36,20 @@ const MonthlyPrice = () => {
   const schema = yup
     .object()
     .shape({
-      slugId: yup
+      cabinBaggageUnit: yup
+        .string()
+        .trim()
+        .required('Cabin Baggage Unit is required'),
+      checkInBaggageUnit: yup
+        .string()
+        .trim()
+        .required('Cabin Baggage Unit is required'),
+      cabinBaggage: validateNumber().required('Cabin Baggage is required'),
+      checkInBaggage: validateNumber().required('Check In Baggage is required'),
+      airlineId: yup
         .number()
-        .typeError('Please select a Slug')
-        .required('Please select a Slug'),
-      month: yup.string().trim().required('Month is required'),
-      price: validateAmount({ allowDecimal: false }).required(
-        'Price is required'
-      )
+        .typeError('Please select an Airline')
+        .required('Please select an Airline')
     })
     .required();
 
@@ -51,41 +59,46 @@ const MonthlyPrice = () => {
   });
 
   const {
-    data: { data: data = {} } = {},
-    isLoading: dataLoading,
+    data: { data: allBaggages = {} } = {},
+    isLoading: allBaggagesLoading,
     refetch
   } = useQuery(
-    [`/api/MonthlyPrices/GetAll?PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Baggages/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
+    ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-      onError: (error) => handleOnErrorValidationMessage(error)
+      }
     }
   );
 
   const { refetch: singleRefetch } = useQuery(
-    [`/api/MonthlyPrices/Get/${priceId}`, priceId],
+    [`/api/Baggages/Get/${baggageId}`, baggageId],
     {
-      enabled: !!priceId,
+      enabled: !!baggageId,
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
       onError: (response) => {
-        setPriceId('');
+        setBaggageId('');
         handleOnErrorValidationMessage(response);
       }
     }
   );
 
-  const { data: { data: slugs = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
+  const { data: { data: airlines = [] } = {} } = useQuery([
+    '/api/Airline/DropdownForAirlines'
+  ]);
+
+  const { data: { data: units = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForUnits'
   ]);
 
   // Post Mutation
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/MonthlyPrices/Add',
+      endpoint: '/api/Baggages/Add',
       onSuccess: () => {
         refetch();
         reset({ ...defaultValues });
@@ -95,16 +108,16 @@ const MonthlyPrice = () => {
   // Update Mutation
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
-      endpoint: '/api/MonthlyPrices/Update',
+      endpoint: '/api/Baggages/Update',
       onSuccess: () => {
-        setPriceId();
+        setBaggageId();
         refetch();
         reset({ ...defaultValues });
       }
     });
 
   const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/MonthlyPrices/Delete',
+    endpoint: '/api/Baggages/Delete',
     onSuccess: () => {
       refetch();
     }
@@ -112,10 +125,11 @@ const MonthlyPrice = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!priceId) {
+    data.slugId = routePageId;
+    if (!baggageId) {
       createMutation(data);
     } else {
-      data.id = priceId;
+      data.id = baggageId;
       updateMutation(data);
     }
   };
@@ -142,44 +156,44 @@ const MonthlyPrice = () => {
 
   const inputFields = [
     {
-      name: 'slugId',
-      label: 'Slug',
+      name: 'airlineId',
+      label: 'Airline',
       controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: slugs,
-        showLabelForSlug: true
+        options: airlines
       }
     },
     {
-      name: 'month',
-      label: 'Month (Calender)',
+      name: 'cabinBaggage',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'checkInBaggage',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'cabinBaggageUnit',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: [
-          { name: 'January', id: 'January' },
-          { name: 'February', id: 'February' },
-          { name: 'March', id: 'March' },
-          { name: 'April', id: 'April' },
-          { name: 'May', id: 'May' },
-          { name: 'June', id: 'June' },
-          { name: 'July', id: 'July' },
-          { name: 'August', id: 'August' },
-          { name: 'September', id: 'September' },
-          { name: 'October', id: 'October' },
-          { name: 'November', id: 'November' },
-          { name: 'December', id: 'December' }
-        ]
+        options: units
       }
     },
     {
-      name: 'price',
-      label: 'Price from (BDT)',
+      name: 'checkInBaggageUnit',
       required: true,
+      controller: ReactSelectInputController,
       inputProps: {
-        type: 'number'
+        isClearable: true,
+        options: units
       }
     },
     {
@@ -206,11 +220,15 @@ const MonthlyPrice = () => {
       field: 'slugName'
     },
     {
-      field: 'month'
+      field: 'airlineName'
     },
     {
-      field: 'price',
-      headerName: 'Price from (BDT)'
+      field: 'cabinBaggage',
+      renderCell: ({ value, row }) => `${value} ${row.cabinBaggageUnit}`
+    },
+    {
+      field: 'checkInBaggage',
+      renderCell: ({ value, row }) => `${value} ${row.checkInBaggageUnit}`
     },
     {
       field: 'isActive',
@@ -224,15 +242,17 @@ const MonthlyPrice = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseBaggageSetupUpdate}>
             <button
-              onClick={() => setPriceId(row?.id)}
-              disabled={priceId === row?.id}
+              onClick={() => setBaggageId(row?.id)}
+              disabled={baggageId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
-          </PermissionWrapper>{' '}
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseBaggageSetupDelete}>
             <button
               onClick={() => handleDelete(row?.id)}
               className="btn btn-danger shadow btn-xs sharp"
@@ -248,20 +268,20 @@ const MonthlyPrice = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Monthly Price"
+        activeMenu="Route Wise Baggage Setup"
         motherMenu="Route Wise Page"
-        pageContent="Monthly Price"
+        isBack
       />
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
-            isUpdating={priceId}>
+            addComponentCode={AdminComponentCode.RouteWiseBaggageSetupAdd}
+            updateComponentCode={AdminComponentCode.RouteWiseBaggageSetupUpdate}
+            isUpdating={baggageId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {priceId ? 'Update' : 'Create'} Monthly Price
+                  {baggageId ? 'Update' : 'Create'} Route Wise Baggage Setup
                 </h4>
               </div>
               <div className="card-body">
@@ -279,10 +299,10 @@ const MonthlyPrice = () => {
                       isLoading={createLoading || updateLoading}
                       onFormReset={() => {
                         reset({ ...defaultValues });
-                        setPriceId(null);
+                        setBaggageId(null);
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!priceId}
+                      isUpdating={!!baggageId}
                     />
                   </form>
                 </div>
@@ -291,22 +311,23 @@ const MonthlyPrice = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper permissionCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            permissionCode={AdminComponentCode.RouteWiseBaggageSetupView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Monthly Price List</h4>
+                <h4 className="card-title">Route Wise Baggage Setup List</h4>
               </div>
 
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={data?.data}
-                  tableLoading={dataLoading}
+                  data={allBaggages?.data}
+                  tableLoading={allBaggagesLoading}
                 />
 
                 <TablePagination
-                  totalPages={data?.totalPages}
-                  totalRecords={data?.totalRecords}
+                  totalPages={allBaggages?.totalPages}
+                  totalRecords={allBaggages?.totalRecords}
                 />
               </div>
             </div>
@@ -317,4 +338,4 @@ const MonthlyPrice = () => {
   );
 };
 
-export default MonthlyPrice;
+export default RouteWiseBaggageSetup;

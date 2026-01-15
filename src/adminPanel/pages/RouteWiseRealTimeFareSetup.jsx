@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -19,57 +20,68 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { validateNumber } from '../../utilities/validationUtils';
+import { convertToTitleCase } from '../../utilities/helperUtils';
+import {
+  validateAmount,
+  validateNumber
+} from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const WeatherSetup = () => {
+const RouteWiseRealTimeFareSetup = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
-  const [weatherSetupId, setWeatherSetupId] = useState(null);
+  const [realTimeFareSetupId, setRealTimeFareSetupId] = useState(null);
+  const { routePageId } = useParams();
 
-  // getting all weather setup data
+  // getting all real-time setup data
   const {
     refetch,
-    isLoading: dataLoading,
-    data: { data: data = {} } = {}
+    isLoading: titleSummaryAllDataLoading,
+    data: { data: titleSummaryAllData = {} } = {}
   } = useQuery(
     [
-      `/api/Weathers/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/RealTimeFares/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      }
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
 
-  // slug dropdown data
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
+  // flight connection dropdown data
+  const { data: { data: flightConnectionTypeList = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightConnectionTypes'
   ]);
 
-  // getting single weather setup data
+  // airline dropdown data
+  const { data: { data: airlinesList = [] } = {} } = useQuery([
+    '/api/Airline/DropdownForAirlines'
+  ]);
+
+  // getting single real-time setup data
   const { refetch: singleRefetch } = useQuery(
-    [`/api/Weathers/Get/${weatherSetupId}`],
+    [`/api/RealTimeFares/Get/${realTimeFareSetupId}`],
     {
-      enabled: !!weatherSetupId,
+      enabled: !!realTimeFareSetupId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
       },
       onError: (response) => {
-        setWeatherSetupId('');
+        setRealTimeFareSetupId('');
         handleOnErrorValidationMessage(response);
       }
     }
   );
 
   // Add Mutation
-  const { mutate: addMutation, isLoading: addMutationLoading } =
+  const { mutate: addTitleSummaryMutation, isLoading: addTitleSummaryLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/Weathers/Add',
+      endpoint: '/api/RealTimeFares/Add',
       onSuccess: () => {
         refetch();
         reset();
@@ -77,19 +89,21 @@ const WeatherSetup = () => {
     });
 
   // Update Mutation
-  const { mutate: updateMutation, isLoading: updateMutationLoading } =
-    useAdminPanelUpdate({
-      endpoint: '/api/Weathers/Update',
-      onSuccess: () => {
-        setWeatherSetupId(null);
-        refetch();
-        reset();
-      }
-    });
+  const {
+    mutate: updateTitleSummaryMutation,
+    isLoading: updateTitleSummaryLoading
+  } = useAdminPanelUpdate({
+    endpoint: '/api/RealTimeFares/Update',
+    onSuccess: () => {
+      setRealTimeFareSetupId(null);
+      refetch();
+      reset();
+    }
+  });
 
   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
-      endpoint: '/api/Weathers/Delete',
+      endpoint: '/api/RealTimeFares/Delete',
       onSuccess: () => {
         refetch();
       }
@@ -117,28 +131,23 @@ const WeatherSetup = () => {
       field: 'slugName'
     },
     {
-      field: 'title'
+      field: 'airlineName'
     },
     {
-      field: 'location'
+      field: 'flightConnectionTypeName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'unit'
-    },
-    {
-      field: 'notes'
+      field: 'price',
+      headerName: 'Price Starting (BDT)',
+      inputProps: {
+        type: 'number'
+      }
     },
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -146,16 +155,18 @@ const WeatherSetup = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseRealTimeFareSetupUpdate}>
             <button
-              onClick={() => setWeatherSetupId(row?.id)}
-              disabled={weatherSetupId === row?.id}
+              onClick={() => setRealTimeFareSetupId(row?.id)}
+              disabled={realTimeFareSetupId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            {deleteLoading && weatherSetupId === row?.id ? (
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseRealTimeFareSetupDelete}>
+            {deleteLoading && realTimeFareSetupId === row?.id ? (
               <Loader />
             ) : (
               <button
@@ -172,18 +183,17 @@ const WeatherSetup = () => {
     }
   ];
 
-  // weather setup validation schema
-  const weatherSetupValidation = yup
+  // real-time setup validation schema
+  const realTimeSetupValidation = yup
     .object()
     .shape({
-      slugId: validateNumber().required('Slug is Required'),
-      title: yup
-        .string()
-        .required('Title is Required')
-        .max(150, 'Title should not more than 150 characters'),
-      location: yup.string().required('Location is Required'),
-      unit: yup.string().nullable(),
-      notes: yup.string().nullable(),
+      airlineId: validateNumber().required('Airline is Required'),
+      flightConnectionType: validateNumber().required(
+        'Flight Connection is Required'
+      ),
+      price: validateAmount({ allowDecimal: false })
+        .required('Price is Required')
+        .min(1, 'Price must be at least 1'),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -191,27 +201,26 @@ const WeatherSetup = () => {
   // Module submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(weatherSetupValidation),
+    resolver: yupResolver(realTimeSetupValidation),
     defaultValues: {
-      slugId: null,
-      title: '',
-      location: '',
-      unit: '',
-      notes: '',
+      airlineId: null,
+      flightConnectionType: null,
+      price: '',
       isActive: true
     }
   });
 
   const formSubmitHandler = (data) => {
     const playLoad = {
-      ...data
+      ...data,
+      slugId: routePageId
     };
 
-    if (!weatherSetupId) {
-      addMutation(playLoad);
+    if (!realTimeFareSetupId) {
+      addTitleSummaryMutation(playLoad);
     } else {
-      updateMutation({
-        id: weatherSetupId,
+      updateTitleSummaryMutation({
+        id: realTimeFareSetupId,
         ...playLoad
       });
     }
@@ -219,14 +228,11 @@ const WeatherSetup = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('title', data?.title);
-    setValue('location', data?.location);
-    setValue('unit', data?.unit);
-    setValue('notes', data?.notes);
-    setValue('isActive', data?.isActive);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -235,38 +241,26 @@ const WeatherSetup = () => {
 
   const inputFields = [
     {
-      name: 'slugId',
-      label: 'Slug Name',
+      name: 'flightConnectionType',
+      label: 'Flight Connection',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        isClearable: true,
-        options: slugDropdownList,
-        showLabelForSlug: true
+        options: flightConnectionTypeList
       }
     },
     {
-      name: 'title',
-      required: true
-    },
-    {
-      name: 'location',
-      required: true
-    },
-    {
-      name: 'unit',
+      name: 'airlineId',
+      label: 'Airline Name',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        placeholder: 'e.g. C, F',
-        isClearable: true,
-        options: [
-          { name: 'C', id: 'C' },
-          { name: 'F', id: 'F' }
-        ]
+        options: airlinesList
       }
     },
     {
-      name: 'notes'
+      name: 'price',
+      inputProps: { type: 'number' }
     },
     {
       name: 'isActive',
@@ -274,27 +268,34 @@ const WeatherSetup = () => {
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Weather Setup" motherMenu="Route Wise Page" />
+      <PageTitle
+        activeMenu="Route Wise Real Time Fare Setup"
+        motherMenu="Route Wise Page"
+        isBack
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
-            isUpdating={weatherSetupId}>
+            addComponentCode={AdminComponentCode.RouteWiseRealTimeFareSetupAdd}
+            updateComponentCode={
+              AdminComponentCode.RouteWiseRealTimeFareSetupUpdate
+            }
+            isUpdating={realTimeFareSetupId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {weatherSetupId ? 'Update' : 'Create'} Weather Setup
+                  {realTimeFareSetupId ? 'Update' : 'Create'} Route Wise Real
+                  Time Fare Setup
                 </h4>
               </div>
               <div className="card-body">
@@ -310,13 +311,15 @@ const WeatherSetup = () => {
 
                     <SimpleFormActions
                       saveText={'Save'}
-                      isLoading={addMutationLoading || updateMutationLoading}
+                      isLoading={
+                        addTitleSummaryLoading || updateTitleSummaryLoading
+                      }
                       onFormReset={() => {
                         reset();
-                        setWeatherSetupId('');
+                        setRealTimeFareSetupId('');
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!weatherSetupId}
+                      isUpdating={!!realTimeFareSetupId}
                     />
                   </form>
                 </div>
@@ -325,22 +328,25 @@ const WeatherSetup = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseRealTimeFareSetupView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Weather List</h4>
-                <TableSearchBar placeholderText="Enter Text" />
+                <h4 className="card-title">
+                  Route Wise Real Time Fare Setup List
+                </h4>
+                <TableSearchBar placeholderText="Enter Airline Name" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={data?.data}
-                  tableLoading={dataLoading}
+                  data={titleSummaryAllData?.data}
+                  tableLoading={titleSummaryAllDataLoading}
                 />
 
                 <TablePagination
-                  totalPages={data?.totalPages}
-                  totalRecords={data?.totalRecords}
+                  totalPages={titleSummaryAllData?.totalPages}
+                  totalRecords={titleSummaryAllData?.totalRecords}
                 />
               </div>
             </div>
@@ -351,4 +357,4 @@ const WeatherSetup = () => {
   );
 };
 
-export default WeatherSetup;
+export default RouteWiseRealTimeFareSetup;

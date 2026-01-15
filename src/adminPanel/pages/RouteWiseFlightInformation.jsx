@@ -2,10 +2,10 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
-import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -14,24 +14,21 @@ import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import {
-  validateAmount,
-  validateNumber
-} from '../../utilities/validationUtils';
+import { validateAmount } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const FlightInformationSetup = () => {
+const RouteWiseFlightInformation = () => {
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [flightInformationId, setFlightInformationId] = useState(null);
+  const { routePageId } = useParams();
 
   // getting all flight information data
   const {
@@ -40,7 +37,7 @@ const FlightInformationSetup = () => {
     data: { data: allData = {} } = {}
   } = useQuery(
     [
-      `/api/FlightInformations/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/FlightInformations/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -49,11 +46,6 @@ const FlightInformationSetup = () => {
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
-
-  // slug dropdown data
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
 
   // getting single flight information data
   const { refetch: singleRefetch } = useQuery(
@@ -71,27 +63,24 @@ const FlightInformationSetup = () => {
   );
 
   // Add Mutation
-  const { mutate: addMutation, isLoading: addLoading } =
-    useAdminPanelCreate({
-      endpoint: '/api/FlightInformations/Add',
-      onSuccess: () => {
-        refetch();
-        reset();
-      }
-    });
-
-  // Update Mutation
-  const {
-    mutate: updateMutation,
-    isLoading: updateLoading
-  } = useAdminPanelUpdate({
-    endpoint: '/api/FlightInformations/Update',
+  const { mutate: addMutation, isLoading: addLoading } = useAdminPanelCreate({
+    endpoint: '/api/FlightInformations/Add',
     onSuccess: () => {
-      setFlightInformationId(null);
       refetch();
       reset();
     }
   });
+
+  // Update Mutation
+  const { mutate: updateMutation, isLoading: updateLoading } =
+    useAdminPanelUpdate({
+      endpoint: '/api/FlightInformations/Update',
+      onSuccess: () => {
+        setFlightInformationId(null);
+        refetch();
+        reset();
+      }
+    });
 
   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
@@ -146,14 +135,7 @@ const FlightInformationSetup = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -161,7 +143,8 @@ const FlightInformationSetup = () => {
       bodyClasses: 'w-10 text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightInformationUpdate}>
             <button
               onClick={() => setFlightInformationId(row?.id)}
               disabled={flightInformationId === row?.id}
@@ -169,7 +152,8 @@ const FlightInformationSetup = () => {
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightInformationDelete}>
             {deleteLoading && flightInformationId === row?.id ? (
               <Loader />
             ) : (
@@ -191,7 +175,6 @@ const FlightInformationSetup = () => {
   const flightInformationSchemaValidation = yup
     .object()
     .shape({
-      slugId: validateNumber().required('Slug is Required'),
       cheapestOneWayFlightPrice: validateAmount({
         allowDecimal: false
       }).required('Cheapest One Way Flight Price is Required'),
@@ -218,7 +201,6 @@ const FlightInformationSetup = () => {
     mode: 'onChange',
     resolver: yupResolver(flightInformationSchemaValidation),
     defaultValues: {
-      slugId: null,
       cheapestOneWayFlightPrice: '',
       cheapestRoundTripFlightPrice: '',
       offSeasonForTravel: '',
@@ -232,7 +214,8 @@ const FlightInformationSetup = () => {
 
   const formSubmitHandler = (data) => {
     const playLoad = {
-      ...data
+      ...data,
+      slugId: routePageId
     };
 
     if (!flightInformationId) {
@@ -247,20 +230,12 @@ const FlightInformationSetup = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('cheapestOneWayFlightPrice', data?.cheapestOneWayFlightPrice);
-    setValue(
-      'cheapestRoundTripFlightPrice',
-      data?.cheapestRoundTripFlightPrice
-    );
-    setValue('offSeasonForTravel', data?.offSeasonForTravel);
-    setValue('peakSeasonForTravel', data?.peakSeasonForTravel);
-    setValue('flightDistance', data?.flightDistance);
-    setValue('averageFlightTime', data?.averageFlightTime);
-    setValue('popularAirline', data?.popularAirline);
-    setValue('isActive', data?.isActive);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
+
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -268,16 +243,6 @@ const FlightInformationSetup = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: slugDropdownList,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'flightDistance',
       required: true
@@ -318,27 +283,34 @@ const FlightInformationSetup = () => {
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Flight Information" motherMenu="Route Wise Page" />
+      <PageTitle
+        activeMenu="Route Wise Flight Information"
+        motherMenu="Route Wise Page"
+        isBack
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
+            addComponentCode={AdminComponentCode.RouteWiseFlightInformationAdd}
+            updateComponentCode={
+              AdminComponentCode.RouteWiseFlightInformationUpdate
+            }
             isUpdating={flightInformationId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {flightInformationId ? 'Update' : 'Create'} flight information
+                  {flightInformationId ? 'Update' : 'Create'} Route Wise Flight
+                  Information
                 </h4>
               </div>
               <div className="card-body">
@@ -354,9 +326,7 @@ const FlightInformationSetup = () => {
 
                     <SimpleFormActions
                       saveText={'Save'}
-                      isLoading={
-                        addLoading || updateLoading
-                      }
+                      isLoading={addLoading || updateLoading}
                       onFormReset={() => {
                         reset();
                         setFlightInformationId('');
@@ -371,11 +341,13 @@ const FlightInformationSetup = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightInformationView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Flight Information List</h4>
-                <TableSearchBar placeholderText="Enter Text" />
+                <h4 className="card-title">
+                  Route Wise Flight Information List
+                </h4>
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
@@ -397,4 +369,4 @@ const FlightInformationSetup = () => {
   );
 };
 
-export default FlightInformationSetup;
+export default RouteWiseFlightInformation;

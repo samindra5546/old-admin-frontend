@@ -2,12 +2,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
-import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -18,7 +18,6 @@ import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
@@ -28,12 +27,14 @@ import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const TitleAndSummary = () => {
+const RouteWiseTitleAndSummary = () => {
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [titleSummaryId, setTitleSummaryId] = useState(null);
   const { ImageConfiguration = {} } = useConfigurationContext();
+  const { routePageId } = useParams();
+
   const BannerImageUrlWidth = ImageConfiguration?.BannerImageUrlWidth;
   const BannerImageUrlHeight = ImageConfiguration?.BannerImageUrlHeight;
 
@@ -44,7 +45,7 @@ const TitleAndSummary = () => {
     data: { data: titleSummaryAllData = {} } = {}
   } = useQuery(
     [
-      `/api/Basics/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Basics/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -53,11 +54,6 @@ const TitleAndSummary = () => {
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
-
-  // slug dropdown
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
 
   //getting single title summary data
   const { refetch: singleRefetch } = useQuery(
@@ -171,14 +167,8 @@ const TitleAndSummary = () => {
     },
     {
       field: 'isActive',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -214,11 +204,6 @@ const TitleAndSummary = () => {
 
   // title summary validation schema
   const baseSchema = {
-    slugId: yup
-      .number()
-      .typeError('Slug is required')
-      .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Slug is Required'),
     headline: yup
       .string()
       .trim()
@@ -277,7 +262,6 @@ const TitleAndSummary = () => {
       titleSummaryId ? titleSummaryUpdateSchema : titleSummaryAddSchema
     ),
     defaultValues: {
-      slugId: null,
       headline: '',
       landingDescription: '',
       contentDescription: '',
@@ -292,7 +276,8 @@ const TitleAndSummary = () => {
 
     const playLoad = {
       ...data,
-      heroImage: typeof data.heroImage === 'object' ? data.heroImage : null
+      heroImage: typeof data.heroImage === 'object' ? data.heroImage : null,
+      slugId: routePageId
     };
 
     if (!titleSummaryId) {
@@ -307,14 +292,15 @@ const TitleAndSummary = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('headline', data?.headline);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
+
+    setValue('heroImage', data?.heroImageURL || null);
     setValue('landingDescription', data?.landingDescription);
     setValue('contentDescription', data?.contentDescription);
-    setValue('isActive', data?.isActive);
-    setValue('heroImage', data?.heroImageURL || null);
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -322,16 +308,6 @@ const TitleAndSummary = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: slugDropdownList,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'headline',
       required: true
@@ -348,18 +324,21 @@ const TitleAndSummary = () => {
     {
       name: 'isActive',
       label: 'Status',
-      switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Title And Summary" motherMenu="Route Wise Page" />
+      <PageTitle
+        activeMenu="Route Wise Title And Summary"
+        motherMenu="Route Wise Page"
+        isBack
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -371,7 +350,8 @@ const TitleAndSummary = () => {
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {titleSummaryId ? 'Update' : 'Create'} Title and Summary
+                  {titleSummaryId ? 'Update' : 'Create'} Route Wise Title And
+                  Summary
                 </h4>
               </div>
               <div className="card-body">
@@ -444,8 +424,9 @@ const TitleAndSummary = () => {
           <PermissionWrapper componentCode={AdminComponentCode.View}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Title and Summary List</h4>
-                <TableSearchBar placeholderText="Enter Slug Name" />
+                <h4 className="card-title">
+                  Route Wise Title And Summary List
+                </h4>
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
@@ -467,4 +448,4 @@ const TitleAndSummary = () => {
   );
 };
 
-export default TitleAndSummary;
+export default RouteWiseTitleAndSummary;

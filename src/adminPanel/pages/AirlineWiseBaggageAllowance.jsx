@@ -33,11 +33,7 @@ const AirlineWiseBaggageAllowance = () => {
     .object()
     .shape({
       cabinClassId: validateNumber().required('Cabin Class is Required'),
-      description: yup
-        .string()
-        .trim()
-        .required('Description required')
-        .max(5000, 'Description should be less than 5000 characters')
+      description: yup.string().trim().required('Description required')
     })
     .required();
 

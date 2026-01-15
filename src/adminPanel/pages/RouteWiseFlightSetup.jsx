@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -9,6 +10,7 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TimePickerController from '../../common/components/FormComponents/TimePickerController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
@@ -23,83 +25,106 @@ import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const BaggageSetup = () => {
-  const [baggageId, setBaggageId] = useState('');
+const formatDays = (activeDays = []) => {
+  if (!activeDays) return 'S · M · T · W · T · F · S';
+  const daysArray = Array.isArray(activeDays)
+    ? activeDays
+    : typeof activeDays === 'string'
+      ? activeDays.split(',').map((d) => d.trim())
+      : [];
+
+  if (daysArray.length === 0) return 'S · M · T · W · T · F · S';
+
+  const allDays = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+  ];
+  const shortDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const activeSet = new Set(daysArray);
+
+  return allDays
+    .map((day, i) => (activeSet.has(day) ? shortDays[i] : '-'))
+    .join(' · ');
+};
+
+const RouteWiseFlightSetup = () => {
+  const [flightId, setFlightId] = useState('');
   const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { routePageId } = useParams(0);
 
   const defaultValues = {
+    isFeatured: true,
     isActive: true
   };
 
   const schema = yup
     .object()
     .shape({
-      cabinBaggageUnit: yup
-        .string()
-        .trim()
-        .required('Cabin Baggage Unit is required'),
-      checkInBaggageUnit: yup
-        .string()
-        .trim()
-        .required('Cabin Baggage Unit is required'),
-      cabinBaggage: validateNumber().required('Cabin Baggage is required'),
-      checkInBaggage: validateNumber().required('Check In Baggage is required'),
-      slugId: yup
-        .number()
-        .typeError('Please select a Slug')
-        .required('Please select a Slug'),
-      airlineId: yup
-        .number()
-        .typeError('Please select an Airline')
-        .required('Please select an Airline')
+      price: validateNumber().required('Price is required'),
+      airlineId: validateNumber().required('Airline is required'),
+      days: yup
+        .array()
+        .nullable()
+        .transform((val) => (val === '' ? [] : val)),
+      duration: yup.string().trim().required('Duration is required'),
+      departureTime: yup.string().trim().required('Departure Time is required'),
+      arrivalTime: yup.string().trim().required('Arrival Time is required')
     })
     .required();
 
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(schema)
-  });
-
-  const {
-    data: { data: allBaggages = {} } = {},
-    isLoading: allBaggagesLoading,
-    refetch
-  } = useQuery([`/api/Baggages/GetAll?PageNumber=${page}&PageSize=${size}`], {
-    onSuccess: ({ data = {} }) => {
-      rollbackPageByRecords(data?.totalRecords);
+    resolver: yupResolver(schema),
+    defaultValues: {
+      ...defaultValues,
+      arrivalAirportId: null,
+      departureAirportId: null
     }
   });
 
-  const { refetch: singleRefetch } = useQuery(
-    [`/api/Baggages/Get/${baggageId}`, baggageId],
+  const {
+    data: { data: allFlights = {} } = {},
+    isLoading: allFlightsLoading,
+    refetch
+  } = useQuery(
+    [
+      `/api/Flights/GetAll?PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
+    ],
     {
-      enabled: !!baggageId,
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      },
+      onError: (error) => handleOnErrorValidationMessage(error)
+    }
+  );
+
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/Flights/Get/${flightId}`, flightId],
+    {
+      enabled: !!flightId,
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
       onError: (response) => {
-        setBaggageId('');
+        setFlightId('');
         handleOnErrorValidationMessage(response);
       }
     }
   );
 
-  const { data: { data: slugs = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
-
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
-  ]);
-
-  const { data: { data: units = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForUnits'
   ]);
 
   // Post Mutation
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/Baggages/Add',
+      endpoint: '/api/Flights/Add',
       onSuccess: () => {
         refetch();
         reset({ ...defaultValues });
@@ -109,16 +134,16 @@ const BaggageSetup = () => {
   // Update Mutation
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
-      endpoint: '/api/Baggages/Update',
+      endpoint: '/api/Flights/Update',
       onSuccess: () => {
-        setBaggageId();
+        setFlightId();
         refetch();
         reset({ ...defaultValues });
       }
     });
 
   const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/Baggages/Delete',
+    endpoint: '/api/Flights/Delete',
     onSuccess: () => {
       refetch();
     }
@@ -126,11 +151,17 @@ const BaggageSetup = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!baggageId) {
-      createMutation(data);
+    const payload = {
+      ...data,
+      days: data.days?.map((d) => d.name),
+      slugId: routePageId
+    };
+
+    if (!flightId) {
+      createMutation(payload);
     } else {
-      data.id = baggageId;
-      updateMutation(data);
+      payload.id = flightId;
+      updateMutation(payload);
     }
   };
 
@@ -139,6 +170,11 @@ const BaggageSetup = () => {
     inputFields.forEach(({ name }) => {
       setValue(name, data[name]);
     });
+
+    setValue(
+      'days',
+      data.daysList?.map((d) => ({ id: d, name: d }))
+    );
 
     setFocus(inputFields[0].name);
     scrollToForm();
@@ -156,13 +192,19 @@ const BaggageSetup = () => {
 
   const inputFields = [
     {
-      name: 'slugId',
-      label: 'Slug',
+      name: 'days',
       controller: ReactSelectInputController,
-      required: true,
       inputProps: {
-        options: slugs,
-        showLabelForSlug: true
+        isMulti: true,
+        options: [
+          { id: 'Saturday', name: 'Saturday' },
+          { id: 'Sunday', name: 'Sunday' },
+          { id: 'Monday', name: 'Monday' },
+          { id: 'Tuesday', name: 'Tuesday' },
+          { id: 'Wednesday', name: 'Wednesday' },
+          { id: 'Thursday', name: 'Thursday' },
+          { id: 'Friday', name: 'Friday' }
+        ]
       }
     },
     {
@@ -175,35 +217,34 @@ const BaggageSetup = () => {
       }
     },
     {
-      name: 'cabinBaggage',
+      name: 'duration',
+      controller: TimePickerController,
       required: true,
-      inputProps: {
-        type: 'number'
-      }
+      inputProps: { isSecond: false }
     },
     {
-      name: 'checkInBaggage',
+      name: 'departureTime',
+      controller: TimePickerController,
       required: true,
-      inputProps: {
-        type: 'number'
-      }
+      inputProps: { isSecond: false }
     },
     {
-      name: 'cabinBaggageUnit',
+      name: 'arrivalTime',
+      controller: TimePickerController,
       required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: units
-      }
+      inputProps: { isSecond: false }
     },
     {
-      name: 'checkInBaggageUnit',
-      required: true,
-      controller: ReactSelectInputController,
+      name: 'price',
+      required: true
+    },
+    {
+      name: 'isFeatured',
+      switchLabel: 'Is Featured',
+      controller: SwitchInputController,
       inputProps: {
-        isClearable: true,
-        options: units
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -233,12 +274,39 @@ const BaggageSetup = () => {
       field: 'airlineName'
     },
     {
-      field: 'cabinBaggage',
-      renderCell: ({ value, row }) => `${value} ${row.cabinBaggageUnit}`
+      field: 'isFeatured',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+        />
+      )
     },
     {
-      field: 'checkInBaggage',
-      renderCell: ({ value, row }) => `${value} ${row.checkInBaggageUnit}`
+      field: 'departureTime',
+      renderCell: ({ value }) => value?.slice(0, 5)
+    },
+    {
+      field: 'departureAirportName'
+    },
+    {
+      field: 'arrivalTime',
+      renderCell: ({ value }) => value?.slice(0, 5)
+    },
+    {
+      field: 'arrivalAirportName'
+    },
+    {
+      field: 'duration'
+    },
+    {
+      field: 'days',
+      headerName: 'Days (S M T W T F S)',
+      renderCell: ({ value }) => <div>{formatDays(value)}</div>
+    },
+    {
+      field: 'price'
     },
     {
       field: 'isActive',
@@ -252,15 +320,17 @@ const BaggageSetup = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightSetupUpdate}>
             <button
-              onClick={() => setBaggageId(row?.id)}
-              disabled={baggageId === row?.id}
+              onClick={() => setFlightId(row?.id)}
+              disabled={flightId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightSetupDelete}>
             <button
               onClick={() => handleDelete(row?.id)}
               className="btn btn-danger shadow btn-xs sharp"
@@ -276,26 +346,26 @@ const BaggageSetup = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Baggages"
+        activeMenu="Route Wise Flight Setup"
         motherMenu="Route Wise Page"
-        pageContent="Baggages"
+        isBack
       />
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
-            isUpdating={baggageId}>
+            addComponentCode={AdminComponentCode.RouteWiseFlightSetupAdd}
+            updateComponentCode={AdminComponentCode.RouteWiseFlightSetupUpdate}
+            isUpdating={flightId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {baggageId ? 'Update' : 'Create'} Baggage
+                  {flightId ? 'Update' : 'Create'} Route Wise Flight Setup
                 </h4>
               </div>
               <div className="card-body">
                 <div className="form-validation">
                   <form
-                    className="form-valide"
+                    className="form-validate"
                     onSubmit={handleSubmit(handleFormSubmit)}>
                     <SimpleFormBuilder
                       formInputs={inputFields}
@@ -307,10 +377,10 @@ const BaggageSetup = () => {
                       isLoading={createLoading || updateLoading}
                       onFormReset={() => {
                         reset({ ...defaultValues });
-                        setBaggageId(null);
+                        setFlightId(null);
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!baggageId}
+                      isUpdating={!!flightId}
                     />
                   </form>
                 </div>
@@ -319,22 +389,23 @@ const BaggageSetup = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper permissionCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            permissionCode={AdminComponentCode.RouteWiseFlightSetupView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Baggages List</h4>
+                <h4 className="card-title">Route Wise Flight Setup List</h4>
               </div>
 
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={allBaggages?.data}
-                  tableLoading={allBaggagesLoading}
+                  data={allFlights?.data}
+                  tableLoading={allFlightsLoading}
                 />
 
                 <TablePagination
-                  totalPages={allBaggages?.totalPages}
-                  totalRecords={allBaggages?.totalRecords}
+                  totalPages={allFlights?.totalPages}
+                  totalRecords={allFlights?.totalRecords}
                 />
               </div>
             </div>
@@ -345,4 +416,4 @@ const BaggageSetup = () => {
   );
 };
 
-export default BaggageSetup;
+export default RouteWiseFlightSetup;

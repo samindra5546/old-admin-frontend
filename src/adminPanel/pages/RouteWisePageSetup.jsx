@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -26,11 +27,11 @@ import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const SlugSetup = () => {
+const RouteWisePageSetup = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
-  const [slugSetupId, setSlugSetupId] = useState(null);
+  const [slugId, setSlugId] = useState(null);
 
   //getting slugs data
   const {
@@ -138,7 +139,7 @@ const SlugSetup = () => {
   const arrivalCity = arrivalAirportInfo?.city;
 
   useEffect(() => {
-    if (departureCity && arrivalCity && !slugSetupId) {
+    if (departureCity && arrivalCity && !slugId) {
       const slug = `${departureCity} to ${arrivalCity}`
         .toLowerCase()
         .replace(/[^a-z0-9\s]/g, '')
@@ -150,19 +151,16 @@ const SlugSetup = () => {
   }, [departureCity, arrivalCity, setValue]);
 
   //getting single slugs data
-  const { refetch: singleRefetch } = useQuery(
-    [`/api/Slugs/Get/${slugSetupId}`],
-    {
-      enabled: !!slugSetupId,
-      onSuccess: ({ data = {} }) => {
-        setFormValues(data);
-      },
-      onError: (response) => {
-        setSlugSetupId('');
-        handleOnErrorValidationMessage(response);
-      }
+  const { refetch: singleRefetch } = useQuery([`/api/Slugs/Get/${slugId}`], {
+    enabled: !!slugId,
+    onSuccess: ({ data = {} }) => {
+      setFormValues(data);
+    },
+    onError: (response) => {
+      setSlugId('');
+      handleOnErrorValidationMessage(response);
     }
-  );
+  });
 
   // Add Mutation
   const { mutate: addSlugsMutation, isLoading: addSlugsLoading } =
@@ -181,7 +179,7 @@ const SlugSetup = () => {
       endpoint: '/api/Slugs/Update',
       isMultiPart: true,
       onSuccess: () => {
-        setSlugSetupId(null);
+        setSlugId(null);
         refetch();
         reset();
       }
@@ -272,14 +270,86 @@ const SlugSetup = () => {
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={AdminComponentCode.Update}>
             <button
-              onClick={() => setSlugSetupId(row?.id)}
-              disabled={slugSetupId === row?.id}
+              onClick={() => setSlugId(row?.id)}
+              title="Edit"
+              disabled={slugId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseTitleAndSummaryView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/title-summary`}>
+              <button
+                title="Route Wise Title and Summary"
+                className="btn btn-secondary shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-list"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightSetupView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/flight-setup`}>
+              <button
+                title="Route Wise Flight Setup"
+                className="btn btn-info shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-plane-up"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseBaggageSetupView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/baggage-setup`}>
+              <button
+                title="Route Wise Baggage Setup"
+                className="btn btn-dark shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-suitcase-rolling"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseMonthlyPriceView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/monthly-price`}>
+              <button
+                title="Route Wise Monthly Price"
+                style={{ backgroundColor: '#2ba81b', color: 'white' }}
+                className="btn shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-barcode"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseRealTimeFareSetupView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/real-time-fare-setup`}>
+              <button
+                title="Route Wise Real Time Fare Setup"
+                className="btn btn-dark shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-dollar-sign"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseWeatherSetupView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/weather-setup`}>
+              <button
+                title="Route Wise Weather Setup"
+                className="btn btn-info shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-cloud-showers-heavy"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightInformationView}>
+            <Link to={`/route-wise-page-setup/${row?.id}/flight-information`}>
+              <button
+                title="Route Wise Flight Information"
+                className="btn btn-secondary shadow btn-xs sharp me-1">
+                <i className="fa-solid fa-plane-circle-exclamation"></i>
+              </button>
+            </Link>
+          </PermissionWrapper>
           <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            {deleteLoading && slugSetupId === row?.id ? (
+            {deleteLoading && slugId === row?.id ? (
               <Loader />
             ) : (
               <button
@@ -303,11 +373,11 @@ const SlugSetup = () => {
       isMetaImageDeleted: !data.metaImage
     };
 
-    if (!slugSetupId) {
+    if (!slugId) {
       addSlugsMutation({ ...payload });
     } else {
       updateSlugsMutation({
-        id: slugSetupId,
+        id: slugId,
         ...payload
       });
     }
@@ -398,7 +468,10 @@ const SlugSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Slugs" motherMenu="Route Wise Page" />
+      <PageTitle
+        activeMenu="Route Wise Page Setup"
+        motherMenu="Route Wise Page"
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -406,11 +479,11 @@ const SlugSetup = () => {
           <FormPermissionWrapper
             addComponentCode={AdminComponentCode.Add}
             updateComponentCode={AdminComponentCode.Update}
-            isUpdating={slugSetupId}>
+            isUpdating={slugId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {slugSetupId ? 'Update' : 'Create'} Slugs
+                  {slugId ? 'Update' : 'Create'} Route Wise Page Setup
                 </h4>
               </div>
               <div className="card-body">
@@ -429,10 +502,10 @@ const SlugSetup = () => {
                       isLoading={addSlugsLoading || updateSlugsLoading}
                       onFormReset={() => {
                         reset();
-                        setSlugSetupId('');
+                        setSlugId('');
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!slugSetupId}
+                      isUpdating={!!slugId}
                     />
                   </form>
                 </div>
@@ -444,7 +517,7 @@ const SlugSetup = () => {
           <PermissionWrapper componentCode={AdminComponentCode.View}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Slugs List</h4>
+                <h4 className="card-title">Route Wise Page Setup List</h4>
                 <TableSearchBar placeholderText="Enter Slug" />
               </div>
               <div className="card-body">
@@ -467,4 +540,4 @@ const SlugSetup = () => {
   );
 };
 
-export default SlugSetup;
+export default RouteWisePageSetup;
