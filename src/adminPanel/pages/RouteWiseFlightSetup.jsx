@@ -66,10 +66,6 @@ const RouteWiseFlightSetup = () => {
   const schema = yup
     .object()
     .shape({
-      slugId: yup
-        .number()
-        .typeError('Please select a Slug')
-        .required('Please select a Slug'),
       price: validateNumber().required('Price is required'),
       airlineId: validateNumber().required('Airline is required'),
       days: yup
@@ -122,10 +118,6 @@ const RouteWiseFlightSetup = () => {
     }
   );
 
-  const { data: { data: slugs = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
-
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
   ]);
@@ -160,7 +152,11 @@ const RouteWiseFlightSetup = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    const payload = { ...data, days: data.days?.map((d) => d.name) };
+    const payload = {
+      ...data,
+      days: data.days?.map((d) => d.name),
+      slugId: routePageId
+    };
 
     if (!flightId) {
       createMutation(payload);
@@ -196,16 +192,6 @@ const RouteWiseFlightSetup = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: slugs,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'days',
       controller: ReactSelectInputController,

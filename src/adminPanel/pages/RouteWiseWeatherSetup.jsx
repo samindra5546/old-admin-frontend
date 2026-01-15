@@ -20,7 +20,6 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -47,11 +46,6 @@ const RouteWiseWeatherSetup = () => {
       }
     }
   );
-
-  // slug dropdown data
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
 
   // getting single weather setup data
   const { refetch: singleRefetch } = useQuery(
@@ -180,7 +174,6 @@ const RouteWiseWeatherSetup = () => {
   const weatherSetupValidation = yup
     .object()
     .shape({
-      slugId: validateNumber().required('Slug is Required'),
       title: yup
         .string()
         .required('Title is Required')
@@ -197,7 +190,6 @@ const RouteWiseWeatherSetup = () => {
     mode: 'onChange',
     resolver: yupResolver(weatherSetupValidation),
     defaultValues: {
-      slugId: null,
       title: '',
       location: '',
       unit: '',
@@ -208,7 +200,8 @@ const RouteWiseWeatherSetup = () => {
 
   const formSubmitHandler = (data) => {
     const playLoad = {
-      ...data
+      ...data,
+      slugId: routePageId
     };
 
     if (!weatherSetupId) {
@@ -223,14 +216,11 @@ const RouteWiseWeatherSetup = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('title', data?.title);
-    setValue('location', data?.location);
-    setValue('unit', data?.unit);
-    setValue('notes', data?.notes);
-    setValue('isActive', data?.isActive);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -238,17 +228,6 @@ const RouteWiseWeatherSetup = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        isClearable: true,
-        options: slugDropdownList,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'title',
       required: true

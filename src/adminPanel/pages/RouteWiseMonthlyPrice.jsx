@@ -36,10 +36,6 @@ const RouteWiseMonthlyPrice = () => {
   const schema = yup
     .object()
     .shape({
-      slugId: yup
-        .number()
-        .typeError('Please select a Slug')
-        .required('Please select a Slug'),
       month: yup.string().trim().required('Month is required'),
       price: validateAmount({ allowDecimal: false }).required(
         'Price is required'
@@ -82,10 +78,6 @@ const RouteWiseMonthlyPrice = () => {
     }
   );
 
-  const { data: { data: slugs = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
-
   // Post Mutation
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
@@ -116,6 +108,7 @@ const RouteWiseMonthlyPrice = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
+    data.slugId = routePageId;
     if (!priceId) {
       createMutation(data);
     } else {
@@ -145,16 +138,6 @@ const RouteWiseMonthlyPrice = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: slugs,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'month',
       label: 'Month (Calender)',

@@ -46,10 +46,6 @@ const RouteWiseBaggageSetup = () => {
         .required('Cabin Baggage Unit is required'),
       cabinBaggage: validateNumber().required('Cabin Baggage is required'),
       checkInBaggage: validateNumber().required('Check In Baggage is required'),
-      slugId: yup
-        .number()
-        .typeError('Please select a Slug')
-        .required('Please select a Slug'),
       airlineId: yup
         .number()
         .typeError('Please select an Airline')
@@ -91,10 +87,6 @@ const RouteWiseBaggageSetup = () => {
     }
   );
 
-  const { data: { data: slugs = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
-
   const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
   ]);
@@ -133,6 +125,7 @@ const RouteWiseBaggageSetup = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
+    data.slugId = routePageId;
     if (!baggageId) {
       createMutation(data);
     } else {
@@ -162,16 +155,6 @@ const RouteWiseBaggageSetup = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: slugs,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'airlineId',
       label: 'Airline',

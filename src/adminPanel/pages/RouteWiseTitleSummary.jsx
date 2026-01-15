@@ -8,7 +8,6 @@ import FormPermissionWrapper from '../../common/components/AuthorizationComponen
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
-import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import RichTextEditorController from '../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
@@ -56,11 +55,6 @@ const RouteWiseTitleAndSummary = () => {
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
-
-  // slug dropdown
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
 
   //getting single title summary data
   const { refetch: singleRefetch } = useQuery(
@@ -174,14 +168,8 @@ const RouteWiseTitleAndSummary = () => {
     },
     {
       field: 'isActive',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -217,11 +205,6 @@ const RouteWiseTitleAndSummary = () => {
 
   // title summary validation schema
   const baseSchema = {
-    slugId: yup
-      .number()
-      .typeError('Slug is required')
-      .transform((value) => (isNaN(value) ? undefined : value))
-      .required('Slug is Required'),
     headline: yup
       .string()
       .trim()
@@ -280,7 +263,6 @@ const RouteWiseTitleAndSummary = () => {
       titleSummaryId ? titleSummaryUpdateSchema : titleSummaryAddSchema
     ),
     defaultValues: {
-      slugId: null,
       headline: '',
       landingDescription: '',
       contentDescription: '',
@@ -295,7 +277,8 @@ const RouteWiseTitleAndSummary = () => {
 
     const playLoad = {
       ...data,
-      heroImage: typeof data.heroImage === 'object' ? data.heroImage : null
+      heroImage: typeof data.heroImage === 'object' ? data.heroImage : null,
+      slugId: routePageId
     };
 
     if (!titleSummaryId) {
@@ -310,14 +293,15 @@ const RouteWiseTitleAndSummary = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('headline', data?.headline);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
+
+    setValue('heroImage', data?.heroImageURL || null);
     setValue('landingDescription', data?.landingDescription);
     setValue('contentDescription', data?.contentDescription);
-    setValue('isActive', data?.isActive);
-    setValue('heroImage', data?.heroImageURL || null);
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -325,16 +309,6 @@ const RouteWiseTitleAndSummary = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: slugDropdownList,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'headline',
       required: true
@@ -351,11 +325,10 @@ const RouteWiseTitleAndSummary = () => {
     {
       name: 'isActive',
       label: 'Status',
-      switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];

@@ -53,11 +53,6 @@ const RouteWiseRealTimeFareSetup = () => {
     }
   );
 
-  // slug dropdown data
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
-
   // flight connection dropdown data
   const { data: { data: flightConnectionTypeList = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightConnectionTypes'
@@ -152,14 +147,7 @@ const RouteWiseRealTimeFareSetup = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -199,7 +187,6 @@ const RouteWiseRealTimeFareSetup = () => {
   const realTimeSetupValidation = yup
     .object()
     .shape({
-      slugId: validateNumber().required('Slug is Required'),
       airlineId: validateNumber().required('Airline is Required'),
       flightConnectionType: validateNumber().required(
         'Flight Connection is Required'
@@ -216,7 +203,6 @@ const RouteWiseRealTimeFareSetup = () => {
     mode: 'onChange',
     resolver: yupResolver(realTimeSetupValidation),
     defaultValues: {
-      slugId: null,
       airlineId: null,
       flightConnectionType: null,
       price: '',
@@ -226,7 +212,8 @@ const RouteWiseRealTimeFareSetup = () => {
 
   const formSubmitHandler = (data) => {
     const playLoad = {
-      ...data
+      ...data,
+      slugId: routePageId
     };
 
     if (!realTimeFareSetupId) {
@@ -241,13 +228,11 @@ const RouteWiseRealTimeFareSetup = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('airlineId', data?.airlineId);
-    setValue('flightConnectionType', data?.flightConnectionType);
-    setValue('price', data?.price);
-    setValue('isActive', data?.isActive);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -255,16 +240,6 @@ const RouteWiseRealTimeFareSetup = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: slugDropdownList,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'flightConnectionType',
       label: 'Flight Connection',
@@ -293,8 +268,8 @@ const RouteWiseRealTimeFareSetup = () => {
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];

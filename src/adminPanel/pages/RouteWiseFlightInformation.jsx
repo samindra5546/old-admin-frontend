@@ -6,7 +6,6 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
-import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
@@ -20,10 +19,7 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import {
-  validateAmount,
-  validateNumber
-} from '../../utilities/validationUtils';
+import { validateAmount } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
@@ -51,11 +47,6 @@ const RouteWiseFlightInformation = () => {
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
-
-  // slug dropdown data
-  const { data: { data: slugDropdownList = [] } = {} } = useQuery([
-    '/api/Slugs/GetDropdownForSlugs'
-  ]);
 
   // getting single flight information data
   const { refetch: singleRefetch } = useQuery(
@@ -145,14 +136,7 @@ const RouteWiseFlightInformation = () => {
     {
       field: 'isActive',
       headerName: 'Status',
-      renderCell: ({ value }) => (
-        <ActiveStatusTableCell
-          activeText="Yes"
-          inactiveText="No"
-          showIcon={false}
-          isActive={value}
-        />
-      )
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -192,7 +176,6 @@ const RouteWiseFlightInformation = () => {
   const flightInformationSchemaValidation = yup
     .object()
     .shape({
-      slugId: validateNumber().required('Slug is Required'),
       cheapestOneWayFlightPrice: validateAmount({
         allowDecimal: false
       }).required('Cheapest One Way Flight Price is Required'),
@@ -219,7 +202,6 @@ const RouteWiseFlightInformation = () => {
     mode: 'onChange',
     resolver: yupResolver(flightInformationSchemaValidation),
     defaultValues: {
-      slugId: null,
       cheapestOneWayFlightPrice: '',
       cheapestRoundTripFlightPrice: '',
       offSeasonForTravel: '',
@@ -233,7 +215,8 @@ const RouteWiseFlightInformation = () => {
 
   const formSubmitHandler = (data) => {
     const playLoad = {
-      ...data
+      ...data,
+      slugId: routePageId
     };
 
     if (!flightInformationId) {
@@ -248,20 +231,12 @@ const RouteWiseFlightInformation = () => {
 
   const setFormValues = (data) => {
     reset();
-    setValue('slugId', data?.slugId);
-    setValue('cheapestOneWayFlightPrice', data?.cheapestOneWayFlightPrice);
-    setValue(
-      'cheapestRoundTripFlightPrice',
-      data?.cheapestRoundTripFlightPrice
-    );
-    setValue('offSeasonForTravel', data?.offSeasonForTravel);
-    setValue('peakSeasonForTravel', data?.peakSeasonForTravel);
-    setValue('flightDistance', data?.flightDistance);
-    setValue('averageFlightTime', data?.averageFlightTime);
-    setValue('popularAirline', data?.popularAirline);
-    setValue('isActive', data?.isActive);
+    inputFields.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
 
-    setFocus('slugId');
+    setFocus(inputFields[0].name);
+
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 200
@@ -269,16 +244,6 @@ const RouteWiseFlightInformation = () => {
   };
 
   const inputFields = [
-    {
-      name: 'slugId',
-      label: 'Slug Name',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: slugDropdownList,
-        showLabelForSlug: true
-      }
-    },
     {
       name: 'flightDistance',
       required: true
@@ -319,8 +284,8 @@ const RouteWiseFlightInformation = () => {
       switchLabel: 'Is Active',
       controller: SwitchInputController,
       inputProps: {
-        activeText: 'Yes',
-        inactiveText: 'No'
+        activeText: 'Active',
+        inactiveText: 'Inactive'
       }
     }
   ];
