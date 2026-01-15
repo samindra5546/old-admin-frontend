@@ -57,14 +57,30 @@ const Branch = lazy(() => import('./pages/Branch.jsx'));
 const City = lazy(() => import('./pages/City.jsx'));
 const Country = lazy(() => import('./pages/Country.jsx'));
 const Blogs = lazy(() => import('./pages/Blogs.jsx'));
-const SlugSetup = lazy(() => import('./pages/SlugSetup.jsx'));
-const TitleSummary = lazy(() => import('./pages/TitleSummary.jsx'));
-const FlightSetup = lazy(() => import('./pages/FlightSetup.jsx'));
-const BaggageSetup = lazy(() => import('./pages/BaggageSetup.jsx'));
-const MonthlyPrice = lazy(() => import('./pages/MonthlyPrice.jsx'));
-const RealTimeFareSetup = lazy(() => import('./pages/RealTimeFareSetup.jsx'));
-const WeatherSetup = lazy(() => import('./pages/WeatherSetup.jsx'));
-const FlightInformation = lazy(() => import('./pages/FlightInformation.jsx'));
+
+const RouteWisePageSetup = lazy(() => import('./pages/RouteWisePageSetup.jsx'));
+const RouteWiseTitleSummary = lazy(
+  () => import('./pages/RouteWiseTitleSummary.jsx')
+);
+const RouteWiseFlightSetup = lazy(
+  () => import('./pages/RouteWiseFlightSetup.jsx')
+);
+const RouteWiseBaggageSetup = lazy(
+  () => import('./pages/RouteWiseBaggageSetup.jsx')
+);
+const RouteWiseMonthlyPrice = lazy(
+  () => import('./pages/RouteWiseMonthlyPrice.jsx')
+);
+const RouteWiseRealTimeFareSetup = lazy(
+  () => import('./pages/RouteWiseRealTimeFareSetup.jsx')
+);
+const RouteWiseWeatherSetup = lazy(
+  () => import('./pages/RouteWiseWeatherSetup.jsx')
+);
+const RouteWiseFlightInformation = lazy(
+  () => import('./pages/RouteWiseFlightInformation.jsx')
+);
+
 const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
@@ -215,13 +231,71 @@ const AdminPanelRoutes = [
     element: <Blogs />
   },
   {
-    path: 'slug-setup',
-    element: <SlugSetup />
+    path: 'route-wise-page-setup',
+    children: [
+      {
+        path: '',
+        element: <RouteWisePageSetup />
+      },
+      {
+        path: ':routePageId/title-summary',
+        element: <RouteWiseTitleSummary />
+      },
+      {
+        path: ':routePageId/flight-setup',
+        element: <RouteWiseFlightSetup />
+      },
+      {
+        path: ':routePageId/baggage-setup',
+        element: <RouteWiseBaggageSetup />
+      },
+      {
+        path: ':routePageId/monthly-price',
+        element: <RouteWiseMonthlyPrice />
+      },
+      {
+        path: ':routePageId/real-time-fare-setup',
+        element: <RouteWiseRealTimeFareSetup />
+      },
+      {
+        path: ':routePageId/weather-setup',
+        element: <RouteWiseWeatherSetup />
+      },
+      {
+        path: ':routePageId/flight-information',
+        element: <RouteWiseFlightInformation />
+      }
+    ]
   },
-  {
-    path: 'title-summary',
-    element: <TitleSummary />
-  },
+  // {
+  //   path: 'title-summary',
+  //   element: <TitleSummary />
+  // },
+  // {
+  //   path: 'flight-setup',
+  //   element: <FlightSetup />
+  // },
+
+  // {
+  //   path: 'baggage-setup',
+  //   element: <BaggageSetup />
+  // },
+  // {
+  //   path: 'monthly-price',
+  //   element: <MonthlyPrice />
+  // },
+  // {
+  //   path: 'real-time-fare-setup',
+  //   element: <RealTimeFareSetup />
+  // },
+  // {
+  //   path: 'weather-setup',
+  //   element: <WeatherSetup />
+  // },
+  // {
+  //   path: 'flight-information',
+  //   element: <FlightInformation />
+  // },
   {
     path: 'payment-received',
     element: <PaymentReceived />
@@ -275,64 +349,45 @@ const AdminPanelRoutes = [
     element: <PaymentGatewayRequestLog />
   },
   {
-    path: 'flight-setup',
-    element: <FlightSetup />
-  },
-  {
-    path: 'baggage-setup',
-    element: <BaggageSetup />
-  },
-  {
-    path: 'monthly-price',
-    element: <MonthlyPrice />
-  },
-  {
-    path: 'real-time-fare-setup',
-    element: <RealTimeFareSetup />
-  },
-  {
-    path: 'weather-setup',
-    element: <WeatherSetup />
-  },
-  {
-    path: 'flight-information',
-    element: <FlightInformation />
-  },
-  {
     path: 'point-of-contact',
     element: <PointOfContact />
   },
   {
     path: 'airline-wise-page-setup',
-    element: <AirlineWisePageSetup />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/popular-destination',
-    element: <AirlineWisePopularDestination />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/fleet-of-airline',
-    element: <AirlineWiseFleet />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/baggage-allowance',
-    element: <AirlineWiseBaggageAllowance />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/flight-facility',
-    element: <AirlineWiseFlightFacility />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/seat-class',
-    element: <AirlineWiseSeatClass />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/flight',
-    element: <AirlineWiseFlight />
-  },
-  {
-    path: 'airline-wise-page-setup/:airlinePageId/flight-schedule',
-    element: <AirlineWiseFlightSchedule />
+    children: [
+      {
+        path: '',
+        element: <AirlineWisePageSetup />
+      },
+      {
+        path: ':airlinePageId/popular-destination',
+        element: <AirlineWisePopularDestination />
+      },
+      {
+        path: ':airlinePageId/fleet-of-airline',
+        element: <AirlineWiseFleet />
+      },
+      {
+        path: ':airlinePageId/baggage-allowance',
+        element: <AirlineWiseBaggageAllowance />
+      },
+      {
+        path: ':airlinePageId/flight-facility',
+        element: <AirlineWiseFlightFacility />
+      },
+      {
+        path: ':airlinePageId/seat-class',
+        element: <AirlineWiseSeatClass />
+      },
+      {
+        path: ':airlinePageId/flight',
+        element: <AirlineWiseFlight />
+      },
+      {
+        path: ':airlinePageId/flight-schedule',
+        element: <AirlineWiseFlightSchedule />
+      }
+    ]
   },
   {
     path: '/b2c-user-list',

@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -9,25 +10,56 @@ import ReactSelectInputController from '../../common/components/FormComponents/R
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
+import TimePickerController from '../../common/components/FormComponents/TimePickerController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { AdminComponentCode } from '../../constants/PermissionComponentCode';
 import SimpleTableBuilder from '../../flight/components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
-import { validateAmount } from '../../utilities/validationUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const MonthlyPrice = () => {
-  const [priceId, setPriceId] = useState('');
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+const formatDays = (activeDays = []) => {
+  if (!activeDays) return 'S · M · T · W · T · F · S';
+  const daysArray = Array.isArray(activeDays)
+    ? activeDays
+    : typeof activeDays === 'string'
+      ? activeDays.split(',').map((d) => d.trim())
+      : [];
+
+  if (daysArray.length === 0) return 'S · M · T · W · T · F · S';
+
+  const allDays = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+  ];
+  const shortDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const activeSet = new Set(daysArray);
+
+  return allDays
+    .map((day, i) => (activeSet.has(day) ? shortDays[i] : '-'))
+    .join(' · ');
+};
+
+const RouteWiseFlightSetup = () => {
+  const [flightId, setFlightId] = useState('');
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const { routePageId } = useParams(0);
 
   const defaultValues = {
+    isFeatured: true,
     isActive: true
   };
 
@@ -38,24 +70,36 @@ const MonthlyPrice = () => {
         .number()
         .typeError('Please select a Slug')
         .required('Please select a Slug'),
-      month: yup.string().trim().required('Month is required'),
-      price: validateAmount({ allowDecimal: false }).required(
-        'Price is required'
-      )
+      price: validateNumber().required('Price is required'),
+      airlineId: validateNumber().required('Airline is required'),
+      days: yup
+        .array()
+        .nullable()
+        .transform((val) => (val === '' ? [] : val)),
+      duration: yup.string().trim().required('Duration is required'),
+      departureTime: yup.string().trim().required('Departure Time is required'),
+      arrivalTime: yup.string().trim().required('Arrival Time is required')
     })
     .required();
 
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
+    defaultValues: {
+      ...defaultValues,
+      arrivalAirportId: null,
+      departureAirportId: null
+    }
   });
 
   const {
-    data: { data: data = {} } = {},
-    isLoading: dataLoading,
+    data: { data: allFlights = {} } = {},
+    isLoading: allFlightsLoading,
     refetch
   } = useQuery(
-    [`/api/MonthlyPrices/GetAll?PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Flights/GetAll?PageNumber=${page}&PageSize=${size}&SearchText=${searchParam}&SlugId=${routePageId}`
+    ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
@@ -65,14 +109,14 @@ const MonthlyPrice = () => {
   );
 
   const { refetch: singleRefetch } = useQuery(
-    [`/api/MonthlyPrices/Get/${priceId}`, priceId],
+    [`/api/Flights/Get/${flightId}`, flightId],
     {
-      enabled: !!priceId,
+      enabled: !!flightId,
       onSuccess: ({ data = {} }) => {
         setFormValue(data);
       },
       onError: (response) => {
-        setPriceId('');
+        setFlightId('');
         handleOnErrorValidationMessage(response);
       }
     }
@@ -82,10 +126,14 @@ const MonthlyPrice = () => {
     '/api/Slugs/GetDropdownForSlugs'
   ]);
 
+  const { data: { data: airlines = [] } = {} } = useQuery([
+    '/api/Airline/DropdownForAirlines'
+  ]);
+
   // Post Mutation
   const { mutate: createMutation, isLoading: createLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/MonthlyPrices/Add',
+      endpoint: '/api/Flights/Add',
       onSuccess: () => {
         refetch();
         reset({ ...defaultValues });
@@ -95,16 +143,16 @@ const MonthlyPrice = () => {
   // Update Mutation
   const { mutate: updateMutation, isLoading: updateLoading } =
     useAdminPanelUpdate({
-      endpoint: '/api/MonthlyPrices/Update',
+      endpoint: '/api/Flights/Update',
       onSuccess: () => {
-        setPriceId();
+        setFlightId();
         refetch();
         reset({ ...defaultValues });
       }
     });
 
   const { mutate: deleteMutation } = useAdminPanelDelete({
-    endpoint: '/api/MonthlyPrices/Delete',
+    endpoint: '/api/Flights/Delete',
     onSuccess: () => {
       refetch();
     }
@@ -112,11 +160,13 @@ const MonthlyPrice = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!priceId) {
-      createMutation(data);
+    const payload = { ...data, days: data.days?.map((d) => d.name) };
+
+    if (!flightId) {
+      createMutation(payload);
     } else {
-      data.id = priceId;
-      updateMutation(data);
+      payload.id = flightId;
+      updateMutation(payload);
     }
   };
 
@@ -125,6 +175,11 @@ const MonthlyPrice = () => {
     inputFields.forEach(({ name }) => {
       setValue(name, data[name]);
     });
+
+    setValue(
+      'days',
+      data.daysList?.map((d) => ({ id: d, name: d }))
+    );
 
     setFocus(inputFields[0].name);
     scrollToForm();
@@ -152,34 +207,59 @@ const MonthlyPrice = () => {
       }
     },
     {
-      name: 'month',
-      label: 'Month (Calender)',
-      required: true,
+      name: 'days',
       controller: ReactSelectInputController,
       inputProps: {
-        isClearable: true,
+        isMulti: true,
         options: [
-          { name: 'January', id: 'January' },
-          { name: 'February', id: 'February' },
-          { name: 'March', id: 'March' },
-          { name: 'April', id: 'April' },
-          { name: 'May', id: 'May' },
-          { name: 'June', id: 'June' },
-          { name: 'July', id: 'July' },
-          { name: 'August', id: 'August' },
-          { name: 'September', id: 'September' },
-          { name: 'October', id: 'October' },
-          { name: 'November', id: 'November' },
-          { name: 'December', id: 'December' }
+          { id: 'Saturday', name: 'Saturday' },
+          { id: 'Sunday', name: 'Sunday' },
+          { id: 'Monday', name: 'Monday' },
+          { id: 'Tuesday', name: 'Tuesday' },
+          { id: 'Wednesday', name: 'Wednesday' },
+          { id: 'Thursday', name: 'Thursday' },
+          { id: 'Friday', name: 'Friday' }
         ]
       }
     },
     {
-      name: 'price',
-      label: 'Price from (BDT)',
+      name: 'airlineId',
+      label: 'Airline',
+      controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        type: 'number'
+        options: airlines
+      }
+    },
+    {
+      name: 'duration',
+      controller: TimePickerController,
+      required: true,
+      inputProps: { isSecond: false }
+    },
+    {
+      name: 'departureTime',
+      controller: TimePickerController,
+      required: true,
+      inputProps: { isSecond: false }
+    },
+    {
+      name: 'arrivalTime',
+      controller: TimePickerController,
+      required: true,
+      inputProps: { isSecond: false }
+    },
+    {
+      name: 'price',
+      required: true
+    },
+    {
+      name: 'isFeatured',
+      switchLabel: 'Is Featured',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No'
       }
     },
     {
@@ -206,11 +286,42 @@ const MonthlyPrice = () => {
       field: 'slugName'
     },
     {
-      field: 'month'
+      field: 'airlineName'
     },
     {
-      field: 'price',
-      headerName: 'Price from (BDT)'
+      field: 'isFeatured',
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell
+          isActive={value}
+          activeText="Yes"
+          inactiveText="No"
+        />
+      )
+    },
+    {
+      field: 'departureTime',
+      renderCell: ({ value }) => value?.slice(0, 5)
+    },
+    {
+      field: 'departureAirportName'
+    },
+    {
+      field: 'arrivalTime',
+      renderCell: ({ value }) => value?.slice(0, 5)
+    },
+    {
+      field: 'arrivalAirportName'
+    },
+    {
+      field: 'duration'
+    },
+    {
+      field: 'days',
+      headerName: 'Days (S M T W T F S)',
+      renderCell: ({ value }) => <div>{formatDays(value)}</div>
+    },
+    {
+      field: 'price'
     },
     {
       field: 'isActive',
@@ -224,15 +335,17 @@ const MonthlyPrice = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightSetupUpdate}>
             <button
-              onClick={() => setPriceId(row?.id)}
-              disabled={priceId === row?.id}
+              onClick={() => setFlightId(row?.id)}
+              disabled={flightId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
-          </PermissionWrapper>{' '}
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
+          </PermissionWrapper>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseFlightSetupDelete}>
             <button
               onClick={() => handleDelete(row?.id)}
               className="btn btn-danger shadow btn-xs sharp"
@@ -248,26 +361,26 @@ const MonthlyPrice = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Monthly Price"
+        activeMenu="Route Wise Flight Setup"
         motherMenu="Route Wise Page"
-        pageContent="Monthly Price"
+        isBack
       />
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
-            isUpdating={priceId}>
+            addComponentCode={AdminComponentCode.RouteWiseFlightSetupAdd}
+            updateComponentCode={AdminComponentCode.RouteWiseFlightSetupUpdate}
+            isUpdating={flightId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {priceId ? 'Update' : 'Create'} Monthly Price
+                  {flightId ? 'Update' : 'Create'} Route Wise Flight Setup
                 </h4>
               </div>
               <div className="card-body">
                 <div className="form-validation">
                   <form
-                    className="form-valide"
+                    className="form-validate"
                     onSubmit={handleSubmit(handleFormSubmit)}>
                     <SimpleFormBuilder
                       formInputs={inputFields}
@@ -279,10 +392,10 @@ const MonthlyPrice = () => {
                       isLoading={createLoading || updateLoading}
                       onFormReset={() => {
                         reset({ ...defaultValues });
-                        setPriceId(null);
+                        setFlightId(null);
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!priceId}
+                      isUpdating={!!flightId}
                     />
                   </form>
                 </div>
@@ -291,22 +404,24 @@ const MonthlyPrice = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper permissionCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            permissionCode={AdminComponentCode.RouteWiseFlightSetupView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Monthly Price List</h4>
+                <h4 className="card-title">Route Wise Flight Setup List</h4>
+                <TableSearchBar placeholderText="Slug or Airline" />
               </div>
 
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={data?.data}
-                  tableLoading={dataLoading}
+                  data={allFlights?.data}
+                  tableLoading={allFlightsLoading}
                 />
 
                 <TablePagination
-                  totalPages={data?.totalPages}
-                  totalRecords={data?.totalRecords}
+                  totalPages={allFlights?.totalPages}
+                  totalRecords={allFlights?.totalRecords}
                 />
               </div>
             </div>
@@ -317,4 +432,4 @@ const MonthlyPrice = () => {
   );
 };
 
-export default MonthlyPrice;
+export default RouteWiseFlightSetup;

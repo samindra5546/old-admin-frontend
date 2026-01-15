@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -19,34 +20,31 @@ import Loader from '../../flight/components/SharedLayouts/Loader';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../flight/helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
-import {
-  validateAmount,
-  validateNumber
-} from '../../utilities/validationUtils';
+import { validateNumber } from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelDelete from '../hooks/useAdminPanelDelete';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
-const FlightInformationSetup = () => {
+const RouteWiseWeatherSetup = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
-  const [flightInformationId, setFlightInformationId] = useState(null);
+  const [weatherSetupId, setWeatherSetupId] = useState(null);
+  const { routePageId } = useParams();
 
-  // getting all flight information data
+  // getting all weather setup data
   const {
     refetch,
-    isLoading: allDataLoading,
-    data: { data: allData = {} } = {}
+    isLoading: dataLoading,
+    data: { data: data = {} } = {}
   } = useQuery(
     [
-      `/api/FlightInformations/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Weathers/GetAll?SearchText=${searchParam}&PageNumber=${page}&PageSize=${size}&SlugId=${routePageId}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-      onError: (error) => handleOnErrorValidationMessage(error)
+      }
     }
   );
 
@@ -55,25 +53,25 @@ const FlightInformationSetup = () => {
     '/api/Slugs/GetDropdownForSlugs'
   ]);
 
-  // getting single flight information data
+  // getting single weather setup data
   const { refetch: singleRefetch } = useQuery(
-    [`/api/FlightInformations/Get/${flightInformationId}`],
+    [`/api/Weathers/Get/${weatherSetupId}`],
     {
-      enabled: !!flightInformationId,
+      enabled: !!weatherSetupId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
       },
       onError: (response) => {
-        setFlightInformationId('');
+        setWeatherSetupId('');
         handleOnErrorValidationMessage(response);
       }
     }
   );
 
   // Add Mutation
-  const { mutate: addMutation, isLoading: addLoading } =
+  const { mutate: addMutation, isLoading: addMutationLoading } =
     useAdminPanelCreate({
-      endpoint: '/api/FlightInformations/Add',
+      endpoint: '/api/Weathers/Add',
       onSuccess: () => {
         refetch();
         reset();
@@ -81,21 +79,19 @@ const FlightInformationSetup = () => {
     });
 
   // Update Mutation
-  const {
-    mutate: updateMutation,
-    isLoading: updateLoading
-  } = useAdminPanelUpdate({
-    endpoint: '/api/FlightInformations/Update',
-    onSuccess: () => {
-      setFlightInformationId(null);
-      refetch();
-      reset();
-    }
-  });
+  const { mutate: updateMutation, isLoading: updateMutationLoading } =
+    useAdminPanelUpdate({
+      endpoint: '/api/Weathers/Update',
+      onSuccess: () => {
+        setWeatherSetupId(null);
+        refetch();
+        reset();
+      }
+    });
 
   const { mutate: deleteMutate, isLoading: deleteLoading } =
     useAdminPanelDelete({
-      endpoint: '/api/FlightInformations/Delete',
+      endpoint: '/api/Weathers/Delete',
       onSuccess: () => {
         refetch();
       }
@@ -123,25 +119,16 @@ const FlightInformationSetup = () => {
       field: 'slugName'
     },
     {
-      field: 'cheapestOneWayFlightPrice'
+      field: 'title'
     },
     {
-      field: 'cheapestRoundTripFlightPrice'
+      field: 'location'
     },
     {
-      field: 'offSeasonForTravel'
+      field: 'unit'
     },
     {
-      field: 'peakSeasonForTravel'
-    },
-    {
-      field: 'flightDistance'
-    },
-    {
-      field: 'averageFlightTime'
-    },
-    {
-      field: 'popularAirline'
+      field: 'notes'
     },
     {
       field: 'isActive',
@@ -157,20 +144,22 @@ const FlightInformationSetup = () => {
     },
     {
       field: 'actions',
-      headerClasses: 'w-10 text-center sticky-col-right',
-      bodyClasses: 'w-10 text-center sticky-col-right',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <PermissionWrapper componentCode={AdminComponentCode.Update}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseWeatherSetupUpdate}>
             <button
-              onClick={() => setFlightInformationId(row?.id)}
-              disabled={flightInformationId === row?.id}
+              onClick={() => setWeatherSetupId(row?.id)}
+              disabled={weatherSetupId === row?.id}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
             </button>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.Delete}>
-            {deleteLoading && flightInformationId === row?.id ? (
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseWeatherSetupDelete}>
+            {deleteLoading && weatherSetupId === row?.id ? (
               <Loader />
             ) : (
               <button
@@ -187,28 +176,18 @@ const FlightInformationSetup = () => {
     }
   ];
 
-  // flight information validation schema
-  const flightInformationSchemaValidation = yup
+  // weather setup validation schema
+  const weatherSetupValidation = yup
     .object()
     .shape({
       slugId: validateNumber().required('Slug is Required'),
-      cheapestOneWayFlightPrice: validateAmount({
-        allowDecimal: false
-      }).required('Cheapest One Way Flight Price is Required'),
-      cheapestRoundTripFlightPrice: validateAmount({
-        allowDecimal: false
-      }).required('Cheapest Round Trip Flight Price is Required'),
-      offSeasonForTravel: yup
+      title: yup
         .string()
-        .required('Off Season For Travel is Required'),
-      peakSeasonForTravel: yup
-        .string()
-        .required('Peak Season For Travel is Required'),
-      flightDistance: yup.string().required('Flight Distance is Required'),
-      averageFlightTime: yup
-        .string()
-        .required('Average Flight Time is Required'),
-      popularAirline: yup.string().required('Popular Airline is Required'),
+        .required('Title is Required')
+        .max(150, 'Title should not more than 150 characters'),
+      location: yup.string().required('Location is Required'),
+      unit: yup.string().nullable(),
+      notes: yup.string().nullable(),
       isActive: yup.boolean().required('Status is required')
     })
     .required();
@@ -216,16 +195,13 @@ const FlightInformationSetup = () => {
   // Module submit form
   const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
-    resolver: yupResolver(flightInformationSchemaValidation),
+    resolver: yupResolver(weatherSetupValidation),
     defaultValues: {
       slugId: null,
-      cheapestOneWayFlightPrice: '',
-      cheapestRoundTripFlightPrice: '',
-      offSeasonForTravel: '',
-      peakSeasonForTravel: '',
-      flightDistance: '',
-      averageFlightTime: '',
-      popularAirline: '',
+      title: '',
+      location: '',
+      unit: '',
+      notes: '',
       isActive: true
     }
   });
@@ -235,11 +211,11 @@ const FlightInformationSetup = () => {
       ...data
     };
 
-    if (!flightInformationId) {
+    if (!weatherSetupId) {
       addMutation(playLoad);
     } else {
       updateMutation({
-        id: flightInformationId,
+        id: weatherSetupId,
         ...playLoad
       });
     }
@@ -248,16 +224,10 @@ const FlightInformationSetup = () => {
   const setFormValues = (data) => {
     reset();
     setValue('slugId', data?.slugId);
-    setValue('cheapestOneWayFlightPrice', data?.cheapestOneWayFlightPrice);
-    setValue(
-      'cheapestRoundTripFlightPrice',
-      data?.cheapestRoundTripFlightPrice
-    );
-    setValue('offSeasonForTravel', data?.offSeasonForTravel);
-    setValue('peakSeasonForTravel', data?.peakSeasonForTravel);
-    setValue('flightDistance', data?.flightDistance);
-    setValue('averageFlightTime', data?.averageFlightTime);
-    setValue('popularAirline', data?.popularAirline);
+    setValue('title', data?.title);
+    setValue('location', data?.location);
+    setValue('unit', data?.unit);
+    setValue('notes', data?.notes);
     setValue('isActive', data?.isActive);
 
     setFocus('slugId');
@@ -274,43 +244,33 @@ const FlightInformationSetup = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: slugDropdownList,
         showLabelForSlug: true
       }
     },
     {
-      name: 'flightDistance',
+      name: 'title',
       required: true
     },
     {
-      name: 'cheapestOneWayFlightPrice',
-      required: true,
+      name: 'location',
+      required: true
+    },
+    {
+      name: 'unit',
+      controller: ReactSelectInputController,
       inputProps: {
-        type: 'number'
+        placeholder: 'e.g. C, F',
+        isClearable: true,
+        options: [
+          { name: 'C', id: 'C' },
+          { name: 'F', id: 'F' }
+        ]
       }
     },
     {
-      name: 'cheapestRoundTripFlightPrice',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'offSeasonForTravel',
-      required: true
-    },
-    {
-      name: 'peakSeasonForTravel',
-      required: true
-    },
-    {
-      name: 'averageFlightTime',
-      required: true
-    },
-    {
-      name: 'popularAirline',
-      required: true
+      name: 'notes'
     },
     {
       name: 'isActive',
@@ -326,19 +286,24 @@ const FlightInformationSetup = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="Flight Information" motherMenu="Route Wise Page" />
+      <PageTitle
+        activeMenu="Route Wise Weather Setup"
+        motherMenu="Route Wise Page"
+        isBack
+      />
 
       <div className="row">
         <div className="col-lg-12">
           <div ref={inputFormRef} />
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
-            isUpdating={flightInformationId}>
+            addComponentCode={AdminComponentCode.RouteWiseWeatherSetupAdd}
+            updateComponentCode={AdminComponentCode.RouteWiseWeatherSetupUpdate}
+            isUpdating={weatherSetupId}>
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {flightInformationId ? 'Update' : 'Create'} flight information
+                  {weatherSetupId ? 'Update' : 'Create'} Route Wise Weather
+                  Setup
                 </h4>
               </div>
               <div className="card-body">
@@ -354,15 +319,13 @@ const FlightInformationSetup = () => {
 
                     <SimpleFormActions
                       saveText={'Save'}
-                      isLoading={
-                        addLoading || updateLoading
-                      }
+                      isLoading={addMutationLoading || updateMutationLoading}
                       onFormReset={() => {
                         reset();
-                        setFlightInformationId('');
+                        setWeatherSetupId('');
                       }}
                       onUpdateReset={() => singleRefetch()}
-                      isUpdating={!!flightInformationId}
+                      isUpdating={!!weatherSetupId}
                     />
                   </form>
                 </div>
@@ -371,22 +334,23 @@ const FlightInformationSetup = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper componentCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.RouteWiseWeatherSetupView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Flight Information List</h4>
+                <h4 className="card-title">Route Wise Weather Setup List</h4>
                 <TableSearchBar placeholderText="Enter Text" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
                   columns={columns}
-                  data={allData?.data}
-                  tableLoading={allDataLoading}
+                  data={data?.data}
+                  tableLoading={dataLoading}
                 />
 
                 <TablePagination
-                  totalPages={allData?.totalPages}
-                  totalRecords={allData?.totalRecords}
+                  totalPages={data?.totalPages}
+                  totalRecords={data?.totalRecords}
                 />
               </div>
             </div>
@@ -397,4 +361,4 @@ const FlightInformationSetup = () => {
   );
 };
 
-export default FlightInformationSetup;
+export default RouteWiseWeatherSetup;
