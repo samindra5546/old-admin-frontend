@@ -412,7 +412,9 @@ const AirlineWisePageSetup = () => {
             </button>
           </PermissionWrapper>
           <PermissionWrapper
-            componentCode={AdminComponentCode.PopularDestinationView}>
+            componentCode={
+              AdminComponentCode.AirlineWisePopularDestinationView
+            }>
             <Link
               to={`/airline-wise-page-setup/${row?.id}/popular-destination`}>
               <button
@@ -423,7 +425,7 @@ const AirlineWisePageSetup = () => {
             </Link>
           </PermissionWrapper>
           <PermissionWrapper
-            componentCode={AdminComponentCode.FleetOfAirlineView}>
+            componentCode={AdminComponentCode.AirlineWiseFleetView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/fleet-of-airline`}>
               <button
                 title="Airline Wise Fleet"
@@ -433,7 +435,7 @@ const AirlineWisePageSetup = () => {
             </Link>
           </PermissionWrapper>
           <PermissionWrapper
-            componentCode={AdminComponentCode.BaggageAllowanceView}>
+            componentCode={AdminComponentCode.AirlineWiseBaggageAllowanceView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/baggage-allowance`}>
               <button
                 title="Airline Wise Baggage Allowance"
@@ -443,7 +445,7 @@ const AirlineWisePageSetup = () => {
             </Link>
           </PermissionWrapper>
           <PermissionWrapper
-            componentCode={AdminComponentCode.FlightFacilityView}>
+            componentCode={AdminComponentCode.AirlineWiseFlightFacilityView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/flight-facility`}>
               <button
                 title="Airline Wise Flight Facility"
@@ -453,7 +455,8 @@ const AirlineWisePageSetup = () => {
               </button>
             </Link>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.SeatClassView}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.AirlineWiseSeatClassView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/seat-class`}>
               <button
                 title="Airline Wise Seat Class"
@@ -462,7 +465,8 @@ const AirlineWisePageSetup = () => {
               </button>
             </Link>
           </PermissionWrapper>
-          <PermissionWrapper componentCode={AdminComponentCode.FlightView}>
+          <PermissionWrapper
+            componentCode={AdminComponentCode.AirlineWiseFlightView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/flight`}>
               <button
                 title="Airline Wise Flight"
@@ -472,7 +476,7 @@ const AirlineWisePageSetup = () => {
             </Link>
           </PermissionWrapper>
           <PermissionWrapper
-            componentCode={AdminComponentCode.FlightScheduleView}>
+            componentCode={AdminComponentCode.AirlineWiseFlightScheduleView}>
             <Link to={`/airline-wise-page-setup/${row?.id}/flight-schedule`}>
               <button
                 title="Airline Wise Flight Schedule"

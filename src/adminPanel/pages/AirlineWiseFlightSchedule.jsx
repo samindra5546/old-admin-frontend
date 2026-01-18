@@ -256,7 +256,9 @@ const AirlineWiseFlightSchedule = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
-              componentCode={AdminComponentCode.FlightScheduleUpdate}>
+              componentCode={
+                AdminComponentCode.AirlineWiseFlightScheduleUpdate
+              }>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -316,13 +318,13 @@ const AirlineWiseFlightSchedule = () => {
     <div>
       <PageTitle
         activeMenu="Airline Wise Flight Schedule"
-        motherMenu="Configuration"
+        motherMenu="Airline Wise Page Setup"
         isBack
       />
 
       <FormPermissionWrapper
-        addComponentCode={AdminComponentCode.FlightScheduleAdd}
-        updateComponentCode={AdminComponentCode.FlightScheduleUpdate}
+        addComponentCode={AdminComponentCode.AirlineWiseFlightScheduleAdd}
+        updateComponentCode={AdminComponentCode.AirlineWiseFlightScheduleUpdate}
         isUpdating={!!flightId}>
         <div className="card">
           <div className="card-header">
@@ -344,7 +346,8 @@ const AirlineWiseFlightSchedule = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentCode={AdminComponentCode.FlightScheduleView}>
+      <PermissionWrapper
+        componentCode={AdminComponentCode.AirlineWiseFlightScheduleView}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">

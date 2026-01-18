@@ -21,33 +21,33 @@ export class AdminComponentCode extends CommonComponentCode {
   static SendEmail = '0015';
 
   // Airline Wise Page Setup
-  static PopularDestinationView = '0016';
-  static PopularDestinationAdd = '0017';
-  static PopularDestinationUpdate = '0018';
+  static AirlineWisePopularDestinationView = '0016';
+  static AirlineWisePopularDestinationAdd = '0017';
+  static AirlineWisePopularDestinationUpdate = '0018';
 
-  static FleetOfAirlineView = '0019';
-  static FleetOfAirlineAdd = '0020';
-  static FleetOfAirlineUpdate = '0021';
+  static AirlineWiseFleetView = '0019';
+  static AirlineWiseFleetAdd = '0020';
+  static AirlineWiseFleetUpdate = '0021';
 
-  static BaggageAllowanceView = '0022';
-  static BaggageAllowanceAdd = '0023';
-  static BaggageAllowanceUpdate = '0024';
+  static AirlineWiseBaggageAllowanceView = '0022';
+  static AirlineWiseBaggageAllowanceAdd = '0023';
+  static AirlineWiseBaggageAllowanceUpdate = '0024';
 
-  static FlightFacilityView = '0025';
-  static FlightFacilityAdd = '0026';
-  static FlightFacilityUpdate = '0027';
+  static AirlineWiseFlightFacilityView = '0025';
+  static AirlineWiseFlightFacilityAdd = '0026';
+  static AirlineWiseFlightFacilityUpdate = '0027';
 
-  static SeatClassView = '0028';
-  static SeatClassAdd = '0029';
-  static SeatClassUpdate = '0030';
+  static AirlineWiseSeatClassView = '0028';
+  static AirlineWiseSeatClassAdd = '0029';
+  static AirlineWiseSeatClassUpdate = '0030';
 
-  static FlightView = '0031';
-  static FlightAdd = '0032';
-  static FlightUpdate = '0033';
+  static AirlineWiseFlightView = '0031';
+  static AirlineWiseFlightAdd = '0032';
+  static AirlineWiseFlightUpdate = '0033';
 
-  static FlightScheduleView = '0034';
-  static FlightScheduleAdd = '0035';
-  static FlightScheduleUpdate = '0036';
+  static AirlineWiseFlightScheduleView = '0034';
+  static AirlineWiseFlightScheduleAdd = '0035';
+  static AirlineWiseFlightScheduleUpdate = '0036';
 
   // Route Wise Page Setup
   static RouteWiseTitleAndSummaryView = '0037';

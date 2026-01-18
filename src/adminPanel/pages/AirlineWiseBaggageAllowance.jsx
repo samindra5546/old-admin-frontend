@@ -145,7 +145,9 @@ const AirlineWiseBaggageAllowance = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
-              componentCode={AdminComponentCode.BaggageAllowanceUpdate}>
+              componentCode={
+                AdminComponentCode.AirlineWiseBaggageAllowanceUpdate
+              }>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -204,8 +206,10 @@ const AirlineWiseBaggageAllowance = () => {
       />
 
       <FormPermissionWrapper
-        addComponentCode={AdminComponentCode.BaggageAllowanceAdd}
-        updateComponentCode={AdminComponentCode.BaggageAllowanceUpdate}
+        addComponentCode={AdminComponentCode.AirlineWiseBaggageAllowanceAdd}
+        updateComponentCode={
+          AdminComponentCode.AirlineWiseBaggageAllowanceUpdate
+        }
         isUpdating={!!allowanceId}>
         <div className="card">
           <div className="card-header">
@@ -249,7 +253,7 @@ const AirlineWiseBaggageAllowance = () => {
       </FormPermissionWrapper>
 
       <PermissionWrapper
-        componentCode={AdminComponentCode.BaggageAllowanceView}>
+        componentCode={AdminComponentCode.AirlineWiseBaggageAllowanceView}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">

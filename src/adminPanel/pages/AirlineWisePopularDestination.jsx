@@ -232,7 +232,9 @@ const AirlineWisePopularDestination = () => {
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper
-            componentCode={AdminComponentCode.PopularDestinationUpdate}>
+            componentCode={
+              AdminComponentCode.AirlineWisePopularDestinationUpdate
+            }>
             <button
               onClick={() => setDestinationId(row?.id)}
               title="Edit"
@@ -258,13 +260,16 @@ const AirlineWisePopularDestination = () => {
 
       <div className="row">
         <FormPermissionWrapper
-          addComponentCode={AdminComponentCode.PopularDestinationAdd}
-          updateComponentCode={AdminComponentCode.PopularDestinationUpdate}>
+          addComponentCode={AdminComponentCode.AirlineWisePopularDestinationAdd}
+          updateComponentCode={
+            AdminComponentCode.AirlineWisePopularDestinationUpdate
+          }>
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header">
                 <h4 className="card-title">
-                  {destinationId ? 'Update' : 'Create'} Airline Wise Popular Destination
+                  {destinationId ? 'Update' : 'Create'} Airline Wise Popular
+                  Destination
                 </h4>
               </div>
               <div className="card-body">
@@ -292,11 +297,13 @@ const AirlineWisePopularDestination = () => {
           </div>
         </FormPermissionWrapper>
         <PermissionWrapper
-          componentCode={AdminComponentCode.PopularDestinationView}>
+          componentCode={AdminComponentCode.AirlineWisePopularDestinationView}>
           <div className="col-lg-12">
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-                <h4 className="card-title">Airline Wise Popular Destination List</h4>
+                <h4 className="card-title">
+                  Airline Wise Popular Destination List
+                </h4>
                 <TableSearchBar placeholderText="Enter Destination Airport" />
               </div>
               <div className="card-body">

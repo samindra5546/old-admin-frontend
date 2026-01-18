@@ -189,7 +189,9 @@ const AirlineWiseSeatClass = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <PermissionWrapper
-              componentCode={AdminComponentCode.FlightFacilityUpdate}>
+              componentCode={
+                AdminComponentCode.AirlineWiseFlightFacilityUpdate
+              }>
               <button
                 className="btn btn-primary shadow btn-xs sharp me-1"
                 title="Edit"
@@ -250,8 +252,8 @@ const AirlineWiseSeatClass = () => {
       />
 
       <FormPermissionWrapper
-        addComponentCode={AdminComponentCode.FlightFacilityAdd}
-        updateComponentCode={AdminComponentCode.FlightFacilityUpdate}
+        addComponentCode={AdminComponentCode.AirlineWiseFlightFacilityAdd}
+        updateComponentCode={AdminComponentCode.AirlineWiseFlightFacilityUpdate}
         isUpdating={!!seatId}>
         <div className="card">
           <div className="card-header">
@@ -294,7 +296,8 @@ const AirlineWiseSeatClass = () => {
         </div>
       </FormPermissionWrapper>
 
-      <PermissionWrapper componentCode={AdminComponentCode.FlightFacilityView}>
+      <PermissionWrapper
+        componentCode={AdminComponentCode.AirlineWiseFlightFacilityView}>
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">

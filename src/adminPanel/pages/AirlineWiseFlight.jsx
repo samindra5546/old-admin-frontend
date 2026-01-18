@@ -288,8 +288,8 @@ const AirlineWiseFlight = () => {
       <div className="row">
         <div className="col-lg-12">
           <FormPermissionWrapper
-            addComponentCode={AdminComponentCode.Add}
-            updateComponentCode={AdminComponentCode.Update}
+            addComponentCode={AdminComponentCode.AirlineWiseFlightAdd}
+            updateComponentCode={AdminComponentCode.AirlineWiseFlightUpdate}
             isUpdating={flightId}>
             <div className="card">
               <div className="card-header">
@@ -324,7 +324,8 @@ const AirlineWiseFlight = () => {
           </FormPermissionWrapper>
         </div>
         <div className="col-lg-12">
-          <PermissionWrapper permissionCode={AdminComponentCode.View}>
+          <PermissionWrapper
+            permissionCode={AdminComponentCode.AirlineWiseFlightView}>
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Airline Wise Flight List</h4>
