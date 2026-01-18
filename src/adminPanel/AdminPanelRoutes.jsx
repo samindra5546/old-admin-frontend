@@ -231,72 +231,6 @@ const AdminPanelRoutes = [
     element: <Blogs />
   },
   {
-    path: 'route-wise-page-setup',
-    children: [
-      {
-        path: '',
-        element: <RouteWisePageSetup />
-      },
-      {
-        path: ':routePageId/title-summary',
-        element: <RouteWiseTitleSummary />
-      },
-      {
-        path: ':routePageId/flight-setup',
-        element: <RouteWiseFlightSetup />
-      },
-      {
-        path: ':routePageId/baggage-setup',
-        element: <RouteWiseBaggageSetup />
-      },
-      {
-        path: ':routePageId/monthly-price',
-        element: <RouteWiseMonthlyPrice />
-      },
-      {
-        path: ':routePageId/real-time-fare-setup',
-        element: <RouteWiseRealTimeFareSetup />
-      },
-      {
-        path: ':routePageId/weather-setup',
-        element: <RouteWiseWeatherSetup />
-      },
-      {
-        path: ':routePageId/flight-information',
-        element: <RouteWiseFlightInformation />
-      }
-    ]
-  },
-  // {
-  //   path: 'title-summary',
-  //   element: <TitleSummary />
-  // },
-  // {
-  //   path: 'flight-setup',
-  //   element: <FlightSetup />
-  // },
-
-  // {
-  //   path: 'baggage-setup',
-  //   element: <BaggageSetup />
-  // },
-  // {
-  //   path: 'monthly-price',
-  //   element: <MonthlyPrice />
-  // },
-  // {
-  //   path: 'real-time-fare-setup',
-  //   element: <RealTimeFareSetup />
-  // },
-  // {
-  //   path: 'weather-setup',
-  //   element: <WeatherSetup />
-  // },
-  // {
-  //   path: 'flight-information',
-  //   element: <FlightInformation />
-  // },
-  {
     path: 'payment-received',
     element: <PaymentReceived />
   },
@@ -351,6 +285,43 @@ const AdminPanelRoutes = [
   {
     path: 'point-of-contact',
     element: <PointOfContact />
+  },
+  {
+    path: 'route-wise-page-setup',
+    children: [
+      {
+        path: '',
+        element: <RouteWisePageSetup />
+      },
+      {
+        path: ':routePageId/title-summary',
+        element: <RouteWiseTitleSummary />
+      },
+      {
+        path: ':routePageId/flight-setup',
+        element: <RouteWiseFlightSetup />
+      },
+      {
+        path: ':routePageId/baggage-setup',
+        element: <RouteWiseBaggageSetup />
+      },
+      {
+        path: ':routePageId/monthly-price',
+        element: <RouteWiseMonthlyPrice />
+      },
+      {
+        path: ':routePageId/real-time-fare-setup',
+        element: <RouteWiseRealTimeFareSetup />
+      },
+      {
+        path: ':routePageId/weather-setup',
+        element: <RouteWiseWeatherSetup />
+      },
+      {
+        path: ':routePageId/flight-information',
+        element: <RouteWiseFlightInformation />
+      }
+    ]
   },
   {
     path: 'airline-wise-page-setup',

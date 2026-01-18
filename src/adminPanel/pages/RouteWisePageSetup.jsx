@@ -314,7 +314,7 @@ const RouteWisePageSetup = () => {
                 title="Route Wise Monthly Price"
                 style={{ backgroundColor: '#2ba81b', color: 'white' }}
                 className="btn shadow btn-xs sharp me-1">
-                <i className="fa-solid fa-barcode"></i>
+                <i className="fa-solid fa-money-check-dollar"></i>
               </button>
             </Link>
           </PermissionWrapper>
