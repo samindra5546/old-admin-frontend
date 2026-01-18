@@ -158,10 +158,18 @@ function ComboFareConfiguration() {
       .min(1, 'Priority must be greater than 0')
   });
 
-  const { handleSubmit, setFocus, setValue, control, reset } = useForm({
+  const { handleSubmit, setFocus, setValue, control, reset, watch } = useForm({
     resolver: yupResolver(comboFareConfigurationValidationSchema),
     defaultValues: formDefaultValues
   });
+  const flightType = watch('flightTypeId');
+  const handleAirportCodeFlightTypeParams = () =>
+    !flightType
+      ? ''
+      : !!flightType && flightType === 1
+        ? `IsDomestic=${true}`
+        : `IsDomestic=${false}`;
+  console.log(handleAirportCodeFlightTypeParams());
 
   // form submit handler
   const onSubmit = (data) => {
@@ -209,7 +217,7 @@ function ComboFareConfiguration() {
   });
 
   // airline dropdown
-  const { data: { data: airportList = [] } = {} } = useQuery([
+  const { data: { data: airlines = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAirlinesWithCode'
   ]);
 
@@ -218,13 +226,18 @@ function ComboFareConfiguration() {
     '/api/CommonDropdown/DropdownForSuppliersWithCode'
   ]);
 
-  const { data: { data: flightType = [] } = {} } = useQuery([
+  const { data: { data: flightTypes = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
-  const { data: { data: airports = [] } = {} } = useQuery([
-    `/api/CommonDropdown/DropdownForAirportsWithCode`
-  ]);
+  const { data: { data: airports = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForAirportsWithCode?${handleAirportCodeFlightTypeParams()}`
+    ],
+    {
+      enabled: !!flightType
+    }
+  );
 
   // getting all combo fare configuration data
   const {
@@ -296,7 +309,7 @@ function ComboFareConfiguration() {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: flightType
+        options: flightTypes
       }
     },
     {
@@ -342,7 +355,7 @@ function ComboFareConfiguration() {
       controller: ReactSelectInputController,
       inputProps: {
         valueKey: 'code',
-        options: airportList,
+        options: airlines,
         isClearable: true
       }
     },
@@ -353,7 +366,7 @@ function ComboFareConfiguration() {
       controller: ReactSelectInputController,
       inputProps: {
         valueKey: 'code',
-        options: airportList,
+        options: airlines,
         isClearable: true
       }
     },
@@ -364,7 +377,8 @@ function ComboFareConfiguration() {
       controller: ReactSelectInputController,
       inputProps: {
         options: airports,
-        valueKey: 'code'
+        valueKey: 'code',
+        readOnly: !flightType
       }
     },
     {
@@ -374,7 +388,8 @@ function ComboFareConfiguration() {
       controller: ReactSelectInputController,
       inputProps: {
         options: airports,
-        valueKey: 'code'
+        valueKey: 'code',
+        readOnly: !flightType
       }
     },
     {
