@@ -128,7 +128,9 @@ const AirlineWisePageSetup = () => {
         .required('ICAO Code is Required')
         .length(4, 'ICAO Code must be 4 characters')
         .matches(/^[A-Z]*$/, 'ICAO Code must be uppercase letters'),
-      fleetSize: yup.string().trim().required('Fleet Size is Required'),
+      fleetSize: validateNumber()
+        .required('Fleet Size is Required')
+        .min(0, 'Fleet Size must be at least 0'),
       foundedYear: yup
         .string()
         .trim()
@@ -144,7 +146,17 @@ const AirlineWisePageSetup = () => {
         .string()
         .trim()
         .required('Address is Required')
-        .max(500, 'Address must be at most 500 characters')
+        .max(500, 'Address must be at most 500 characters'),
+      metaTitle: yup
+        .string()
+        .trim()
+        .max(200, 'Meta Title must be at most 200 characters')
+        .nullable(),
+      metaDescription: yup
+        .string()
+        .trim()
+        .max(2000, 'Meta Description must be at most 2000 characters')
+        .nullable()
     })
     .required();
 
@@ -307,19 +319,23 @@ const AirlineWisePageSetup = () => {
       name: 'metaTitle'
     },
     {
-      name: 'metaDescription'
+      name: 'isActive',
+      label: 'Status',
+      switchLabel: 'Is Active',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active',
+        inactiveText: 'Inactive'
+      }
     },
     {
-      name: 'heroImageFileName',
-      label: 'Hero Image',
-      required: true,
-      controller: ImageInputController
+      name: 'metaDescription',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
     },
-    {
-      name: 'metaImageFileName',
-      label: 'Meta Image',
-      controller: ImageInputController
-    },
+
     {
       name: 'address',
       required: true,
@@ -329,14 +345,18 @@ const AirlineWisePageSetup = () => {
       }
     },
     {
-      name: 'isActive',
-      label: 'Status',
-      switchLabel: 'Is Active',
-      controller: SwitchInputController,
+      name: 'heroImageFileName',
+      label: 'Hero Image',
+      required: true,
+      controller: ImageInputController,
       inputProps: {
-        activeText: 'Active',
-        inactiveText: 'Inactive'
+        recommendation: '(Recommanded size 1920*800 px)'
       }
+    },
+    {
+      name: 'metaImageFileName',
+      label: 'Meta Image',
+      controller: ImageInputController
     }
   ];
 

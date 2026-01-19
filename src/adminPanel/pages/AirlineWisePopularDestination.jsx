@@ -60,6 +60,9 @@ const AirlineWisePopularDestination = () => {
       ? yup
           .mixed()
           .required('Destination Image is required')
+          .test('required', 'Destination Image is required', (value) => {
+            return value && Object.keys(value).length > 0;
+          })
           .test('fileSize', 'Maximum file size 2MB', (value) => {
             return value?.size <= 2 * 1024 * 1024;
           })

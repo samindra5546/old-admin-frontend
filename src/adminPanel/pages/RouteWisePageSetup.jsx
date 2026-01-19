@@ -460,8 +460,8 @@ const RouteWisePageSetup = () => {
       name: 'metaImage',
       controller: ImageInputController,
       inputProps: {
-        aspectRatio: 1.91 / 1,
-        recommendation: `(Recommended size: Width: 1200px X Height: 630px)`
+        aspectRatio: 2.4 / 1,
+        recommendation: `(Recommended size: Width: 1920px X Height: 400px)`
       }
     }
   ];

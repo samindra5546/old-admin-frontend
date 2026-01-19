@@ -86,7 +86,10 @@ const AirlineWiseSeatClass = () => {
       name: 'imagePathName',
       label: 'Image',
       required: true,
-      controller: ImageInputController
+      controller: ImageInputController,
+      inputProps: {
+        recommendation: `(Recommended size: Width: 600px X Height: 400px)`
+      }
     }
   ];
 
