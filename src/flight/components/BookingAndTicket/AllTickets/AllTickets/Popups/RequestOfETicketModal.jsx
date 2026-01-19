@@ -11,7 +11,7 @@ const RequestOfETicketModal = ({
   bookingId = ''
 }) => {
   const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
-    [`/api/AllTicket/GetBookingChangeRequestDetails/${bookingId}`],
+    [`/api/BookingRequestHistory/GetLatestActiveRequestDetails/${bookingId}`],
     {
       enabled: !!bookingId,
       onError: (error) => handleOnErrorValidationMessage(error)
