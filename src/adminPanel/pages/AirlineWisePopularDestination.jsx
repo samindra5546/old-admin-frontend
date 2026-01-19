@@ -54,6 +54,7 @@ const AirlineWisePopularDestination = () => {
     startingPrice: validateNumber()
       .required('Starting Price is required')
       .integer('Starting price should be integer')
+      .min(0, 'Starting price should be at least 0')
       .max(9999999999, 'Starting price should not more than 10 digits'),
     imagePathName: !destinationId
       ? yup
