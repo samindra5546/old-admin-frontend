@@ -43,6 +43,7 @@ const AirlineWiseFleet = () => {
       numberOfAircraft: validateNumber()
         .required('Number of Aircraft is Required')
         .integer('Number of Aircraft must be an integer')
+        .min(1, 'Number of Aircraft should be at least 1')
         .max(99999, 'Number of Aircraft should not more than 5 digits')
     })
     .required();
