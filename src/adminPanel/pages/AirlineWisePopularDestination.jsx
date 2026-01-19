@@ -172,7 +172,10 @@ const AirlineWisePopularDestination = () => {
       label: 'Destination Image',
       name: 'imagePathName',
       required: true,
-      controller: ImageInputController
+      controller: ImageInputController,
+      inputProps: {
+        recommendation: '(Aspect Ratio 2:3 Recommended)'
+      }
     },
     {
       name: 'isActive',
