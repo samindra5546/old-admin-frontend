@@ -120,12 +120,14 @@ const AirlineWisePageSetup = () => {
         .string()
         .trim()
         .required('IATA Code is Required')
-        .max(100, 'IATA Code must be at most 100 characters'),
+        .length(3, 'IATA Code must be 3 characters')
+        .matches(/^[A-Z]*$/, 'IATA Code must be uppercase letters'),
       icaoCode: yup
         .string()
         .trim()
         .required('ICAO Code is Required')
-        .max(100, 'ICAO Code must be at most 100 characters'),
+        .length(4, 'ICAO Code must be 4 characters')
+        .matches(/^[A-Z]*$/, 'ICAO Code must be uppercase letters'),
       fleetSize: yup.string().trim().required('Fleet Size is Required'),
       foundedYear: yup
         .string()
