@@ -108,16 +108,16 @@ const InvoiceRegistryActions = ({
       componentCode: FlightComponentCode.DownloadEticket,
       action: () => {
         setPreviewType('invoice');
-      }
-      // enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      },
+      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
     },
     {
       title: 'MAIL',
       componentCode: FlightComponentCode.MailEticket,
       action: () => {
         setPreviewType('mail');
-      }
-      // enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      },
+      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
     },
     {
       title: 'REQUEST OF',
