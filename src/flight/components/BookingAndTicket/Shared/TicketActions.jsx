@@ -5,6 +5,8 @@ import PermissionWrapper from '../../../../common/components/AuthorizationCompon
 import { FlightComponentCode } from '../../../../constants/PermissionComponentCode';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import RefundRequestedModal from '../AllTickets/AllTickets/Popups/RefundRequestedModal';
+import ReissueRequestedModal from '../AllTickets/AllTickets/Popups/ReissueRequestedModal';
 import TicketActionModal from './TicketActions/TicketActionModal';
 
 const TicketCanceledStatus = 7;
@@ -31,6 +33,8 @@ const TicketActions = ({ ticketData = {} }) => {
     supplierPnr: ticketData?.supplierPnr,
     supplierId: ticketData?.supplierId
   };
+  const [isReissueModal, setIsReissueModal] = useState(false);
+  const [isRefundModal, setIsRefundModal] = useState(false);
 
   const { mutate: ticketRefundMutation } = useFlightUpdate({
     endpoint: '/api/Booking/TicketStatusUpdateForRefund',
@@ -147,31 +151,47 @@ const TicketActions = ({ ticketData = {} }) => {
         ['failed-auto-tickets'].includes(parentMenu) &&
         !NotEditableStatuses.includes(finalStatus)
     },
+    // {
+    //   title: 'REISSUED',
+    //   componentCode: FlightComponentCode.MarkAsReIssued,
+    //   action: () =>
+    //     navigate(
+    //       `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
+    //       {
+    //         state: supplierData
+    //       }
+    //     ),
+    //   enabled:
+    //     ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+    //     !NotEditableStatuses.includes(finalStatus)
+    // },
+    // {
+    //   title: 'REFUNDED',
+    //   componentCode: FlightComponentCode.MarkAsRefunded,
+    //   action: handleMarkRefunded,
+    //   enabled:
+    //     [
+    //       'failed-auto-tickets',
+    //       'refund-requests',
+    //       'escalated-tickets',
+    //       'all-tickets'
+    //     ].includes(parentMenu) && !NotEditableStatuses.includes(finalStatus)
+    // },
     {
-      title: 'REISSUED',
+      title: 'REISSUE REQUESTED',
       componentCode: FlightComponentCode.MarkAsReIssued,
-      action: () =>
-        navigate(
-          `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
-          {
-            state: supplierData
-          }
-        ),
+      action: () => setIsReissueModal(true),
       enabled:
-        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        ['all-tickets'].includes(parentMenu) &&
         !NotEditableStatuses.includes(finalStatus)
     },
     {
-      title: 'REFUNDED',
+      title: 'REFUND REQUESTED',
       componentCode: FlightComponentCode.MarkAsRefunded,
-      action: handleMarkRefunded,
+      action: () => setIsRefundModal(true),
       enabled:
-        [
-          'failed-auto-tickets',
-          'refund-requests',
-          'escalated-tickets',
-          'all-tickets'
-        ].includes(parentMenu) && !NotEditableStatuses.includes(finalStatus)
+        ['all-tickets'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(finalStatus)
     },
     {
       title: 'REFUNDED',
@@ -236,6 +256,24 @@ const TicketActions = ({ ticketData = {} }) => {
           handleClose={() => setActionType('')}
           bookingId={bookingId}
           isUsdPayment={ticketData?.isUsdPayment}
+        />
+      )}
+
+      {!!isReissueModal && (
+        <ReissueRequestedModal
+          open={isReissueModal}
+          handleClose={() => setIsReissueModal(false)}
+          bookingId={bookingId}
+          setIsReissueModal={setIsReissueModal}
+        />
+      )}
+
+      {!!isRefundModal && (
+        <RefundRequestedModal
+          open={isRefundModal}
+          handleClose={() => setIsRefundModal(false)}
+          bookingId={bookingId}
+          setIsRefundModal={setIsRefundModal}
         />
       )}
     </div>
