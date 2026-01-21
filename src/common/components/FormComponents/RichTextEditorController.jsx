@@ -50,6 +50,9 @@ const RichTextEditorController = ({
             }}
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
           />
+          {!error && (
+            <p className="text-success m-0 invisible">{'Empty for space'}</p>
+          )}
           {!hideErrorMessage && !!error && (
             <p className="text-danger m-0">
               {error?.message ?? 'This field is required'}
