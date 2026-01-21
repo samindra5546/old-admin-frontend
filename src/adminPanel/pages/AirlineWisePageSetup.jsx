@@ -24,7 +24,10 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { detectUnsafeHtml } from '../../flight/helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
 import { scrollToForm } from '../../utilities/helperUtils';
-import { validateNumber } from '../../utilities/validationUtils';
+import {
+  validateEditor,
+  validateNumber
+} from '../../utilities/validationUtils';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
 
@@ -141,7 +144,7 @@ const AirlineWisePageSetup = () => {
         .trim()
         .required('Destination Details is Required')
         .max(200, 'Destination Details must be at most 200 characters'),
-      description: yup.string().trim().required('Description is Required'),
+      description: validateEditor('Description'),
       address: yup
         .string()
         .trim()
@@ -213,11 +216,11 @@ const AirlineWisePageSetup = () => {
     .required();
 
   // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
     mode: 'onChange',
     resolver: yupResolver(airlineId ? updateSchema : addSchema)
   });
-
+  console.log(watch('description'));
   const formSubmitHandler = (data) => {
     if (detectUnsafeHtml(data.description)) return;
 

@@ -63,3 +63,13 @@ export const validateDate = () => {
   //     : null;
   // });
 };
+
+export const validateEditor = (text) =>
+  yup
+    .string()
+    .trim()
+    .required(`${text} is Required`)
+    .test('not-empty', `${text} is required`, (value) => {
+      if (!value) return false;
+      return value.replace(/<[^>]*>/g, '').trim().length > 0;
+    });
