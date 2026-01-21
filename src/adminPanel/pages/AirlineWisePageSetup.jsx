@@ -216,11 +216,11 @@ const AirlineWisePageSetup = () => {
     .required();
 
   // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset, watch } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'onChange',
     resolver: yupResolver(airlineId ? updateSchema : addSchema)
   });
-  console.log(watch('description'));
+
   const formSubmitHandler = (data) => {
     if (detectUnsafeHtml(data.description)) return;
 
