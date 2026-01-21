@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment } from 'react';
 import { Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
@@ -16,6 +17,8 @@ const ReissueRequestedModal = ({
   bookingId = '',
   setIsReissueModal
 }) => {
+  const navigate = useNavigate(0);
+
   const schema = yup
     .object()
     .shape({
@@ -31,7 +34,14 @@ const ReissueRequestedModal = ({
     })
     .required();
 
-  const { control, register, handleSubmit, watch, reset } = useForm({
+  const {
+    control,
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors }
+  } = useForm({
     resolver: yupResolver(schema)
   });
 
@@ -61,6 +71,7 @@ const ReissueRequestedModal = ({
     onSuccess: () => {
       reset();
       setIsReissueModal(false);
+      navigate('/all-tickets');
     }
   });
 
@@ -140,7 +151,7 @@ const ReissueRequestedModal = ({
                   </tbody>
                 </table>
                 <div className="d-flex align-items-start gap-3 pt-3">
-                  <h5>Expected flight date: </h5>
+                  <h5>Expected Flight Date: </h5>
                   <div>
                     <DatePickerController
                       control={control}
@@ -149,15 +160,25 @@ const ReissueRequestedModal = ({
                     />
                   </div>
                 </div>
-                <div className="d-flex gap-3 pt-3 justify-content-between">
-                  <h5>Remarks for reissue: </h5>
-                  <textarea
-                    rows={2}
-                    type="text"
-                    className="form-control table-input"
-                    {...register('remarks')}
-                    style={{ width: '83%' }}
-                  />
+                <div>
+                  <div className="d-flex gap-3 pt-3">
+                    <h5>Remarks for Reissue: </h5>
+                    <textarea
+                      rows={2}
+                      type="text"
+                      className="form-control table-input"
+                      {...register('remarks')}
+                      style={{ width: '83%' }}
+                    />
+                  </div>
+                  {errors?.remarks && (
+                    <div className="d-flex gap-3">
+                      <h5 className="invisible">Remarks for Refund: </h5>
+                      <div className="text-danger mt-1">
+                        {errors?.remarks?.message}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="my-4 d-flex justify-content-end">

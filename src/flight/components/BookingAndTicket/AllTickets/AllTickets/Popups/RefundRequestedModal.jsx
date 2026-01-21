@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment } from 'react';
 import { Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
+import CheckBoxInputController from '../../../../../../common/components/FormComponents/CheckBoxInputController';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
@@ -15,13 +17,11 @@ const RefundRequestedModal = ({
   bookingId = '',
   setIsRefundModal
 }) => {
+  const navigate = useNavigate();
+
   const schema = yup
     .object()
     .shape({
-      expectedFlightDate: yup
-        .string()
-        .trim()
-        .required('Expected flight date is required'),
       remarks: yup
         .string()
         .trim()
@@ -29,11 +29,23 @@ const RefundRequestedModal = ({
         .max(500, 'Remarks cannot exceed 500 characters.')
     })
     .required();
-  const { control, register, handleSubmit, watch, reset } = useForm({
-    resolver: yupResolver(schema)
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: {
+      isVoidRequest: false
+    }
   });
 
   const bookingPassengerIds = watch('bookingPassengerIds');
+  const isVoidRequest = watch('isVoidRequest');
 
   const onSubmit = (data) => {
     if (!bookingPassengerIds || bookingPassengerIds.length <= 0) {
@@ -55,10 +67,11 @@ const RefundRequestedModal = ({
   );
 
   const { mutate: createMutation, isLoading: createLoading } = useFlightCreate({
-    endpoint: '/api/BookingRequestHistory/AddBookingRequestForReissue',
+    endpoint: '/api/BookingRequestHistory/AddBookingRequestForRefund',
     onSuccess: () => {
       reset();
       setIsRefundModal(false);
+      navigate('/all-tickets');
     }
   });
   return (
@@ -71,7 +84,7 @@ const RefundRequestedModal = ({
       size="xl">
       <Modal.Header closeButton>
         <Modal.Title id="edit-eticker-preview-modal">
-          {!data?.bookingId ? 'No Request Found' : 'Request for refund'}
+          {!data?.bookingId ? 'No Request Found' : 'Request for Refund'}
         </Modal.Title>
       </Modal.Header>
 
@@ -90,7 +103,7 @@ const RefundRequestedModal = ({
                 <table className="table table-information table-borderless">
                   <tbody className="title fw-bold text-center">
                     <tr>
-                      <td>Reissue For</td>
+                      <td>Refund For</td>
                       <td>Passenger Name</td>
                       <td>Type</td>
                       <td>Ticket Number</td>
@@ -136,15 +149,35 @@ const RefundRequestedModal = ({
                     ))}
                   </tbody>
                 </table>
-                <div className="d-flex gap-3 pt-3 justify-content-between">
-                  <h5>Remarks for reissue: </h5>
-                  <textarea
-                    rows={2}
-                    type="text"
-                    className="form-control table-input"
-                    {...register('remarks')}
-                    style={{ width: '83%' }}
-                  />
+                <div className="d-flex align-items-start gap-3 pt-3">
+                  <h5>Void Request: &nbsp;</h5>
+                  <div>
+                    <CheckBoxInputController
+                      control={control}
+                      name="isVoidRequest"
+                      activeText={isVoidRequest ? 'Yes' : 'No'}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="d-flex gap-3 pt-3 justify-content-between">
+                    <h5>Refund Remarks: </h5>
+                    <textarea
+                      rows={2}
+                      type="text"
+                      className="form-control table-input"
+                      {...register('remarks')}
+                      // style={{ width: '85%' }}
+                    />
+                  </div>
+                  {errors?.remarks && (
+                    <div className="d-flex gap-3">
+                      <h5 className="invisible">Refund Remarks: </h5>
+                      <div className="text-danger mt-1">
+                        {errors?.remarks?.message}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="my-4 d-flex justify-content-end">

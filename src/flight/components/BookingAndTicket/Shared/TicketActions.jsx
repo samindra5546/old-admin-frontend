@@ -151,32 +151,28 @@ const TicketActions = ({ ticketData = {} }) => {
         ['failed-auto-tickets'].includes(parentMenu) &&
         !NotEditableStatuses.includes(finalStatus)
     },
-    // {
-    //   title: 'REISSUED',
-    //   componentCode: FlightComponentCode.MarkAsReIssued,
-    //   action: () =>
-    //     navigate(
-    //       `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
-    //       {
-    //         state: supplierData
-    //       }
-    //     ),
-    //   enabled:
-    //     ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
-    //     !NotEditableStatuses.includes(finalStatus)
-    // },
-    // {
-    //   title: 'REFUNDED',
-    //   componentCode: FlightComponentCode.MarkAsRefunded,
-    //   action: handleMarkRefunded,
-    //   enabled:
-    //     [
-    //       'failed-auto-tickets',
-    //       'refund-requests',
-    //       'escalated-tickets',
-    //       'all-tickets'
-    //     ].includes(parentMenu) && !NotEditableStatuses.includes(finalStatus)
-    // },
+    {
+      title: 'REISSUED',
+      componentCode: FlightComponentCode.MarkAsReIssued,
+      action: () =>
+        navigate(
+          `/${parentMenu}/invoice-registry/${bookingId}/mark-as-reissued`,
+          {
+            state: supplierData
+          }
+        ),
+      enabled:
+        ['reissue-requests'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(finalStatus)
+    },
+    {
+      title: 'REFUNDED',
+      componentCode: FlightComponentCode.MarkAsRefunded,
+      action: handleMarkRefunded,
+      enabled:
+        ['refund-requests'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(finalStatus)
+    },
     {
       title: 'REISSUE REQUESTED',
       componentCode: FlightComponentCode.MarkAsReIssued,
