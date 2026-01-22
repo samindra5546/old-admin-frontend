@@ -56,20 +56,14 @@ const ReissueRequestedModal = ({
   const bookingPassengerIds = watch('bookingPassengerIds');
 
   const setFormValues = (data) => {
-    // 2. Set cabin class on initial load
+    reset();
+
     if (data?.cabinClassId) {
       setValue('cabinClassId', String(data.cabinClassId), {
         shouldValidate: true
       });
     }
-
-    // 3. Auto-select all passengers on initial load
-    if (data?.bookingPassengerDetails?.length > 0) {
-      const allIds = data.bookingPassengerDetails.map(
-        (pax) => pax.bookingPassengerId
-      );
-      setValue('bookingPassengerIds', allIds, { shouldValidate: true });
-    }
+    setValue('bookingPassengerIds', []);
   };
 
   const { data: { data: bookingData = {} } = {}, isLoading: dataLoading } =

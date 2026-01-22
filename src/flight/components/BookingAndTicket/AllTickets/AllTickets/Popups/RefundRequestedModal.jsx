@@ -64,9 +64,6 @@ const RefundRequestedModal = ({
     [`/api/BookingRequestHistory/GetBookingDataForNewRequest/${bookingId}`],
     {
       enabled: !!bookingId && open,
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      },
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
@@ -79,15 +76,6 @@ const RefundRequestedModal = ({
       navigate('/all-tickets');
     }
   });
-
-  const setFormValues = (data) => {
-    if (data?.bookingPassengerDetails?.length > 0) {
-      const allIds = data.bookingPassengerDetails.map(
-        (pax) => pax.bookingPassengerId
-      );
-      setValue('bookingPassengerIds', allIds, { shouldValidate: true });
-    }
-  };
 
   const handleGlobalCheckboxChange = (e) => {
     const isChecked = e.target.checked;
@@ -255,7 +243,7 @@ const RefundRequestedModal = ({
                 <button
                   className="btn btn-danger"
                   type="button"
-                  onClick={() => setFormValues(data)}>
+                  onClick={() => reset()}>
                   Reset
                 </button>
               </div>
