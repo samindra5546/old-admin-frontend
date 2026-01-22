@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import CheckBoxInputController from '../../../../../../common/components/FormComponents/CheckBoxInputController';
+import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
@@ -36,6 +37,7 @@ const RefundRequestedModal = ({
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
@@ -61,7 +63,10 @@ const RefundRequestedModal = ({
   const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
     [`/api/BookingRequestHistory/GetBookingDataForNewRequest/${bookingId}`],
     {
-      enabled: !!bookingId,
+      enabled: !!bookingId && open,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
@@ -74,6 +79,32 @@ const RefundRequestedModal = ({
       navigate('/all-tickets');
     }
   });
+
+  const setFormValues = (data) => {
+    if (data?.bookingPassengerDetails?.length > 0) {
+      const allIds = data.bookingPassengerDetails.map(
+        (pax) => pax.bookingPassengerId
+      );
+      setValue('bookingPassengerIds', allIds, { shouldValidate: true });
+    }
+  };
+
+  const handleGlobalCheckboxChange = (e) => {
+    const isChecked = e.target.checked;
+    if (isChecked) {
+      const allIds =
+        data?.bookingPassengerDetails?.map((pax) => pax?.bookingPassengerId) ||
+        [];
+      setValue('bookingPassengerIds', allIds);
+    } else {
+      setValue('bookingPassengerIds', []);
+    }
+  };
+
+  const allSelected =
+    bookingPassengerIds?.length > 0 &&
+    bookingPassengerIds?.length === data?.bookingPassengerDetails?.length;
+
   return (
     <Modal
       show={open}
@@ -100,16 +131,29 @@ const RefundRequestedModal = ({
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="table-responsive">
                 <h4>Passegers</h4>
-                <table className="table table-information table-borderless">
-                  <tbody className="title fw-bold text-center">
+                <table className="table table-information table-borderless table-fixed">
+                  <tbody className="title fw-bold">
                     <tr>
-                      <td>Refund For</td>
+                      <th className="d-flex align-items-center gap-2">
+                        <div className="form-check">
+                          <input
+                            id="select-all"
+                            type="checkbox"
+                            checked={allSelected}
+                            onChange={handleGlobalCheckboxChange}
+                            className="form-check-input"
+                          />
+                        </div>
+                        <label htmlFor="select-all" className="m-0">
+                          Select
+                        </label>
+                      </th>
                       <td>Passenger Name</td>
                       <td>Type</td>
                       <td>Ticket Number</td>
                     </tr>
                   </tbody>
-                  <tbody className="text-center">
+                  <tbody>
                     {data?.bookingPassengerDetails?.map((pax, index) => (
                       <tr key={index + 1}>
                         <td>
@@ -145,6 +189,26 @@ const RefundRequestedModal = ({
                         <td>{pax?.passengerName}</td>
                         <td>{pax?.passengerType}</td>
                         <td>{pax?.ticketNumber}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <br />
+                <h4>Segments</h4>
+                <table className="table table-information table-borderless table-fixed">
+                  <thead className="title fw-bold">
+                    <tr>
+                      <th>From</th>
+                      <th>To</th>
+                      <th>Actual Flight Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data?.bookingDirectionDetails?.map((seg, index) => (
+                      <tr key={index}>
+                        <td>{seg.currentOriginAirportCode}</td>
+                        <td>{seg.currentDestinationAirportCode}</td>
+                        <td>{prettyDateTime(seg.currentFlightDate, true)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -191,7 +255,7 @@ const RefundRequestedModal = ({
                 <button
                   className="btn btn-danger"
                   type="button"
-                  onClick={() => reset()}>
+                  onClick={() => setFormValues(data)}>
                   Reset
                 </button>
               </div>

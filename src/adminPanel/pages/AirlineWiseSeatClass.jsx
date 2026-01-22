@@ -59,6 +59,7 @@ const AirlineWiseSeatClass = () => {
 
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(schema);
+
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);

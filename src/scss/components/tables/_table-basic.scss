@@ -825,3 +825,8 @@ table.dataTable.display tbody td {
   padding-bottom: 0;
   background-color: #cccccc !important; /* lighter gray */
 }
+
+.table-fixed {
+  table-layout: fixed;
+  width: 100%;
+}
