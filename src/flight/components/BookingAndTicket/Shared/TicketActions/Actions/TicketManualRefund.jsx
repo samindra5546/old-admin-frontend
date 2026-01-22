@@ -22,11 +22,24 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
     '/api/CommonDropdown/DropdownForPaymentMethods'
   ]);
 
+  const allowed = ['.csv', '.pdf', '.xlsx', '.doc', '.jpg', '.jpeg', '.png'];
+
   //#region validation schema and form methods
   const manualRefund_schema = yup.object().shape({
     paymentMethodId: yup.string().trim().required('Payment Method is required'),
     transactionId: yup.string().trim().required('Transaction Id is required'),
-    evidence: yup.mixed().required('Please select a file.'),
+    evidence: yup
+      .mixed()
+      .required('Evidence is required.')
+      .test(
+        'fileFormat',
+        `Only these formats are allowed: ${allowed.join(', ')}`,
+        (value) =>
+          !value ||
+          allowed.some((ext) =>
+            value.name?.toLowerCase().endsWith(ext.toLowerCase())
+          )
+      ),
     isCardType: yup.string().trim().notRequired(),
     paymentMethodCardInformationId: yup
       .string()
@@ -284,7 +297,7 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
             </div>
           </div>
 
-          <div className="d-flex gap-2 justify-content-center">
+          <div className="d-flex gap-2 justify-content-end">
             <button
               type="submit"
               className="btn btn-primary"
@@ -293,7 +306,7 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
             </button>
             <button
               type="button"
-              className="btn btn-warning"
+              className="btn btn-danger"
               onClick={() => handleReset()}
               disabled={paymentRefundLoading}>
               Clear
