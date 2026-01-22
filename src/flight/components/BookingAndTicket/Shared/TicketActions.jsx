@@ -162,7 +162,7 @@ const TicketActions = ({ ticketData = {} }) => {
           }
         ),
       enabled:
-        ['all-tickets', 'reissue-requests'].includes(parentMenu) &&
+        ['reissue-requests'].includes(parentMenu) &&
         !NotEditableStatuses.includes(finalStatus)
     },
     {
@@ -173,14 +173,14 @@ const TicketActions = ({ ticketData = {} }) => {
         ['refund-requests'].includes(parentMenu) &&
         !NotEditableStatuses.includes(finalStatus)
     },
-    // {
-    //   title: 'REISSUE REQUESTED',
-    //   componentCode: FlightComponentCode.MarkAsReIssued,
-    //   action: () => setIsReissueModal(true),
-    //   enabled:
-    //     ['all-tickets'].includes(parentMenu) &&
-    //     !NotEditableStatuses.includes(finalStatus)
-    // },
+    {
+      title: 'REISSUE REQUESTED',
+      componentCode: FlightComponentCode.MarkAsReIssued,
+      action: () => setIsReissueModal(true),
+      enabled:
+        ['all-tickets'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(finalStatus)
+    },
     {
       title: 'REFUND REQUESTED',
       componentCode: FlightComponentCode.MarkAsRefunded,

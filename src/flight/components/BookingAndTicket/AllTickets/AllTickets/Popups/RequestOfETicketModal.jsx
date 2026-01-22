@@ -80,7 +80,15 @@ const RequestOfETicketModal = ({
                 <tbody className="text-center">
                   {data?.bookingRequestHistoryPassengers?.map((pax, index) => (
                     <tr key={index + 1}>
-                      <td>{pax?.isRequestedPax ? 'Yes' : 'No'}</td>
+                      <td className="d-flex justify-content-center align-items-end gap-2">
+                        <input
+                          type="checkbox"
+                          checked={pax?.isRequestedPax}
+                          disabled
+                          className="form-check-input"
+                        />
+                        {pax?.isRequestedPax ? 'Yes' : 'No'}
+                      </td>
                       <td>{pax?.passengerName}</td>
                       <td>{pax?.passengerType}</td>
                       <td>{pax?.phoneCountryCode + pax?.phone || 'N/A'}</td>
@@ -93,10 +101,7 @@ const RequestOfETicketModal = ({
             </div>
             {data?.remarks && (
               <div className="mt-3">
-                <h6>
-                  Remarks:
-                  {data?.remarks}
-                </h6>
+                <h6>Remarks: {data?.remarks}</h6>
               </div>
             )}
           </Fragment>
