@@ -58,10 +58,7 @@ const RequestOfETicketModal = ({
                       {prettyDateTime(data.requestDate, true) || 'N/A'}
                     </td>
                     <td colSpan={5}></td>
-                    <td>
-                      <span className="fw-bold">Expected Flight Date: </span>
-                      {prettyDateTime(data.expectedFlightDate, true) || 'N/A'}
-                    </td>
+                    <td></td>
                   </tr>
                 </tbody>
               </table>
@@ -78,7 +75,7 @@ const RequestOfETicketModal = ({
                   </tr>
                 </tbody>
                 <tbody className="text-center">
-                  {data?.bookingRequestHistoryPassengers?.map((pax, index) => (
+                  {data?.passengers?.map((pax, index) => (
                     <tr key={index + 1}>
                       <td className="d-flex justify-content-center align-items-end gap-2">
                         <input
@@ -98,6 +95,32 @@ const RequestOfETicketModal = ({
                   ))}
                 </tbody>
               </table>
+              <br />
+              {data?.directions?.length > 0 && (
+                <>
+                  <h4>Directions</h4>
+                  <table className="table table-information table-borderless table-fixed">
+                    <thead className="title fw-bold">
+                      <tr>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Actual Flight Date</th>
+                        <th>Expected Flight Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data?.directions?.map((s, i) => (
+                        <tr key={i}>
+                          <td>{s.currentOriginAirportCode}</td>
+                          <td>{s.currentDestinationAirportCode}</td>
+                          <td>{prettyDateTime(s.currentFlightDate, true)}</td>
+                          <td>{prettyDateTime(s.expectedFlightDate, true)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
             </div>
             {data?.remarks && (
               <div className="mt-3">

@@ -44,7 +44,7 @@ const ReissueRequestedModal = ({
           })
         )
         .required()
-        .min(1, 'At least one flight segment is required')
+        .min(1, 'At least one flight direction is required')
     })
     .required();
 
@@ -268,7 +268,7 @@ const ReissueRequestedModal = ({
               </table>
 
               <br />
-              <h4>Segments</h4>
+              <h4>Directions</h4>
               <table className="table table-information table-borderless table-fixed">
                 <thead className="title fw-bold">
                   <tr>
