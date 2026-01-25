@@ -23,12 +23,28 @@ const ReissueRequestedModal = ({
   const schema = yup
     .object()
     .shape({
-      cabinClassId: yup.string().trim().required('Cabin class is required'),
+      expectedCabinClassId: yup
+        .string()
+        .trim()
+        .required('Cabin class is required'),
       remarks: yup
         .string()
         .trim()
         .optional()
-        .max(500, 'Remarks cannot exceed 500 characters.')
+        .max(500, 'Remarks cannot exceed 500 characters.'),
+      bookingRequestDirections: yup
+        .array()
+        .of(
+          yup.object({
+            expectedFlightDate: yup
+              .date()
+              .required('Flight date is required')
+              .min(new Date(), 'Flight date cannot be in the past')
+              .typeError('Please select a valid date')
+          })
+        )
+        .required()
+        .min(1, 'At least one flight segment is required')
     })
     .required();
 
@@ -44,7 +60,7 @@ const ReissueRequestedModal = ({
     resolver: yupResolver(schema),
     defaultValues: {
       bookingPassengerIds: [],
-      cabinClassId: '',
+      expectedCabinClassId: '',
       remarks: ''
     }
   });
@@ -59,10 +75,31 @@ const ReissueRequestedModal = ({
     reset();
 
     if (data?.cabinClassId) {
-      setValue('cabinClassId', String(data.cabinClassId), {
+      setValue('expectedCabinClassId', String(data.cabinClassId), {
         shouldValidate: true
       });
     }
+
+    const actualFlightDates = data?.bookingDirectionDetails?.map(
+      (s) => new Date(s.currentFlightDate)
+    );
+
+    data?.bookingDirectionDetails?.forEach((s, i) => {
+      setValue(`bookingRequestDirections.${i}.journeyGroup`, s.journeyGroup);
+      setValue(
+        `bookingRequestDirections.${i}.expectedOriginAirportCode`,
+        s.currentOriginAirportCode
+      );
+      setValue(
+        `bookingRequestDirections.${i}.expectedDestinationAirportCode`,
+        s.currentDestinationAirportCode
+      );
+      setValue(
+        `bookingRequestDirections.${i}.expectedFlightDate`,
+        actualFlightDates[i]
+      );
+    });
+
     setValue('bookingPassengerIds', []);
   };
 
@@ -89,7 +126,7 @@ const ReissueRequestedModal = ({
     }
   });
 
-  const currentCabinClassId = bookingData?.cabinClassId;
+  const currentCabinClassId = bookingData?.expectedCabinClassId;
 
   const filteredCabinClasses = cabinClassesOptions.filter((cabin) => {
     if (!currentCabinClassId) return true;
@@ -248,15 +285,15 @@ const ReissueRequestedModal = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {bookingData?.bookingDirectionDetails?.map((seg, index) => (
-                    <tr key={index}>
-                      <td>{seg.currentOriginAirportCode}</td>
-                      <td>{seg.currentDestinationAirportCode}</td>
-                      <td>{prettyDateTime(seg.currentFlightDate, true)}</td>
+                  {bookingData?.bookingDirectionDetails?.map((s, i) => (
+                    <tr key={i}>
+                      <td>{s.currentOriginAirportCode}</td>
+                      <td>{s.currentDestinationAirportCode}</td>
+                      <td>{prettyDateTime(s.currentFlightDate, true)}</td>
                       <td>
                         <DatePickerController
                           control={control}
-                          name={`segments.${index}.flightDate`}
+                          name={`bookingRequestDirections.${i}.expectedFlightDate`}
                           min={new Date()}
                         />
                       </td>
@@ -275,7 +312,7 @@ const ReissueRequestedModal = ({
                       type="radio"
                       id={`cabin-${cabin.id}`}
                       value={cabin.id}
-                      {...register('cabinClassId')}
+                      {...register('expectedCabinClassId')}
                     />
                     <label
                       className="form-check-label"
@@ -285,9 +322,9 @@ const ReissueRequestedModal = ({
                   </div>
                 ))}
               </div>
-              {errors.cabinClassId && (
+              {errors.expectedCabinClassId && (
                 <div className="text-danger mt-1">
-                  {errors.cabinClassId.message}
+                  {errors.expectedCabinClassId.message}
                 </div>
               )}
 
