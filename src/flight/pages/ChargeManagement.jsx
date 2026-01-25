@@ -61,21 +61,6 @@ const ChargeManagement = () => {
         )
         .required('Re Issue Service Charge is Required'),
 
-      reissueConvenienceRate: yup
-        .string()
-        .trim()
-        .test(
-          '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
-          (value) => {
-            if (value) {
-              return !!decimalNumberRequiredRegExp?.exec(value);
-            }
-            return true;
-          }
-        )
-        .required('Re Issue Convenience Rate is Required'),
-
       refundPenalty: yup
         .string()
         .trim()
@@ -178,7 +163,7 @@ const ChargeManagement = () => {
     reset();
     setValue('reissuePenalty', 0);
     setValue('reissueServiceCharge', 0);
-    setValue('reissueConvenienceRate', `${data.reissueConvenienceRate}`);
+    setValue('reissueConvenienceRate', 0);
     setValue('refundPenalty', 0);
     setValue('refundServiceCharge', 0);
     setValue('refundConvenienceRate', `${data.refundConvenienceRate}`);
@@ -265,14 +250,6 @@ const ChargeManagement = () => {
 
   // common form inputs
   const formInputs = [
-    {
-      name: 'reissueConvenienceRate',
-      label: 'Re-Issue Convenience Rate',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
     {
       name: 'refundConvenienceRate',
       label: 'Refund Convenience Rate',

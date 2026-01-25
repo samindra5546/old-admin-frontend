@@ -167,18 +167,10 @@ const GatewayChannel = () => {
 
   const setFormValues = (data) => {
     reset();
-    setGatewayChannelId(data?.id);
-    setValue('paymentGatewayChannel', data?.paymentGatewayChannel);
-    setValue('code', data?.code);
-    setValue('gatewayChargeRate', data?.gatewayChargeRate);
-    setValue('convenienceChargeRate', data?.convenienceChargeRate);
-    setValue('isPciDssEnabled', data?.isPciDssEnabled);
-    setValue('isUsdGatewayChannel', data?.isUsdGatewayChannel);
-    setValue(
-      'gatewayChargeRateForOtherBank',
-      data?.gatewayChargeRateForOtherBank
-    );
-    setValue('usdSellingRate', data?.usdSellingRate);
+
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
   };
 
   const isUsdGatewayChannel = watch('isUsdGatewayChannel');
@@ -222,7 +214,15 @@ const GatewayChannel = () => {
       }
     },
     {
+      label: 'Issue Convenience Charge Rate',
       name: 'convenienceChargeRate',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'reissueConvenienceChargeRate',
       required: true,
       inputProps: {
         type: 'number'
@@ -290,7 +290,11 @@ const GatewayChannel = () => {
       field: 'gatewayChargeRateForOtherBank'
     },
     {
-      field: 'convenienceChargeRate'
+      field: 'convenienceChargeRate',
+      headerName: 'Issue Convenience Charge Rate'
+    },
+    {
+      field: 'reissueConvenienceChargeRate'
     },
     { field: 'usdSellingRate', headerName: 'USD Rate' },
     {

@@ -263,7 +263,7 @@ function IssueReissueFlatReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={3}>Invoice Info</td>
+                        <td colSpan={4}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
                         <td colSpan={36}>Booking Info</td>
                         <td colSpan={10}>Flight Info</td>
@@ -284,6 +284,9 @@ function IssueReissueFlatReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
+                        <th rowSpan={2}>
+                          Reissue <br /> Request Method
+                        </th>
                         <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>
@@ -446,6 +449,7 @@ function IssueReissueFlatReport() {
                                   className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                   <td>{ticket?.documentId}</td>
                                   <td>{ticket?.invoiceType}</td>
+                                  <td>{ticket?.isAutoReissue}</td>
                                   <td>
                                     {customRemarksCol(ticket?.remarks || '')}
                                   </td>

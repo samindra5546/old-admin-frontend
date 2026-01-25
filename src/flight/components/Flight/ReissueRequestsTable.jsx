@@ -43,6 +43,9 @@ const ReissueRequestsTable = ({
       field: 'otherPlatformType'
     },
     {
+      field: 'isAutoReissue'
+    },
+    {
       field: 'reissueRequestDate',
       renderCell: ({ value }) => {
         return value ? prettyDateTime(value, true) : 'N/A';

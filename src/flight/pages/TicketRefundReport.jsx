@@ -226,7 +226,7 @@ function TicketRefundReport() {
                           fontWeight: 'bold'
                         }}>
                         <td></td>
-                        <td colSpan={3}>Invoice Info</td>
+                        <td colSpan={4}>Invoice Info</td>
                         <td colSpan={4}>User Info</td>
                         <td colSpan={19}>Booking Info</td>
                         <td colSpan={12}>Flight Info</td>
@@ -246,6 +246,9 @@ function TicketRefundReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
+                        <th rowSpan={2}>
+                          Refund <br /> Request Method
+                        </th>
                         <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>
@@ -357,6 +360,9 @@ function TicketRefundReport() {
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {data?.invoiceType}
+                                </td>
+                                <td rowSpan={passengerLength[i] + 1}>
+                                  {data?.isAutoRefund}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {customRemarksCol(data?.remarks)}

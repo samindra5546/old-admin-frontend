@@ -275,6 +275,8 @@ const Supplier = () => {
     setValue('airlines', data?.airlines);
     setValue('supplierColorCode', `${data?.supplierColorCode}`);
     setValue('isBrandedFareEnabled', data?.isBrandedFareEnabled);
+    setValue('hasReissueAPI', data?.hasReissueAPI);
+    setValue('hasRefundAPI', data?.hasRefundAPI);
 
     setValue('isAutoIntlTicketOneWay', data?.isAutoIntlTicketOneWay);
     setValue('isAutoIntlTicketOneWayToBD', data?.isAutoIntlTicketOneWayToBD);
@@ -421,6 +423,26 @@ const Supplier = () => {
       }
     },
     {
+      name: 'hasReissueAPI',
+      label: 'Reissue API Available',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
+      name: 'hasRefundAPI',
+      label: 'Refund API Available',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
       name: 'description',
       label: 'Description',
       required: true,
@@ -535,6 +557,26 @@ const Supplier = () => {
     {
       field: 'isColorCodeVisible',
       headerName: 'Color Code Visible',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'hasReissueAPI',
+      headerName: 'Reissue API Available',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'hasRefundAPI',
+      headerName: 'Refund API Available',
       renderCell: ({ value }) =>
         value ? (
           <span className="text-success">Yes</span>

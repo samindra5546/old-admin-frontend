@@ -27,9 +27,6 @@ const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
 const DynamicChargeManagement = () => {
   const [markupForUpdateId, setMarkupForUpdateId] = useState(null);
 
-  const decimalNumberRegExp = /^\d+(?:\.\d{1,4})?$/;
-  const decimalNumberRequiredRegExp = /^(?=.*\d)\d{1,16}(\.\d{1,4})?$/;
-
   function commonNumberCheckingSchema() {
     return yup
       .number()
@@ -129,63 +126,6 @@ const DynamicChargeManagement = () => {
           : schema.notRequired()
       ),
     isActive: yup.boolean().required('isActive is required'),
-    reissueConvenienceRate: yup
-      .string()
-      .trim()
-      .test(
-        '2DigitAndMax16Num',
-        'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
-        (value) => {
-          if (value) {
-            return !!decimalNumberRequiredRegExp?.exec(value);
-          }
-          return true;
-        }
-      )
-      .required('Re Issue Convenience Rate is Required'),
-    refundConvenienceRate: yup
-      .string()
-      .trim()
-      .test(
-        '2DigitAndMax16Num',
-        'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
-        (value) => {
-          if (value) {
-            return !!decimalNumberRequiredRegExp?.exec(value);
-          }
-          return true;
-        }
-      )
-      .required('Refund Convenience Rate is Required'),
-    voidConvenienceRate: yup
-      .string()
-      .trim()
-      .test(
-        '2DigitAndMax16Num',
-        'Min 1 digit, Max 16 digits, after Decimal point 4 digits.',
-        (value) => {
-          if (value) {
-            return !!decimalNumberRequiredRegExp?.exec(value);
-          }
-          return true;
-        }
-      )
-      .required('Void Convenience Rate is Required'),
-    aitRate: yup
-      .string()
-      .trim()
-      .required('AIT Rate is Required')
-      .test(
-        'greaterThanZero',
-        'Min 1 digit, Max input value 99, after Decimal point 4 digits.',
-        (value) => {
-          return !!(
-            parseFloat(value) > 0 &&
-            parseFloat(value) < 100 &&
-            decimalNumberRegExp?.exec(value)
-          );
-        }
-      ),
     voidChargeAdult: commonNumberCheckingSchema(),
     voidChargeChild: commonNumberCheckingSchema(),
     voidChargeInfant: commonNumberCheckingSchema(),
@@ -336,39 +276,6 @@ const DynamicChargeManagement = () => {
     }
   };
 
-  // common form inputs
-  const formInputs = [
-    {
-      name: 'reissueConvenienceRate',
-      label: 'Re-Issue Convenience Rate',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'refundConvenienceRate',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'voidConvenienceRate',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'aitRate',
-      required: true,
-      inputProps: {
-        type: 'number',
-        placeholder: 'Enter AIT Rate'
-      }
-    }
-  ];
 
   // void config form inputs
   const voidConfigInputs = [
@@ -512,10 +419,6 @@ const DynamicChargeManagement = () => {
                   watch={watch}
                   updateHanderData={dataForUpdate}
                 />
-
-                {/* Chare Management */}
-
-                <SimpleFormBuilder control={control} formInputs={formInputs} />
 
                 {/* Void */}
                 <div className="mt-4">

@@ -194,6 +194,18 @@ const AdvanceFilter = ({
       name: 'ComboRefCode',
       label: 'Combo Reference Code',
       isShow: show
+    },
+    {
+      name: 'QuotationStatus',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: specialFareTypeDropdown
+      },
+      isShow:
+        (location?.pathname === '/reissue-requests' ||
+          location?.pathname === '/refund-requests') &&
+        show
     }
   ];
 

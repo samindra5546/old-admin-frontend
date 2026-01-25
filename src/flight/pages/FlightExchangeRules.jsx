@@ -45,6 +45,10 @@ const FlightExchangeRules = () => {
     '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
+  const { data: { data: flightTypes = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
+
   const configurationModes = [
     {
       id: 1,
@@ -71,6 +75,7 @@ const FlightExchangeRules = () => {
     .object()
     .shape({
       name: yup.string().trim().required('Name is Required'),
+      flightTypeId: validateNumber().required('Flight Type is Required'),
       supplierId: validateNumber().required('Supplier is Required'),
       airlineId: validateNumber().required('Airline is Required'),
       voidConfigurationType: validateNumber().required(
@@ -193,6 +198,8 @@ const FlightExchangeRules = () => {
 
   // submit form
   const onSubmit = (data) => {
+    data.flightTypeId === 0 ? (data.flightTypeId = null) : data.flightTypeId;
+
     if (exchangeId) {
       data['id'] = exchangeId;
       updateMutate(data);
@@ -228,6 +235,15 @@ const FlightExchangeRules = () => {
     {
       name: 'name',
       required: true
+    },
+    {
+      name: 'flightTypeId',
+      label: 'Flight Type',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: [{ id: 0, name: 'All' }, ...flightTypes]
+      }
     },
     {
       name: 'supplierId',

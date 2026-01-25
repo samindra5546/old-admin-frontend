@@ -25,16 +25,40 @@ const DynamicChargeManagementTable = ({
       field: 'name'
     },
     {
-      field: 'reissueConvenienceRate'
+      field: 'voidChargeAdult',
+      headerName: 'Void Charge (Adult)'
     },
     {
-      field: 'refundConvenienceRate'
+      field: 'voidChargeChild',
+      headerName: 'Void Charge (Child)'
     },
     {
-      field: 'voidConvenienceRate'
+      field: 'voidChargeInfant',
+      headerName: 'Void Charge (Infant)'
     },
     {
-      field: 'aitRate'
+      field: 'reissueChargeAdult',
+      headerName: 'Re-Issue Charge (Adult)'
+    },
+    {
+      field: 'reissueChargeChild',
+      headerName: 'Re-Issue Charge (Child)'
+    },
+    {
+      field: 'reissueChargeInfant',
+      headerName: 'Re-Issue Charge (Infant)'
+    },
+    {
+      field: 'refundChargeAdult',
+      headerName: 'Refund Charge (Adult)'
+    },
+    {
+      field: 'refundChargeChild',
+      headerName: 'Refund Charge (Child)'
+    },
+    {
+      field: 'refundChargeInfant',
+      headerName: 'Refund Charge (Infant)'
     },
     {
       field: 'isActive',
@@ -52,6 +76,8 @@ const DynamicChargeManagementTable = ({
     },
     {
       field: 'actions',
+      headerClasses: 'w-10 text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <PermissionWrapper componentCode={FlightComponentCode?.Update}>
