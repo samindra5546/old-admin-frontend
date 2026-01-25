@@ -6,7 +6,10 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
-import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import {
+  isBeforeCurrentDateTime,
+  prettyDateTime
+} from '../../../../../../utilities/dateFormatter';
 import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
@@ -20,7 +23,7 @@ const ReissueRequestedModal = ({
   setIsReissueModal
 }) => {
   const navigate = useNavigate();
-  console.log(new Date());
+
   const schema = yup
     .object()
     .shape({
@@ -31,20 +34,7 @@ const ReissueRequestedModal = ({
         .string()
         .trim()
         .optional()
-        .max(500, 'Remarks cannot exceed 500 characters.'),
-      bookingRequestDirections: yup
-        .array()
-        .of(
-          yup.object({
-            expectedFlightDate: yup
-              .date()
-              .required('Flight date is required')
-              .min(new Date(), 'Flight date cannot be in the past')
-              .typeError('Please select a valid date')
-          })
-        )
-        .required()
-        .min(1, 'At least one flight direction is required')
+        .max(500, 'Remarks cannot exceed 500 characters.')
     })
     .required();
 
@@ -289,6 +279,9 @@ const ReissueRequestedModal = ({
                           control={control}
                           name={`bookingRequestDirections.${i}.expectedFlightDate`}
                           min={new Date()}
+                          readOnly={isBeforeCurrentDateTime(
+                            s?.currentFlightDate
+                          )}
                         />
                       </td>
                     </tr>
