@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
@@ -19,14 +20,13 @@ const ReissueRequestedModal = ({
   setIsReissueModal
 }) => {
   const navigate = useNavigate();
-
+  console.log(new Date());
   const schema = yup
     .object()
     .shape({
-      expectedCabinClassId: yup
-        .string()
-        .trim()
-        .required('Cabin class is required'),
+      expectedCabinClassId: validateNumber().required(
+        'Cabin class is required'
+      ),
       remarks: yup
         .string()
         .trim()
@@ -75,14 +75,8 @@ const ReissueRequestedModal = ({
     reset();
 
     if (data?.cabinClassId) {
-      setValue('expectedCabinClassId', String(data.cabinClassId), {
-        shouldValidate: true
-      });
+      setValue('expectedCabinClassId', String(data.cabinClassId));
     }
-
-    const actualFlightDates = data?.bookingDirectionDetails?.map(
-      (s) => new Date(s.currentFlightDate)
-    );
 
     data?.bookingDirectionDetails?.forEach((s, i) => {
       setValue(`bookingRequestDirections.${i}.journeyGroup`, s.journeyGroup);
@@ -96,7 +90,7 @@ const ReissueRequestedModal = ({
       );
       setValue(
         `bookingRequestDirections.${i}.expectedFlightDate`,
-        actualFlightDates[i]
+        data?.bookingDirectionDetails?.[i]?.currentFlightDate
       );
     });
 
