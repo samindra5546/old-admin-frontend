@@ -53,7 +53,7 @@ const TicketActions = ({ ticketData = {} }) => {
   });
 
   const { mutate: ticketRejectMutation } = useFlightCreate({
-    endpoint: `/api/Booking/RejectBookingRequest/${bookingId}`,
+    endpoint: `/api/BookingRequestHistory/RejectBookingRequest/${bookingId}`,
     idempotencyKey: bookingId,
     onSuccess: () => {
       navigate(-1);
