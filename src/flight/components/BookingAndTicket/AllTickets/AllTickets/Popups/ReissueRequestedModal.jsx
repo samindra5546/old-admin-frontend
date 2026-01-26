@@ -78,10 +78,6 @@ const ReissueRequestedModal = ({
         `bookingRequestDirections.${i}.expectedDestinationAirportCode`,
         s.currentDestinationAirportCode
       );
-      setValue(
-        `bookingRequestDirections.${i}.expectedFlightDate`,
-        data?.bookingDirectionDetails?.[i]?.currentFlightDate
-      );
     });
 
     setValue('bookingPassengerIds', []);
