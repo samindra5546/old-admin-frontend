@@ -23,13 +23,7 @@ const InvoiceRegistryGenerateAction = ({
   const { pathname } = useLocation();
 
   const actionEnabled =
-    [
-      'escalated-tickets',
-      'failed-auto-tickets',
-      'refund-requests',
-      'reissue-requests',
-      'all-tickets'
-    ].includes(parentMenu) &&
+    ['refund-requests', 'reissue-requests'].includes(parentMenu) &&
     !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
 
   return (
