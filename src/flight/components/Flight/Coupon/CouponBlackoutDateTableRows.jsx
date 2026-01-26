@@ -17,7 +17,6 @@ const CouponBlackoutDateTableRows = ({
 
   return (
     <tr>
-      {/* Payment Method */}
       <td className="align-top">
         <DatePickerController
           control={control}
@@ -30,7 +29,6 @@ const CouponBlackoutDateTableRows = ({
         )}
       </td>
 
-      {/* Payment Bank Info */}
       <td className="align-top">
         <DatePickerController
           control={control}
