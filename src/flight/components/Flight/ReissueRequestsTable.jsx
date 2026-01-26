@@ -43,7 +43,7 @@ const ReissueRequestsTable = ({
       field: 'otherPlatformType'
     },
     {
-      field: 'isAutoReissue'
+      field: 'reissueRequestMethod'
     },
     {
       field: 'reissueRequestDate',

@@ -46,6 +46,12 @@ const AdvanceFilter = ({
   const { data: { data: specialFareTypeDropdown = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFareTypes'
   ]);
+  const { data: { data: reissueStatuses = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForReissueStatuses'
+  ]);
+  const { data: { data: refundStatuses = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForRefundStatuses'
+  ]);
 
   const filter_schema = yup.object().shape({
     SupplierPNR: yup.string().trim().notRequired(),
@@ -61,7 +67,9 @@ const AdvanceFilter = ({
     OtherPlatformTypeId: yup.string().trim().notRequired(),
     BookingStatus: yup.string().trim().notRequired(),
     AddOnFilter: yup.string().trim().notRequired(),
-    FareTypeId: yup.string().trim().notRequired()
+    FareTypeId: yup.string().trim().notRequired(),
+    ReissueRequestId: yup.string().trim().notRequired(),
+    RefundRequestId: yup.string().trim().notRequired()
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -196,16 +204,24 @@ const AdvanceFilter = ({
       isShow: show
     },
     {
-      name: 'QuotationStatus',
+      name: 'ReissueStatusId',
+      label: 'Reissue Status',
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: specialFareTypeDropdown
+        options: reissueStatuses
       },
-      isShow:
-        (location?.pathname === '/reissue-requests' ||
-          location?.pathname === '/refund-requests') &&
-        show
+      isShow: show
+    },
+    {
+      name: 'RefundStatusId',
+      label: 'Refund Status',
+      controller: ReactSelectInputController,
+      inputProps: {
+        isClearable: true,
+        options: refundStatuses
+      },
+      isShow: show
     }
   ];
 

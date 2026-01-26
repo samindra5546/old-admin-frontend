@@ -25,6 +25,14 @@ const DynamicChargeManagementTable = ({
       field: 'name'
     },
     {
+      field: 'suppliers',
+      renderCell: ({ value }) => <div>{value?.map((v) => v)?.join(', ')}</div>
+    },
+    {
+      field: 'tripTypes',
+      renderCell: ({ value }) => <div>{value?.map((v) => v)?.join(', ')}</div>
+    },
+    {
       field: 'voidChargeAdult',
       headerName: 'Void Charge (Adult)'
     },

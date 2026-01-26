@@ -412,19 +412,19 @@ const Supplier = () => {
         defaultValue: false
       }
     },
+   
     {
-      name: 'isColorCodeVisible',
-      label: 'Color Code Visible',
+      name: 'hasReissueAPI',
+      label: 'Reissue API Available',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
         inactiveText: 'No',
         defaultValue: false
       }
-    },
-    {
-      name: 'hasReissueAPI',
-      label: 'Reissue API Available',
+    }, {
+      name: 'isColorCodeVisible',
+      label: 'Color Code Visible',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',

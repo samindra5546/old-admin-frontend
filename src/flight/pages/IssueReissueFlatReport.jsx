@@ -449,7 +449,7 @@ function IssueReissueFlatReport() {
                                   className={`${clickedRowIndex === i ? 'selected-row' : ''} `}>
                                   <td>{ticket?.documentId}</td>
                                   <td>{ticket?.invoiceType}</td>
-                                  <td>{ticket?.isAutoReissue}</td>
+                                  <td>{ticket?.reissueRequestMethod}</td>
                                   <td>
                                     {customRemarksCol(ticket?.remarks || '')}
                                   </td>

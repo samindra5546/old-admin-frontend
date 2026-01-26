@@ -362,7 +362,7 @@ function TicketRefundReport() {
                                   {data?.invoiceType}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
-                                  {data?.isAutoRefund}
+                                  {data?.refundRequestMethod}
                                 </td>
                                 <td rowSpan={passengerLength[i] + 1}>
                                   {customRemarksCol(data?.remarks)}

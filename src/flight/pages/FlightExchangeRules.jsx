@@ -193,6 +193,7 @@ const FlightExchangeRules = () => {
     refundConfigInputs?.forEach((el) => {
       setValue(el?.name, data[el?.name]);
     });
+    setValue('flightTypeId', data?.flightTypeId || 0);
     scrollToForm();
   };
 
@@ -545,7 +546,7 @@ const FlightExchangeRules = () => {
                       whiteSpace: 'nowrap',
                       fontWeight: 'bold'
                     }}>
-                    <th colSpan={4}></th>
+                    <th colSpan={5}></th>
                     <th colSpan={4}>Void</th>
                     <th colSpan={6}>Refund</th>
                     <th colSpan={6}>Reissue</th>
@@ -557,6 +558,7 @@ const FlightExchangeRules = () => {
                     <th rowSpan={2}>Name</th>
                     <th rowSpan={2}>Supplier</th>
                     <th rowSpan={2}>Airline</th>
+                    <th rowSpan={2}>Flight Type</th>
                     {/* void */}
                     <th rowSpan={2}>Type</th>
                     <th rowSpan={2}>Before</th>
@@ -601,6 +603,13 @@ const FlightExchangeRules = () => {
                             <td>{data?.name || 'N/A'}</td>
                             <td>{data?.supplierName || 'N/A'}</td>
                             <td>{data?.airlineName || 'N/A'}</td>
+                            <td>
+                              {data?.flightTypeId === 1
+                                ? 'Domestic'
+                                : data?.flightTypeId === 2
+                                  ? 'International'
+                                  : 'All'}
+                            </td>
                             {/* void */}
                             <td>{data?.voidConfigurationTypeName || 'N/A'}</td>
                             <td>{data?.voidBeforeInMinutes || 'N/A'}</td>

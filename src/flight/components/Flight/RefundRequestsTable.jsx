@@ -38,7 +38,7 @@ const RefundRequestsTable = ({
       field: 'otherPlatformType'
     },
     {
-      field: 'isAutoRefund'
+      field: 'refundRequestMethod'
     },
     {
       field: 'refundRequestDate',
