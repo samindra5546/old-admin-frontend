@@ -122,11 +122,9 @@ const RequestOfETicketModal = ({
                 </>
               )}
             </div>
-            {data?.remarks && (
-              <div className="mt-3">
-                <h6>Remarks: {data?.remarks}</h6>
-              </div>
-            )}
+            <div className="mt-3">
+              <h6>Remarks: {data?.remarks || 'N/A'}</h6>
+            </div>
           </Fragment>
         )}
       </Modal.Body>
