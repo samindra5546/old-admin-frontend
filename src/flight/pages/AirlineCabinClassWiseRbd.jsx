@@ -246,7 +246,10 @@ const AirlineCabinClassWiseRbd = () => {
       setValue(el.name, data[el.name]);
     });
 
-    setValue('details', data.details);
+    setValue(
+      'details',
+      data.details.length > 0 ? data.details : [{ rbd: '', displayOrder: '' }]
+    );
 
     setFocus('airlineId');
     window.scrollTo({
@@ -323,7 +326,7 @@ const AirlineCabinClassWiseRbd = () => {
                 <h4 className="card-title">
                   Airline & Cabin Class Wise RBD List
                 </h4>
-                <TableSearchBar placeholderText="Enter Airline Code" />
+                <TableSearchBar placeholderText="Enter Airline Name" />
               </div>
               <div className="card-body">
                 <SimpleTableBuilder
