@@ -132,6 +132,21 @@ const GatewayChannel = () => {
           /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
           'Maximum number limit 0 to 100 and maximum decimal 2 digit'
         ),
+      reissueConvenienceChargeRate: yup
+        .string()
+        .trim()
+        .required('Reissue Convenience charge rate is required')
+        .test(
+          'chargeRateConvenience',
+          'Reissue Convenience charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        ),
       usdSellingRate: yup.string().when('isUsdGatewayChannel', {
         is: true,
         then: () =>
