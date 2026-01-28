@@ -22,15 +22,15 @@ const reissueData = [
     expectedFlightDate: '2026-02-15T00:00:00Z',
     segments: [
       {
-        operationCarrierCode: 'QR',
-        operationCarrierName: 'Qatar Airways',
+        operationCarrierCode: 'BS',
+        operationCarrierName: 'US Bangla Airlines',
 
         originAirportCode: 'DAC',
         originAirportName: 'Dhaka',
         originTerminal: 'Terminal 1',
 
-        destinationAirportCode: 'JFK',
-        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationAirportCode: 'DXB',
+        destinationAirportName: 'Dubai International Airport',
         destinationTerminal: 'Terminal 8',
 
         departureDate: '2026-02-18T00:00:00Z',
@@ -42,14 +42,14 @@ const reissueData = [
         airlineModel: 'Boeing 777-300ER',
         flightTime: '17:45',
         techStops: 1,
-        layoverDuration: '2h 35m'
+        layoverDuration: '4h 35m'
       },
       {
         operationCarrierCode: 'QR',
         operationCarrierName: 'Qatar Airways',
 
-        originAirportCode: 'DAC',
-        originAirportName: 'Dhaka',
+        originAirportCode: 'DXB',
+        originAirportName: 'Dubai Internation',
         originTerminal: 'Terminal 1',
 
         destinationAirportCode: 'JFK',
@@ -65,7 +65,7 @@ const reissueData = [
         airlineModel: 'Boeing 777-300ER',
         flightTime: '17:45',
         techStops: 1,
-        layoverDuration: '2h 35m'
+        layoverDuration: '9h 35m'
       }
     ]
   },
@@ -156,7 +156,12 @@ const RequestOfETicketModal = ({
   handleClose = console.log,
   bookingId = ''
 }) => {
-  const { control, handleSubmit, setValue } = useForm();
+  const { control, handleSubmit, setValue } = useForm({
+    defaultValues: {
+      reissueJourneyGroups: [] // ← we will fill this
+    }
+  });
+
   const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
     [`/api/BookingRequestHistory/GetLatestActiveRequestDetails/${bookingId}`],
     {
@@ -166,10 +171,36 @@ const RequestOfETicketModal = ({
   );
 
   useEffect(() => {
-    reissueData?.segments?.forEach((direction, index) => {
-      setValue(`flightDetails[${index}]`, direction);
-    });
-  }, [reissueData, setValue]);
+    if (!reissueData || reissueData.length === 0) return;
+
+    // We map to the exact structure we want to submit
+    const formattedData = reissueData.map((group) => ({
+      journeyGroup: group.journeyGroup,
+      currentOriginAirportCode: group.currentOriginAirportCode,
+      currentDestinationAirportCode: group.currentDestinationAirportCode,
+      currentFlightDate: group.currentFlightDate,
+      expectedOriginAirportCode: group.expectedOriginAirportCode,
+      expectedDestinationAirportCode: group.expectedDestinationAirportCode,
+      expectedFlightDate: group.expectedFlightDate,
+      segments: group.segments.map((seg) => ({
+        ...seg,
+        originAirportCode: seg.originAirportCode,
+        destinationAirportCode: seg.destinationAirportCode,
+        departureDate: seg.departureDate,
+        arrivalDate: seg.arrivalDate,
+        operationCarrierCode: seg.operationCarrierCode,
+        flightNumber: seg.flightNumber,
+        cabinClassId: seg.cabinClassId,
+        bookingClass: seg.bookingClass,
+        airlineModel: seg.airlineModel,
+        flightTime: seg.flightTime,
+        techStops: seg.techStops,
+        layoverDuration: seg.layoverDuration
+      }))
+    }));
+
+    setValue('reissueJourneyGroups', formattedData);
+  }, [setValue]);
 
   const onSubmit = (data) => {
     console.log('Form Data Submitted: ', data);
@@ -345,12 +376,14 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
   ]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirports'
+    '/api/CommonDropdown/DropdownForAirportsWithCode'
   ]);
 
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
+
+  const fieldArrayPath = `reissueJourneyGroups.${journeyGroupIndex}.segments`;
 
   const {
     fields: segments,
@@ -358,15 +391,10 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
     remove
   } = useFieldArray({
     control,
-    name: 'flightDetails.' + journeyGroupIndex + '.segments',
-    keyName: 'flightDetailsId'
+    name: fieldArrayPath,
+    keyName: 'segmentId' // better than flightDetailsId
   });
 
-  // const watchSegments = useWatch({
-  //   control,
-  //   name: 'reissueFlightSegments.' + journeyGroupIndex + '.segments'
-  // });
-  // console.log(watchSegments);
   const formInputs = [
     {
       name: 'originAirportCode',
@@ -394,7 +422,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
       }
     },
     {
-      name: 'arivalDate',
+      name: 'arrivalDate',
       controller: DatePickerController,
       props: {
         min: new Date()
@@ -460,6 +488,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
       </div>
 
       {segments?.map(({ flightDetailsId = '' }, index) => {
+        const prefix = `${fieldArrayPath}[${index}]`;
         return (
           <div key={flightDetailsId} className="row">
             {index !== 0 && (
@@ -494,13 +523,13 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
                     <FormInputLabel
                       required={required}
                       label={label || convertToTitleCase(name)}
-                      inputName={`flightDetails[${index}].${name}`}
+                      inputName={`${prefix}.${name}`}
                     />
                   </div>
                   <div className="col-lg-7">
                     <InputController
                       control={control}
-                      name={`flightDetails[${index}].${name}`}
+                      name={`${prefix}.${name}`}
                       placeholder={`Enter ${label || convertToTitleCase(name)}`}
                       {...props}
                     />
