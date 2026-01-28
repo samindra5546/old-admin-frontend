@@ -1,15 +1,162 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment } from 'react';
+import { Fragment, useEffect } from 'react';
 import { Modal } from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
+import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+
+const reissueData = [
+  {
+    journeyGroup: 1,
+    currentOriginAirportCode: 'DAC',
+    currentDestinationAirportCode: 'CXB',
+    currentFlightDate: '2026-02-11T00:00:00Z',
+    expectedOriginAirportCode: null,
+    expectedDestinationAirportCode: null,
+    expectedFlightDate: '2026-02-15T00:00:00Z',
+    segments: [
+      {
+        operationCarrierCode: 'QR',
+        operationCarrierName: 'Qatar Airways',
+
+        originAirportCode: 'DAC',
+        originAirportName: 'Dhaka',
+        originTerminal: 'Terminal 1',
+
+        destinationAirportCode: 'JFK',
+        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationTerminal: 'Terminal 8',
+
+        departureDate: '2026-02-18T00:00:00Z',
+        arrivalDate: '2026-02-19T00:00:00Z',
+
+        cabinClassId: 1,
+        bookingClass: 'Q',
+        flightNumber: 'QR642',
+        airlineModel: 'Boeing 777-300ER',
+        flightTime: '17:45',
+        techStops: 1,
+        layoverDuration: '2h 35m'
+      },
+      {
+        operationCarrierCode: 'QR',
+        operationCarrierName: 'Qatar Airways',
+
+        originAirportCode: 'DAC',
+        originAirportName: 'Dhaka',
+        originTerminal: 'Terminal 1',
+
+        destinationAirportCode: 'JFK',
+        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationTerminal: 'Terminal 8',
+
+        departureDate: '2026-02-18T00:00:00Z',
+        arrivalDate: '2026-02-19T00:00:00Z',
+
+        cabinClassId: 1,
+        bookingClass: 'Q',
+        flightNumber: 'QR642',
+        airlineModel: 'Boeing 777-300ER',
+        flightTime: '17:45',
+        techStops: 1,
+        layoverDuration: '2h 35m'
+      }
+    ]
+  },
+  {
+    journeyGroup: 2,
+    currentOriginAirportCode: 'CXB',
+    currentDestinationAirportCode: 'DAC',
+    currentFlightDate: '2026-02-13T00:00:00Z',
+    expectedOriginAirportCode: null,
+    expectedDestinationAirportCode: null,
+    expectedFlightDate: '2026-02-18T00:00:00Z',
+    segments: [
+      {
+        operationCarrierCode: 'QR',
+        operationCarrierName: 'Qatar Airways',
+
+        originAirportCode: 'DAC',
+        originAirportName: 'Dhaka',
+        originTerminal: 'Terminal 1',
+
+        destinationAirportCode: 'JFK',
+        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationTerminal: 'Terminal 8',
+
+        departureDate: '2026-02-18T00:00:00Z',
+        arrivalDate: '2026-02-19T00:00:00Z',
+
+        cabinClassId: 1,
+        bookingClass: 'Q',
+        flightNumber: 'QR642',
+        airlineModel: 'Boeing 777-300ER',
+        flightTime: '17:45',
+        techStops: 1,
+        layoverDuration: '2h 35m'
+      },
+      {
+        operationCarrierCode: 'QR',
+        operationCarrierName: 'Qatar Airways',
+
+        originAirportCode: 'DAC',
+        originAirportName: 'Dhaka',
+        originTerminal: 'Terminal 1',
+
+        destinationAirportCode: 'JFK',
+        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationTerminal: 'Terminal 8',
+
+        departureDate: '2026-02-18T00:00:00Z',
+        arrivalDate: '2026-02-19T00:00:00Z',
+
+        cabinClassId: 1,
+        bookingClass: 'Q',
+        flightNumber: 'QR642',
+        airlineModel: 'Boeing 777-300ER',
+        flightTime: '17:45',
+        techStops: 1,
+        layoverDuration: '2h 35m'
+      },
+      {
+        operationCarrierCode: 'QR',
+        operationCarrierName: 'Qatar Airways',
+
+        originAirportCode: 'DAC',
+        originAirportName: 'Dhaka',
+        originTerminal: 'Terminal 1',
+
+        destinationAirportCode: 'JFK',
+        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationTerminal: 'Terminal 8',
+
+        departureDate: '2026-02-18T00:00:00Z',
+        arrivalDate: '2026-02-19T00:00:00Z',
+
+        cabinClassId: 1,
+        bookingClass: 'Q',
+        flightNumber: 'QR642',
+        airlineModel: 'Boeing 777-300ER',
+        flightTime: '17:45',
+        techStops: 1,
+        layoverDuration: '2h 35m'
+      }
+    ]
+  }
+];
 
 const RequestOfETicketModal = ({
   open = false,
   handleClose = console.log,
   bookingId = ''
 }) => {
+  const { control, handleSubmit, setValue } = useForm();
   const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
     [`/api/BookingRequestHistory/GetLatestActiveRequestDetails/${bookingId}`],
     {
@@ -17,6 +164,17 @@ const RequestOfETicketModal = ({
       onError: (error) => handleOnErrorValidationMessage(error)
     }
   );
+
+  useEffect(() => {
+    reissueData?.segments?.forEach((direction, index) => {
+      setValue(`flightDetails[${index}]`, direction);
+    });
+  }, [reissueData, setValue]);
+
+  const onSubmit = (data) => {
+    console.log('Form Data Submitted: ', data);
+  };
+
   return (
     <Modal
       show={open}
@@ -49,82 +207,129 @@ const RequestOfETicketModal = ({
           </div>
         ) : (
           <Fragment>
-            <div className="table-responsive">
-              <table className="table table-information table-borderless">
-                <tbody>
-                  <tr>
-                    <td>
-                      <span className="fw-bold">Request Date: </span>
-                      {prettyDateTime(data.requestDate, true) || 'N/A'}
-                    </td>
-                    <td colSpan={5}></td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
-              <h4>Passegers</h4>
-              <table className="table table-information table-borderless">
-                <tbody className="title fw-bold text-center">
-                  <tr>
-                    <td>Is Request?</td>
-                    <td>Passenger Name</td>
-                    <td>Type</td>
-                    <td>Phone</td>
-                    <td>Ticket Number</td>
-                    <td>Ticket Status</td>
-                  </tr>
-                </tbody>
-                <tbody className="text-center">
-                  {data?.passengers?.map((pax, index) => (
-                    <tr key={index + 1}>
-                      <td className="d-flex justify-content-center align-items-end gap-2">
-                        <input
-                          type="checkbox"
-                          checked={pax?.isRequestedPax}
-                          disabled
-                          className="form-check-input"
-                        />
-                        {pax?.isRequestedPax ? 'Yes' : 'No'}
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div className="table-responsive">
+                <table className="table table-information table-borderless">
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span className="fw-bold">Request Date: </span>
+                        {prettyDateTime(data.requestDate, true) || 'N/A'}
                       </td>
-                      <td>{pax?.passengerName}</td>
-                      <td>{pax?.passengerType}</td>
-                      <td>{pax?.phoneCountryCode + pax?.phone || 'N/A'}</td>
-                      <td>{pax?.ticketNumber}</td>
-                      <td>{pax?.ticketStatusName}</td>
+                      <td colSpan={5}></td>
+                      <td></td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <br />
-              {data?.directions?.length > 0 && (
-                <>
-                  <h4>Directions</h4>
-                  <table className="table table-information table-borderless table-fixed">
-                    <thead className="title fw-bold">
-                      <tr>
-                        <th>From</th>
-                        <th>To</th>
-                        <th>Actual Flight Date</th>
-                        <th>Expected Flight Date</th>
+                  </tbody>
+                </table>
+                <h4>Passegers</h4>
+                <table className="table table-information table-borderless">
+                  <tbody className="title fw-bold text-center">
+                    <tr>
+                      <td>Is Request?</td>
+                      <td>Passenger Name</td>
+                      <td>Type</td>
+                      <td>Phone</td>
+                      <td>Ticket Number</td>
+                      <td>Ticket Status</td>
+                    </tr>
+                  </tbody>
+                  <tbody className="text-center">
+                    {data?.passengers?.map((pax, index) => (
+                      <tr key={index + 1}>
+                        <td className="d-flex justify-content-center align-items-end gap-2">
+                          <input
+                            type="checkbox"
+                            checked={pax?.isRequestedPax}
+                            disabled
+                            className="form-check-input"
+                          />
+                          {pax?.isRequestedPax ? 'Yes' : 'No'}
+                        </td>
+                        <td>{pax?.passengerName}</td>
+                        <td>{pax?.passengerType}</td>
+                        <td>{pax?.phoneCountryCode + pax?.phone || 'N/A'}</td>
+                        <td>{pax?.ticketNumber}</td>
+                        <td>{pax?.ticketStatusName}</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {data?.directions?.map((s, i) => (
-                        <tr key={i}>
-                          <td>{s.currentOriginAirportCode}</td>
-                          <td>{s.currentDestinationAirportCode}</td>
-                          <td>{prettyDateTime(s.currentFlightDate, true)}</td>
-                          <td>{prettyDateTime(s.expectedFlightDate, true)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </>
-              )}
-            </div>
-            <div className="mt-3">
-              <h6>Remarks: {data?.remarks || 'N/A'}</h6>
-            </div>
+                    ))}
+                  </tbody>
+                </table>
+                <br />
+                {data?.directions?.length &&
+                  !(data?.isRefund || data?.isRefund) > 0 && (
+                    <>
+                      <h4>Directions</h4>
+                      <table className="table table-information table-borderless table-fixed">
+                        <thead className="title fw-bold">
+                          <tr>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Actual Flight Date</th>
+                            <th>Expected Flight Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data?.directions?.map((s, i) => (
+                            <tr key={i}>
+                              <td>{s.currentOriginAirportCode}</td>
+                              <td>{s.currentDestinationAirportCode}</td>
+                              <td>
+                                {prettyDateTime(s.currentFlightDate, true)}
+                              </td>
+                              <td>
+                                {prettyDateTime(s.expectedFlightDate, true)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </>
+                  )}
+                {data?.directions?.length && data?.isReissue && (
+                  <div>
+                    {reissueData?.map((d, i) => (
+                      <div key={i} className="border p-2 mb-4 border-dark">
+                        <div className="d-flex justify-content-between align-items-center m-0 p-0">
+                          <div>
+                            <h6>Departure</h6>
+                            <p>{d.currentOriginAirportCode}</p>
+                          </div>
+                          <div>
+                            <h6>Arrival</h6>
+                            <p>{d.currentDestinationAirportCode}</p>
+                          </div>
+                          <div>
+                            <h6>Current Flight Date</h6>
+                            <p>{prettyDateTime(d.currentFlightDate, true)}</p>
+                          </div>
+                          <div>
+                            <h6>Expected Flight Date</h6>
+                            <p>{prettyDateTime(d.expectedFlightDate, true)}</p>
+                          </div>
+                        </div>
+                        <ReissueFlightSegments
+                          control={control}
+                          journeyGroupIndex={i}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="d-flex gap-2 justify-content-center mt-4">
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    // disabled={formSubmissionLoading}
+                  >
+                    Submit
+                  </button>
+                </div>
+              </div>
+              <div className="mt-3">
+                <h6>Remarks: {data?.remarks || 'N/A'}</h6>
+              </div>
+            </form>
           </Fragment>
         )}
       </Modal.Body>
@@ -133,3 +338,181 @@ const RequestOfETicketModal = ({
 };
 
 export default RequestOfETicketModal;
+
+const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
+  const { data: { data: airlinesOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAirlinesWithCode'
+  ]);
+
+  const { data: { data: airportOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAirports'
+  ]);
+
+  const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCabinClasses'
+  ]);
+
+  const {
+    fields: segments,
+    append,
+    remove
+  } = useFieldArray({
+    control,
+    name: 'flightDetails.' + journeyGroupIndex + '.segments',
+    keyName: 'flightDetailsId'
+  });
+
+  // const watchSegments = useWatch({
+  //   control,
+  //   name: 'reissueFlightSegments.' + journeyGroupIndex + '.segments'
+  // });
+  // console.log(watchSegments);
+  const formInputs = [
+    {
+      name: 'originAirportCode',
+      label: 'Origin Airport',
+      controller: ReactSelectInputController,
+      props: {
+        options: airportOptions,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'destinationAirportCode',
+      label: 'Destination Airport',
+      controller: ReactSelectInputController,
+      props: {
+        options: airportOptions,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'departureDate',
+      controller: DatePickerController,
+      props: {
+        min: new Date()
+      }
+    },
+    {
+      name: 'arivalDate',
+      controller: DatePickerController,
+      props: {
+        min: new Date()
+      }
+    },
+    {
+      name: 'operationCarrierCode',
+      label: 'Airline',
+      controller: ReactSelectInputController,
+      props: {
+        options: airlinesOptions,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'flightNumber'
+    },
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      controller: ReactSelectInputController,
+      props: {
+        options: cabinClassesOptions
+      }
+    },
+    {
+      name: 'bookingClass',
+      label: 'RBD'
+    },
+    {
+      name: 'airlineModel'
+    },
+    {
+      name: 'flightTime'
+    },
+    {
+      name: 'originTerminal'
+    },
+    {
+      name: 'destinationTerminal'
+    },
+    {
+      name: 'techStops',
+      required: false,
+      props: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'layoverDuration'
+    }
+  ];
+  return (
+    <div className="mt-4">
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h6>Segment: {journeyGroupIndex + 1}</h6>
+        <button
+          type="button"
+          className="btn btn-sm btn-primary"
+          onClick={() => append({})}>
+          + Segment
+        </button>
+      </div>
+
+      {segments?.map(({ flightDetailsId = '' }, index) => {
+        return (
+          <div key={flightDetailsId} className="row">
+            {index !== 0 && (
+              <div>
+                <hr className="mt-3" />
+              </div>
+            )}
+            <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
+              <h6 className="m-0">
+                <u>Segment {index + 1}:</u>
+              </h6>{' '}
+              <button
+                className="btn btn-danger"
+                type="button"
+                disabled={segments?.length <= 1}
+                onClick={() => remove(index)}>
+                <i className="fa fa-trash"></i>
+              </button>
+            </div>
+
+            {/* Flight Details Form */}
+            {formInputs?.map(
+              ({
+                name,
+                label,
+                required = true,
+                controller: InputController = TextInputController,
+                props = {}
+              }) => (
+                <div className="col-xl-6 form-group mb-2 row " key={name}>
+                  <div className="col-lg-5">
+                    <FormInputLabel
+                      required={required}
+                      label={label || convertToTitleCase(name)}
+                      inputName={`flightDetails[${index}].${name}`}
+                    />
+                  </div>
+                  <div className="col-lg-7">
+                    <InputController
+                      control={control}
+                      name={`flightDetails[${index}].${name}`}
+                      placeholder={`Enter ${label || convertToTitleCase(name)}`}
+                      {...props}
+                    />
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+export { ReissueFlightSegments };
