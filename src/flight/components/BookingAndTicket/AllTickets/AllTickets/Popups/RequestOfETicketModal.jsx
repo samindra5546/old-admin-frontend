@@ -487,10 +487,10 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
         </button>
       </div>
 
-      {segments?.map(({ flightDetailsId = '' }, index) => {
+      {segments?.map((_, index) => {
         const prefix = `${fieldArrayPath}[${index}]`;
         return (
-          <div key={flightDetailsId} className="row">
+          <div key={index + 1} className="row">
             {index !== 0 && (
               <div>
                 <hr className="mt-3" />
