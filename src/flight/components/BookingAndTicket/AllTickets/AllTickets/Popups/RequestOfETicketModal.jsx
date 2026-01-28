@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
@@ -158,11 +158,10 @@ const RequestOfETicketModal = ({
 }) => {
   const [isEditable, setIsEditable] = useState(false);
 
-  const { control, handleSubmit, reset } = useForm({
-    defaultValues: {
-      reissueJourneyGroups: []
-    }
-  });
+  const { control, handleSubmit, reset } = useForm();
+
+  const checkboxRef = useRef(null);
+  const originalDataRef = useRef(null);
 
   const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
     [`/api/BookingRequestHistory/GetLatestActiveRequestDetails/${bookingId}`],
@@ -201,8 +200,19 @@ const RequestOfETicketModal = ({
       }))
     }));
 
+    originalDataRef.current = { reissueJourneyGroups: formattedData };
+
     reset({ reissueJourneyGroups: formattedData });
   }, [reissueData, reset]);
+
+  const handleToggleEdit = () => {
+    if (isEditable) {
+      if (originalDataRef.current) {
+        reset(originalDataRef.current);
+      }
+    }
+    setIsEditable((prev) => !prev);
+  };
 
   const onSubmit = (data) => {
     console.log('Form Data Submitted: ', data);
@@ -242,18 +252,14 @@ const RequestOfETicketModal = ({
           <Fragment>
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="table-responsive">
-                <table className="table table-information table-borderless">
-                  <tbody>
-                    <tr>
-                      <td>
-                        <span className="fw-bold">Request Date: </span>
-                        {prettyDateTime(data.requestDate, true) || 'N/A'}
-                      </td>
-                      <td colSpan={5}></td>
-                      <td></td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div>
+                  <span className="fw-bold">Request Date: </span>
+                  {prettyDateTime(data.requestDate, true) || 'N/A'}
+                </div>
+                <div className="mb-2">
+                  <span className="fw-bold">Remarks: </span>
+                  {data?.remarks || 'N/A'}{' '}
+                </div>
                 <h4>Passegers</h4>
                 <table className="table table-information table-borderless">
                   <tbody className="title fw-bold text-center">
@@ -324,9 +330,8 @@ const RequestOfETicketModal = ({
                     id="is-update"
                     type="checkbox"
                     className="form-check-input p-0 m-0"
-                    onClick={() => {
-                      setIsEditable(!isEditable);
-                    }}
+                    onChange={handleToggleEdit}
+                    ref={checkboxRef}
                   />
                   <label htmlFor="is-update" className="p-0 m-0">
                     Update Data?
@@ -364,24 +369,27 @@ const RequestOfETicketModal = ({
                   </div>
                 )}
 
-                <div className="d-flex gap-2 justify-content-center mt-4">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={!isEditable}>
-                    Submit
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    onClick={() => reset()}
-                    disabled={!isEditable}>
-                    Reset
-                  </button>
-                </div>
-              </div>
-              <div className="mt-3">
-                <h6>Remarks: {data?.remarks || 'N/A'}</h6>
+                {isEditable && (
+                  <div className="d-flex gap-2 justify-content-center mt-4">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={!isEditable}>
+                      Submit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => {
+                        checkboxRef.current.focus();
+                        if (originalDataRef.current) {
+                          reset(originalDataRef.current);
+                        }
+                      }}>
+                      Reset
+                    </button>
+                  </div>
+                )}
               </div>
             </form>
           </Fragment>
@@ -408,11 +416,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
 
   const fieldArrayPath = `reissueJourneyGroups.${journeyGroupIndex}.segments`;
 
-  const {
-    fields: segments,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields: segments } = useFieldArray({
     control,
     name: fieldArrayPath,
     keyName: 'segmentId' // better than flightDetailsId
@@ -425,8 +429,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
       controller: ReactSelectInputController,
       props: {
         options: airportOptions,
-        valueKey: 'code',
-        readOnly: !isEditable
+        valueKey: 'code'
       }
     },
     {
@@ -435,24 +438,21 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
       controller: ReactSelectInputController,
       props: {
         options: airportOptions,
-        valueKey: 'code',
-        readOnly: !isEditable
+        valueKey: 'code'
       }
     },
     {
       name: 'departureDate',
       controller: DatePickerController,
       props: {
-        min: new Date(),
-        readOnly: !isEditable
+        min: new Date()
       }
     },
     {
       name: 'arrivalDate',
       controller: DatePickerController,
       props: {
-        min: new Date(),
-        readOnly: !isEditable
+        min: new Date()
       }
     },
     {
@@ -461,69 +461,52 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
       controller: ReactSelectInputController,
       props: {
         options: airlinesOptions,
-        valueKey: 'code',
-        readOnly: !isEditable
+        valueKey: 'code'
       }
     },
     {
       name: 'flightNumber',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     },
     {
       name: 'cabinClassId',
       label: 'Cabin Class',
       controller: ReactSelectInputController,
       props: {
-        options: cabinClassesOptions,
-        readOnly: !isEditable
+        options: cabinClassesOptions
       }
     },
     {
       name: 'bookingClass',
       label: 'RBD',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     },
     {
       name: 'airlineModel',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     },
     {
       name: 'flightTime',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     },
     {
       name: 'originTerminal',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     },
     {
       name: 'destinationTerminal',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     },
     {
       name: 'techStops',
       required: false,
       props: {
-        type: 'number',
-        readOnly: !isEditable
+        type: 'number'
       }
     },
     {
       name: 'layoverDuration',
-      props: {
-        readOnly: !isEditable
-      }
+      props: {}
     }
   ];
   return (
@@ -540,53 +523,65 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
                 <u>Segment {index + 1}:</u>
-              </h6>{' '}
-              <div className="d-flex gap-2">
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary"
-                  disabled={!isEditable}
-                  onClick={() => append({})}>
-                  + Segment
-                </button>
-                <button
-                  className="btn btn-danger"
-                  type="button"
-                  disabled={!isEditable || segments?.length <= 1}
-                  onClick={() => remove(index)}>
-                  <i className="fa fa-trash"></i>
-                </button>
-              </div>
+              </h6>
             </div>
 
             {/* Flight Details Form */}
-            {formInputs?.map(
-              ({
-                name,
-                label,
-                required = true,
-                controller: InputController = TextInputController,
-                props = {}
-              }) => (
-                <div className="col-xl-6 form-group mb-2 row " key={name}>
-                  <div className="col-lg-5">
-                    <FormInputLabel
-                      required={required}
-                      label={label || convertToTitleCase(name)}
-                      inputName={`${prefix}.${name}`}
-                    />
+            {isEditable &&
+              formInputs?.map(
+                ({
+                  name,
+                  label,
+                  required = true,
+                  controller: InputController = TextInputController,
+                  props = {}
+                }) => (
+                  <div className="col-xl-6 form-group mb-2 row " key={name}>
+                    <div className="col-lg-5">
+                      <FormInputLabel
+                        required={required}
+                        label={label || convertToTitleCase(name)}
+                        inputName={`${prefix}.${name}`}
+                      />
+                    </div>
+                    <div className="col-lg-7">
+                      <InputController
+                        control={control}
+                        name={`${prefix}.${name}`}
+                        placeholder={`Enter ${label || convertToTitleCase(name)}`}
+                        {...props}
+                      />
+                    </div>
                   </div>
-                  <div className="col-lg-7">
-                    <InputController
-                      control={control}
-                      name={`${prefix}.${name}`}
-                      placeholder={`Enter ${label || convertToTitleCase(name)}`}
-                      {...props}
-                    />
+                )
+              )}
+
+            {/* view  */}
+            {!isEditable &&
+              formInputs?.map(({ name, label }) => {
+                let displayValue = segment?.[name] ?? 'N/A';
+                if (name === 'departureDate' || name === 'arrivalDate') {
+                  if (displayValue && displayValue !== 'N/A') {
+                    displayValue = prettyDateTime(displayValue, true);
+                  } else {
+                    displayValue = 'N/A';
+                  }
+                }
+
+                return (
+                  <div className="col-xl-6 form-group mb-2 row" key={name}>
+                    <div className="col-lg-5">
+                      <FormInputLabel
+                        label={label || convertToTitleCase(name)}
+                        inputName={`${prefix}.${name}`}
+                      />
+                    </div>
+                    <div className="col-lg-7">
+                      <p className="mb-0 py-1">{displayValue}</p>
+                    </div>
                   </div>
-                </div>
-              )
-            )}
+                );
+              })}
           </div>
         );
       })}
