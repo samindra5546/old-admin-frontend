@@ -23,8 +23,9 @@ const InvoiceRegistryGenerateAction = ({
   const { pathname } = useLocation();
 
   const actionEnabled =
-    ['refund-requests', 'reissue-requests'].includes(parentMenu) &&
-    !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
+    ['failed-auto-tickets', 'refund-requests', 'reissue-requests'].includes(
+      parentMenu
+    ) && !NotEditableStatuses.includes(bookingStatuses?.finalStatus);
 
   return (
     <div className="custom-button">
