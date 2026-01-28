@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
@@ -15,7 +15,7 @@ const reissueData = [
   {
     journeyGroup: 1,
     currentOriginAirportCode: 'DAC',
-    currentDestinationAirportCode: 'CXB',
+    currentDestinationAirportCode: 'JFK',
     currentFlightDate: '2026-02-11T00:00:00Z',
     expectedOriginAirportCode: null,
     expectedDestinationAirportCode: null,
@@ -71,7 +71,7 @@ const reissueData = [
   },
   {
     journeyGroup: 2,
-    currentOriginAirportCode: 'CXB',
+    currentOriginAirportCode: 'JFK',
     currentDestinationAirportCode: 'DAC',
     currentFlightDate: '2026-02-13T00:00:00Z',
     expectedOriginAirportCode: null,
@@ -82,12 +82,12 @@ const reissueData = [
         operationCarrierCode: 'QR',
         operationCarrierName: 'Qatar Airways',
 
-        originAirportCode: 'DAC',
-        originAirportName: 'Dhaka',
+        originAirportCode: 'JFK',
+        originAirportName: 'America',
         originTerminal: 'Terminal 1',
 
-        destinationAirportCode: 'JFK',
-        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationAirportCode: 'IST',
+        destinationAirportName: 'Istanbul International Airport',
         destinationTerminal: 'Terminal 8',
 
         departureDate: '2026-02-18T00:00:00Z',
@@ -105,12 +105,12 @@ const reissueData = [
         operationCarrierCode: 'QR',
         operationCarrierName: 'Qatar Airways',
 
-        originAirportCode: 'DAC',
-        originAirportName: 'Dhaka',
+        originAirportCode: 'IST',
+        originAirportName: 'Istanbul',
         originTerminal: 'Terminal 1',
 
-        destinationAirportCode: 'JFK',
-        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationAirportCode: 'DXB',
+        destinationAirportName: 'Dubani International Airport',
         destinationTerminal: 'Terminal 8',
 
         departureDate: '2026-02-18T00:00:00Z',
@@ -125,15 +125,15 @@ const reissueData = [
         layoverDuration: '2h 35m'
       },
       {
-        operationCarrierCode: 'QR',
-        operationCarrierName: 'Qatar Airways',
+        operationCarrierCode: 'BS',
+        operationCarrierName: 'US Bangla Airlines',
 
-        originAirportCode: 'DAC',
-        originAirportName: 'Dhaka',
+        originAirportCode: 'DXB',
+        originAirportName: 'Dubai',
         originTerminal: 'Terminal 1',
 
-        destinationAirportCode: 'JFK',
-        destinationAirportName: 'John F. Kennedy International Airport',
+        destinationAirportCode: 'DAC',
+        destinationAirportName: 'Dhaka International Airport',
         destinationTerminal: 'Terminal 8',
 
         departureDate: '2026-02-18T00:00:00Z',
@@ -156,9 +156,11 @@ const RequestOfETicketModal = ({
   handleClose = console.log,
   bookingId = ''
 }) => {
-  const { control, handleSubmit, setValue } = useForm({
+  const [isEditable, setIsEditable] = useState(false);
+
+  const { control, handleSubmit, reset } = useForm({
     defaultValues: {
-      reissueJourneyGroups: [] // ← we will fill this
+      reissueJourneyGroups: []
     }
   });
 
@@ -199,8 +201,8 @@ const RequestOfETicketModal = ({
       }))
     }));
 
-    setValue('reissueJourneyGroups', formattedData);
-  }, [setValue]);
+    reset({ reissueJourneyGroups: formattedData });
+  }, [reissueData, reset]);
 
   const onSubmit = (data) => {
     console.log('Form Data Submitted: ', data);
@@ -316,6 +318,20 @@ const RequestOfETicketModal = ({
                       </table>
                     </>
                   )}
+
+                <div className="d-flex align-items-center gap-2 justify-content-end my-3">
+                  <input
+                    id="is-update"
+                    type="checkbox"
+                    className="form-check-input p-0 m-0"
+                    onClick={() => {
+                      setIsEditable(!isEditable);
+                    }}
+                  />
+                  <label htmlFor="is-update" className="p-0 m-0">
+                    Update Data?
+                  </label>
+                </div>
                 {data?.directions?.length && data?.isReissue && (
                   <div>
                     {reissueData?.map((d, i) => (
@@ -341,6 +357,7 @@ const RequestOfETicketModal = ({
                         <ReissueFlightSegments
                           control={control}
                           journeyGroupIndex={i}
+                          isEditable={isEditable}
                         />
                       </div>
                     ))}
@@ -351,9 +368,15 @@ const RequestOfETicketModal = ({
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    // disabled={formSubmissionLoading}
-                  >
+                    disabled={!isEditable}>
                     Submit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={() => reset()}
+                    disabled={!isEditable}>
+                    Reset
                   </button>
                 </div>
               </div>
@@ -370,7 +393,7 @@ const RequestOfETicketModal = ({
 
 export default RequestOfETicketModal;
 
-const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
+const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAirlinesWithCode'
   ]);
@@ -402,7 +425,8 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
       controller: ReactSelectInputController,
       props: {
         options: airportOptions,
-        valueKey: 'code'
+        valueKey: 'code',
+        readOnly: !isEditable
       }
     },
     {
@@ -411,21 +435,24 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
       controller: ReactSelectInputController,
       props: {
         options: airportOptions,
-        valueKey: 'code'
+        valueKey: 'code',
+        readOnly: !isEditable
       }
     },
     {
       name: 'departureDate',
       controller: DatePickerController,
       props: {
-        min: new Date()
+        min: new Date(),
+        readOnly: !isEditable
       }
     },
     {
       name: 'arrivalDate',
       controller: DatePickerController,
       props: {
-        min: new Date()
+        min: new Date(),
+        readOnly: !isEditable
       }
     },
     {
@@ -434,59 +461,73 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
       controller: ReactSelectInputController,
       props: {
         options: airlinesOptions,
-        valueKey: 'code'
+        valueKey: 'code',
+        readOnly: !isEditable
       }
     },
     {
-      name: 'flightNumber'
+      name: 'flightNumber',
+      props: {
+        readOnly: !isEditable
+      }
     },
     {
       name: 'cabinClassId',
       label: 'Cabin Class',
       controller: ReactSelectInputController,
       props: {
-        options: cabinClassesOptions
+        options: cabinClassesOptions,
+        readOnly: !isEditable
       }
     },
     {
       name: 'bookingClass',
-      label: 'RBD'
+      label: 'RBD',
+      props: {
+        readOnly: !isEditable
+      }
     },
     {
-      name: 'airlineModel'
+      name: 'airlineModel',
+      props: {
+        readOnly: !isEditable
+      }
     },
     {
-      name: 'flightTime'
+      name: 'flightTime',
+      props: {
+        readOnly: !isEditable
+      }
     },
     {
-      name: 'originTerminal'
+      name: 'originTerminal',
+      props: {
+        readOnly: !isEditable
+      }
     },
     {
-      name: 'destinationTerminal'
+      name: 'destinationTerminal',
+      props: {
+        readOnly: !isEditable
+      }
     },
     {
       name: 'techStops',
       required: false,
       props: {
-        type: 'number'
+        type: 'number',
+        readOnly: !isEditable
       }
     },
     {
-      name: 'layoverDuration'
+      name: 'layoverDuration',
+      props: {
+        readOnly: !isEditable
+      }
     }
   ];
   return (
     <div className="mt-4 overflow-hidden">
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h6>Segment: {journeyGroupIndex + 1}</h6>
-        <button
-          type="button"
-          className="btn btn-sm btn-primary"
-          onClick={() => append({})}>
-          + Segment
-        </button>
-      </div>
-
       {segments?.map((_, index) => {
         const prefix = `${fieldArrayPath}[${index}]`;
         return (
@@ -500,13 +541,22 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
               <h6 className="m-0">
                 <u>Segment {index + 1}:</u>
               </h6>{' '}
-              <button
-                className="btn btn-danger"
-                type="button"
-                disabled={segments?.length <= 1}
-                onClick={() => remove(index)}>
-                <i className="fa fa-trash"></i>
-              </button>
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  disabled={!isEditable}
+                  onClick={() => append({})}>
+                  + Segment
+                </button>
+                <button
+                  className="btn btn-danger"
+                  type="button"
+                  disabled={!isEditable || segments?.length <= 1}
+                  onClick={() => remove(index)}>
+                  <i className="fa fa-trash"></i>
+                </button>
+              </div>
             </div>
 
             {/* Flight Details Form */}
