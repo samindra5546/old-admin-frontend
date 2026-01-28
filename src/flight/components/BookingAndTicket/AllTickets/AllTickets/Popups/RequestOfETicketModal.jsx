@@ -528,10 +528,10 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
   ];
   return (
     <div className="mt-4 overflow-hidden">
-      {segments?.map((_, index) => {
+      {segments?.map((segment, index) => {
         const prefix = `${fieldArrayPath}[${index}]`;
         return (
-          <div key={index + 1} className="row">
+          <div key={segment.segmentId} className="row">
             {index !== 0 && (
               <div>
                 <hr className="mt-3" />
