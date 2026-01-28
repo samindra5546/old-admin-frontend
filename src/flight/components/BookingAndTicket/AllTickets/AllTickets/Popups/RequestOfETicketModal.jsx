@@ -476,7 +476,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex }) => {
     }
   ];
   return (
-    <div className="mt-4">
+    <div className="mt-4 overflow-hidden">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h6>Segment: {journeyGroupIndex + 1}</h6>
         <button
