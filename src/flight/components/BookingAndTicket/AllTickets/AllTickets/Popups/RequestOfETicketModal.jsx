@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
+import * as yup from 'yup';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
+import useValidatedForm from '../../../../../../common/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
@@ -158,7 +161,42 @@ const RequestOfETicketModal = ({
 }) => {
   const [isEditable, setIsEditable] = useState(false);
 
-  const { control, handleSubmit, reset } = useForm();
+  const requiredString = (field) =>
+    yup.string().trim().required(`${field} is required`);
+
+  const segmentSchema = yup.object().shape({
+    originAirportCode: requiredString('Origin Airport'),
+    destinationAirportCode: requiredString('Destination Airport'),
+    departureDate: requiredString('Departure Date'),
+    arrivalDate: requiredString('Arrival Date'),
+    operationCarrierCode: requiredString('Airline'),
+    flightNumber: requiredString('Flight Number'),
+    cabinClassId: validateNumber().required('Cabin class is required'),
+    bookingClass: requiredString('RBD'),
+    airlineModel: requiredString('Airline Model'),
+    flightTime: requiredString('Flight Time'),
+    originTerminal: requiredString('Origin Terminal'),
+    destinationTerminal: requiredString('Destination Terminal'),
+    layoverDuration: requiredString('Layover Duration')
+  });
+
+  const directionSchema = yup.object().shape({
+    segments: yup
+      .array()
+      .of(segmentSchema)
+      .min(1, 'At least one segment is required per direction')
+      .required('Segments are required')
+  });
+
+  const schema = yup.object().shape({
+    directions: yup
+      .array()
+      .of(directionSchema)
+      .min(1, 'At least one direction is required')
+      .required('Flight directions are required')
+  });
+
+  const { control, handleSubmit, reset } = useValidatedForm(schema);
 
   const checkboxRef = useRef(null);
   const originalDataRef = useRef(null);
@@ -200,9 +238,9 @@ const RequestOfETicketModal = ({
       }))
     }));
 
-    originalDataRef.current = { reissueJourneyGroups: formattedData };
+    originalDataRef.current = { directions: formattedData };
 
-    reset({ reissueJourneyGroups: formattedData });
+    reset({ directions: formattedData });
   }, [reissueData, reset]);
 
   const handleToggleEdit = () => {
@@ -332,6 +370,7 @@ const RequestOfETicketModal = ({
                     className="form-check-input p-0 m-0"
                     onChange={handleToggleEdit}
                     ref={checkboxRef}
+                    checked={isEditable}
                   />
                   <label htmlFor="is-update" className="p-0 m-0">
                     Update Data?
@@ -351,7 +390,7 @@ const RequestOfETicketModal = ({
                             <p>{d.currentDestinationAirportCode}</p>
                           </div>
                           <div>
-                            <h6>Current Flight Date</h6>
+                            <h6>Actual Flight Date</h6>
                             <p>{prettyDateTime(d.currentFlightDate, true)}</p>
                           </div>
                           <div>
@@ -379,7 +418,7 @@ const RequestOfETicketModal = ({
                     </button>
                     <button
                       type="button"
-                      className="btn btn-danger"
+                      className="btn btn-info"
                       onClick={() => {
                         checkboxRef.current.focus();
                         if (originalDataRef.current) {
@@ -387,6 +426,12 @@ const RequestOfETicketModal = ({
                         }
                       }}>
                       Reset
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => setIsEditable(!isEditable)}>
+                      Cancel
                     </button>
                   </div>
                 )}
@@ -414,7 +459,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
 
-  const fieldArrayPath = `reissueJourneyGroups.${journeyGroupIndex}.segments`;
+  const fieldArrayPath = `directions.${journeyGroupIndex}.segments`;
 
   const { fields: segments } = useFieldArray({
     control,
