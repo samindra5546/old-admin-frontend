@@ -77,6 +77,7 @@ const RequestOfETicketModal = ({
     endpoint: '/api/BookingRequestHistory/UpdateBookingRequestSegments',
     onSuccess: () => {
       refetch();
+      setIsEditable(false);
     }
   });
 
@@ -137,7 +138,7 @@ const RequestOfETicketModal = ({
   };
 
   const onSubmit = (data) => {
-    const payload = { bookingRequestId: apiData?.bookingId, ...data };
+    const payload = { bookingRequestId: apiData?.id, ...data };
     updateMutation(payload);
   };
 
@@ -175,9 +176,17 @@ const RequestOfETicketModal = ({
           <Fragment>
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="table-responsive">
-                <div>
-                  <span className="fw-bold">Request Date: </span>
-                  {prettyDateTime(apiData.requestDate, true) || 'N/A'}
+                <div className="d-flex justify-content-between">
+                  <div>
+                    <span className="fw-bold">Request Date: </span>
+                    {prettyDateTime(apiData.requestDate, true) || 'N/A'}
+                  </div>
+                  <div>
+                    <div>
+                      <span className="fw-bold">Request Type: </span>
+                      {apiData?.isAuto ? 'Auto' : 'Manual'}
+                    </div>
+                  </div>
                 </div>
                 <div className="mb-2">
                   <span className="fw-bold">Remarks: </span>
@@ -448,6 +457,13 @@ const ReissueFlightSegments = ({
       props: {
         type: 'number'
       }
+    },
+    {
+      name: 'layoverDuration',
+      required: false,
+      props: {
+        readOnly: true
+      }
     }
   ];
   return (
@@ -461,7 +477,7 @@ const ReissueFlightSegments = ({
             </div>
           ) : (
             displaySegments.map((segment, index) => (
-              <div key={index} className="row mb-4 pb-3 border-bottom">
+              <div key={index} className="row">
                 <div className="col-12 d-flex justify-content-between align-items-center mb-3">
                   <h6 className="m-0">
                     <u>Segment {index + 1}</u>
@@ -469,7 +485,7 @@ const ReissueFlightSegments = ({
                 </div>
 
                 {formInputs.map(({ name, label }) => {
-                  let value = segment?.[name] ?? 'N/A';
+                  let value = segment?.[name] || 'N/A';
 
                   if (name === 'departureDate' || name === 'arrivalDate') {
                     value =
@@ -507,9 +523,7 @@ const ReissueFlightSegments = ({
             const prefix = `${fieldArrayPath}[${index}]`;
 
             return (
-              <div
-                key={segment.segmentId}
-                className="row mb-4 pb-3 border-bottom">
+              <div key={segment.segmentId} className="row">
                 {index > 0 && <hr className="mt-3 mb-4" />}
 
                 <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
