@@ -31,7 +31,7 @@ const RequestOfETicketModal = ({
     arrivalDate: requiredString('Arrival Date'),
     operationCarrierCode: requiredString('Airline'),
     flightNumber: requiredString('Flight Number'),
-    cabinClassId: validateNumber().required('Cabin class is required'),
+    cabinClassId: validateNumber().required('Cabin Class'),
     bookingClass: requiredString('RBD'),
     airlineModel: requiredString('Airline Model'),
     flightTime: requiredString('Flight Time'),
