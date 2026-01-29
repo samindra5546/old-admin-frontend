@@ -139,20 +139,20 @@ const FlightExchangeRules = () => {
   );
 
   //getting Single Data
-  const { refetch: flightExchangeRuleRefetch } = useQuery(
-    [`/api/FlightExchangeRule/Get/${exchangeId}`],
-    {
-      enabled: !!exchangeId,
-      cacheTime: 0,
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      },
-      onError: (response) => {
-        ('');
-        handleOnErrorValidationMessage(response);
-      }
+  const {
+    data: { data: singleData = {} } = {},
+    refetch: flightExchangeRuleRefetch
+  } = useQuery([`/api/FlightExchangeRule/Get/${exchangeId}`], {
+    enabled: !!exchangeId,
+    cacheTime: 0,
+    onSuccess: ({ data }) => {
+      setFormValues(data);
+    },
+    onError: (response) => {
+      ('');
+      handleOnErrorValidationMessage(response);
     }
-  );
+  });
 
   const { mutate: addMutate, isLoading: addMutateLoading } = useFlightCreate({
     endpoint: '/api/FlightExchangeRule/Add',
@@ -382,7 +382,13 @@ const FlightExchangeRules = () => {
   ];
 
   useEffect(() => {
-    if (refundAutoPaxSelection) {
+    if (!refundAutoPaxSelection) {
+      setValue('refundFullPaxType', null);
+      setValue('refundPartialPaxType', null);
+    } else if (singleData?.id) {
+      setValue('refundFullPaxType', singleData?.refundFullPaxType);
+      setValue('refundPartialPaxType', singleData?.refundPartialPaxType);
+    } else {
       setValue('refundFullPaxType', null);
       setValue('refundPartialPaxType', null);
     }
