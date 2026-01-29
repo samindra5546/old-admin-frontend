@@ -23,14 +23,14 @@ const reissueData = [
     expectedOriginAirportCode: null,
     expectedDestinationAirportCode: null,
     expectedFlightDate: '2026-02-15T00:00:00Z',
-    segments: [
+    currentSegments: [
       {
         operationCarrierCode: 'BS',
         operationCarrierName: 'US Bangla Airlines',
 
         originAirportCode: 'DAC',
         originAirportName: 'Dhaka',
-        originTerminal: 'Terminal 1',
+        originTerminal: 'Terminal 1 (Current)',
 
         destinationAirportCode: 'DXB',
         destinationAirportName: 'Dubai International Airport',
@@ -46,14 +46,16 @@ const reissueData = [
         flightTime: '17:45',
         techStops: 1,
         layoverDuration: '4h 35m'
-      },
+      }
+    ],
+    expectedSegments: [
       {
         operationCarrierCode: 'QR',
         operationCarrierName: 'Qatar Airways',
 
         originAirportCode: 'DXB',
         originAirportName: 'Dubai Internation',
-        originTerminal: 'Terminal 1',
+        originTerminal: 'Terminal 1 (Expected)',
 
         destinationAirportCode: 'JFK',
         destinationAirportName: 'John F. Kennedy International Airport',
@@ -80,14 +82,14 @@ const reissueData = [
     expectedOriginAirportCode: null,
     expectedDestinationAirportCode: null,
     expectedFlightDate: '2026-02-18T00:00:00Z',
-    segments: [
+    currentSegments: [
       {
         operationCarrierCode: 'QR',
         operationCarrierName: 'Qatar Airways',
 
         originAirportCode: 'JFK',
         originAirportName: 'America',
-        originTerminal: 'Terminal 1',
+        originTerminal: 'Terminal 1 (Current)',
 
         destinationAirportCode: 'IST',
         destinationAirportName: 'Istanbul International Airport',
@@ -110,7 +112,7 @@ const reissueData = [
 
         originAirportCode: 'IST',
         originAirportName: 'Istanbul',
-        originTerminal: 'Terminal 1',
+        originTerminal: 'Terminal 1  (Current)',
 
         destinationAirportCode: 'DXB',
         destinationAirportName: 'Dubani International Airport',
@@ -126,7 +128,9 @@ const reissueData = [
         flightTime: '17:45',
         techStops: 1,
         layoverDuration: '2h 35m'
-      },
+      }
+    ],
+    expectedSegments: [
       {
         operationCarrierCode: 'BS',
         operationCarrierName: 'US Bangla Airlines',
@@ -137,7 +141,7 @@ const reissueData = [
 
         destinationAirportCode: 'DAC',
         destinationAirportName: 'Dhaka International Airport',
-        destinationTerminal: 'Terminal 8',
+        destinationTerminal: 'Terminal B (Expexted)',
 
         departureDate: '2026-02-18T00:00:00Z',
         arrivalDate: '2026-02-19T00:00:00Z',
@@ -181,7 +185,7 @@ const RequestOfETicketModal = ({
   });
 
   const directionSchema = yup.object().shape({
-    segments: yup
+    currentSegments: yup
       .array()
       .of(segmentSchema)
       .min(1, 'At least one segment is required per direction')
@@ -221,7 +225,7 @@ const RequestOfETicketModal = ({
       expectedOriginAirportCode: group.expectedOriginAirportCode,
       expectedDestinationAirportCode: group.expectedDestinationAirportCode,
       expectedFlightDate: group.expectedFlightDate,
-      segments: group.segments.map((seg) => ({
+      currentSegments: group.currentSegments.map((seg) => ({
         ...seg,
         originAirportCode: seg.originAirportCode,
         destinationAirportCode: seg.destinationAirportCode,
@@ -459,9 +463,9 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
 
-  const fieldArrayPath = `directions.${journeyGroupIndex}.segments`;
+  const fieldArrayPath = `directions.${journeyGroupIndex}.currentSegments`;
 
-  const { fields: segments } = useFieldArray({
+  const { fields: currentSegments } = useFieldArray({
     control,
     name: fieldArrayPath,
     keyName: 'segmentId' // better than flightDetailsId
@@ -556,7 +560,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
   ];
   return (
     <div className="mt-4 overflow-hidden">
-      {segments?.map((segment, index) => {
+      {currentSegments?.map((segment, index) => {
         const prefix = `${fieldArrayPath}[${index}]`;
         return (
           <div key={segment.segmentId} className="row">
@@ -601,7 +605,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
                 )
               )}
 
-            {/* view  */}
+            {/* flight details segmests view  */}
             {!isEditable &&
               formInputs?.map(({ name, label }) => {
                 let displayValue = segment?.[name] ?? 'N/A';
