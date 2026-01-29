@@ -61,6 +61,9 @@ const EscalatedTicketsTable = ({
         )
     },
     {
+      field: 'supplierName'
+    },
+    {
       field: 'supplierPNR',
       headerName: (
         <span>
