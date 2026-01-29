@@ -14,150 +14,6 @@ import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
-const reissueData = [
-  {
-    journeyGroup: 1,
-    currentOriginAirportCode: 'DAC',
-    currentDestinationAirportCode: 'JFK',
-    currentFlightDate: '2026-02-11T00:00:00Z',
-    expectedOriginAirportCode: null,
-    expectedDestinationAirportCode: null,
-    expectedFlightDate: '2026-02-15T00:00:00Z',
-    currentSegments: [
-      {
-        operationCarrierCode: 'BS',
-        operationCarrierName: 'US Bangla Airlines',
-
-        originAirportCode: 'DAC',
-        originAirportName: 'Dhaka',
-        originTerminal: 'Terminal 1 (Current)',
-
-        destinationAirportCode: 'DXB',
-        destinationAirportName: 'Dubai International Airport',
-        destinationTerminal: 'Terminal 8',
-
-        departureDate: '2026-02-18T00:00:00Z',
-        arrivalDate: '2026-02-19T00:00:00Z',
-
-        cabinClassId: 1,
-        bookingClass: 'Q',
-        flightNumber: 'QR642',
-        airlineModel: 'Boeing 777-300ER',
-        flightTime: '17:45',
-        techStops: 1,
-        layoverDuration: '4h 35m'
-      }
-    ],
-    expectedSegments: [
-      {
-        operationCarrierCode: 'QR',
-        operationCarrierName: 'Qatar Airways',
-
-        originAirportCode: 'DXB',
-        originAirportName: 'Dubai Internation',
-        originTerminal: 'Terminal 1 (Expected)',
-
-        destinationAirportCode: 'JFK',
-        destinationAirportName: 'John F. Kennedy International Airport',
-        destinationTerminal: 'Terminal 8',
-
-        departureDate: '2026-02-18T00:00:00Z',
-        arrivalDate: '2026-02-19T00:00:00Z',
-
-        cabinClassId: 1,
-        bookingClass: 'Q',
-        flightNumber: 'QR642',
-        airlineModel: 'Boeing 777-300ER',
-        flightTime: '17:45',
-        techStops: 1,
-        layoverDuration: '9h 35m'
-      }
-    ]
-  },
-  {
-    journeyGroup: 2,
-    currentOriginAirportCode: 'JFK',
-    currentDestinationAirportCode: 'DAC',
-    currentFlightDate: '2026-02-13T00:00:00Z',
-    expectedOriginAirportCode: null,
-    expectedDestinationAirportCode: null,
-    expectedFlightDate: '2026-02-18T00:00:00Z',
-    currentSegments: [
-      {
-        operationCarrierCode: 'QR',
-        operationCarrierName: 'Qatar Airways',
-
-        originAirportCode: 'JFK',
-        originAirportName: 'America',
-        originTerminal: 'Terminal 1 (Current)',
-
-        destinationAirportCode: 'IST',
-        destinationAirportName: 'Istanbul International Airport',
-        destinationTerminal: 'Terminal 8',
-
-        departureDate: '2026-02-18T00:00:00Z',
-        arrivalDate: '2026-02-19T00:00:00Z',
-
-        cabinClassId: 1,
-        bookingClass: 'Q',
-        flightNumber: 'QR642',
-        airlineModel: 'Boeing 777-300ER',
-        flightTime: '17:45',
-        techStops: 1,
-        layoverDuration: '2h 35m'
-      },
-      {
-        operationCarrierCode: 'QR',
-        operationCarrierName: 'Qatar Airways',
-
-        originAirportCode: 'IST',
-        originAirportName: 'Istanbul',
-        originTerminal: 'Terminal 1  (Current)',
-
-        destinationAirportCode: 'DXB',
-        destinationAirportName: 'Dubani International Airport',
-        destinationTerminal: 'Terminal 8',
-
-        departureDate: '2026-02-18T00:00:00Z',
-        arrivalDate: '2026-02-19T00:00:00Z',
-
-        cabinClassId: 1,
-        bookingClass: 'Q',
-        flightNumber: 'QR642',
-        airlineModel: 'Boeing 777-300ER',
-        flightTime: '17:45',
-        techStops: 1,
-        layoverDuration: '2h 35m'
-      }
-    ],
-    expectedSegments: [
-      {
-        operationCarrierCode: 'BS',
-        operationCarrierName: 'US Bangla Airlines',
-
-        originAirportCode: 'DXB',
-        originAirportName: 'Dubai',
-        originTerminal: 'Terminal 1',
-
-        destinationAirportCode: 'DAC',
-        destinationAirportName: 'Dhaka International Airport',
-        destinationTerminal: 'Terminal B (Expexted)',
-
-        departureDate: '2026-02-18T00:00:00Z',
-        arrivalDate: '2026-02-19T00:00:00Z',
-
-        cabinClassId: 1,
-        bookingClass: 'Q',
-        flightNumber: 'QR642',
-        airlineModel: 'Boeing 777-300ER',
-        flightTime: '17:45',
-        techStops: 1,
-        layoverDuration: '2h 35m'
-      }
-    ]
-  }
-];
-
 const RequestOfETicketModal = ({
   open = false,
   handleClose = console.log,
@@ -214,38 +70,49 @@ const RequestOfETicketModal = ({
   );
 
   useEffect(() => {
-    if (!reissueData || reissueData.length === 0) return;
+    if (!data?.directions || data?.directions?.length === 0) return;
 
-    // We map to the exact structure we want to submit
-    const formattedData = reissueData.map((group) => ({
-      journeyGroup: group.journeyGroup,
-      currentOriginAirportCode: group.currentOriginAirportCode,
-      currentDestinationAirportCode: group.currentDestinationAirportCode,
-      currentFlightDate: group.currentFlightDate,
-      expectedOriginAirportCode: group.expectedOriginAirportCode,
-      expectedDestinationAirportCode: group.expectedDestinationAirportCode,
-      expectedFlightDate: group.expectedFlightDate,
-      currentSegments: group.currentSegments.map((seg) => ({
-        ...seg,
-        originAirportCode: seg.originAirportCode,
-        destinationAirportCode: seg.destinationAirportCode,
-        departureDate: seg.departureDate,
-        arrivalDate: seg.arrivalDate,
-        operationCarrierCode: seg.operationCarrierCode,
-        flightNumber: seg.flightNumber,
-        cabinClassId: seg.cabinClassId,
-        bookingClass: seg.bookingClass,
-        airlineModel: seg.airlineModel,
-        flightTime: seg.flightTime,
-        techStops: seg.techStops,
-        layoverDuration: seg.layoverDuration
-      }))
-    }));
+    const formattedDirections = data?.directions?.map((group) => {
+      // Decide which segments to put into the form (for editing)
+      const formSegments =
+        group.expectedSegments && group.expectedSegments.length > 0
+          ? group.expectedSegments
+          : group.currentSegments;
 
-    originalDataRef.current = { directions: formattedData };
+      return {
+        journeyGroup: group.journeyGroup,
+        currentOriginAirportCode: group.currentOriginAirportCode,
+        currentDestinationAirportCode: group.currentDestinationAirportCode,
+        currentFlightDate: group.currentFlightDate,
+        expectedOriginAirportCode: group.expectedOriginAirportCode,
+        expectedDestinationAirportCode: group.expectedDestinationAirportCode,
+        expectedFlightDate: group.expectedFlightDate,
 
-    reset({ directions: formattedData });
-  }, [reissueData, reset]);
+        // What goes into the form fields / FieldArray
+        currentSegments: formSegments.map((seg) => ({
+          ...seg,
+          // make sure all required fields are present
+          originAirportCode: seg.originAirportCode ?? '',
+          destinationAirportCode: seg.destinationAirportCode ?? '',
+          departureDate: seg.departureDate ?? '',
+          arrivalDate: seg.arrivalDate ?? '',
+          operationCarrierCode: seg.operationCarrierCode ?? '',
+          flightNumber: seg.flightNumber ?? '',
+          cabinClassId: seg.cabinClassId ?? null,
+          bookingClass: seg.bookingClass ?? '',
+          airlineModel: seg.airlineModel ?? '',
+          flightTime: seg.flightTime ?? '',
+          originTerminal: seg.originTerminal ?? '',
+          destinationTerminal: seg.destinationTerminal ?? '',
+          techStops: seg.techStops ?? 0,
+          layoverDuration: seg.layoverDuration ?? ''
+        }))
+      };
+    });
+
+    originalDataRef.current = { directions: formattedDirections };
+    reset({ directions: formattedDirections });
+  }, [data?.directions, reset]);
 
   const handleToggleEdit = () => {
     if (isEditable) {
@@ -382,7 +249,7 @@ const RequestOfETicketModal = ({
                 </div>
                 {data?.directions?.length && data?.isReissue && (
                   <div>
-                    {reissueData?.map((d, i) => (
+                    {data?.directions?.map((d, i) => (
                       <div key={i} className="border p-2 mb-4 border-dark">
                         <div className="d-flex justify-content-between align-items-center m-0 p-0">
                           <div>
@@ -403,6 +270,7 @@ const RequestOfETicketModal = ({
                           </div>
                         </div>
                         <ReissueFlightSegments
+                          data={data}
                           control={control}
                           journeyGroupIndex={i}
                           isEditable={isEditable}
@@ -450,7 +318,12 @@ const RequestOfETicketModal = ({
 
 export default RequestOfETicketModal;
 
-const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
+const ReissueFlightSegments = ({
+  data,
+  control,
+  journeyGroupIndex,
+  isEditable
+}) => {
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForAirlinesWithCode'
   ]);
@@ -470,6 +343,15 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
     name: fieldArrayPath,
     keyName: 'segmentId' // better than flightDetailsId
   });
+
+  const currentGroup = data?.directions?.[journeyGroupIndex];
+
+  const displaySegments =
+    currentGroup?.expectedSegments?.length > 0
+      ? currentGroup.expectedSegments
+      : [];
+
+  const hasExpectedSegments = displaySegments.length > 0;
 
   const formInputs = [
     {
@@ -514,8 +396,7 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
       }
     },
     {
-      name: 'flightNumber',
-      props: {}
+      name: 'flightNumber'
     },
     {
       name: 'cabinClassId',
@@ -527,24 +408,19 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
     },
     {
       name: 'bookingClass',
-      label: 'RBD',
-      props: {}
+      label: 'RBD'
     },
     {
-      name: 'airlineModel',
-      props: {}
+      name: 'airlineModel'
     },
     {
-      name: 'flightTime',
-      props: {}
+      name: 'flightTime'
     },
     {
-      name: 'originTerminal',
-      props: {}
+      name: 'originTerminal'
     },
     {
-      name: 'destinationTerminal',
-      props: {}
+      name: 'destinationTerminal'
     },
     {
       name: 'techStops',
@@ -554,86 +430,110 @@ const ReissueFlightSegments = ({ control, journeyGroupIndex, isEditable }) => {
       }
     },
     {
-      name: 'layoverDuration',
-      props: {}
+      name: 'layoverDuration'
     }
   ];
   return (
     <div className="mt-4 overflow-hidden">
-      {currentSegments?.map((segment, index) => {
-        const prefix = `${fieldArrayPath}[${index}]`;
-        return (
-          <div key={segment.segmentId} className="row">
-            {index !== 0 && (
-              <div>
-                <hr className="mt-3" />
-              </div>
-            )}
-            <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
-              <h6 className="m-0">
-                <u>Segment {index + 1}:</u>
-              </h6>
+      {!isEditable ? (
+        // ── VIEW MODE ───────────────────────────────────────
+        <div>
+          {!hasExpectedSegments ? (
+            <div className="alert alert-warning text-center py-4">
+              No segment data available for expected itinerary
             </div>
+          ) : (
+            displaySegments.map((segment, index) => (
+              <div key={index} className="row mb-4 pb-3 border-bottom">
+                <div className="col-12 d-flex justify-content-between align-items-center mb-3">
+                  <h6 className="m-0">
+                    <u>Segment {index + 1}</u>
+                  </h6>
+                </div>
 
-            {/* Flight Details Form */}
-            {isEditable &&
-              formInputs?.map(
-                ({
-                  name,
-                  label,
-                  required = true,
-                  controller: InputController = TextInputController,
-                  props = {}
-                }) => (
-                  <div className="col-xl-6 form-group mb-2 row " key={name}>
-                    <div className="col-lg-5">
-                      <FormInputLabel
-                        required={required}
-                        label={label || convertToTitleCase(name)}
-                        inputName={`${prefix}.${name}`}
-                      />
-                    </div>
-                    <div className="col-lg-7">
-                      <InputController
-                        control={control}
-                        name={`${prefix}.${name}`}
-                        placeholder={`Enter ${label || convertToTitleCase(name)}`}
-                        {...props}
-                      />
-                    </div>
-                  </div>
-                )
-              )}
+                {formInputs.map(({ name, label }) => {
+                  let value = segment?.[name] ?? 'N/A';
 
-            {/* flight details segmests view  */}
-            {!isEditable &&
-              formInputs?.map(({ name, label }) => {
-                let displayValue = segment?.[name] ?? 'N/A';
-                if (name === 'departureDate' || name === 'arrivalDate') {
-                  if (displayValue && displayValue !== 'N/A') {
-                    displayValue = prettyDateTime(displayValue, true);
-                  } else {
-                    displayValue = 'N/A';
+                  if (name === 'departureDate' || name === 'arrivalDate') {
+                    value =
+                      value && value !== 'N/A'
+                        ? prettyDateTime(value, true)
+                        : 'N/A';
                   }
-                }
 
-                return (
-                  <div className="col-xl-6 form-group mb-2 row" key={name}>
-                    <div className="col-lg-5">
-                      <FormInputLabel
-                        label={label || convertToTitleCase(name)}
-                        inputName={`${prefix}.${name}`}
-                      />
+                  if (name === 'cabinClassId') {
+                    value =
+                      cabinClassesOptions.find((opt) => opt.value === value)
+                        ?.label ?? value;
+                  }
+
+                  return (
+                    <div key={name} className="col-xl-6 form-group mb-2 row">
+                      <div className="col-lg-5">
+                        <FormInputLabel
+                          label={label || convertToTitleCase(name)}
+                        />
+                      </div>
+                      <div className="col-lg-7">
+                        <p className="mb-0 py-1 fw-medium">{value}</p>
+                      </div>
                     </div>
-                    <div className="col-lg-7">
-                      <p className="mb-0 py-1">{displayValue}</p>
+                  );
+                })}
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+        // ── EDIT MODE ───────────────────────────────────────
+        <div>
+          {currentSegments.map((segment, index) => {
+            const prefix = `${fieldArrayPath}[${index}]`;
+
+            return (
+              <div
+                key={segment.segmentId}
+                className="row mb-4 pb-3 border-bottom">
+                {index > 0 && <hr className="mt-3 mb-4" />}
+
+                <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
+                  <h6 className="m-0">
+                    <u>Segment {index + 1}</u>
+                  </h6>
+                </div>
+
+                {formInputs.map(
+                  ({
+                    name,
+                    label,
+                    required = true,
+                    controller: InputController = TextInputController,
+                    props = {}
+                  }) => (
+                    <div key={name} className="col-xl-6 form-group mb-2 row">
+                      <div className="col-lg-5">
+                        <FormInputLabel
+                          required={required}
+                          label={label || convertToTitleCase(name)}
+                          inputName={`${prefix}.${name}`}
+                        />
+                      </div>
+                      <div className="col-lg-7">
+                        <InputController
+                          control={control}
+                          name={`${prefix}.${name}`}
+                          placeholder={`Enter ${label || convertToTitleCase(name)}`}
+                          {...props}
+                        />
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-          </div>
-        );
-      })}
+                  )
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
