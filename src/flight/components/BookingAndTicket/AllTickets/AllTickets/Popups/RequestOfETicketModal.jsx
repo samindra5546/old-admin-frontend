@@ -41,7 +41,7 @@ const RequestOfETicketModal = ({
   });
 
   const directionSchema = yup.object().shape({
-    currentSegments: yup
+    expectedSegments: yup
       .array()
       .of(segmentSchema)
       .min(1, 'At least one segment is required per direction')
@@ -89,7 +89,7 @@ const RequestOfETicketModal = ({
         expectedFlightDate: group.expectedFlightDate,
 
         // What goes into the form fields / FieldArray
-        currentSegments: formSegments.map((seg) => ({
+        expectedSegments: formSegments.map((seg) => ({
           ...seg,
           // make sure all required fields are present
           originAirportCode: seg.originAirportCode ?? '',
@@ -336,9 +336,9 @@ const ReissueFlightSegments = ({
     '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
 
-  const fieldArrayPath = `directions.${journeyGroupIndex}.currentSegments`;
+  const fieldArrayPath = `directions.${journeyGroupIndex}.expectedSegments`;
 
-  const { fields: currentSegments } = useFieldArray({
+  const { fields: expectedSegments } = useFieldArray({
     control,
     name: fieldArrayPath,
     keyName: 'segmentId' // better than flightDetailsId
@@ -463,10 +463,9 @@ const ReissueFlightSegments = ({
 
                   if (name === 'cabinClassId') {
                     value =
-                      cabinClassesOptions.find((opt) => opt.value === value)
-                        ?.label ?? value;
+                      cabinClassesOptions.find((opt) => opt.id === value)
+                        ?.name ?? value;
                   }
-
                   return (
                     <div key={name} className="col-xl-6 form-group mb-2 row">
                       <div className="col-lg-5">
@@ -487,7 +486,7 @@ const ReissueFlightSegments = ({
       ) : (
         // ── EDIT MODE ───────────────────────────────────────
         <div>
-          {currentSegments.map((segment, index) => {
+          {expectedSegments.map((segment, index) => {
             const prefix = `${fieldArrayPath}[${index}]`;
 
             return (
