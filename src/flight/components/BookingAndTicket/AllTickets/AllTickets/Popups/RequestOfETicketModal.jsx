@@ -12,6 +12,7 @@ import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
+import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const RequestOfETicketModal = ({
@@ -36,8 +37,7 @@ const RequestOfETicketModal = ({
     airlineModel: requiredString('Airline Model'),
     flightTime: requiredString('Flight Time'),
     originTerminal: requiredString('Origin Terminal'),
-    destinationTerminal: requiredString('Destination Terminal'),
-    layoverDuration: requiredString('Layover Duration')
+    destinationTerminal: requiredString('Destination Terminal')
   });
 
   const directionSchema = yup.object().shape({
@@ -61,7 +61,11 @@ const RequestOfETicketModal = ({
   const checkboxRef = useRef(null);
   const originalDataRef = useRef(null);
 
-  const { data: { data: data = [] } = {}, isLoading: dataLoading } = useQuery(
+  const {
+    data: { data: apiData = [] } = {},
+    isLoading: dataLoading,
+    refetch
+  } = useQuery(
     [`/api/BookingRequestHistory/GetLatestActiveRequestDetails/${bookingId}`],
     {
       enabled: !!bookingId,
@@ -69,10 +73,17 @@ const RequestOfETicketModal = ({
     }
   );
 
-  useEffect(() => {
-    if (!data?.directions || data?.directions?.length === 0) return;
+  const { mutate: updateMutation, isLoading: updateLoading } = useFlightUpdate({
+    endpoint: '/api/BookingRequestHistory/UpdateBookingRequestSegments',
+    onSuccess: () => {
+      refetch();
+    }
+  });
 
-    const formattedDirections = data?.directions?.map((group) => {
+  useEffect(() => {
+    if (!apiData?.directions || apiData?.directions?.length === 0) return;
+
+    const formattedDirections = apiData?.directions?.map((group) => {
       // Decide which segments to put into the form (for editing)
       const formSegments =
         group.expectedSegments && group.expectedSegments.length > 0
@@ -80,6 +91,7 @@ const RequestOfETicketModal = ({
           : group.currentSegments;
 
       return {
+        id: group.id,
         journeyGroup: group.journeyGroup,
         currentOriginAirportCode: group.currentOriginAirportCode,
         currentDestinationAirportCode: group.currentDestinationAirportCode,
@@ -91,7 +103,8 @@ const RequestOfETicketModal = ({
         // What goes into the form fields / FieldArray
         expectedSegments: formSegments.map((seg) => ({
           ...seg,
-          // make sure all required fields are present
+          id: seg.id,
+          serialNo: seg.serialNo,
           originAirportCode: seg.originAirportCode ?? '',
           destinationAirportCode: seg.destinationAirportCode ?? '',
           departureDate: seg.departureDate ?? '',
@@ -112,7 +125,7 @@ const RequestOfETicketModal = ({
 
     originalDataRef.current = { directions: formattedDirections };
     reset({ directions: formattedDirections });
-  }, [data?.directions, reset]);
+  }, [apiData?.directions, reset]);
 
   const handleToggleEdit = () => {
     if (isEditable) {
@@ -124,7 +137,8 @@ const RequestOfETicketModal = ({
   };
 
   const onSubmit = (data) => {
-    console.log('Form Data Submitted: ', data);
+    const payload = { bookingRequestId: apiData?.bookingId, ...data };
+    updateMutation(payload);
   };
 
   return (
@@ -137,14 +151,14 @@ const RequestOfETicketModal = ({
       size="xl">
       <Modal.Header closeButton>
         <Modal.Title id="edit-eticker-preview-modal">
-          {!data?.bookingId && 'No Request Found'}
-          {data?.bookingId &&
+          {!apiData?.bookingId && 'No Request Found'}
+          {apiData?.bookingId &&
             'Request for ' +
-              (data?.isReissue
+              (apiData?.isReissue
                 ? 'Reissue'
-                : data?.isRefund
+                : apiData?.isRefund
                   ? 'Refund'
-                  : data?.isVoid
+                  : apiData?.isVoid
                     ? 'Void'
                     : '')}
         </Modal.Title>
@@ -153,7 +167,7 @@ const RequestOfETicketModal = ({
       <Modal.Body className="mx-2 p-4 passenger-info-edit">
         {dataLoading ? (
           <CustomLoading />
-        ) : !data?.bookingId ? (
+        ) : !apiData?.bookingId ? (
           <div className="alert alert-warning text-center" role="alert">
             No Data Found!
           </div>
@@ -163,11 +177,11 @@ const RequestOfETicketModal = ({
               <div className="table-responsive">
                 <div>
                   <span className="fw-bold">Request Date: </span>
-                  {prettyDateTime(data.requestDate, true) || 'N/A'}
+                  {prettyDateTime(apiData.requestDate, true) || 'N/A'}
                 </div>
                 <div className="mb-2">
                   <span className="fw-bold">Remarks: </span>
-                  {data?.remarks || 'N/A'}{' '}
+                  {apiData?.remarks || 'N/A'}{' '}
                 </div>
                 <h4>Passegers</h4>
                 <table className="table table-information table-borderless">
@@ -182,7 +196,7 @@ const RequestOfETicketModal = ({
                     </tr>
                   </tbody>
                   <tbody className="text-center">
-                    {data?.passengers?.map((pax, index) => (
+                    {apiData?.passengers?.map((pax, index) => (
                       <tr key={index + 1}>
                         <td className="d-flex justify-content-center align-items-end gap-2">
                           <input
@@ -203,109 +217,115 @@ const RequestOfETicketModal = ({
                   </tbody>
                 </table>
                 <br />
-                {data?.directions?.length &&
-                  !(data?.isRefund || data?.isRefund) > 0 && (
-                    <>
-                      <h4>Directions</h4>
-                      <table className="table table-information table-borderless table-fixed">
-                        <thead className="title fw-bold">
-                          <tr>
-                            <th>From</th>
-                            <th>To</th>
-                            <th>Actual Flight Date</th>
-                            <th>Expected Flight Date</th>
+                {apiData?.directions?.length > 0 &&
+                (apiData?.isRefund || apiData?.isVoid) ? (
+                  <Fragment>
+                    <h4>Directions</h4>
+                    <table className="table table-information table-borderless table-fixed">
+                      <thead className="title fw-bold">
+                        <tr>
+                          <th>From</th>
+                          <th>To</th>
+                          <th>Actual Flight Date</th>
+                          <th>Expected Flight Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {apiData?.directions?.map((s, i) => (
+                          <tr key={i}>
+                            <td>{s.currentOriginAirportCode}</td>
+                            <td>{s.currentDestinationAirportCode}</td>
+                            <td>{prettyDateTime(s.currentFlightDate, true)}</td>
+                            <td>
+                              {prettyDateTime(s.expectedFlightDate, true)}
+                            </td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {data?.directions?.map((s, i) => (
-                            <tr key={i}>
-                              <td>{s.currentOriginAirportCode}</td>
-                              <td>{s.currentDestinationAirportCode}</td>
-                              <td>
-                                {prettyDateTime(s.currentFlightDate, true)}
-                              </td>
-                              <td>
-                                {prettyDateTime(s.expectedFlightDate, true)}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </>
-                  )}
-
-                <div className="d-flex align-items-center gap-2 justify-content-end my-3">
-                  <input
-                    id="is-update"
-                    type="checkbox"
-                    className="form-check-input p-0 m-0"
-                    onChange={handleToggleEdit}
-                    ref={checkboxRef}
-                    checked={isEditable}
-                  />
-                  <label htmlFor="is-update" className="p-0 m-0">
-                    Update Data?
-                  </label>
-                </div>
-                {data?.directions?.length && data?.isReissue && (
-                  <div>
-                    {data?.directions?.map((d, i) => (
-                      <div key={i} className="border p-2 mb-4 border-dark">
-                        <div className="d-flex justify-content-between align-items-center m-0 p-0">
-                          <div>
-                            <h6>Departure</h6>
-                            <p>{d.currentOriginAirportCode}</p>
+                        ))}
+                      </tbody>
+                    </table>
+                  </Fragment>
+                ) : apiData?.directions?.length > 0 && apiData?.isReissue ? (
+                  <Fragment>
+                    <div className="d-flex align-items-center gap-2 justify-content-end my-3">
+                      <input
+                        id="is-update"
+                        type="checkbox"
+                        className="form-check-input p-0 m-0"
+                        onChange={handleToggleEdit}
+                        ref={checkboxRef}
+                        checked={isEditable}
+                      />
+                      <label htmlFor="is-update" className="p-0 m-0">
+                        Update Data?
+                      </label>
+                    </div>
+                    {apiData?.directions?.length > 0 && apiData?.isReissue && (
+                      <div>
+                        {apiData?.directions?.map((d, i) => (
+                          <div key={i} className="border p-2 mb-4 border-dark">
+                            <div className="d-flex justify-content-between align-items-center m-0 p-0">
+                              <div>
+                                <h6>Departure</h6>
+                                <p>{d.currentOriginAirportCode}</p>
+                              </div>
+                              <div>
+                                <h6>Arrival</h6>
+                                <p>{d.currentDestinationAirportCode}</p>
+                              </div>
+                              <div>
+                                <h6>Actual Flight Date</h6>
+                                <p>
+                                  {prettyDateTime(d.currentFlightDate, true)}
+                                </p>
+                              </div>
+                              <div>
+                                <h6>Expected Flight Date</h6>
+                                <p>
+                                  {prettyDateTime(d.expectedFlightDate, true)}
+                                </p>
+                              </div>
+                            </div>
+                            <ReissueFlightSegments
+                              data={apiData}
+                              control={control}
+                              journeyGroupIndex={i}
+                              isEditable={isEditable}
+                            />
                           </div>
-                          <div>
-                            <h6>Arrival</h6>
-                            <p>{d.currentDestinationAirportCode}</p>
-                          </div>
-                          <div>
-                            <h6>Actual Flight Date</h6>
-                            <p>{prettyDateTime(d.currentFlightDate, true)}</p>
-                          </div>
-                          <div>
-                            <h6>Expected Flight Date</h6>
-                            <p>{prettyDateTime(d.expectedFlightDate, true)}</p>
-                          </div>
-                        </div>
-                        <ReissueFlightSegments
-                          data={data}
-                          control={control}
-                          journeyGroupIndex={i}
-                          isEditable={isEditable}
-                        />
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+                    )}
 
-                {isEditable && (
-                  <div className="d-flex gap-2 justify-content-center mt-4">
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      disabled={!isEditable}>
-                      Submit
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-info"
-                      onClick={() => {
-                        checkboxRef.current.focus();
-                        if (originalDataRef.current) {
-                          reset(originalDataRef.current);
-                        }
-                      }}>
-                      Reset
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={() => setIsEditable(!isEditable)}>
-                      Cancel
-                    </button>
-                  </div>
+                    {isEditable && (
+                      <div className="d-flex gap-2 justify-content-center mt-4">
+                        <button
+                          type="submit"
+                          className="btn btn-primary"
+                          disabled={updateLoading}>
+                          Submit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-info"
+                          onClick={() => {
+                            checkboxRef.current.focus();
+                            if (originalDataRef.current) {
+                              reset(originalDataRef.current);
+                            }
+                          }}>
+                          Reset
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger"
+                          onClick={() => setIsEditable(!isEditable)}>
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </Fragment>
+                ) : (
+                  <></>
                 )}
               </div>
             </form>
@@ -428,9 +448,6 @@ const ReissueFlightSegments = ({
       props: {
         type: 'number'
       }
-    },
-    {
-      name: 'layoverDuration'
     }
   ];
   return (
