@@ -650,7 +650,7 @@ const FlightExchangeRules = () => {
                                 activeText="Yes"
                                 inactiveText="No"
                                 isActive={
-                                  data?.reissueJourneyChangeAllowed || 'N/A'
+                                  data?.reissueJourneyChangeAllowed
                                 }
                               />
                             </td>
@@ -659,7 +659,7 @@ const FlightExchangeRules = () => {
                                 activeText="Yes"
                                 inactiveText="No"
                                 isActive={
-                                  data?.reissueCabinClassUpgradeAllowed || 'N/A'
+                                  data?.reissueCabinClassUpgradeAllowed
                                 }
                               />
                             </td>

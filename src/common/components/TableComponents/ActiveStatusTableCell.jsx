@@ -22,4 +22,3 @@ const ActiveStatusTableCell = ({
 };
 
 export default ActiveStatusTableCell;
-
