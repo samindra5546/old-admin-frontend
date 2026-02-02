@@ -523,7 +523,7 @@ const ReissueFlightSegments = ({
         <div>
           {!expectedSegments.length && (
             <div className="alert alert-warning text-center py-4">
-              No segment data available for expected itinerary
+              No segment data available for current itinerary
             </div>
           )}
           {expectedSegments?.map((segment, index) => {
