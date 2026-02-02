@@ -102,7 +102,7 @@ const RequestOfETicketModal = ({
         expectedFlightDate: group.expectedFlightDate,
 
         // What goes into the form fields / FieldArray
-        expectedSegments: formSegments.map((seg) => ({
+        expectedSegments: formSegments?.map((seg) => ({
           ...seg,
           id: seg.id,
           serialNo: seg.serialNo,
@@ -305,33 +305,34 @@ const RequestOfETicketModal = ({
                       </div>
                     )}
 
-                    {isEditable && (
-                      <div className="d-flex gap-2 justify-content-center mt-4">
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={updateLoading}>
-                          Submit
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-info"
-                          onClick={() => {
-                            checkboxRef.current.focus();
-                            if (originalDataRef.current) {
-                              reset(originalDataRef.current);
-                            }
-                          }}>
-                          Reset
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={() => setIsEditable(!isEditable)}>
-                          Cancel
-                        </button>
-                      </div>
-                    )}
+                    {isEditable &&
+                      !!apiData?.directions?.[0]?.expectedSegments?.length && (
+                        <div className="d-flex gap-2 justify-content-center mt-4">
+                          <button
+                            type="submit"
+                            className="btn btn-primary"
+                            disabled={updateLoading}>
+                            Submit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-info"
+                            onClick={() => {
+                              checkboxRef.current.focus();
+                              if (originalDataRef.current) {
+                                reset(originalDataRef.current);
+                              }
+                            }}>
+                            Reset
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={() => setIsEditable(!isEditable)}>
+                            Cancel
+                          </button>
+                        </div>
+                      )}
                   </Fragment>
                 ) : (
                   <></>
@@ -476,7 +477,7 @@ const ReissueFlightSegments = ({
               No segment data available for expected itinerary
             </div>
           ) : (
-            displaySegments.map((segment, index) => (
+            displaySegments?.map((segment, index) => (
               <div key={index} className="row">
                 <div className="col-12 d-flex justify-content-between align-items-center mb-3">
                   <h6 className="m-0">
@@ -484,7 +485,7 @@ const ReissueFlightSegments = ({
                   </h6>
                 </div>
 
-                {formInputs.map(({ name, label }) => {
+                {formInputs?.map(({ name, label }) => {
                   let value = segment?.[name] || 'N/A';
 
                   if (name === 'departureDate' || name === 'arrivalDate') {
@@ -519,7 +520,12 @@ const ReissueFlightSegments = ({
       ) : (
         // ── EDIT MODE ───────────────────────────────────────
         <div>
-          {expectedSegments.map((segment, index) => {
+          {!expectedSegments.length && (
+            <div className="alert alert-warning text-center py-4">
+              No segment data available for expected itinerary
+            </div>
+          )}
+          {expectedSegments?.map((segment, index) => {
             const prefix = `${fieldArrayPath}[${index}]`;
 
             return (
@@ -532,7 +538,7 @@ const ReissueFlightSegments = ({
                   </h6>
                 </div>
 
-                {formInputs.map(
+                {formInputs?.map(
                   ({
                     name,
                     label,
