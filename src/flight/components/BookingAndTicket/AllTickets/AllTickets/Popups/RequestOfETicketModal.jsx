@@ -305,8 +305,9 @@ const RequestOfETicketModal = ({
                       </div>
                     )}
 
-                    {isEditable &&
-                      !!apiData?.directions?.[0]?.expectedSegments?.length && (
+                    {(!!apiData?.directions?.[0]?.expectedSegments?.length ||
+                      !!apiData?.directions?.[0]?.currentSegments?.length) &&
+                      isEditable && (
                         <div className="d-flex gap-2 justify-content-center mt-4">
                           <button
                             type="submit"
