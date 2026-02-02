@@ -7,8 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import {
-  isBeforeCurrentDateTime,
-  prettyDateTime
+  dateFormatter,
+  isBeforeCurrentDateTime
 } from '../../../../../../utilities/dateFormatter';
 import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
@@ -269,12 +269,13 @@ const ReissueRequestedModal = ({
                     <tr key={i}>
                       <td>{s.currentOriginAirportCode}</td>
                       <td>{s.currentDestinationAirportCode}</td>
-                      <td>{prettyDateTime(s.currentFlightDate, true)}</td>
+                      <td>{dateFormatter(s.currentFlightDate)}</td>
                       <td>
                         <DatePickerController
                           control={control}
                           name={`bookingRequestDirections.${i}.expectedFlightDate`}
                           min={new Date()}
+                          dateOnly
                           readOnly={isBeforeCurrentDateTime(
                             s?.currentFlightDate
                           )}

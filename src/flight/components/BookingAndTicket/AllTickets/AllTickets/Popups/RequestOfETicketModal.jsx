@@ -8,7 +8,10 @@ import FormInputLabel from '../../../../../../common/components/FormComponents/F
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import useValidatedForm from '../../../../../../common/hooks/useValidatedForm';
-import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 import { validateNumber } from '../../../../../../utilities/validationUtils';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
@@ -251,10 +254,8 @@ const RequestOfETicketModal = ({
                           <tr key={i}>
                             <td>{s.currentOriginAirportCode}</td>
                             <td>{s.currentDestinationAirportCode}</td>
-                            <td>{prettyDateTime(s.currentFlightDate, true)}</td>
-                            <td>
-                              {prettyDateTime(s.expectedFlightDate, true)}
-                            </td>
+                            <td>{dateFormatter(s.currentFlightDate)}</td>
+                            <td>{dateFormatter(s.expectedFlightDate)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -290,15 +291,11 @@ const RequestOfETicketModal = ({
                               </div>
                               <div>
                                 <h6>Actual Flight Date</h6>
-                                <p>
-                                  {prettyDateTime(d.currentFlightDate, true)}
-                                </p>
+                                <p>{dateFormatter(d.currentFlightDate)}</p>
                               </div>
                               <div>
                                 <h6>Expected Flight Date</h6>
-                                <p>
-                                  {prettyDateTime(d.expectedFlightDate, true)}
-                                </p>
+                                <p>{dateFormatter(d.expectedFlightDate)}</p>
                               </div>
                             </div>
                             <ReissueFlightSegments

@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import CheckBoxInputController from '../../../../../../common/components/FormComponents/CheckBoxInputController';
-import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../../../../utilities/dateFormatter';
 import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
@@ -196,7 +196,7 @@ const RefundRequestedModal = ({
                       <tr key={index}>
                         <td>{seg.currentOriginAirportCode}</td>
                         <td>{seg.currentDestinationAirportCode}</td>
-                        <td>{prettyDateTime(seg.currentFlightDate, true)}</td>
+                        <td>{dateFormatter(seg.currentFlightDate)}</td>
                       </tr>
                     ))}
                   </tbody>
