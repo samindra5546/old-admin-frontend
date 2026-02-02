@@ -37,7 +37,14 @@ const RequestOfETicketModal = ({
     airlineModel: requiredString('Airline Model'),
     flightTime: requiredString('Flight Time'),
     originTerminal: requiredString('Origin Terminal'),
-    destinationTerminal: requiredString('Destination Terminal')
+    destinationTerminal: requiredString('Destination Terminal'),
+    techStops: yup
+      .number()
+      .transform((p, o) => (o === '' ? 0 : p))
+      .min(0, 'Tech Stops can not be negative')
+      .max(999, 'Tech Stops can not be more than 3 digits')
+      .nullable()
+      .notRequired()
   });
 
   const directionSchema = yup.object().shape({
