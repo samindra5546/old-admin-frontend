@@ -6,12 +6,11 @@ import { Modal, Nav, Tab } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { exportPdfToBase64Async } from '../../../../../../utilities/exportPdfUtils';
+import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import DynamicInvoiceByType from '../../../../Common/ReportTemplates/DynamicInvoiceByType';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import EmailConfigurations from './EmailConfigurations';
-import { handleOnErrorValidationMessage } from '../../../../../helpers/validationMessageHandler';
 
 const SendInvoiceEmail = ({
   open = false,
@@ -69,14 +68,14 @@ const SendInvoiceEmail = ({
     onSettled: () => setIsMailSending(false)
   });
 
-  const { mutate: emailEticketMutationForReissue } = useFlightUpdate({
-    endpoint: '/api/Email/SendEmailForReissue',
-    isMultiPart: true,
-    onSuccess: () => {
-      handleClose();
-    },
-    onSettled: () => setIsMailSending(false)
-  });
+  // const { mutate: emailEticketMutationForReissue } = useFlightUpdate({
+  //   endpoint: '/api/Email/SendEmailForReissue',
+  //   isMultiPart: true,
+  //   onSuccess: () => {
+  //     handleClose();
+  //   },
+  //   onSettled: () => setIsMailSending(false)
+  // });
 
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
@@ -85,15 +84,15 @@ const SendInvoiceEmail = ({
     data['cc'] = data?.cc?.map((e) => e?.value);
     data['base64FileName'] = `Invoice ID ${bookingInvoiceId}`;
 
-    if (invoiceTypeId === 2) {
-      data['invoiceId'] = bookingInvoiceId;
-      emailEticketMutationForReissue(
-        toFormData(data, {
-          separator: 'bracket'
-        })
-      );
-      return;
-    }
+    // if (invoiceTypeId === 2) {
+    //   data['invoiceId'] = bookingInvoiceId;
+    //   emailEticketMutationForReissue(
+    //     toFormData(data, {
+    //       separator: 'bracket'
+    //     })
+    //   );
+    //   return;
+    // }
 
     emailEticketMutation(
       toFormData(data, {
