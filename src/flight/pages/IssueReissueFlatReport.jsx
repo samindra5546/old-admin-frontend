@@ -284,9 +284,7 @@ function IssueReissueFlatReport() {
                         {/* sales details */}
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
-                        <th rowSpan={2}>
-                          Reissue <br /> Request Method
-                        </th>
+                        <th rowSpan={2}>Reissue Method</th>
                         <th rowSpan={2}>Remarks</th>
                         {/* user info */}
                         <th rowSpan={2}>User ID</th>

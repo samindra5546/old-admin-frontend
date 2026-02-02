@@ -277,6 +277,7 @@ const Supplier = () => {
     setValue('isBrandedFareEnabled', data?.isBrandedFareEnabled);
     setValue('hasReissueAPI', data?.hasReissueAPI);
     setValue('hasRefundAPI', data?.hasRefundAPI);
+    setValue('hasVoidAPI', data?.hasVoidAPI);
 
     setValue('isAutoIntlTicketOneWay', data?.isAutoIntlTicketOneWay);
     setValue('isAutoIntlTicketOneWayToBD', data?.isAutoIntlTicketOneWayToBD);
@@ -412,7 +413,6 @@ const Supplier = () => {
         defaultValue: false
       }
     },
-   
     {
       name: 'hasReissueAPI',
       label: 'Reissue API Available',
@@ -422,7 +422,8 @@ const Supplier = () => {
         inactiveText: 'No',
         defaultValue: false
       }
-    }, {
+    },
+    {
       name: 'isColorCodeVisible',
       label: 'Color Code Visible',
       controller: SwitchInputController,
@@ -435,6 +436,16 @@ const Supplier = () => {
     {
       name: 'hasRefundAPI',
       label: 'Refund API Available',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes',
+        inactiveText: 'No',
+        defaultValue: false
+      }
+    },
+    {
+      name: 'hasVoidAPI',
+      label: 'Void API Available',
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Yes',
@@ -577,6 +588,16 @@ const Supplier = () => {
     {
       field: 'hasRefundAPI',
       headerName: 'Refund API Available',
+      renderCell: ({ value }) =>
+        value ? (
+          <span className="text-success">Yes</span>
+        ) : (
+          <span className="text-danger">No</span>
+        )
+    },
+    {
+      field: 'hasVoidAPI',
+      headerName: 'Void API Available',
       renderCell: ({ value }) =>
         value ? (
           <span className="text-success">Yes</span>

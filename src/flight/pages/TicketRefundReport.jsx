@@ -247,7 +247,7 @@ function TicketRefundReport() {
                         <th rowSpan={2}>Invoice ID</th>
                         <th rowSpan={2}>Invoice Type</th>
                         <th rowSpan={2}>
-                          Refund <br /> Request Method
+                          Refund Method
                         </th>
                         <th rowSpan={2}>Remarks</th>
                         {/* user info */}
