@@ -5,6 +5,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
+import AddOnsRefundInvoice from '../components/BookingAndTicket/Invoices/AddOnsRefundInvoice';
 import PaymentReversalInvoice from '../components/BookingAndTicket/Invoices/PaymentReversalInvoice';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
@@ -234,6 +235,12 @@ const GenerateNewInvoice = () => {
                           }>
                           <option value={3}>Payment Reversal Invoice</option>
                         </PermissionWrapper>
+                        {/* <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GeneratePaymentReverseInvoice
+                          }> */}
+                        <option value={4}>Add Ons Refund Invoice</option>
+                        {/* </PermissionWrapper> */}
                       </select>
                     </div>
                     <div className="col-lg-4">
@@ -291,6 +298,15 @@ const GenerateNewInvoice = () => {
                 invoiceId={invoiceId}
                 isLoading={paymentReverseInvoiceDataLoading}
                 isLoadingUpdate={paymentReverseInvoiceDataLoadingForUpdate}
+              />
+            )}
+
+            {invoiceType === 4 && (
+              <AddOnsRefundInvoice
+                // invoiceData={paymentReverseInvoiceData}
+                // invoiceId={invoiceId}
+                // isLoading={paymentReverseInvoiceDataLoading}
+                // isLoadingUpdate={paymentReverseInvoiceDataLoadingForUpdate}
               />
             )}
           </div>
