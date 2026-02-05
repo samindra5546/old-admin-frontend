@@ -160,7 +160,7 @@ const CouponDynamicConfiguration = () => {
 
   const couponSchema = yup.object().shape({
     suppliers: yup.lazy(() =>
-      singleCoupon?.isForComboFare
+      singleCoupon?.isForComboFare && singleCoupon?.flightType === 1
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -170,11 +170,23 @@ const CouponDynamicConfiguration = () => {
               })
             )
             .length(2, 'Supplier is required (Exact 2 suppliers)')
-        : yup.string().trim().required('Supplier is required')
+        : singleCoupon?.isForComboFare &&
+            (singleCoupon?.flightType === 2 || !singleCoupon?.flightType)
+          ? yup
+              .array()
+              .transform((val) => (val == null ? [] : val))
+              .of(
+                yup.object({
+                  code: yup.string().required('Supplier code is required')
+                })
+              )
+              .min(1, 'Supplier is required')
+              .max(2, 'Supplier can not more than two')
+          : yup.string().trim().required('Supplier is required')
     ),
 
     airlines: yup.lazy(() =>
-      singleCoupon?.isForComboFare
+      singleCoupon?.isForComboFare && singleCoupon?.flightType === 1
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -184,7 +196,19 @@ const CouponDynamicConfiguration = () => {
               })
             )
             .length(2, 'Airlines is required (Exact 2 airlines)')
-        : yup.string().trim().required('Airlines is required')
+        : singleCoupon?.isForComboFare &&
+            (singleCoupon?.flightType === 2 || !singleCoupon?.flightType)
+          ? yup
+              .array()
+              .transform((val) => (val == null ? [] : val))
+              .of(
+                yup.object({
+                  code: yup.string().required('Airline is required')
+                })
+              )
+              .min(1, 'Airlines is required')
+              .max(2, 'Airlines can not more than two')
+          : yup.string().trim().required('Airlines is required')
     ),
     departureAirportCode: yup
       .string()
@@ -312,6 +336,7 @@ const CouponDynamicConfiguration = () => {
         ? data?.blackOutDates
         : []
     };
+
     if (!dynamicConfigId) {
       couponCreateMutate(payload);
     } else {
