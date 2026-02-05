@@ -217,7 +217,10 @@ const FlightExchangeRules = () => {
       isActive: true,
       refundDecideAutoOnPaxSelection: false,
       reissueJourneyChangeAllowed: true,
-      reissueCabinClassUpgradeAllowed: true
+      reissueCabinClassUpgradeAllowed: true,
+      voidJourneySelectionType: null,
+      refundJourneySelectionType: null,
+      reissueJourneySelectionType: null
     }
   });
 
@@ -297,7 +300,8 @@ const FlightExchangeRules = () => {
       label: 'Full Journey Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: selectionTypes
+        options: selectionTypes,
+        isClearable: true
       }
     },
     {
@@ -336,7 +340,8 @@ const FlightExchangeRules = () => {
       label: 'Full Journey Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: selectionTypes
+        options: selectionTypes,
+        isClearable: true
       }
     },
     {
@@ -417,7 +422,8 @@ const FlightExchangeRules = () => {
       label: 'Full Journey Type',
       controller: ReactSelectInputController,
       inputProps: {
-        options: selectionTypes
+        options: selectionTypes,
+        isClearable: true
       }
     },
     {
@@ -649,18 +655,14 @@ const FlightExchangeRules = () => {
                               <ActiveStatusTableCell
                                 activeText="Yes"
                                 inactiveText="No"
-                                isActive={
-                                  data?.reissueJourneyChangeAllowed
-                                }
+                                isActive={data?.reissueJourneyChangeAllowed}
                               />
                             </td>
                             <td>
                               <ActiveStatusTableCell
                                 activeText="Yes"
                                 inactiveText="No"
-                                isActive={
-                                  data?.reissueCabinClassUpgradeAllowed
-                                }
+                                isActive={data?.reissueCabinClassUpgradeAllowed}
                               />
                             </td>
                             {/* actions  */}
