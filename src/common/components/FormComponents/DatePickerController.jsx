@@ -1,10 +1,4 @@
-import {
-  Fragment,
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef
-} from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 
@@ -24,6 +18,19 @@ const DatePickerController = forwardRef(
     ref
   ) => {
     const datePickerRef = useRef(null);
+    const wrapperRef = useRef(null);
+
+    const getContainer = () => {
+      const element = wrapperRef.current;
+      if (!element) return document.body;
+
+      // Find closest modal container
+      const modal =
+        element.closest('.passenger-info-edit') ||
+        element.closest('.modal-body');
+
+      return modal || document.body;
+    };
 
     useImperativeHandle(ref, () => ({
       focus: () => {
@@ -49,7 +56,7 @@ const DatePickerController = forwardRef(
           }, [error]);
 
           return (
-            <Fragment>
+            <div ref={wrapperRef}>
               <DatePicker
                 ref={datePickerRef}
                 editable={false}
@@ -74,10 +81,11 @@ const DatePickerController = forwardRef(
                 }
                 inputRef={fieldRef}
                 cleanable={isClearable}
+                container={getContainer}
               />
 
               {error && <p className="text-danger m-0">{error?.message}</p>}
-            </Fragment>
+            </div>
           );
         }}
       />
