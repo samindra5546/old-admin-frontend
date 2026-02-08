@@ -9,6 +9,7 @@ import {
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
 import { FaMoneyBillAlt } from 'react-icons/fa';
+import { IoIosCheckbox } from 'react-icons/io';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import PermissionWrapper from '../../../../../common/components/AuthorizationComponents/PermissionWrapper';
@@ -18,7 +19,10 @@ import {
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
 import flightAPI from '../../../../helpers/flightAPI';
-import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
+import {
+  defaultConfirmation,
+  deleteConfirmation
+} from '../../../../helpers/swalConfirmations';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import TableEmptyMessage from '../../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../../SharedLayouts/TableLoaderSkeleton';
@@ -160,6 +164,25 @@ const InvoiceRegistryTable = ({
       }
     }
   });
+
+  const { mutate: markAsApproveMutate } = useFlightUpdate({
+    endpoint: `/api/AllTicket/UpdateInvoiceAsQuotationApproved/${invoiceId}`,
+    onSuccess: () => {
+      refetchAllInvoices();
+    }
+  });
+
+  const handleMarkAsApproved = async (invoiceId) => {
+    if (!invoiceId) return;
+    const { isConfirmed } = await defaultConfirmation(
+      undefined,
+      'Yes, Approve'
+    );
+
+    if (isConfirmed) {
+      markAsApproveMutate();
+    }
+  };
 
   const handleDelete = async (id) => {
     if (!id) return;
@@ -387,6 +410,25 @@ const InvoiceRegistryTable = ({
                                 </button>
                               </PermissionWrapper>
 
+                              <PermissionWrapper
+                                componentCode={
+                                  FlightComponentCode.QuotationStatusApprove
+                                }>
+                                <button
+                                  className="btn p-0"
+                                  title="Mark As Approve"
+                                  disabled={
+                                    invoiceData?.invoiceTypeId !== 3 ||
+                                    invoiceData?.quotationStatus === 'Approved'
+                                  }
+                                  onClick={() => {
+                                    setInvoiceId(invoiceData?.id);
+                                    handleMarkAsApproved(invoiceData?.id);
+                                  }}>
+                                  <IoIosCheckbox className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
                               {actionEnabled && (
                                 <PermissionWrapper
                                   componentCode={
@@ -546,6 +588,25 @@ const InvoiceRegistryTable = ({
                                     setInvoiceBookingId(invoiceData?.bookingId);
                                   }}>
                                   <AiFillMail className="cusotom-icon" />
+                                </button>
+                              </PermissionWrapper>
+
+                              <PermissionWrapper
+                                componentCode={
+                                  FlightComponentCode.QuotationStatusApprove
+                                }>
+                                <button
+                                  className="btn p-0"
+                                  title="Mark As Approve"
+                                  disabled={
+                                    invoiceData?.invoiceTypeId !== 3 ||
+                                    invoiceData?.quotationStatus === 'Approved'
+                                  }
+                                  onClick={() => {
+                                    setInvoiceId(invoiceData?.id);
+                                    handleMarkAsApproved(invoiceData?.id);
+                                  }}>
+                                  <IoIosCheckbox className="cusotom-icon" />
                                 </button>
                               </PermissionWrapper>
 
