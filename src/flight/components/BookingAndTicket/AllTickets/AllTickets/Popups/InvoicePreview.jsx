@@ -166,7 +166,7 @@ const InvoicePreview = ({
                     {prettyDateTime(
                       filteredReissueInvoiceData.quotationExpireTime,
                       true
-                    ) ?? 'N/A'}
+                    ) || 'N/A'}
                   </td>
                 </tr>
               </tbody>
@@ -355,7 +355,7 @@ const InvoicePreview = ({
                     {prettyDateTime(
                       filteredRefundInvoiceData.quotationExpireTime,
                       true
-                    ) ?? 'N/A'}
+                    ) || 'N/A'}
                   </td>
                 </tr>
               </tbody>
