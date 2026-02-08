@@ -1,6 +1,13 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  Fragment,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState
+} from 'react';
 import { Controller } from 'react-hook-form';
-import { DatePicker } from 'rsuite';
+import { DatePicker, Input, Popover, Whisper } from 'rsuite';
 
 const DatePickerController = forwardRef(
   (
@@ -13,11 +20,13 @@ const DatePickerController = forwardRef(
       readOnly = false,
       dateOnly = false,
       preserveTime = false,
-      isClearable = false
+      isClearable = false,
+      yearOnly = false
     },
     ref
   ) => {
     const datePickerRef = useRef(null);
+    const yearInputRef = useRef(null);
     const wrapperRef = useRef(null);
 
     const getContainer = () => {
@@ -34,10 +43,166 @@ const DatePickerController = forwardRef(
 
     useImperativeHandle(ref, () => ({
       focus: () => {
-        const input = datePickerRef.current?.root?.querySelector('input');
-        if (input) input.focus();
+        if (yearOnly) {
+          yearInputRef.current?.focus();
+        } else {
+          const input = datePickerRef.current?.root?.querySelector('input');
+          if (input) input.focus();
+        }
       }
     }));
+
+    // Custom Year Picker Component
+    const CustomYearPicker = ({ value, onChange, placeholder, disabled }) => {
+      const [isOpen, setIsOpen] = useState(false);
+
+      // Generate years list
+      const currentYear = new Date().getFullYear();
+      const startYear = min ? new Date(min).getFullYear() : currentYear - 150;
+      const endYear = max ? new Date(max).getFullYear() : currentYear - 1;
+
+      const years = Array.from(
+        { length: endYear - startYear + 1 },
+        (_, i) => startYear + i
+      );
+
+      const handleYearSelect = (year) => {
+        const date = new Date(year, 0, 6); // June 1st of selected year
+        onChange(date);
+        setIsOpen(false);
+      };
+
+      const handleClear = () => {
+        onChange(null);
+      };
+
+      const handleClose = () => {
+        setIsOpen(false);
+      };
+      const handleInputClick = () => {
+        if (!disabled) {
+          setIsOpen(true);
+        }
+      };
+
+      const yearContent = (
+        <div
+          style={{
+            width: '200px',
+            padding: '10px',
+            maxHeight: '250px',
+            overflowY: 'auto'
+          }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '8px'
+            }}>
+            {years?.reverse()?.map((year) => {
+              const isDisabled =
+                (min && year < new Date(min).getFullYear()) ||
+                (max && year > new Date(max).getFullYear());
+
+              return (
+                <button
+                  key={year}
+                  onClick={() => !isDisabled && handleYearSelect(year)}
+                  disabled={isDisabled}
+                  style={{
+                    padding: '8px 4px',
+                    border: '1px solid #3ca5a8',
+                    background:
+                      value && value.getFullYear() === year
+                        ? '#14a5ab'
+                        : isDisabled
+                          ? '#f5f5f5'
+                          : 'white',
+                    color:
+                      value && value.getFullYear() === year
+                        ? 'white'
+                        : isDisabled
+                          ? '#999'
+                          : 'black',
+                    cursor: isDisabled ? 'not-allowed' : 'pointer',
+                    borderRadius: '4px',
+                    fontSize: '14px',
+                    textAlign: 'center',
+                    '&:hover': !isDisabled && {
+                      backgroundColor: '#f5f5f5'
+                    }
+                  }}>
+                  {year}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+
+      return (
+        <div style={{ position: 'relative' }}>
+          <Whisper
+            placement="bottomStart"
+            trigger="click"
+            open={isOpen}
+            onOpen={() => !disabled && setIsOpen(true)}
+            onClose={() => setIsOpen(false)}
+            speaker={<Popover full>{yearContent}</Popover>}
+            disabled={disabled}>
+            <Input
+              ref={yearInputRef}
+              value={value ? value.getFullYear().toString() : ''}
+              placeholder={placeholder}
+              readOnly
+              disabled={disabled}
+              onClick={handleInputClick}
+              style={{
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                width: '100%',
+                color: '#000',
+                backgroundColor: disabled ? '#f5f5f5' : 'white',
+                borderColor: '#3ca5a8',
+                borderRadius: '0.625rem',
+                padding: '10px 12px'
+              }}
+            />
+          </Whisper>
+
+          {isOpen && (
+            <div
+              style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                zIndex: 9998,
+                backgroundColor: 'transparent'
+              }}
+              onClick={handleClose}
+            />
+          )}
+
+          {isClearable && value && !isOpen && (
+            <span
+              onClick={handleClear}
+              style={{
+                position: 'absolute',
+                right: '8px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                cursor: 'pointer',
+                color: '#999',
+                fontSize: '12px',
+                zIndex: 1
+              }}>
+              ✕
+            </span>
+          )}
+        </div>
+      );
+    };
 
     return (
       <Controller
@@ -50,11 +215,37 @@ const DatePickerController = forwardRef(
         }) => {
           useEffect(() => {
             if (error) {
-              const input = datePickerRef.current?.root?.querySelector('input');
-              if (input) input.focus();
+              if (yearOnly) {
+                yearInputRef.current?.focus();
+              } else {
+                const input =
+                  datePickerRef.current?.root?.querySelector('input');
+                if (input) input.focus();
+              }
             }
-          }, [error]);
+          }, [error, yearOnly]);
 
+          // Handle yearOnly case
+          if (yearOnly) {
+            return (
+              <Fragment>
+                <CustomYearPicker
+                  value={getInputValue(fieldValue)}
+                  onChange={(value) =>
+                    fieldOnChange(
+                      handleInputValueChange(value, fieldValue, preserveTime)
+                    )
+                  }
+                  placeholder="YYYY"
+                  disabled={readOnly}
+                  isClearable={isClearable}
+                />
+                {error && <p className="text-danger m-0">{error?.message}</p>}
+              </Fragment>
+            );
+          }
+
+          // Regular DatePicker for date/time
           return (
             <div ref={wrapperRef}>
               <DatePicker

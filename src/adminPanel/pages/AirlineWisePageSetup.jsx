@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import * as yup from 'yup';
 import FormPermissionWrapper from '../../common/components/AuthorizationComponents/FormPermissionWrapper';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
 import ImageInputController from '../../common/components/FormComponents/ImageInputController';
 import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
@@ -133,12 +134,9 @@ const AirlineWisePageSetup = () => {
         .matches(/^[A-Z]*$/, 'ICAO Code must be uppercase letters'),
       fleetSize: validateNumber()
         .required('Fleet Size is Required')
-        .min(0, 'Fleet Size must be at least 0'),
-      foundedYear: yup
-        .string()
-        .trim()
-        .required('Founded Year is Required')
-        .length(4, 'Founded Year must be 4 digits'),
+        .min(1, 'Fleet Size must be positive number'),
+      foundedYear: yup.string().trim().required('Founded Year is Required'),
+      // .length(4, 'Founded Year must be 4 digits'),
       destinationDetails: yup
         .string()
         .trim()
@@ -234,7 +232,8 @@ const AirlineWisePageSetup = () => {
         typeof data.metaImageFileName === 'object'
           ? data.metaImageFileName
           : null,
-      isMetaImageDeleted: !data.metaImageFileName
+      isMetaImageDeleted: !data.metaImageFileName,
+      foundedYear: data.foundedYear?.slice(0, 4)
     };
 
     if (!airlineId) {
@@ -312,7 +311,11 @@ const AirlineWisePageSetup = () => {
     },
     {
       name: 'foundedYear',
-      required: true
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        yearOnly: true
+      }
     },
     {
       name: 'destinationDetails',
