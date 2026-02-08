@@ -9,6 +9,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
   return (
     <div className="row">
       {pathname !== '/alliance-configuration' &&
+        pathname !== '/dynamic-add-ons-policy' &&
         pathname !== '/dynamic-charge-management' && (
           <div className="col-xl-6">
             <div className="form-group mb-3 row">
