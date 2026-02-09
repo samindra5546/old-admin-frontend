@@ -18,6 +18,7 @@ const GenerateNewInvoice = () => {
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
   const [reissueInvoiceData, setReissueInvoiceData] = useState({});
   const [refundInvoiceData, setRefundInvoiceData] = useState({});
+  const [addOnsRefundInvoiceData, setAddOnsRefundInvoiceData] = useState({});
   const [paymentReverseInvoiceData, setPaymentReverseInvoiceData] = useState(
     {}
   );
@@ -63,6 +64,8 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
         }
 
         setInvoiceType(invoiceType);
@@ -114,6 +117,8 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
         }
 
         setInvoiceType(invoiceType);
@@ -165,6 +170,61 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  //Add Ons Invoice
+  const { isLoading: addOnsRefundInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 4),
+      onSuccess: ({ data }) => {
+        setAddOnsRefundInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Refund
+  const { isLoading: addOnsRefundInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByPassengerForUpdate/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6),
+      onSuccess: ({ data }) => {
+        setRefundInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
         }
 
         setInvoiceType(invoiceType);
@@ -301,12 +361,15 @@ const GenerateNewInvoice = () => {
               />
             )}
 
+            {invoiceId &&
+              paymentReverseInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 6 && <CustomLoading />}
             {invoiceType === 4 && (
               <AddOnsRefundInvoice
-                // invoiceData={paymentReverseInvoiceData}
-                // invoiceId={invoiceId}
-                // isLoading={paymentReverseInvoiceDataLoading}
-                // isLoadingUpdate={paymentReverseInvoiceDataLoadingForUpdate}
+                invoiceData={addOnsRefundInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={addOnsRefundInvoiceDataLoading}
+                isLoadingUpdate={addOnsRefundInvoiceDataLoadingForUpdate}
               />
             )}
           </div>

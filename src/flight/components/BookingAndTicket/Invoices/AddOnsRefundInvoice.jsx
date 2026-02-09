@@ -4,57 +4,14 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { handleNumberInput } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import CustomLoading from '../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../SharedLayouts/Toaster';
 
-const invoiceData = {
-  invoiceTypeId: 4,
-  bookingId: 4039,
-  invoiceId: 0,
-  invoiceCode: null,
-  bookingCode: 'FT2601FS2606UX524844',
-  bookingDate: '2026-01-26T18:52:48.448Z',
-  uniqueTransID: 'UT2601HY2606DI505786',
-  pnr: '08XA4K',
-  airlinePNR: '08XA4K',
-  subTotal: 500,
-  convenienceFeeRate: 0,
-  convenienceFeeAmount: 0,
-  grandTotal: 500,
-  usdSellingRate: 0,
-  isUsdPayment: false,
-  grandTotalUsd: 0,
-  remarks: null,
-  quotationStatus: null,
-  quotationStatusName: '',
-  passengersInfo: [
-    {
-      isChecked: true,
-      bookingPassengerId: 5880,
-      bookingInvoicePassengerDetailId: 0,
-      ticketNumber: '7792411138815',
-      passengerName: 'Aurnab Das',
-      passengerTypeId: 1,
-      passengerTypeName: 'ADT',
-      purchasePrice: 500
-    },
-    {
-      isChecked: true,
-      bookingPassengerId: 5880,
-      bookingInvoicePassengerDetailId: 0,
-      ticketNumber: '7792411138815',
-      passengerName: 'Aurnab Das',
-      passengerTypeId: 1,
-      passengerTypeName: 'ADT',
-      purchasePrice: 200
-    }
-  ]
-};
-
 const AddOnsRefundInvoice = ({
-  // invoiceData,
+  invoiceData,
   invoiceId,
   isLoading,
   isLoadingUpdate
@@ -79,7 +36,7 @@ const AddOnsRefundInvoice = ({
     usdSellingRate: positiveNumberSchema,
     passengersInfo: yup.array().of(
       yup.object({
-        purchasePrice: positiveNumberSchema
+        amount: positiveNumberSchema
       })
     )
   });
@@ -102,7 +59,7 @@ const AddOnsRefundInvoice = ({
         bookingPassengerId: p.bookingPassengerId,
         bookingInvoicePassengerDetailId: p.bookingInvoicePassengerDetailId ?? 0,
         isChecked: !!p.isChecked, // force boolean
-        purchasePrice: p.isChecked ? (p.purchasePrice ?? '') : ''
+        amount: p.isChecked ? (p.amount ?? '') : ''
       }))
     };
   }, [invoiceData]);
@@ -139,18 +96,12 @@ const AddOnsRefundInvoice = ({
 
   const recalculateTotals = () => {
     const subTotal = passengersInfo?.reduce((sum, passenger) => {
-      const service = parseFloat(passenger.purchasePrice) || 0;
+      const service = parseFloat(passenger.amount) || 0;
 
       return sum + service;
     }, 0);
 
-    const convenienceFee = Math.ceil(
-      (subTotal * invoiceData.convenienceFeeRate) / 100
-    );
-
-    const gTotal = subTotal + convenienceFee;
-
-    setGrandTotal(gTotal);
+    setGrandTotal(subTotal);
   };
 
   useEffect(() => {
@@ -161,7 +112,7 @@ const AddOnsRefundInvoice = ({
     if (invoiceData?.passengersInfo?.length) {
       setInitialPassengers(
         invoiceData.passengersInfo.map((p) => ({
-          purchasePrice: p.purchasePrice > 0 ? String(p.purchasePrice) : ''
+          amount: p.amount > 0 ? String(p.amount) : ''
         }))
       );
     }
@@ -171,13 +122,10 @@ const AddOnsRefundInvoice = ({
     setValue(`passengersInfo.${index}.isChecked`, checked);
 
     if (!checked) {
-      setValue(`passengersInfo.${index}.purchasePrice`, '');
+      setValue(`passengersInfo.${index}.amount`, '');
     } else {
       const original = initialPassengers[index] || {};
-      setValue(
-        `passengersInfo.${index}.purchasePrice`,
-        original.purchasePrice ?? ''
-      );
+      setValue(`passengersInfo.${index}.amount`, original?.amount ?? '');
     }
   };
 
@@ -190,7 +138,7 @@ const AddOnsRefundInvoice = ({
         return {
           ...passenger,
           isChecked: false,
-          purchasePrice: ''
+          amount: ''
         };
       }
 
@@ -199,7 +147,7 @@ const AddOnsRefundInvoice = ({
       return {
         ...passenger,
         isChecked: true,
-        purchasePrice: original.purchasePrice ?? ''
+        amount: original.amount ?? ''
       };
     });
 
@@ -211,14 +159,14 @@ const AddOnsRefundInvoice = ({
 
   const calculatePassengerTotal = (index) => {
     const watchedPassenger = passengersInfo[index] || {};
-    const purchasePrice = parseFloat(watchedPassenger.purchasePrice) || 0;
+    const amount = parseFloat(watchedPassenger.amount) || 0;
 
-    return purchasePrice;
+    return amount;
   };
 
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
-      endpoint: '/api/AllTicket/AddUpdateReissueInvoiceByPassenger',
+      endpoint: '/api/AllTicket/AddUpdateAddonsRefundInvoiceByPassenger',
       onSuccess: () => {
         navigate(-1);
       }
@@ -248,7 +196,7 @@ const AddOnsRefundInvoice = ({
       bookingPassengerId: parseFloat(passenger.bookingPassengerId),
       bookingInvoicePassengerDetailId:
         parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
-      purchasePrice: passenger.purchasePrice || 0
+      amount: passenger.amount || 0
     }));
 
     const filteredPassengers = sanitizedPassengers
@@ -275,7 +223,6 @@ const AddOnsRefundInvoice = ({
   const calculateUsdAmount = (usdSellingRate) => {
     if (!!invoiceData?.isUsdPayment && usdSellingRate > 0) {
       let usd = grandTotal / usdSellingRate;
-      // return (Math.ceil(usd * 100) / 100)?.toLocaleString('en-IN');
       return usd?.toFixed(2);
     } else return 0;
   };
@@ -289,7 +236,7 @@ const AddOnsRefundInvoice = ({
       return <CustomLoading />;
     }
 
-    if (!invoiceData.bookingDate) {
+    if (!invoiceData.bookingDate || invoiceData?.passengersInfo?.length <= 0) {
       return (
         <div className="alert alert-warning mt-5 text-center" role="alert">
           No Data Found!
@@ -349,6 +296,7 @@ const AddOnsRefundInvoice = ({
                   <td>Ticket Number</td>
                   <td>Pax Name</td>
                   <td>Pax Type</td>
+                  <td>Add Ons Type</td>
                   <td>Purchase Price</td>
                   <td style={{ width: '160px' }}>Refund Amount</td>
                   <td style={{ minWidth: '70px' }} className="text-end">
@@ -413,7 +361,12 @@ const AddOnsRefundInvoice = ({
                     <td>
                       {invoiceData?.passengersInfo[index]?.passengerTypeName}
                     </td>
-                    <td>{invoiceData?.passengersInfo[index]?.purchasePrice}</td>
+                    <td>
+                      {convertToTitleCase(
+                        invoiceData?.passengersInfo[index]?.addOnTypeName
+                      )}
+                    </td>
+                    <td>{invoiceData?.passengersInfo[index]?.amount}</td>
 
                     <td>
                       <input
@@ -421,16 +374,13 @@ const AddOnsRefundInvoice = ({
                         onKeyDown={handleNumberInput}
                         className="form-control table-input"
                         disabled={!passengersInfo[index].isChecked}
-                        value={passengersInfo[index]?.purchasePrice || ''}
-                        {...register(`passengersInfo.${index}.purchasePrice`, {
+                        value={passengersInfo[index]?.amount || ''}
+                        {...register(`passengersInfo.${index}.amount`, {
                           valueAsNumber: true
                         })}
                       />
                       <div className="text-danger">
-                        {
-                          errors?.passengersInfo?.[index]?.purchasePrice
-                            ?.message
-                        }
+                        {errors?.passengersInfo?.[index]?.amount?.message}
                       </div>
                     </td>
                     <td className="text-end">
@@ -442,7 +392,7 @@ const AddOnsRefundInvoice = ({
                   <td style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={6}></td>
+                  <td colSpan={7}></td>
                   <td className="fw-bold">Grand Total</td>
                   <td className="text-end fw-bold">
                     {grandTotal?.toLocaleString('en-IN')}
@@ -451,7 +401,7 @@ const AddOnsRefundInvoice = ({
                 {!!invoiceData?.isUsdPayment && (
                   <>
                     <tr>
-                      <td colSpan={6}></td>
+                      <td colSpan={7}></td>
                       <td className="fw-bold">USD Rate</td>
                       <td className="text-end fw-bold">
                         <input
@@ -465,7 +415,7 @@ const AddOnsRefundInvoice = ({
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={6}></td>
+                      <td colSpan={7}></td>
                       <td className="fw-bold">Amount in USD</td>
                       <td className="text-end fw-bold">
                         {calculateUsdAmount(allFormData.usdSellingRate)}
