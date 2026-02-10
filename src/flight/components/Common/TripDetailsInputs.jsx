@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Fragment } from 'react';
 import { useLocation } from 'react-router-dom';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import MultiRbdController from './DynamicSelection/MultiRbdController';
@@ -58,11 +59,19 @@ const TripDetailsInputs = ({
           </label>
         </div>
         <div className="col-lg-8">
-          <MultiSelectController
-            control={control}
-            listFieldName="suppliers"
-            listOptions={supplierOptions}
-          />
+          {pathname !== '/dynamic-add-ons-policy' ? (
+            <MultiSelectController
+              control={control}
+              listFieldName="suppliers"
+              listOptions={supplierOptions}
+            />
+          ) : (
+            <ReactSelectInputController
+              control={control}
+              name="supplierId"
+              options={supplierOptions}
+            />
+          )}
         </div>
       </div>
 
@@ -133,180 +142,188 @@ const TripDetailsInputs = ({
         </div>
       )}
 
-      {/* airlines */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="airlines-switch"
-            id="airlines-switch"
-            checked={isFieldActive('airlines-switch')}
-            onChange={() => toggleActiveField('airlines-switch')}
-          />
-          <label htmlFor="airlines-switch" className="mb-1">
-            Airlines
-          </label>
-        </div>
-        <div className="col-lg-8">
-          <MultiSelectControllerWithFlag
-            control={control}
-            flagFieldName="airlineFlag"
-            defaultFlagFieldValue="None"
-            listFieldName="airlines"
-            defaultFlagType={defaultFlagType}
-            listOptions={airlinesOptions}
-            isActive={isFieldActive('airlines-switch')}
-          />
-        </div>
-      </div>
+      {pathname !== '/dynamic-add-ons-policy' && (
+        <Fragment>
+          {/* airlines */}
+          <div className="form-group mb-3 row">
+            <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+              <input
+                className="form-check-input mb-2"
+                type="checkbox"
+                name="airlines-switch"
+                id="airlines-switch"
+                checked={isFieldActive('airlines-switch')}
+                onChange={() => toggleActiveField('airlines-switch')}
+              />
+              <label htmlFor="airlines-switch" className="mb-1">
+                Airlines
+              </label>
+            </div>
+            <div className="col-lg-8">
+              <MultiSelectControllerWithFlag
+                control={control}
+                flagFieldName="airlineFlag"
+                defaultFlagFieldValue="None"
+                listFieldName="airlines"
+                defaultFlagType={defaultFlagType}
+                listOptions={airlinesOptions}
+                isActive={isFieldActive('airlines-switch')}
+              />
+            </div>
+          </div>
 
-      {/* Origin Airport - Destination Airport  */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="airport-origin-destination-switch"
-            id="airport-origin-destination-switch"
-            checked={isFieldActive('airport-switch')}
-            onChange={() => toggleActiveField('airport-switch')}
-          />
-          <label htmlFor="airport-origin-destination-switch" className="mb-1">
-            Origin Airport - Destination Airport
-          </label>
-        </div>
-        <div className="col-lg-8">
-          <div className="mb-1 row">
-            <div className="col-lg-1  col-form-label ">
-              <label htmlFor="originAirportFlag">From</label>
-            </div>
-            <div className="col-lg-11">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="originAirportFlag"
-                listFieldName="originAirports"
-                defaultFlagType={defaultFlagType}
-                listOptions={airportOptions}
-                isActive={isFieldActive('airport-switch')}
+          {/* Origin Airport - Destination Airport  */}
+          <div className="form-group mb-3 row">
+            <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+              <input
+                className="form-check-input mb-2"
+                type="checkbox"
+                name="airport-origin-destination-switch"
+                id="airport-origin-destination-switch"
+                checked={isFieldActive('airport-switch')}
+                onChange={() => toggleActiveField('airport-switch')}
               />
+              <label
+                htmlFor="airport-origin-destination-switch"
+                className="mb-1">
+                Origin Airport - Destination Airport
+              </label>
+            </div>
+            <div className="col-lg-8">
+              <div className="mb-1 row">
+                <div className="col-lg-1  col-form-label ">
+                  <label htmlFor="originAirportFlag">From</label>
+                </div>
+                <div className="col-lg-11">
+                  <MultiSelectControllerWithFlag
+                    control={control}
+                    flagFieldName="originAirportFlag"
+                    listFieldName="originAirports"
+                    defaultFlagType={defaultFlagType}
+                    listOptions={airportOptions}
+                    isActive={isFieldActive('airport-switch')}
+                  />
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-lg-1  col-form-label ">
+                  <label htmlFor="destinationAirportFlag">To</label>
+                </div>
+                <div className="col-lg-11">
+                  <MultiSelectControllerWithFlag
+                    control={control}
+                    flagFieldName="destinationAirportFlag"
+                    listFieldName="destinationAirports"
+                    defaultFlagType={defaultFlagType}
+                    listOptions={airportOptions}
+                    isActive={isFieldActive('airport-switch')}
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col-lg-1  col-form-label ">
-              <label htmlFor="destinationAirportFlag">To</label>
-            </div>
-            <div className="col-lg-11">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="destinationAirportFlag"
-                listFieldName="destinationAirports"
-                defaultFlagType={defaultFlagType}
-                listOptions={airportOptions}
-                isActive={isFieldActive('airport-switch')}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Origin City - Destination City  */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="city-origin-destination-switch"
-            id="city-origin-destination-switch"
-            checked={isFieldActive('city-switch')}
-            onChange={() => toggleActiveField('city-switch')}
-          />
-          <label htmlFor="city-origin-destination-switch" className="mb-1">
-            Origin City - Destination City
-          </label>
-        </div>
-        <div className="col-lg-8">
-          <div className="mb-1 row">
-            <div className="col-lg-1  col-form-label ">
-              <label htmlFor="originCityFlag">From</label>
-            </div>
-            <div className="col-lg-11">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="originCityFlag"
-                listFieldName="originCities"
-                defaultFlagType={defaultFlagType}
-                listOptions={cityOptions}
-                isActive={isFieldActive('city-switch')}
+          {/* Origin City - Destination City  */}
+          <div className="form-group mb-3 row">
+            <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+              <input
+                className="form-check-input mb-2"
+                type="checkbox"
+                name="city-origin-destination-switch"
+                id="city-origin-destination-switch"
+                checked={isFieldActive('city-switch')}
+                onChange={() => toggleActiveField('city-switch')}
               />
+              <label htmlFor="city-origin-destination-switch" className="mb-1">
+                Origin City - Destination City
+              </label>
+            </div>
+            <div className="col-lg-8">
+              <div className="mb-1 row">
+                <div className="col-lg-1  col-form-label ">
+                  <label htmlFor="originCityFlag">From</label>
+                </div>
+                <div className="col-lg-11">
+                  <MultiSelectControllerWithFlag
+                    control={control}
+                    flagFieldName="originCityFlag"
+                    listFieldName="originCities"
+                    defaultFlagType={defaultFlagType}
+                    listOptions={cityOptions}
+                    isActive={isFieldActive('city-switch')}
+                  />
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-lg-1  col-form-label ">
+                  <label htmlFor="destinationCityFlag">To</label>
+                </div>
+                <div className="col-lg-11">
+                  <MultiSelectControllerWithFlag
+                    control={control}
+                    flagFieldName="destinationCityFlag"
+                    listFieldName="destinationCities"
+                    defaultFlagType={defaultFlagType}
+                    listOptions={cityOptions}
+                    isActive={isFieldActive('city-switch')}
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col-lg-1  col-form-label ">
-              <label htmlFor="destinationCityFlag">To</label>
-            </div>
-            <div className="col-lg-11">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="destinationCityFlag"
-                listFieldName="destinationCities"
-                defaultFlagType={defaultFlagType}
-                listOptions={cityOptions}
-                isActive={isFieldActive('city-switch')}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Origin Country - Destination Country  */}
-      <div className="form-group mb-3 row">
-        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <input
-            className="form-check-input mb-2"
-            type="checkbox"
-            name="country-origin-destination-switch"
-            id="country-origin-destination-switch"
-            checked={isFieldActive('country-switch')}
-            onChange={() => toggleActiveField('country-switch')}
-          />
-          <label htmlFor="country-origin-destination-switch" className="mb-1">
-            Origin Country - Destination Country
-          </label>
-        </div>
-        <div className="col-lg-8">
-          <div className="mb-1 row">
-            <div className="col-lg-1  col-form-label ">
-              <label htmlFor="originCountryFlag">From</label>
-            </div>
-            <div className="col-lg-11">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="originCountryFlag"
-                listFieldName="originCountries"
-                defaultFlagType={defaultFlagType}
-                listOptions={countryOptions}
-                isActive={isFieldActive('country-switch')}
+          {/* Origin Country - Destination Country  */}
+          <div className="form-group mb-3 row">
+            <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+              <input
+                className="form-check-input mb-2"
+                type="checkbox"
+                name="country-origin-destination-switch"
+                id="country-origin-destination-switch"
+                checked={isFieldActive('country-switch')}
+                onChange={() => toggleActiveField('country-switch')}
               />
+              <label
+                htmlFor="country-origin-destination-switch"
+                className="mb-1">
+                Origin Country - Destination Country
+              </label>
+            </div>
+            <div className="col-lg-8">
+              <div className="mb-1 row">
+                <div className="col-lg-1  col-form-label ">
+                  <label htmlFor="originCountryFlag">From</label>
+                </div>
+                <div className="col-lg-11">
+                  <MultiSelectControllerWithFlag
+                    control={control}
+                    flagFieldName="originCountryFlag"
+                    listFieldName="originCountries"
+                    defaultFlagType={defaultFlagType}
+                    listOptions={countryOptions}
+                    isActive={isFieldActive('country-switch')}
+                  />
+                </div>
+              </div>
+              <div className="row">
+                <div className="col-lg-1  col-form-label ">
+                  <label htmlFor="destinationCountryFlag">To</label>
+                </div>
+                <div className="col-lg-11">
+                  <MultiSelectControllerWithFlag
+                    control={control}
+                    flagFieldName="destinationCountryFlag"
+                    listFieldName="destinationCountries"
+                    defaultFlagType={defaultFlagType}
+                    listOptions={countryOptions}
+                    isActive={isFieldActive('country-switch')}
+                  />
+                </div>
+              </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col-lg-1  col-form-label ">
-              <label htmlFor="destinationCountryFlag">To</label>
-            </div>
-            <div className="col-lg-11">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="destinationCountryFlag"
-                listFieldName="destinationCountries"
-                defaultFlagType={defaultFlagType}
-                listOptions={countryOptions}
-                isActive={isFieldActive('country-switch')}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+        </Fragment>
+      )}
     </div>
   );
 };
