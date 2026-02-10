@@ -165,6 +165,7 @@ export class FlightComponentCode extends CommonComponentCode {
   static RequestOfETicket = '1050';
 
   static QuotationStatusApprove = '1051';
+  static GenerateAddOnsRefundInvoice = '1052';
 }
 
 export class GroupFareComponentCode extends CommonComponentCode {

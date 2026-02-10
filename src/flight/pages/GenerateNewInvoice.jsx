@@ -185,7 +185,7 @@ const GenerateNewInvoice = () => {
     }
   );
 
-  //Add Ons Invoice
+  //Add Ons Refund Invoice
   const { isLoading: addOnsRefundInvoiceDataLoading } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForAddonsRefundByPassenger/${parseInt(bookingId)}`
@@ -204,7 +204,7 @@ const GenerateNewInvoice = () => {
     }
   );
 
-  // Refund
+  //Add Ons Refund Invoice
   const { isLoading: addOnsRefundInvoiceDataLoadingForUpdate } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInfoForAddonsRefundByPassengerForUpdate/${parseInt(invoiceId)}`,
@@ -295,12 +295,12 @@ const GenerateNewInvoice = () => {
                           }>
                           <option value={3}>Payment Reversal Invoice</option>
                         </PermissionWrapper>
-                        {/* <PermissionWrapper
+                        <PermissionWrapper
                           componentCode={
-                            FlightComponentCode.GeneratePaymentReverseInvoice
-                          }> */}
-                        <option value={4}>Add Ons Refund Invoice</option>
-                        {/* </PermissionWrapper> */}
+                            FlightComponentCode.GenerateAddOnsRefundInvoice
+                          }>
+                          <option value={4}>Add Ons Refund Invoice</option>
+                        </PermissionWrapper>
                       </select>
                     </div>
                     <div className="col-lg-4">
