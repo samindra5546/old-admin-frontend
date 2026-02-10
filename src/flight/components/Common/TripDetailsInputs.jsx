@@ -59,11 +59,19 @@ const TripDetailsInputs = ({
           </label>
         </div>
         <div className="col-lg-8">
-          <MultiSelectController
-            control={control}
-            listFieldName="suppliers"
-            listOptions={supplierOptions}
-          />
+          {pathname !== '/dynamic-add-ons-policy' ? (
+            <MultiSelectController
+              control={control}
+              listFieldName="suppliers"
+              listOptions={supplierOptions}
+            />
+          ) : (
+            <ReactSelectInputController
+              control={control}
+              name="supplierId"
+              options={supplierOptions}
+            />
+          )}
         </div>
       </div>
 

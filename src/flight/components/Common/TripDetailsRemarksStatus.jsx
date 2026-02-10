@@ -164,7 +164,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
         {pathname !== '/dynamic-charge-management' && (
           <div className="form-group mb-3 row">
             <div className="col-lg-4 col-form-label d-flex gap-2 align-items-start">
-              <label htmlFor="remarks-switch" className="mb-1">
+              <label htmlFor="val-remarks" className="mb-1">
                 Remarks
               </label>
             </div>

@@ -30,9 +30,9 @@ const schema = yup.object().shape({
     .string()
     .required('Name is required')
     .max(200, 'Name can not be more than 200 characters'),
-  airline: validateNumber().required('Airline is required'),
-  ancillaryType: validateNumber().required('Anclillary Type is required'),
-  suppliers: yup.array().min(1, 'Suppliers are required'),
+  airline: yup.array().min(1, 'Airlines are required'),
+  ancillaryType: validateNumber().required('Ancillary Type is required'),
+  supplierId: validateNumber().required('Supplier is required'),
   tripTypes: yup.array().min(1, 'Trip types are required'),
   cabinClasses: yup.array().min(1, 'Cabin classes are required'),
   isActive: yup.boolean().required('isActive is required'),
@@ -70,12 +70,12 @@ const DynamicAddOnsPolicy = () => {
   ]);
 
   const {
-    refetch: refetchAllDynamicMarkups,
-    isLoading: isAllDynamicMarkupsLoading,
+    refetch: refetchAllDynamicAddOnPolicies,
+    isLoading: isAllDynamicAddOnPoliciesLoading,
     data: { data: allAddOns = {} } = {}
   } = useQuery(
     [
-      `/api/DynamicMarkup/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/DynamicAddOnPolicy/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -86,7 +86,7 @@ const DynamicAddOnsPolicy = () => {
   );
 
   const { data: { data: singleData = {} } = {} } = useQuery(
-    [`/api/DynamicMarkup/Get/${addOnsId}`],
+    [`/api/DynamicAddOnPolicy/Get/${addOnsId}`],
     {
       enabled: !!addOnsId,
       cacheTime: 0,
@@ -134,18 +134,18 @@ const DynamicAddOnsPolicy = () => {
 
   const { mutate: markupSubmission, isLoading: isMarkupSubmissionLoading } =
     useFlightCreate({
-      endpoint: '/api/DynamicMarkup/Add',
+      endpoint: '/api/DynamicAddOnPolicy/Add',
       onSuccess: () => {
-        refetchAllDynamicMarkups();
+        refetchAllDynamicAddOnPolicies();
         handleReset();
       }
     });
 
   const { mutate: markupUpdate, isLoading: markupUpdateLoading } =
     useFlightUpdate({
-      endpoint: '/api/DynamicMarkup/Update',
+      endpoint: '/api/DynamicAddOnPolicy/Update',
       onSuccess: () => {
-        refetchAllDynamicMarkups();
+        refetchAllDynamicAddOnPolicies();
         handleReset();
       }
     });
@@ -179,7 +179,7 @@ const DynamicAddOnsPolicy = () => {
     try {
       const {
         data: { data }
-      } = await flightAPI.get(`/api/DynamicMarkup/Get/${duplicateId}`);
+      } = await flightAPI.get(`/api/DynamicAddOnPolicy/Get/${duplicateId}`);
 
       // eslint-disable-next-line no-unused-vars
       const { id, ...newData } = data;
@@ -205,12 +205,10 @@ const DynamicAddOnsPolicy = () => {
       headerName: 'Dynamic Add Ons Policy Name'
     },
     {
-      field: 'suppliers',
-      // renderCell: ({ value }) => <div>{value?.map((v) => v)?.join(', ')}</div>
+      field: 'supplierName'
     },
     {
-      field: 'tripTypes',
-      // renderCell: ({ value }) => <div>{value?.map((v) => v)?.join(', ')}</div>
+      field: 'addOnTypeName'
     },
     {
       field: 'isActive',
@@ -294,6 +292,7 @@ const DynamicAddOnsPolicy = () => {
                       control={control}
                       name="airline"
                       options={airlines}
+                      isMulti
                     />
                   </div>
                 </div>
@@ -307,7 +306,7 @@ const DynamicAddOnsPolicy = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label
-                      htmlFor="input-anciliaryType"
+                      htmlFor="input-ancillaryType"
                       className="mb-1 ms-4 ps-1">
                       Ancillary Type
                       <span className="text-danger">&nbsp;*</span>
@@ -414,7 +413,7 @@ const DynamicAddOnsPolicy = () => {
               <SimpleTableBuilder
                 columns={columns}
                 data={allAddOns?.data}
-                dataLoading={isAllDynamicMarkupsLoading}
+                dataLoading={isAllDynamicAddOnPoliciesLoading}
               />
 
               <TablePagination
