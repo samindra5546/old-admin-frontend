@@ -142,8 +142,6 @@ const TripDetailsInputs = ({
         </div>
       )}
 
-      {pathname !== '/dynamic-add-ons-policy' && (
-        <Fragment>
           {/* airlines */}
           <div className="form-group mb-3 row">
             <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
@@ -172,6 +170,8 @@ const TripDetailsInputs = ({
             </div>
           </div>
 
+      {pathname !== '/dynamic-add-ons-policy' && (
+        <Fragment>
           {/* Origin Airport - Destination Airport  */}
           <div className="form-group mb-3 row">
             <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
