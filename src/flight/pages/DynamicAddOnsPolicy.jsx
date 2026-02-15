@@ -10,7 +10,7 @@ import SwitchInputController from '../../common/components/FormComponents/Switch
 import TextInputController from '../../common/components/FormComponents/TextInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
-import { scrollToForm } from '../../utilities/helperUtils';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
 import { validateNumber } from '../../utilities/validationUtils';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
@@ -25,13 +25,26 @@ import { handleOnErrorValidationMessage } from '../helpers/validationMessageHand
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
 
+const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
+const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
+
 const schema = yup.object().shape({
   name: yup
     .string()
     .required('Name is required')
     .max(200, 'Name can not be more than 200 characters'),
-  airline: yup.array().min(1, 'Airlines are required'),
-  ancillaryType: validateNumber().required('Ancillary Type is required'),
+  airlineFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required('Airline flag is required'),
+  airlines: yup
+    .array()
+    .when('airlineFlag', (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, 'Airlines are required')
+        : schema.notRequired()
+    ),
+  addOnType: validateNumber().required('Ancillary Type is required'),
   supplierId: validateNumber().required('Supplier is required'),
   tripTypes: yup.array().min(1, 'Trip types are required'),
   cabinClasses: yup.array().min(1, 'Cabin classes are required'),
@@ -61,12 +74,8 @@ const DynamicAddOnsPolicy = () => {
     }));
   };
 
-  const { data: { data: airlines = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirlines'
-  ]);
-
   const { data: { data: ancillaries = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAncillaryServiceTypes'
+    '/api/DynamicAddOnPolicy/DropdownForAddOnTypes'
   ]);
 
   const {
@@ -117,6 +126,9 @@ const DynamicAddOnsPolicy = () => {
   const setFormValues = (data) => {
     reset();
     const newFormValues = data ?? singleData;
+    setActiveFields({
+      'airlines-switch': Boolean(newFormValues?.airlineFlag !== 'None')
+    });
 
     Object.entries(newFormValues).forEach(([key, value]) => {
       setValue(key, value);
@@ -205,7 +217,8 @@ const DynamicAddOnsPolicy = () => {
       headerName: 'Dynamic Add Ons Policy Name'
     },
     {
-      field: 'supplierName'
+      field: 'supplierName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'addOnTypeName'
@@ -280,23 +293,6 @@ const DynamicAddOnsPolicy = () => {
                   </div>
                 </div>
 
-                <div className="form-group mb-3 row">
-                  <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                    <label htmlFor="input-airline" className="mb-1 ms-4 ps-1">
-                      Airline
-                      <span className="text-danger">&nbsp;*</span>
-                    </label>
-                  </div>
-                  <div className="col-lg-8">
-                    <ReactSelectInputController
-                      control={control}
-                      name="airline"
-                      options={airlines}
-                      isMulti
-                    />
-                  </div>
-                </div>
-
                 <TripDetailsInputs
                   control={control}
                   toggleActiveField={toggleActiveField}
@@ -305,17 +301,15 @@ const DynamicAddOnsPolicy = () => {
 
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                    <label
-                      htmlFor="input-ancillaryType"
-                      className="mb-1 ms-4 ps-1">
-                      Ancillary Type
+                    <label htmlFor="input-addOnType" className="mb-1 ms-4 ps-1">
+                      Add On Type
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <div className="col-lg-8">
                     <ReactSelectInputController
                       control={control}
-                      name="ancillaryType"
+                      name="addOnType"
                       options={ancillaries}
                     />
                   </div>
@@ -334,7 +328,6 @@ const DynamicAddOnsPolicy = () => {
                     <SwitchInputController
                       control={control}
                       name="hasPreBooking"
-                      options={ancillaries}
                     />
                   </div>
                 </div>
@@ -342,17 +335,16 @@ const DynamicAddOnsPolicy = () => {
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                     <label
-                      htmlFor="input-hasPostTicketing"
+                      htmlFor="input-hasPostBooking"
                       className="mb-1 ms-4 ps-1">
-                      Has Post Ticketing
+                      Has Post Booking
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                   </div>
                   <div className="col-lg-8">
                     <SwitchInputController
                       control={control}
-                      name="hasPostTicketing"
-                      options={ancillaries}
+                      name="hasPostBooking"
                     />
                   </div>
                 </div>
