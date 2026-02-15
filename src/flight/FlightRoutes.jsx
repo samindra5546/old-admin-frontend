@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import AddOnsRefundApproval from './pages/AddOnsRefundApproval.jsx';
 import DynamicAddOnsPolicy from './pages/DynamicAddOnsPolicy.jsx';
 
 /**
@@ -491,6 +492,10 @@ const FlightRoutes = [
   {
     path: 'dynamic-add-ons-policy',
     element: <DynamicAddOnsPolicy />
+  },
+  {
+    path: 'add-ons-refund-approval',
+    element: <AddOnsRefundApproval />
   }
 ];
 
