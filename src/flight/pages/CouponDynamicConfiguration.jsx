@@ -186,7 +186,7 @@ const CouponDynamicConfiguration = () => {
     ),
 
     airlines: yup.lazy(() =>
-      singleCoupon?.isForComboFare && singleCoupon?.flightType === 1
+      singleCoupon?.isForComboFare
         ? yup
             .array()
             .transform((val) => (val == null ? [] : val))
@@ -196,19 +196,7 @@ const CouponDynamicConfiguration = () => {
               })
             )
             .length(2, 'Airlines is required (Exact 2 airlines)')
-        : singleCoupon?.isForComboFare &&
-            (singleCoupon?.flightType === 2 || !singleCoupon?.flightType)
-          ? yup
-              .array()
-              .transform((val) => (val == null ? [] : val))
-              .of(
-                yup.object({
-                  code: yup.string().required('Airline is required')
-                })
-              )
-              .min(1, 'Airlines is required')
-              .max(2, 'Airlines can not more than two')
-          : yup.string().trim().required('Airlines is required')
+        : yup.string().trim().required('Airlines is required')
     ),
     departureAirportCode: yup
       .string()

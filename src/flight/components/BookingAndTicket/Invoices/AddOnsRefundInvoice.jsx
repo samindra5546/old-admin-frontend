@@ -32,7 +32,7 @@ const AddOnsRefundInvoice = ({
     });
 
   const schema = yup.object({
-    remarks: yup.string().optional(),
+    remarks: yup.string().trim().required('Remarks is required'),
     usdSellingRate: positiveNumberSchema,
     passengersInfo: yup.array().of(
       yup.object({
@@ -58,6 +58,7 @@ const AddOnsRefundInvoice = ({
       passengersInfo: passengers.map((p) => ({
         bookingPassengerId: p.bookingPassengerId,
         bookingInvoicePassengerDetailId: p.bookingInvoicePassengerDetailId ?? 0,
+        bookingInvoiceAddonId: p.bookingInvoiceAddonId ?? 0,
         isChecked: !!p.isChecked, // force boolean
         amount: p.isChecked ? (p.amount ?? '') : ''
       }))
@@ -166,7 +167,7 @@ const AddOnsRefundInvoice = ({
 
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
     useFlightCreate({
-      endpoint: '/api/AllTicket/AddUpdateAddonsRefundInvoiceByPassenger',
+      endpoint: '/api/AllTicket/AddUpdateInvoiceInfoForAddonsRefund',
       onSuccess: () => {
         navigate(-1);
       }
@@ -196,7 +197,8 @@ const AddOnsRefundInvoice = ({
       bookingPassengerId: parseFloat(passenger.bookingPassengerId),
       bookingInvoicePassengerDetailId:
         parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
-      amount: passenger.amount || 0
+      bookingInvoiceAddonId: parseFloat(passenger.bookingInvoiceAddonId) || 0,
+      refundAmount: passenger.amount || 0
     }));
 
     const filteredPassengers = sanitizedPassengers
@@ -209,7 +211,7 @@ const AddOnsRefundInvoice = ({
       convenienceFeeRate: invoiceData?.convenienceFeeRate,
       remarks: formData.remarks,
       usdSellingRate: formData?.usdSellingRate || 0,
-      grandTotal: grandTotal || 0,
+      subTotal: grandTotal || 0,
       passengersInfo: filteredPassengers
     };
 
@@ -356,6 +358,19 @@ const AddOnsRefundInvoice = ({
                         )}
                       />
                     </td>
+                    <td className="d-none">
+                      <input
+                        type="text"
+                        value={
+                          invoiceData?.passengersInfo[index]
+                            ?.bookingInvoiceAddonId || 0
+                        }
+                        readOnly
+                        {...register(
+                          `passengersInfo.${index}.bookingInvoiceAddonId`
+                        )}
+                      />
+                    </td>
                     <td>{invoiceData?.passengersInfo[index]?.ticketNumber}</td>
                     <td>{invoiceData?.passengersInfo[index]?.passengerName}</td>
                     <td>
@@ -427,14 +442,18 @@ const AddOnsRefundInvoice = ({
             </table>
           </div>
         </div>
-        <div className="d-flex gap-3 pt-3">
-          <h4>Remarks: </h4>
-          <textarea
-            rows={2}
-            type="text"
-            className="form-control table-input"
-            {...register('remarks')}
-          />
+        <div className="d-flex gap-3 pt-3 align-items-start">
+          <h4 className="mb-0">Remarks:</h4>
+          <div className="flex-grow-1">
+            <textarea
+              rows={2}
+              className="form-control table-input w-100"
+              {...register('remarks')}
+            />
+            {errors?.remarks?.message && (
+              <p className="text-danger mb-0">{errors?.remarks?.message}</p>
+            )}
+          </div>
         </div>
         <div className="my-4 d-flex justify-content-end">
           <button

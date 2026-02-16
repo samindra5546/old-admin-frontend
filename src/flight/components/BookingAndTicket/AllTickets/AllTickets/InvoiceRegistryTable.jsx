@@ -458,9 +458,10 @@ const InvoiceRegistryTable = ({
                                     className="btn p-0"
                                     title="Revalidate Payment Status"
                                     disabled={
-                                      invoiceData?.paymentStatus === 'Paid' &&
-                                      (invoiceData?.invoiceTypeId === 1 ||
-                                        invoiceData?.invoiceTypeId === 2)
+                                      invoiceData?.paymentStatus === 'Paid' ||
+                                      ![1, 2].includes(
+                                        invoiceData?.invoiceTypeId
+                                      )
                                     }
                                     onClick={() =>
                                       handleRevalidateInvoicePaymentStatus(
@@ -639,9 +640,10 @@ const InvoiceRegistryTable = ({
                                     className="btn p-0"
                                     title="Revalidate Payment Status"
                                     disabled={
-                                      invoiceData?.paymentStatus === 'Paid' &&
-                                      (invoiceData?.invoiceTypeId === 1 ||
-                                        invoiceData?.invoiceTypeId === 2)
+                                      invoiceData?.paymentStatus === 'Paid' ||
+                                      ![1, 2].includes(
+                                        invoiceData?.invoiceTypeId
+                                      )
                                     }
                                     onClick={() =>
                                       handleRevalidateInvoicePaymentStatus(

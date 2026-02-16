@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import DynamicAddOnsPolicy from './pages/DynamicAddOnsPolicy.jsx';
 
 /**
  Always convert imports to lazy imports
@@ -486,6 +487,10 @@ const FlightRoutes = [
   {
     path: 'airline-cabin-class-rbd',
     element: <AirlineCabinClassWiseRbd />
+  },
+  {
+    path: 'dynamic-add-ons-policy',
+    element: <DynamicAddOnsPolicy />
   }
 ];
 
