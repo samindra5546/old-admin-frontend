@@ -12,10 +12,12 @@ import TablePagination from '../components/Common/TableComponents/TablePaginatio
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
+import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const AddOnsRefundApproval = () => {
   const { page, size } = useUrlPagination();
   const [advanceSearchQuery, setQueryFilters] = useState('');
+  const [invoiceId, setInvoiceId] = useState(null);
 
   const { control, handleSubmit, reset } = useForm();
 
@@ -38,6 +40,14 @@ const AddOnsRefundApproval = () => {
     }
   );
 
+  const { mutate: statusUpdateMutation } = useFlightUpdate({
+    endpoint: `/api/AllTicket/InvoiceStatusUpdateForAddonsRefundApproval?invoiceId=${invoiceId}`,
+    onSuccess: () => {
+      mutate();
+      setInvoiceId(null);
+    }
+  });
+
   const searchFields = [
     {
       name: 'uniqueTransId',
@@ -48,7 +58,8 @@ const AddOnsRefundApproval = () => {
       label: 'Booking ID'
     },
     {
-      name: 'PNR'
+      name: 'PNR',
+      label: 'Supplier PNR'
     },
     {
       name: 'airlinePNR'
@@ -68,7 +79,17 @@ const AddOnsRefundApproval = () => {
       headerName: 'Unique Transaction ID'
     },
     {
+      field: 'bookingCode',
+      headerName: 'Booking ID'
+    },
+    {
       field: 'invoiceCode'
+    },
+    {
+      field: 'supplierPNR'
+    },
+    {
+      field: 'airlinePNR'
     },
     {
       field: 'invoiceDate',
@@ -89,21 +110,20 @@ const AddOnsRefundApproval = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
-          // <PermissionWrapper
-          //   componentCode={FlightComponentCode?.ViewInvoiceRegistry}>
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Change Status"
-            onClick={() => handleStatus(row?.paymentStatus)}>
+            title="Approve"
+            onClick={() => handleStatus(row?.invoiceId)}
+            disabled={row?.paymentStatus === 3}>
             <i className="fa-solid fa-circle-check"></i>
           </button>
-          // </PermissionWrapper>
         );
       }
     }
   ];
 
   const handleStatus = async (id) => {
+    setInvoiceId(id);
     const { isConfirmed } = await Swal.fire({
       title: 'Are you sure?',
       text: 'Status can not revert to previous state!',
@@ -112,8 +132,7 @@ const AddOnsRefundApproval = () => {
     });
 
     if (isConfirmed) {
-      console.log('Clicked', id);
-      // ticketRejectMutation(id);
+      statusUpdateMutation();
     }
   };
 
