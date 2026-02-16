@@ -127,48 +127,49 @@ const TripDetailsInputs = ({
       )}
 
       {/* rbd class */}
-      {pathname !== '/dynamic-charge-management' && (
-        <div className="form-group mb-3 row">
-          <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-            <label
-              htmlFor="bookingRestrictionRBDs-switch"
-              className="mb-1 ms-4 ps-1">
-              RBD
-            </label>
-          </div>
-          <div className="col-lg-8">
-            <MultiRbdController control={control} listFieldName="rbds" />
-          </div>
-        </div>
-      )}
-
-          {/* airlines */}
+      {pathname !== '/dynamic-charge-management' &&
+        pathname !== '/dynamic-add-ons-policy' && (
           <div className="form-group mb-3 row">
             <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-              <input
-                className="form-check-input mb-2"
-                type="checkbox"
-                name="airlines-switch"
-                id="airlines-switch"
-                checked={isFieldActive('airlines-switch')}
-                onChange={() => toggleActiveField('airlines-switch')}
-              />
-              <label htmlFor="airlines-switch" className="mb-1">
-                Airlines
+              <label
+                htmlFor="bookingRestrictionRBDs-switch"
+                className="mb-1 ms-4 ps-1">
+                RBD
               </label>
             </div>
             <div className="col-lg-8">
-              <MultiSelectControllerWithFlag
-                control={control}
-                flagFieldName="airlineFlag"
-                defaultFlagFieldValue="None"
-                listFieldName="airlines"
-                defaultFlagType={defaultFlagType}
-                listOptions={airlinesOptions}
-                isActive={isFieldActive('airlines-switch')}
-              />
+              <MultiRbdController control={control} listFieldName="rbds" />
             </div>
           </div>
+        )}
+
+      {/* airlines */}
+      <div className="form-group mb-3 row">
+        <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
+          <input
+            className="form-check-input mb-2"
+            type="checkbox"
+            name="airlines-switch"
+            id="airlines-switch"
+            checked={isFieldActive('airlines-switch')}
+            onChange={() => toggleActiveField('airlines-switch')}
+          />
+          <label htmlFor="airlines-switch" className="mb-1">
+            Airlines
+          </label>
+        </div>
+        <div className="col-lg-8">
+          <MultiSelectControllerWithFlag
+            control={control}
+            flagFieldName="airlineFlag"
+            defaultFlagFieldValue="None"
+            listFieldName="airlines"
+            defaultFlagType={defaultFlagType}
+            listOptions={airlinesOptions}
+            isActive={isFieldActive('airlines-switch')}
+          />
+        </div>
+      </div>
 
       {pathname !== '/dynamic-add-ons-policy' && (
         <Fragment>
