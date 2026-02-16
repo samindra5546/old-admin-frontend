@@ -207,13 +207,13 @@ const GenerateNewInvoice = () => {
   //Add Ons Refund Invoice
   const { isLoading: addOnsRefundInvoiceDataLoadingForUpdate } = useQuery(
     [
-      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByPassengerForUpdate/${parseInt(invoiceId)}`,
+      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByInvoiceId/${parseInt(invoiceId)}`,
       invoiceId
     ],
     {
       enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6),
       onSuccess: ({ data }) => {
-        setRefundInvoiceData(data);
+        setAddOnsRefundInvoiceData(data);
 
         let invoiceType = null;
 
@@ -362,7 +362,7 @@ const GenerateNewInvoice = () => {
             )}
 
             {invoiceId &&
-              paymentReverseInvoiceDataLoadingForUpdate &&
+              addOnsRefundInvoiceDataLoadingForUpdate &&
               invoiceTypeFromParent === 6 && <CustomLoading />}
             {invoiceType === 4 && (
               <AddOnsRefundInvoice
