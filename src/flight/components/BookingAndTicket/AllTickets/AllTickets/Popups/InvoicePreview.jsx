@@ -121,6 +121,13 @@ const InvoicePreview = ({
     }
   );
 
+  const filteredAddOnsRefundInvoiceData = {
+    ...addOnsRefundInvoiceData,
+    passengersInfo: addOnsRefundInvoiceData?.passengersInfo?.filter(
+      (passenger) => passenger.isChecked
+    )
+  };
+
   const renderContent = () => {
     if (!invoiceTypeId) {
       return;
@@ -681,15 +688,17 @@ const InvoicePreview = ({
                 <tr>
                   <td>
                     <span className="fw-bold">Booking Date: </span>
-                    {prettyDateTime(addOnsRefundInvoiceData.bookingDate)}
+                    {prettyDateTime(
+                      filteredAddOnsRefundInvoiceData.bookingDate
+                    )}
                   </td>
                   <td>
                     <span className="fw-bold">PNR: </span>
-                    {addOnsRefundInvoiceData.pnr ?? 'N/A'}
+                    {filteredAddOnsRefundInvoiceData.pnr ?? 'N/A'}
                   </td>
                   <td className="text-end">
                     <span className="fw-bold">Airline PNR: </span>
-                    {addOnsRefundInvoiceData.airlinePNR ?? 'N/A'}
+                    {filteredAddOnsRefundInvoiceData.airlinePNR ?? 'N/A'}
                   </td>
                 </tr>
               </tbody>
@@ -706,68 +715,78 @@ const InvoicePreview = ({
                   <td>Pax Name</td>
                   <td>Pax Type</td>
                   <td>Add Ons Type</td>
+                  <td className="text-end">Purchase Price</td>
                   <td className="text-end">Refund Amount</td>
                 </tr>
               </tbody>
               <tbody>
-                {addOnsRefundInvoiceData?.passengersInfo?.map((_, index) => (
-                  <tr key={index + 1}>
-                    <td>{index + 1}</td>
-                    <td>
-                      {addOnsRefundInvoiceData?.passengersInfo[index]
-                        ?.ticketNumber ?? 'N/A'}
-                    </td>
-                    <td>
-                      {
-                        addOnsRefundInvoiceData?.passengersInfo[index]
-                          ?.passengerName
-                      }
-                    </td>
-                    <td>
-                      {
-                        addOnsRefundInvoiceData?.passengersInfo[index]
-                          ?.passengerTypeName
-                      }
-                    </td>
-                    <td>
-                      {convertToTitleCase(
-                        addOnsRefundInvoiceData.passengersInfo[index]
-                          .addOnTypeName
-                      )}
-                    </td>
-                    <td className="text-end">
-                      {addOnsRefundInvoiceData.passengersInfo[
-                        index
-                      ].refundAmount?.toLocaleString('en-IN') ?? 0}
-                    </td>
-                  </tr>
-                ))}
+                {filteredAddOnsRefundInvoiceData?.passengersInfo?.map(
+                  (_, index) => (
+                    <tr key={index + 1}>
+                      <td>{index + 1}</td>
+                      <td>
+                        {filteredAddOnsRefundInvoiceData?.passengersInfo[index]
+                          ?.ticketNumber ?? 'N/A'}
+                      </td>
+                      <td>
+                        {
+                          filteredAddOnsRefundInvoiceData?.passengersInfo[index]
+                            ?.passengerName
+                        }
+                      </td>
+                      <td>
+                        {
+                          filteredAddOnsRefundInvoiceData?.passengersInfo[index]
+                            ?.passengerTypeName
+                        }
+                      </td>
+                      <td>
+                        {convertToTitleCase(
+                          filteredAddOnsRefundInvoiceData.passengersInfo[index]
+                            .addOnTypeName
+                        )}
+                      </td>
+                      <td className="text-end">
+                        {filteredAddOnsRefundInvoiceData.passengersInfo[
+                          index
+                        ].amount?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td className="text-end">
+                        {filteredAddOnsRefundInvoiceData.passengersInfo[
+                          index
+                        ].refundAmount?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                    </tr>
+                  )
+                )}
                 <tr>
                   <td colSpan={6} style={{ height: '40px' }}></td>
                 </tr>
                 <tr>
-                  <td colSpan={4}></td>
+                  <td colSpan={5}></td>
                   <td className="fw-bold">Total Refund Amount</td>
                   <td className="text-end fw-bold">
-                    {addOnsRefundInvoiceData?.subTotal?.toLocaleString('en-IN')}
+                    {filteredAddOnsRefundInvoiceData?.subTotal?.toLocaleString(
+                      'en-IN'
+                    )}
                   </td>
                 </tr>
-                {!!addOnsRefundInvoiceData?.isUsdPayment && (
+                {!!filteredAddOnsRefundInvoiceData?.isUsdPayment && (
                   <>
                     <tr>
-                      <td colSpan={4}></td>
+                      <td colSpan={5}></td>
                       <td className="fw-bold">USD Rate</td>
                       <td className="text-end fw-bold">
-                        {addOnsRefundInvoiceData?.usdSellingRate?.toLocaleString(
+                        {filteredAddOnsRefundInvoiceData?.usdSellingRate?.toLocaleString(
                           'en-IN'
                         )}
                       </td>
                     </tr>
                     <tr>
-                      <td colSpan={4}></td>
+                      <td colSpan={5}></td>
                       <td className="fw-bold">Amount in USD</td>
                       <td className="text-end fw-bold">
-                        {addOnsRefundInvoiceData?.grandTotalUsd?.toLocaleString(
+                        {filteredAddOnsRefundInvoiceData?.grandTotalUsd?.toLocaleString(
                           'en-IN'
                         )}
                       </td>
@@ -777,7 +796,7 @@ const InvoicePreview = ({
               </tbody>
             </table>
           </div>
-          <p>Remarks: {addOnsRefundInvoiceData?.remarks || 'N/A'}</p>
+          <p>Remarks: {filteredAddOnsRefundInvoiceData?.remarks || 'N/A'}</p>
         </div>
       );
     }

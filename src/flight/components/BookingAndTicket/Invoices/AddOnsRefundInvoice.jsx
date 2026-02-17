@@ -22,13 +22,16 @@ const AddOnsRefundInvoice = ({
   const [initialPassengers, setInitialPassengers] = useState([]);
 
   const navigate = useNavigate();
+  const isEditMode = !!invoiceId;
+  const amountField = isEditMode ? 'refundAmount' : 'amount';
+
   const positiveNumberSchema = yup
     .number()
     .nullable()
     .transform((value) => (value === '' || isNaN(value) ? null : value))
-    .test('is-positive', 'Value cannot be negative', (value, context) => {
-      const { isChecked } = context.parent; // Access the current passenger's isChecked
-      return !isChecked || value === null || value === undefined || value >= 0;
+    .test('is-positive', 'Value cannot be negative', function (value) {
+      const { isChecked } = this.parent;
+      return !isChecked || value == null || value >= 0;
     });
 
   const schema = yup.object({
@@ -36,7 +39,8 @@ const AddOnsRefundInvoice = ({
     usdSellingRate: positiveNumberSchema,
     passengersInfo: yup.array().of(
       yup.object({
-        amount: positiveNumberSchema
+        isChecked: yup.boolean(),
+        [amountField]: positiveNumberSchema
       })
     )
   });
@@ -59,26 +63,11 @@ const AddOnsRefundInvoice = ({
         bookingPassengerId: p.bookingPassengerId,
         bookingInvoicePassengerDetailId: p.bookingInvoicePassengerDetailId ?? 0,
         bookingInvoiceAddonId: p.bookingInvoiceAddonId ?? 0,
-        isChecked: !!p.isChecked, // force boolean
-        amount: p.isChecked ? (p.amount ?? '') : ''
+        isChecked: !!p.isChecked,
+        [amountField]: p?.isChecked ? (p[amountField] ?? '') : ''
       }))
     };
-  }, [invoiceData]);
-
-  useEffect(() => {
-    if (!invoiceData?.passengersInfo) {
-      setIsAllChecked(false);
-      return;
-    }
-
-    const allChecked =
-      invoiceData.passengersInfo.length > 0 &&
-      invoiceData.passengersInfo.every((p) => p.isChecked === true);
-
-    setIsAllChecked(allChecked);
-
-    reset(defaultValues);
-  }, [invoiceData]);
+  }, [invoiceData, amountField]);
 
   const {
     register,
@@ -89,7 +78,7 @@ const AddOnsRefundInvoice = ({
     formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
-    defaultValues: defaultValues
+    defaultValues
   });
 
   const allFormData = watch();
@@ -97,8 +86,7 @@ const AddOnsRefundInvoice = ({
 
   const recalculateTotals = () => {
     const subTotal = passengersInfo?.reduce((sum, passenger) => {
-      const service = parseFloat(passenger.amount) || 0;
-
+      const service = parseFloat(passenger?.[amountField]) || 0;
       return sum + service;
     }, 0);
 
@@ -113,20 +101,32 @@ const AddOnsRefundInvoice = ({
     if (invoiceData?.passengersInfo?.length) {
       setInitialPassengers(
         invoiceData.passengersInfo.map((p) => ({
-          amount: p.amount > 0 ? String(p.amount) : ''
+          [amountField]: p[amountField] > 0 ? String(p[amountField]) : ''
         }))
       );
     }
-  }, [invoiceData]);
+  }, [invoiceData, amountField]);
+
+  useEffect(() => {
+    const allChecked =
+      invoiceData?.passengersInfo?.length > 0 &&
+      invoiceData?.passengersInfo.every((p) => p?.isChecked === true);
+
+    setIsAllChecked(allChecked);
+    reset(defaultValues);
+  }, [invoiceData, defaultValues, reset]);
 
   const handleCheckboxChange = (index, checked) => {
     setValue(`passengersInfo.${index}.isChecked`, checked);
 
     if (!checked) {
-      setValue(`passengersInfo.${index}.amount`, '');
+      setValue(`passengersInfo.${index}.${amountField}`, '');
     } else {
       const original = initialPassengers[index] || {};
-      setValue(`passengersInfo.${index}.amount`, original?.amount ?? '');
+      setValue(
+        `passengersInfo.${index}.${amountField}`,
+        original?.[amountField] ?? ''
+      );
     }
   };
 
@@ -139,16 +139,15 @@ const AddOnsRefundInvoice = ({
         return {
           ...passenger,
           isChecked: false,
-          amount: ''
+          [amountField]: ''
         };
       }
 
       const original = initialPassengers[index] || {};
-
       return {
         ...passenger,
         isChecked: true,
-        amount: original.amount ?? ''
+        [amountField]: original[amountField] ?? ''
       };
     });
 
@@ -160,9 +159,7 @@ const AddOnsRefundInvoice = ({
 
   const calculatePassengerTotal = (index) => {
     const watchedPassenger = passengersInfo[index] || {};
-    const amount = parseFloat(watchedPassenger.amount) || 0;
-
-    return amount;
+    return parseFloat(watchedPassenger[amountField]) || 0;
   };
 
   const { mutate: invoiceAddMutate, isLoading: invoiceAddUpdateLoading } =
@@ -174,9 +171,7 @@ const AddOnsRefundInvoice = ({
     });
 
   const onSubmit = (formData) => {
-    const isAnyChecked = formData.passengersInfo?.some(
-      (passenger) => passenger.isChecked
-    );
+    const isAnyChecked = formData.passengersInfo?.some((p) => p.isChecked);
 
     if (!isAnyChecked) {
       notifyError('Please select at least one passenger!');
@@ -189,16 +184,17 @@ const AddOnsRefundInvoice = ({
     }
 
     if (formData.usdSellingRate <= 0 && !!invoiceData?.isUsdPayment) {
-      return notifyError('USD Rate must be greater than 0');
+      notifyError('USD Rate must be greater than 0');
+      return;
     }
 
-    const sanitizedPassengers = formData?.passengersInfo?.map((passenger) => ({
+    const sanitizedPassengers = formData.passengersInfo.map((passenger) => ({
       ...passenger,
       bookingPassengerId: parseFloat(passenger.bookingPassengerId),
       bookingInvoicePassengerDetailId:
         parseFloat(passenger.bookingInvoicePassengerDetailId) || 0,
       bookingInvoiceAddonId: parseFloat(passenger.bookingInvoiceAddonId) || 0,
-      refundAmount: passenger.amount || 0
+      refundAmount: passenger[amountField] || 0
     }));
 
     const filteredPassengers = sanitizedPassengers
@@ -224,19 +220,15 @@ const AddOnsRefundInvoice = ({
 
   const calculateUsdAmount = (usdSellingRate) => {
     if (!!invoiceData?.isUsdPayment && usdSellingRate > 0) {
-      let usd = grandTotal / usdSellingRate;
+      const usd = grandTotal / usdSellingRate;
       return usd?.toFixed(2);
-    } else return 0;
+    }
+    return 0;
   };
 
   const renderReissueInvoice = () => {
-    if (!invoiceId && isLoading) {
-      return <CustomLoading />;
-    }
-
-    if (invoiceId && isLoadingUpdate) {
-      return <CustomLoading />;
-    }
+    if (!invoiceId && isLoading) return <CustomLoading />;
+    if (invoiceId && isLoadingUpdate) return <CustomLoading />;
 
     if (!invoiceData.bookingDate || invoiceData?.passengersInfo?.length <= 0) {
       return (
@@ -254,11 +246,6 @@ const AddOnsRefundInvoice = ({
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="table-responsive mt-5 mb-2">
           <table className="table table-information table-borderless">
-            <thead className="d-none">
-              <tr>
-                <th></th>
-              </tr>
-            </thead>
             <tbody>
               <tr>
                 <td>
@@ -277,171 +264,158 @@ const AddOnsRefundInvoice = ({
             </tbody>
           </table>
         </div>
-        <div>
-          <div className="table-responsive">
-            <table className="table table-information table-borderless">
-              <tbody className="title fw-bold">
-                <tr>
+
+        <div className="table-responsive">
+          <table className="table table-information table-borderless">
+            <tbody className="title fw-bold">
+              <tr>
+                <td>
+                  <div className="form-check">
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      checked={isAllChecked}
+                      onChange={handleGlobalCheckboxChange}
+                    />
+                  </div>
+                </td>
+                <td>SL</td>
+                <td className="d-none">bookingPassengerId</td>
+                <td className="d-none">bookingInvoicePassengerDetailId</td>
+                <td>Ticket Number</td>
+                <td>Pax Name</td>
+                <td>Pax Type</td>
+                <td>Add Ons Type</td>
+                <td>Purchase Price</td>
+                <td style={{ width: '160px' }}>Refund Amount</td>
+                <td style={{ minWidth: '70px' }} className="text-end">
+                  Total
+                </td>
+              </tr>
+            </tbody>
+            <tbody>
+              {invoiceData?.passengersInfo?.map((_, index) => (
+                <tr key={index + 1}>
                   <td>
                     <div className="form-check">
                       <input
                         type="checkbox"
                         className="form-check-input"
-                        checked={isAllChecked}
-                        onChange={handleGlobalCheckboxChange}
+                        {...register(`passengersInfo.${index}.isChecked`)}
+                        onChange={(e) =>
+                          handleCheckboxChange(index, e.target.checked)
+                        }
                       />
                     </div>
                   </td>
-                  <td>SL</td>
-                  <td className="d-none">bookingPassengerId</td>
-                  <td className="d-none">bookingInvoicePassengerDetailId</td>
-                  <td>Ticket Number</td>
-                  <td>Pax Name</td>
-                  <td>Pax Type</td>
-                  <td>Add Ons Type</td>
-                  <td>Purchase Price</td>
-                  <td style={{ width: '160px' }}>Refund Amount</td>
-                  <td style={{ minWidth: '70px' }} className="text-end">
-                    Total
+                  <td>{index + 1}</td>
+                  <td className="d-none">
+                    <input
+                      type="text"
+                      {...register(
+                        `passengersInfo.${index}.bookingPassengerId`
+                      )}
+                      readOnly
+                      value={
+                        invoiceData?.passengersInfo[index]
+                          ?.bookingPassengerId || 0
+                      }
+                    />
+                  </td>
+                  <td className="d-none">
+                    <input
+                      type="text"
+                      {...register(
+                        `passengersInfo.${index}.bookingInvoicePassengerDetailId`
+                      )}
+                      readOnly
+                      value={
+                        invoiceData?.passengersInfo[index]
+                          ?.bookingInvoicePassengerDetailId || 0
+                      }
+                    />
+                  </td>
+                  <td className="d-none">
+                    <input
+                      type="text"
+                      {...register(
+                        `passengersInfo.${index}.bookingInvoiceAddonId`
+                      )}
+                      readOnly
+                      value={
+                        invoiceData?.passengersInfo[index]
+                          ?.bookingInvoiceAddonId || 0
+                      }
+                    />
+                  </td>
+                  <td>{invoiceData?.passengersInfo[index]?.ticketNumber}</td>
+                  <td>{invoiceData?.passengersInfo[index]?.passengerName}</td>
+                  <td>
+                    {invoiceData?.passengersInfo[index]?.passengerTypeName}
+                  </td>
+                  <td>
+                    {convertToTitleCase(
+                      invoiceData?.passengersInfo[index]?.addOnTypeName
+                    )}
+                  </td>
+                  <td>{invoiceData?.passengersInfo[index]?.amount}</td>
+
+                  <td>
+                    <input
+                      type="text"
+                      onKeyDown={handleNumberInput}
+                      className="form-control table-input"
+                      disabled={!passengersInfo[index]?.isChecked}
+                      {...register(`passengersInfo.${index}.${amountField}`, {
+                        valueAsNumber: true
+                      })}
+                    />
+                    <div className="text-danger">
+                      {errors?.passengersInfo?.[index]?.[amountField]?.message}
+                    </div>
+                  </td>
+                  <td className="text-end">
+                    {calculatePassengerTotal(index).toLocaleString('en-IN')}
                   </td>
                 </tr>
-              </tbody>
-              <tbody>
-                {invoiceData?.passengersInfo?.map((_, index) => (
-                  <tr key={index + 1}>
-                    <td>
-                      <div className="form-check">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          {...register(`passengersInfo.${index}.isChecked`)}
-                          onChange={(e) =>
-                            handleCheckboxChange(index, e.target.checked)
-                          }
-                        />
-                      </div>
-                    </td>
-                    <td>{index + 1}</td>
-                    <td className="d-none">
-                      <input
-                        type="text"
-                        value={
-                          invoiceData?.passengersInfo[index]?.ticketNumber || 0
-                        }
-                        readOnly
-                        {...register(`passengersInfo.${index}.ticketNumber`)}
-                      />
-                    </td>
-                    <td className="d-none">
-                      <input
-                        type="text"
-                        value={
-                          invoiceData?.passengersInfo[index]
-                            ?.bookingPassengerId || 0
-                        }
-                        readOnly
-                        {...register(
-                          `passengersInfo.${index}.bookingPassengerId`
-                        )}
-                      />
-                    </td>
-                    <td className="d-none">
-                      <input
-                        type="text"
-                        value={
-                          invoiceData?.passengersInfo[index]
-                            ?.bookingInvoicePassengerDetailId || 0
-                        }
-                        readOnly
-                        {...register(
-                          `passengersInfo.${index}.bookingInvoicePassengerDetailId`
-                        )}
-                      />
-                    </td>
-                    <td className="d-none">
-                      <input
-                        type="text"
-                        value={
-                          invoiceData?.passengersInfo[index]
-                            ?.bookingInvoiceAddonId || 0
-                        }
-                        readOnly
-                        {...register(
-                          `passengersInfo.${index}.bookingInvoiceAddonId`
-                        )}
-                      />
-                    </td>
-                    <td>{invoiceData?.passengersInfo[index]?.ticketNumber}</td>
-                    <td>{invoiceData?.passengersInfo[index]?.passengerName}</td>
-                    <td>
-                      {invoiceData?.passengersInfo[index]?.passengerTypeName}
-                    </td>
-                    <td>
-                      {convertToTitleCase(
-                        invoiceData?.passengersInfo[index]?.addOnTypeName
-                      )}
-                    </td>
-                    <td>{invoiceData?.passengersInfo[index]?.amount}</td>
-
-                    <td>
+              ))}
+              <tr>
+                <td style={{ height: '40px' }}></td>
+              </tr>
+              <tr>
+                <td colSpan={7}></td>
+                <td className="fw-bold">Grand Total</td>
+                <td className="text-end fw-bold">
+                  {grandTotal?.toLocaleString('en-IN')}
+                </td>
+              </tr>
+              {!!invoiceData?.isUsdPayment && (
+                <>
+                  <tr>
+                    <td colSpan={7}></td>
+                    <td className="fw-bold">USD Rate</td>
+                    <td className="text-end fw-bold">
                       <input
                         type="text"
                         onKeyDown={handleNumberInput}
-                        className="form-control table-input"
-                        disabled={!passengersInfo[index].isChecked}
-                        value={passengersInfo[index]?.amount || ''}
-                        {...register(`passengersInfo.${index}.amount`, {
-                          valueAsNumber: true
-                        })}
+                        className="form-control table-input text-end fw-bold"
+                        {...register('usdSellingRate', { valueAsNumber: true })}
                       />
-                      <div className="text-danger">
-                        {errors?.passengersInfo?.[index]?.amount?.message}
-                      </div>
-                    </td>
-                    <td className="text-end">
-                      {calculatePassengerTotal(index)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
-                ))}
-                <tr>
-                  <td style={{ height: '40px' }}></td>
-                </tr>
-                <tr>
-                  <td colSpan={7}></td>
-                  <td className="fw-bold">Grand Total</td>
-                  <td className="text-end fw-bold">
-                    {grandTotal?.toLocaleString('en-IN')}
-                  </td>
-                </tr>
-                {!!invoiceData?.isUsdPayment && (
-                  <>
-                    <tr>
-                      <td colSpan={7}></td>
-                      <td className="fw-bold">USD Rate</td>
-                      <td className="text-end fw-bold">
-                        <input
-                          type="text"
-                          onKeyDown={handleNumberInput}
-                          className="form-control table-input text-end fw-bold"
-                          {...register('usdSellingRate', {
-                            valueAsNumber: true
-                          })}
-                        />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={7}></td>
-                      <td className="fw-bold">Amount in USD</td>
-                      <td className="text-end fw-bold">
-                        {calculateUsdAmount(allFormData.usdSellingRate)}
-                      </td>
-                    </tr>
-                  </>
-                )}
-              </tbody>
-            </table>
-          </div>
+                  <tr>
+                    <td colSpan={7}></td>
+                    <td className="fw-bold">Amount in USD</td>
+                    <td className="text-end fw-bold">
+                      {calculateUsdAmount(allFormData.usdSellingRate)}
+                    </td>
+                  </tr>
+                </>
+              )}
+            </tbody>
+          </table>
         </div>
+
         <div className="d-flex gap-3 pt-3 align-items-start">
           <h4 className="mb-0">Remarks:</h4>
           <div className="flex-grow-1">
@@ -466,7 +440,7 @@ const AddOnsRefundInvoice = ({
           <button
             className="btn btn-danger"
             type="button"
-            onClick={() => handleReset()}>
+            onClick={handleReset}>
             Reset
           </button>
         </div>
