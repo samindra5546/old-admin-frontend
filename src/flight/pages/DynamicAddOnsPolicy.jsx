@@ -44,7 +44,7 @@ const schema = yup.object().shape({
         ? schema.min(1, 'Airlines are required')
         : schema.notRequired()
     ),
-  addOnType: validateNumber().required('Ancillary Type is required'),
+  addOnTypes: yup.array().min(1, 'Ancillary Types are required'),
   supplierId: validateNumber().required('Supplier is required'),
   tripTypes: yup.array().min(1, 'Trip types are required'),
   cabinClasses: yup.array().min(1, 'Cabin classes are required'),
@@ -75,7 +75,7 @@ const DynamicAddOnsPolicy = () => {
   };
 
   const { data: { data: ancillaries = [] } = {} } = useQuery([
-    '/api/DynamicAddOnPolicy/DropdownForAddOnTypes'
+    '/api/DynamicAddOnPolicy/DropdownForaddOnTypes'
   ]);
 
   const {
@@ -221,7 +221,10 @@ const DynamicAddOnsPolicy = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'addOnTypeName'
+      field: 'addOnTypes',
+      renderCell: ({ value }) => {
+        return <span>{value?.map((a) => a)?.join(', ')}</span>;
+      }
     },
     {
       field: 'isActive',
@@ -301,7 +304,9 @@ const DynamicAddOnsPolicy = () => {
 
                 <div className="form-group mb-3 row">
                   <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                    <label htmlFor="input-addOnType" className="mb-1 ms-4 ps-1">
+                    <label
+                      htmlFor="input-addOnTypes"
+                      className="mb-1 ms-4 ps-1">
                       Add On Type
                       <span className="text-danger">&nbsp;*</span>
                     </label>
@@ -309,8 +314,9 @@ const DynamicAddOnsPolicy = () => {
                   <div className="col-lg-8">
                     <ReactSelectInputController
                       control={control}
-                      name="addOnType"
+                      name="addOnTypes"
                       options={ancillaries}
+                      isMulti
                     />
                   </div>
                 </div>
