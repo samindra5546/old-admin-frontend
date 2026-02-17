@@ -12,6 +12,7 @@ export default function AddonDetails({ addonsData = [] }) {
             <th style={{ width: '180px' }}>Name</th>
             <th style={{ width: '160px' }}>Ticket Number</th>
             <th style={{ width: '160px' }}>Type</th>
+            <th style={{ width: '160px' }}>Itinerary</th>
             <th style={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
               Description
             </th>
@@ -42,6 +43,9 @@ export default function AddonDetails({ addonsData = [] }) {
                     <tr key={addOnIndex}>
                       <td className="align-top">
                         {convertToTitleCase(addOn?.addOnTypeName) || 'N/A'}
+                      </td>
+                      <td className="align-top">
+                        {convertToTitleCase(addOn?.applicableSegment) || 'N/A'}
                       </td>
                       <td
                         className="align-top"
