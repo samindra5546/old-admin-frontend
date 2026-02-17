@@ -116,6 +116,14 @@ const FailedAutoTicketsTable = ({
       headerName: 'Travel Insurance'
     },
     {
+      field: 'seatAddOns',
+      headerName: 'Seat'
+    },
+    {
+      field: 'extraBaggageAddOns',
+      headerName: 'Extra Baggage'
+    },
+    {
       field: 'refundProtection'
     },
     {

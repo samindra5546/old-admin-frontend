@@ -156,6 +156,14 @@ const AllTickets = () => {
       headerName: 'Wheelchair'
     },
     {
+      field: 'seatAddOns',
+      headerName: 'Seat'
+    },
+    {
+      field: 'extraBaggageAddOns',
+      headerName: 'Extra Baggage'
+    },
+    {
       field: 'healthCoverage',
       headerName: 'Travel Insurance'
     },
