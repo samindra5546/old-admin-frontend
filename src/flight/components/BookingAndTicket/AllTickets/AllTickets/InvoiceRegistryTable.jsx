@@ -332,7 +332,8 @@ const InvoiceRegistryTable = ({
                                     !(
                                       invoiceData?.invoiceTypeId === 2 ||
                                       invoiceData?.invoiceTypeId === 3 ||
-                                      invoiceData?.invoiceTypeId === 5
+                                      invoiceData?.invoiceTypeId === 5 ||
+                                      invoiceData?.invoiceTypeId === 6
                                     )
                                   }
                                   onClick={() => {
@@ -354,10 +355,7 @@ const InvoiceRegistryTable = ({
                                       to={`/${pathname?.substring(1)}/update-invoice/${invoiceData?.id}?type=${invoiceData?.invoiceTypeId}`}>
                                       <button
                                         className="btn p-0"
-                                        title="Edit Invoice"
-                                        disabled={
-                                          !invoiceData?.hasInvoiceEditable
-                                        }>
+                                        title="Edit Invoice">
                                         <AiFillEdit className="cusotom-icon" />
                                       </button>
                                     </Link>
@@ -514,7 +512,8 @@ const InvoiceRegistryTable = ({
                                     !(
                                       invoiceData?.invoiceTypeId === 2 ||
                                       invoiceData?.invoiceTypeId === 3 ||
-                                      invoiceData?.invoiceTypeId === 5
+                                      invoiceData?.invoiceTypeId === 5 ||
+                                      invoiceData?.invoiceTypeId === 6
                                     )
                                   }
                                   onClick={() => {
@@ -536,10 +535,7 @@ const InvoiceRegistryTable = ({
                                       to={`/${pathname?.substring(1)}/update-invoice/${invoiceData?.id}?type=${invoiceData?.invoiceTypeId}`}>
                                       <button
                                         className="btn p-0"
-                                        title="Edit Invoice"
-                                        disabled={
-                                          !invoiceData?.hasInvoiceEditable
-                                        }>
+                                        title="Edit Invoice">
                                         <AiFillEdit className="cusotom-icon" />
                                       </button>
                                     </Link>

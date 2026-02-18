@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 import { notifyError } from '../../../../SharedLayouts/Toaster';
 
@@ -18,6 +19,8 @@ const InvoicePreview = ({
     invoiceTypeLabel = 'Refund';
   } else if (invoiceTypeId === 5) {
     invoiceTypeLabel = 'Payment Reversal';
+  } else if (invoiceTypeId === 6) {
+    invoiceTypeLabel = 'Add Ons Refund';
   } else {
     invoiceTypeLabel = null;
   }
@@ -100,6 +103,31 @@ const InvoicePreview = ({
     }
   );
 
+  const {
+    isLoading: addOnsRefundInvoiceDataLoading,
+    data: { data: addOnsRefundInvoiceData = {} } = {}
+  } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByInvoiceId/${parseInt(bookingInvoiceId)}`,
+      bookingInvoiceId
+    ],
+    {
+      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 6),
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  const filteredAddOnsRefundInvoiceData = {
+    ...addOnsRefundInvoiceData,
+    passengersInfo: addOnsRefundInvoiceData?.passengersInfo?.filter(
+      (passenger) => passenger.isChecked
+    )
+  };
+
   const renderContent = () => {
     if (!invoiceTypeId) {
       return;
@@ -112,6 +140,9 @@ const InvoicePreview = ({
       return <CustomLoading />;
     }
     if (invoiceTypeId === 5 && paymentReverseInvoiceDataLoading) {
+      return <CustomLoading />;
+    }
+    if (invoiceTypeId === 6 && addOnsRefundInvoiceDataLoading) {
       return <CustomLoading />;
     }
 
@@ -130,6 +161,13 @@ const InvoicePreview = ({
       );
     }
     if (invoiceTypeId === 5 && !paymentReverseInvoiceData.bookingDate) {
+      return (
+        <div className="alert alert-warning text-center" role="alert">
+          No Data Found!
+        </div>
+      );
+    }
+    if (invoiceTypeId === 6 && !addOnsRefundInvoiceData.bookingDate) {
       return (
         <div className="alert alert-warning text-center" role="alert">
           No Data Found!
@@ -632,6 +670,133 @@ const InvoicePreview = ({
           <p className="text-red">
             * Refund Amount = Customer Receivable Amount - Service Charge
           </p>
+        </div>
+      );
+    }
+
+    if (invoiceTypeId === 6) {
+      return (
+        <div>
+          <div className="table-responsive my-2">
+            <table className="table table-information table-borderless">
+              <thead className="d-none">
+                <tr>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span className="fw-bold">Booking Date: </span>
+                    {prettyDateTime(
+                      filteredAddOnsRefundInvoiceData.bookingDate
+                    )}
+                  </td>
+                  <td>
+                    <span className="fw-bold">PNR: </span>
+                    {filteredAddOnsRefundInvoiceData.pnr ?? 'N/A'}
+                  </td>
+                  <td className="text-end">
+                    <span className="fw-bold">Airline PNR: </span>
+                    {filteredAddOnsRefundInvoiceData.airlinePNR ?? 'N/A'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="table-responsive">
+            <table className="table table-information table-borderless table-fixed">
+              <tbody className="title fw-bold">
+                <tr>
+                  <td>SL</td>
+                  <td className="d-none">bookingPassengerId</td>
+                  <td className="d-none">bookingInvoicePassengerDetailId</td>
+                  <td>Ticket Number</td>
+                  <td>Pax Name</td>
+                  <td>Pax Type</td>
+                  <td>Add Ons Type</td>
+                  <td className="text-end">Purchase Price</td>
+                  <td className="text-end">Refund Amount</td>
+                </tr>
+              </tbody>
+              <tbody>
+                {filteredAddOnsRefundInvoiceData?.passengersInfo?.map(
+                  (_, index) => (
+                    <tr key={index + 1}>
+                      <td>{index + 1}</td>
+                      <td>
+                        {filteredAddOnsRefundInvoiceData?.passengersInfo[index]
+                          ?.ticketNumber ?? 'N/A'}
+                      </td>
+                      <td>
+                        {
+                          filteredAddOnsRefundInvoiceData?.passengersInfo[index]
+                            ?.passengerName
+                        }
+                      </td>
+                      <td>
+                        {
+                          filteredAddOnsRefundInvoiceData?.passengersInfo[index]
+                            ?.passengerTypeName
+                        }
+                      </td>
+                      <td>
+                        {convertToTitleCase(
+                          filteredAddOnsRefundInvoiceData.passengersInfo[index]
+                            .addOnTypeName
+                        )}
+                      </td>
+                      <td className="text-end">
+                        {filteredAddOnsRefundInvoiceData.passengersInfo[
+                          index
+                        ].amount?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                      <td className="text-end">
+                        {filteredAddOnsRefundInvoiceData.passengersInfo[
+                          index
+                        ].refundAmount?.toLocaleString('en-IN') ?? 0}
+                      </td>
+                    </tr>
+                  )
+                )}
+                <tr>
+                  <td colSpan={6} style={{ height: '40px' }}></td>
+                </tr>
+                <tr>
+                  <td colSpan={5}></td>
+                  <td className="fw-bold">Total Refund Amount</td>
+                  <td className="text-end fw-bold">
+                    {filteredAddOnsRefundInvoiceData?.subTotal?.toLocaleString(
+                      'en-IN'
+                    )}
+                  </td>
+                </tr>
+                {!!filteredAddOnsRefundInvoiceData?.isUsdPayment && (
+                  <>
+                    <tr>
+                      <td colSpan={5}></td>
+                      <td className="fw-bold">USD Rate</td>
+                      <td className="text-end fw-bold">
+                        {filteredAddOnsRefundInvoiceData?.usdSellingRate?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td colSpan={5}></td>
+                      <td className="fw-bold">Amount in USD</td>
+                      <td className="text-end fw-bold">
+                        {filteredAddOnsRefundInvoiceData?.grandTotalUsd?.toLocaleString(
+                          'en-IN'
+                        )}
+                      </td>
+                    </tr>
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <p>Remarks: {filteredAddOnsRefundInvoiceData?.remarks || 'N/A'}</p>
         </div>
       );
     }

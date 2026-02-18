@@ -5,6 +5,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { convertHyphenatedToTitleCase } from '../../utilities/helperUtils';
+import AddOnsRefundInvoice from '../components/BookingAndTicket/Invoices/AddOnsRefundInvoice';
 import PaymentReversalInvoice from '../components/BookingAndTicket/Invoices/PaymentReversalInvoice';
 import ReIssueInvoiceV2 from '../components/BookingAndTicket/Invoices/ReIssueInvoiceV2';
 import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoiceV2';
@@ -17,6 +18,7 @@ const GenerateNewInvoice = () => {
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
   const [reissueInvoiceData, setReissueInvoiceData] = useState({});
   const [refundInvoiceData, setRefundInvoiceData] = useState({});
+  const [addOnsRefundInvoiceData, setAddOnsRefundInvoiceData] = useState({});
   const [paymentReverseInvoiceData, setPaymentReverseInvoiceData] = useState(
     {}
   );
@@ -62,6 +64,8 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
         }
 
         setInvoiceType(invoiceType);
@@ -113,6 +117,8 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
         }
 
         setInvoiceType(invoiceType);
@@ -164,6 +170,61 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  //Add Ons Refund Invoice
+  const { isLoading: addOnsRefundInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 4),
+      onSuccess: ({ data }) => {
+        setAddOnsRefundInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  //Add Ons Refund Invoice
+  const { isLoading: addOnsRefundInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAddonsRefundByInvoiceId/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6),
+      onSuccess: ({ data }) => {
+        setAddOnsRefundInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        } else if (data.invoiceTypeId === 6) {
+          invoiceType = 4;
         }
 
         setInvoiceType(invoiceType);
@@ -234,6 +295,12 @@ const GenerateNewInvoice = () => {
                           }>
                           <option value={3}>Payment Reversal Invoice</option>
                         </PermissionWrapper>
+                        <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GenerateAddOnsRefundInvoice
+                          }>
+                          <option value={4}>Add Ons Refund Invoice</option>
+                        </PermissionWrapper>
                       </select>
                     </div>
                     <div className="col-lg-4">
@@ -291,6 +358,18 @@ const GenerateNewInvoice = () => {
                 invoiceId={invoiceId}
                 isLoading={paymentReverseInvoiceDataLoading}
                 isLoadingUpdate={paymentReverseInvoiceDataLoadingForUpdate}
+              />
+            )}
+
+            {invoiceId &&
+              addOnsRefundInvoiceDataLoadingForUpdate &&
+              invoiceTypeFromParent === 6 && <CustomLoading />}
+            {invoiceType === 4 && (
+              <AddOnsRefundInvoice
+                invoiceData={addOnsRefundInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={addOnsRefundInvoiceDataLoading}
+                isLoadingUpdate={addOnsRefundInvoiceDataLoadingForUpdate}
               />
             )}
           </div>
