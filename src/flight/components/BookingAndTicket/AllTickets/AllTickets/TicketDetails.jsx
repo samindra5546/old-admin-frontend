@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import AddonDetails from '../../Shared/AddonDetails';
 import ContactInfo from '../../Shared/ContactInfo';
 import FareDetails from '../../Shared/FareDetails';
@@ -7,11 +7,14 @@ import PassengerDetails from '../../Shared/PassengerDetails';
 import TicketActions from '../../Shared/TicketActions';
 import TicketDetailsHeader from '../../Shared/TicketDetailsHeader';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
+import AddOnsStatusUpdateModal from './Popups/AddOnsStatusUpdateModal';
 import TicketBookingInfo from './TicketBookingInfo';
 import TicketRemarks from './TicketRemarks';
 import TicketStatus from './TicketStatus';
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
+  const [show, setShow] = useState(false);
+
   return (
     <div className="px-1 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />
@@ -33,11 +36,27 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
       {!!currentTicket && <TicketActions ticketData={ticket} />}
 
       {ticket?.eTicketHistoryBookingAddons?.length > 0 && (
-        <>
-          <TicketDetailsHeader text="Addon Details" />
+        <div>
+          <div className="d-flex justify-content-between">
+            <TicketDetailsHeader text="Addon Details" />
+            <button
+              className="btn btn-primary btn-sm px-2"
+              onClick={() => setShow(true)}>
+              Status Update
+            </button>
+          </div>
           <AddonDetails addonsData={ticket?.eTicketHistoryBookingAddons} />
-        </>
+        </div>
       )}
+      <>
+        {show && (
+          <AddOnsStatusUpdateModal
+            open={show}
+            addonsData={ticket?.eTicketHistoryBookingAddons}
+            handleClose={() => setShow(false)}
+          />
+        )}
+      </>
 
       <TicketDetailsHeader text="Fare Details" />
       <FareDetails ticket={ticket} />
