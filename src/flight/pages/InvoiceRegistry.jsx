@@ -69,6 +69,7 @@ const InvoiceRegistry = () => {
                 bookingId={bookingId}
                 invoiceTicketData={data}
                 ticketHistoryLoading={dataLoading}
+                refetchAllData={refetchAllData}
               />
             )}
           </div>

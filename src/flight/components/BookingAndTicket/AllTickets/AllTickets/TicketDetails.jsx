@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import AddonDetails from '../../Shared/AddonDetails';
+import AncillaryDetails from '../../Shared/AncillaryDetails';
 import ContactInfo from '../../Shared/ContactInfo';
 import FareDetails from '../../Shared/FareDetails';
 import FlightSegmentDetails from '../../Shared/FlightSegmentDetails';
@@ -12,7 +13,11 @@ import TicketBookingInfo from './TicketBookingInfo';
 import TicketRemarks from './TicketRemarks';
 import TicketStatus from './TicketStatus';
 
-const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
+const TicketDetails = ({
+  ticket = {},
+  currentTicket = false,
+  refetchAllData
+}) => {
   const [show, setShow] = useState(false);
 
   return (
@@ -39,11 +44,15 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
         <div>
           <div className="d-flex justify-content-between">
             <TicketDetailsHeader text="Addon Details" />
-            <button
-              className="btn btn-primary btn-sm px-2"
-              onClick={() => setShow(true)}>
-              Status Update
-            </button>
+            {ticket?.eTicketHistoryBookingAddons?.some((addon) =>
+              addon?.addons?.some((a) => a?.isEditable)
+            ) && (
+              <button
+                className="btn btn-primary btn-sm px-2"
+                onClick={() => setShow(true)}>
+                Status Update
+              </button>
+            )}
           </div>
           <AddonDetails addonsData={ticket?.eTicketHistoryBookingAddons} />
         </div>
@@ -54,9 +63,18 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
             open={show}
             addonsData={ticket?.eTicketHistoryBookingAddons}
             handleClose={() => setShow(false)}
+            refetchAllData={refetchAllData}
           />
         )}
       </>
+      {ticket?.eTicketHistoryBookingAncillary?.length > 0 && (
+        <>
+          <TicketDetailsHeader text="Ancillary Details" />
+          <AncillaryDetails
+            ancillaryData={ticket?.eTicketHistoryBookingAncillary}
+          />
+        </>
+      )}
 
       <TicketDetailsHeader text="Fare Details" />
       <FareDetails ticket={ticket} />
