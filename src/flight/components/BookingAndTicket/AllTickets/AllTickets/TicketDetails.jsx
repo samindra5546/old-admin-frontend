@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import AddonDetails from '../../Shared/AddonDetails';
 import AncillaryDetails from '../../Shared/AncillaryDetails';
 import ContactInfo from '../../Shared/ContactInfo';
@@ -19,7 +20,8 @@ const TicketDetails = ({
   refetchAllData
 }) => {
   const [show, setShow] = useState(false);
-
+  const { parentMenu } = useParams();
+  console.log(parentMenu);
   return (
     <div className="px-1 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />
@@ -44,8 +46,10 @@ const TicketDetails = ({
         <div>
           <div className="d-flex justify-content-between">
             <TicketDetailsHeader text="Addon Details" />
-            {ticket?.eTicketHistoryBookingAddons?.some((addon) =>
-              addon?.addons?.some((a) => a?.isEditable)
+            {ticket?.eTicketHistoryBookingAddons?.some(
+              (addon) =>
+                addon?.addons?.some((a) => a?.isEditable) &&
+                parentMenu === 'all-tickets'
             ) && (
               <button
                 className="btn btn-primary btn-sm px-2"
