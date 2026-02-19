@@ -1,10 +1,15 @@
 import { lazy } from '@loadable/component';
-import DynamicAddOnsPolicy from './pages/DynamicAddOnsPolicy.jsx';
 
 /**
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const DynamicAddOnsPolicy = lazy(
+  () => import('./pages/DynamicAddOnsPolicy.jsx')
+);
+const AddOnsRefundApproval = lazy(
+  () => import('./pages/AddOnsRefundApproval.jsx')
+);
 const AirlineCabinClassWiseRbd = lazy(
   () => import('./pages/AirlineCabinClassWiseRbd.jsx')
 );
@@ -491,6 +496,10 @@ const FlightRoutes = [
   {
     path: 'dynamic-add-ons-policy',
     element: <DynamicAddOnsPolicy />
+  },
+  {
+    path: 'add-ons-refund-approval',
+    element: <AddOnsRefundApproval />
   }
 ];
 
