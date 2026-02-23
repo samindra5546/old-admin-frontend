@@ -2,13 +2,20 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import useFlightCreate from '../../../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
-const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
+const TicketManualRefund = ({
+  bookingId = '',
+  isUsdPayment,
+  invoiceId = null
+}) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isAddOnsRefundApproval = pathname === '/add-ons-refund-approval';
 
   const {
     data: { data: invoiceInfo = {} } = {},
@@ -17,6 +24,13 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
     [`/api/PendingManualRefund/GetInvoiceInfoForPayment/${bookingId}`],
     { enabled: !!bookingId }
   );
+
+  const {
+    data: { data: addOnsInvoiceInfo = {} } = {},
+    isLoading: addOnsInvoiceInfoLoading
+  } = useQuery([`/api/AllTicket/GetInvoiceInfoForAddonsRefund/${invoiceId}`], {
+    enabled: !!invoiceId && pathname === '/add-ons-refund-approval'
+  });
 
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForPaymentMethods'
@@ -90,9 +104,23 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
       }
     });
 
+  const {
+    mutate: createAddOnsPaymentRefund,
+    isLoading: addOnsPaymentRefundLoading
+  } = useFlightUpdate({
+    endpoint: '/api/AllTicket/InvoiceStatusUpdateForAddonsRefundApproval',
+    idempotencyKey: bookingId,
+    isMultiPart: true,
+    onSuccess: () => {
+      // navigate(-1);
+    }
+  });
+
   const handleRefundSubmit = async (data) => {
     const payload = {
-      bookingInvoiceId: invoiceInfo?.bookingInvoiceId,
+      bookingInvoiceId: isAddOnsRefundApproval
+        ? addOnsInvoiceInfo?.bookingInvoiceId
+        : invoiceInfo?.bookingInvoiceId,
       evidence: data?.evidence,
       transactionId: data?.transactionId,
       paymentMethodId: data?.paymentMethodId
@@ -103,7 +131,9 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
         data?.paymentMethodCardInformationId;
     }
 
-    createPaymentRefund(payload);
+    isAddOnsRefundApproval
+      ? createAddOnsPaymentRefund(payload)
+      : createPaymentRefund(payload);
   };
 
   const handleReset = () => {
@@ -113,11 +143,16 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
   };
 
   const renderContent = () => {
-    if (invoiceInfoLoading) {
+    if (
+      isAddOnsRefundApproval ? addOnsInvoiceInfoLoading : invoiceInfoLoading
+    ) {
       return <CustomLoading />;
     }
 
-    if (!invoiceInfo?.bookingInvoiceId) {
+    if (
+      !invoiceInfo?.bookingInvoiceId &&
+      !addOnsInvoiceInfo?.bookingInvoiceId
+    ) {
       return (
         <div className="alert alert-warning text-center" role="alert">
           No Data Found!
@@ -130,26 +165,40 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
         <div>
           <div className="row">
             <p className="col-md-5 fw-bold">Invoice Code:</p>
-            <p className="col-md-7">{invoiceInfo?.invoiceCode}</p>
+            <p className="col-md-7">
+              {isAddOnsRefundApproval
+                ? addOnsInvoiceInfo?.invoiceCode
+                : invoiceInfo?.invoiceCode}
+            </p>
           </div>
           <div className="row">
             <p className="col-md-5 fw-bold">Booking Invoice ID:</p>
-            <p className="col-md-7">{invoiceInfo?.bookingInvoiceId}</p>
+            <p className="col-md-7">
+              {isAddOnsRefundApproval
+                ? addOnsInvoiceInfo?.bookingInvoiceId
+                : invoiceInfo?.bookingInvoiceId}
+            </p>
           </div>
           <div className="row">
             <p className="col-md-5 fw-bold">Amount in BDT:</p>
             <p className="col-md-7">
-              {invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0}
+              {isAddOnsRefundApproval
+                ? (addOnsInvoiceInfo?.amount?.toLocaleString('en-IN') ?? 0)
+                : (invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0)}
             </p>
           </div>
-          {!!isUsdPayment && (
-            <div className="row">
-              <p className="col-md-5 fw-bold">Amount in USD:</p>
-              <p className="col-md-7">
-                {invoiceInfo?.amountUsd?.toLocaleString('en-IN') ?? 0}
-              </p>
-            </div>
-          )}
+          {(isAddOnsRefundApproval && addOnsInvoiceInfo?.amountUsd) ||
+            (!!isUsdPayment && (
+              <div className="row">
+                <p className="col-md-5 fw-bold">Amount in USD:</p>
+                <p className="col-md-7">
+                  {isAddOnsRefundApproval
+                    ? (addOnsInvoiceInfo?.amountUsd?.toLocaleString('en-IN') ??
+                      0)
+                    : (invoiceInfo?.amountUsd?.toLocaleString('en-IN') ?? 0)}
+                </p>
+              </div>
+            ))}
         </div>
 
         <form className="mt-4" onSubmit={handleSubmit(handleRefundSubmit)}>
@@ -301,14 +350,22 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={paymentRefundLoading}>
+              disabled={
+                isAddOnsRefundApproval
+                  ? addOnsPaymentRefundLoading
+                  : paymentRefundLoading
+              }>
               Submit
             </button>
             <button
               type="button"
               className="btn btn-danger"
               onClick={() => handleReset()}
-              disabled={paymentRefundLoading}>
+              disabled={
+                isAddOnsRefundApproval
+                  ? addOnsPaymentRefundLoading
+                  : paymentRefundLoading
+              }>
               Clear
             </button>
           </div>

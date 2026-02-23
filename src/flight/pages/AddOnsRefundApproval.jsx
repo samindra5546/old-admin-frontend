@@ -1,23 +1,25 @@
 import { useMutation } from '@tanstack/react-query';
 import { Fragment, useEffect, useState } from 'react';
+import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import Swal from 'sweetalert2';
 import PermissionWrapper from '../../common/components/AuthorizationComponents/PermissionWrapper';
 import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import { FlightComponentCode } from '../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../utilities/dateFormatter';
+import TicketManualRefund from '../components/BookingAndTicket/Shared/TicketActions/Actions/TicketManualRefund';
 import SimpleTableBuilder from '../components/Common/TableComponents/SimpleTableBuilder';
 import TablePagination from '../components/Common/TableComponents/TablePagination';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import useFlightUpdate from '../hooks/useFlightUpdate';
 
 const AddOnsRefundApproval = () => {
   const { page, size } = useUrlPagination();
   const [advanceSearchQuery, setQueryFilters] = useState('');
   const [invoiceId, setInvoiceId] = useState(null);
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
 
   const { control, handleSubmit, reset } = useForm();
 
@@ -39,14 +41,6 @@ const AddOnsRefundApproval = () => {
       }
     }
   );
-
-  const { mutate: statusUpdateMutation } = useFlightUpdate({
-    endpoint: `/api/AllTicket/InvoiceStatusUpdateForAddonsRefundApproval?invoiceId=${invoiceId}`,
-    onSuccess: () => {
-      mutate();
-      setInvoiceId(null);
-    }
-  });
 
   const searchFields = [
     {
@@ -113,8 +107,7 @@ const AddOnsRefundApproval = () => {
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="Approve"
-            onClick={() => handleStatus(row?.invoiceId)}
-            disabled={row?.paymentStatus === 3}>
+            onClick={() => handleStatus(row?.invoiceId)}>
             <i className="fa-solid fa-circle-check"></i>
           </button>
         );
@@ -122,18 +115,9 @@ const AddOnsRefundApproval = () => {
     }
   ];
 
-  const handleStatus = async (id) => {
-    setInvoiceId(id);
-    const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: 'Status can not revert to previous state!',
-      showCancelButton: true,
-      confirmButtonText: 'Confirm'
-    });
-
-    if (isConfirmed) {
-      statusUpdateMutation();
-    }
+  const handleStatus = async (invoiceId) => {
+    setInvoiceId(invoiceId);
+    setShow(true);
   };
 
   useEffect(() => {
@@ -168,6 +152,26 @@ const AddOnsRefundApproval = () => {
               mutate={mutate}
             />
           </div>
+
+          <>
+            <Modal
+              show={show}
+              onHide={handleClose}
+              centered
+              backdrop="static"
+              size={'md'}>
+              <Modal.Header closeButton>
+                <h4 className="m-0">MARK AS ADD ONS REFUND</h4>
+              </Modal.Header>
+              <Modal.Body className="ticket-action-modal-body-container">
+                <TicketManualRefund
+                  bookingId={null}
+                  isUsdPayment={null}
+                  invoiceId={invoiceId}
+                />
+              </Modal.Body>
+            </Modal>
+          </>
 
           <div className="card-body table-container">
             <SimpleTableBuilder
