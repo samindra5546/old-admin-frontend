@@ -113,16 +113,16 @@ const TicketManualRefund = ({ bookingId = '', isUsdPayment }) => {
   };
 
   const renderContent = () => {
+    if (invoiceInfoLoading) {
+      return <CustomLoading />;
+    }
+
     if (!invoiceInfo?.bookingInvoiceId) {
       return (
         <div className="alert alert-warning text-center" role="alert">
           No Data Found!
         </div>
       );
-    }
-
-    if (invoiceInfoLoading) {
-      return <CustomLoading />;
     }
 
     return (
