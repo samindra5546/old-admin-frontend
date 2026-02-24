@@ -21,7 +21,7 @@ const TicketDetails = ({
 }) => {
   const [show, setShow] = useState(false);
   const { parentMenu } = useParams();
-  console.log(parentMenu);
+
   return (
     <div className="px-1 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />
