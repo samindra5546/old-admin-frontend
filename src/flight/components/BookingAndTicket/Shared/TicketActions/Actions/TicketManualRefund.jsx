@@ -11,7 +11,9 @@ import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 const TicketManualRefund = ({
   bookingId = '',
   isUsdPayment,
-  invoiceId = null
+  invoiceId = null,
+  onClose = console.log(),
+  refetchAllData
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -112,7 +114,8 @@ const TicketManualRefund = ({
     idempotencyKey: bookingId,
     isMultiPart: true,
     onSuccess: () => {
-      // navigate(-1);
+      onClose();
+      refetchAllData();
     }
   });
 

@@ -168,6 +168,8 @@ const AddOnsRefundApproval = () => {
                   bookingId={null}
                   isUsdPayment={null}
                   invoiceId={invoiceId}
+                  onClose={handleClose}
+                  refetchAllData={mutate}
                 />
               </Modal.Body>
             </Modal>
