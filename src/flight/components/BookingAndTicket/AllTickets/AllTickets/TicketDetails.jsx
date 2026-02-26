@@ -21,7 +21,7 @@ const TicketDetails = ({
 }) => {
   const [show, setShow] = useState(false);
   const { parentMenu } = useParams();
-
+  console.log(ticket);
   return (
     <div className="px-1 mx-auto bg-white">
       <TicketDetailsHeader text="Ticket Booking Info" />
@@ -50,13 +50,14 @@ const TicketDetails = ({
               (addon) =>
                 addon?.addons?.some((a) => a?.isEditable) &&
                 parentMenu === 'all-tickets'
-            ) && (
-              <button
-                className="btn btn-primary btn-sm px-2"
-                onClick={() => setShow(true)}>
-                Status Update
-              </button>
-            )}
+            ) &&
+              ticket?.refundStatus !== 8 && (
+                <button
+                  className="btn btn-primary btn-sm px-2"
+                  onClick={() => setShow(true)}>
+                  Status Update
+                </button>
+              )}
           </div>
           <AddonDetails addonsData={ticket?.eTicketHistoryBookingAddons} />
         </div>
