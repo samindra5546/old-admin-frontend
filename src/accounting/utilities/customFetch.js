@@ -1,13 +1,17 @@
 import encryptedSecurityAPI from '../../security/helpers/encryptedSecurityAPI';
+import { decryptData } from '../../utilities/encryptionUtils';
 import {
   clearLocalStorage,
   getAccessToken,
   getRefreshToken,
   setAccessToken
 } from '../../utilities/localStorage';
+import { B_KEY } from '../context/BranchProvider';
 
 let isRefreshingToken = false;
 let requestQueue = [];
+
+const branch = decryptData(localStorage.getItem(B_KEY));
 
 // Add request to the queue
 const addRequestToQueue = (callback) => {
@@ -74,6 +78,10 @@ const customFetch = async (url, options = {}) => {
       ...options.headers,
       Authorization: `Bearer ${accessToken}`
     };
+
+    if (branch?.branchId) {
+      options.headers['X-Branch-Id'] = branch?.branchId;
+    }
 
     // Add X-Active-Route header
     if (window?.location?.pathname) {
