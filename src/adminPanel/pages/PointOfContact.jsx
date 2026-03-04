@@ -57,12 +57,12 @@ const PointOfContact = () => {
       .string()
       .trim()
       .nullable()
-      .max(255, 'POC Email should be less than 200 characters'),
+      .max(255, 'POC Email should be less than 255 characters'),
     departmentHeadEmail: yup
       .string()
       .trim()
       .nullable()
-      .max(255, 'Department Head Email should be less than 200 characters'),
+      .max(255, 'Department Head Email should be less than 255 characters'),
     address: yup
       .string()
       .trim()
@@ -73,12 +73,12 @@ const PointOfContact = () => {
       .string()
       .trim()
       .nullable()
-      .max(100, 'POC Phone should be less than 200 characters'),
+      .max(100, 'POC Phone should be less than 100 characters'),
     departmentHeadPhone: yup
       .string()
       .trim()
       .nullable()
-      .max(100, 'Department Head Phone should be less than 200 characters')
+      .max(100, 'Department Head Phone should be less than 100 characters')
   });
 
   const {
