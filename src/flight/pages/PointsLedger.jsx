@@ -94,11 +94,6 @@ const PointsLedger = () => {
                         <h3 className="m-0">
                           {customersDetailsData?.customerName ?? 'N/A'}
                         </h3>
-                        <div>
-                          <p className="m-0 bg-primary text-white px-2 rounded-3 text-center ">
-                            Corporate
-                          </p>
-                        </div>
                       </div>
                       <Table
                         responsive
