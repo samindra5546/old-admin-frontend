@@ -154,18 +154,27 @@ const SplitTicketFormTable = ({
       renderCell: ({ index, row }) => {
         return (
           <div
-            key={`splitTicket-${ticketIndex}.passengersInfoSplitETicket-${index}.action-${row?.fieldId}`}>
+            key={`splitTicket-${ticketIndex}.passengersInfoSplitETicket-${index}.action-${row?.fieldId}`}
+            style={
+              totalTickets > 2
+                ? {
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '12px',
+                  }
+                : {}
+            }>
             {totalTickets > 1 ? (
               new Array(totalTickets).fill(null).map((_, targetTableIndex) => {
                 return (
                   targetTableIndex !== ticketIndex && (
                     <button
                       key={targetTableIndex + 1}
-                      className="bg-white c-pointer text-decoration-underline text-center mx-2"
+                      className="bg-white c-pointer text-decoration-underline text-center"
                       onClick={() =>
                         shiftPassengerToOtherTable(index, targetTableIndex)
                       }>
-                      <h6 className='m-0 p-0'>
+                      <h6 className="m-0 p-0">
                         Move To{' '}
                         {targetTableIndex === 0
                           ? 'Original Ticket'
@@ -194,3 +203,4 @@ const SplitTicketFormTable = ({
 };
 
 export default SplitTicketFormTable;
+
