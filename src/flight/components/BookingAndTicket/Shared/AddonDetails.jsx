@@ -54,6 +54,9 @@ export default function AddonDetails({ addonsData = [] }) {
                           whiteSpace: 'normal'
                         }}>
                         {addOn?.shortDescription || 'N/A'}
+                        {addOn?.addOnTypeName === 'Seat' && addOn?.code
+                          ? ` (${addOn.code})`
+                          : ''}
                       </td>
                       <td className="align-top">
                         {addOn?.statusName || 'N/A'}
@@ -81,3 +84,4 @@ export default function AddonDetails({ addonsData = [] }) {
     </div>
   );
 }
+
