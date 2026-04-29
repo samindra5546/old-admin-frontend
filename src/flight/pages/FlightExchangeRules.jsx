@@ -83,7 +83,8 @@ const FlightExchangeRules = () => {
       ),
       voidBeforeInMinutes: validateNumber()
         .required('Void Before is Required')
-        .min(1, 'Void Before must be at least 1 minute'),
+        .min(1, 'Void Before must be at least 1 minute')
+        .max(99999999, 'Void Before cannot exceed 8 characters.'),
       voidPaxSelectionType: validateNumber().required(
         'Void Pax Type is Required'
       ),
@@ -92,7 +93,8 @@ const FlightExchangeRules = () => {
       ),
       refundBeforeInMinutes: validateNumber()
         .required('Refund Before is Required')
-        .min(1, 'Refund Before must be at least 1 minute'),
+        .min(1, 'Refund Before must be at least 1 minute')
+        .max(99999999, 'Refund Before cannot exceed 8 characters.'),
       refundPaxSelectionType: validateNumber().required(
         'Refund Pax Type is Required'
       ),
@@ -115,7 +117,8 @@ const FlightExchangeRules = () => {
       ),
       reissueBeforeInMinutes: validateNumber()
         .required('Reissue Before is Required')
-        .min(1, 'Reissue Before must be at least 1 minute'),
+        .min(1, 'Reissue Before must be at least 1 minute')
+        .max(99999999, 'Reissue Before cannot exceed 8 characters.'),
       reissuePaxSelectionType: validateNumber().required(
         'Reissue Pax Type is Required'
       )
@@ -720,3 +723,4 @@ const FlightExchangeRules = () => {
 };
 
 export default FlightExchangeRules;
+
