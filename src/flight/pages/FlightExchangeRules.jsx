@@ -84,7 +84,7 @@ const FlightExchangeRules = () => {
       voidBeforeInMinutes: validateNumber()
         .required('Void Before is Required')
         .min(1, 'Void Before must be at least 1 minute')
-        .max(99999999, 'Void Before cannot exceed 8 digits.'),
+        .max(99999999, 'Void Before minutes cannot exceed 8 digits.'),
       voidPaxSelectionType: validateNumber().required(
         'Void Pax Type is Required'
       ),
@@ -94,7 +94,7 @@ const FlightExchangeRules = () => {
       refundBeforeInMinutes: validateNumber()
         .required('Refund Before is Required')
         .min(1, 'Refund Before must be at least 1 minute')
-        .max(99999999, 'Refund Before cannot exceed 8 digits.'),
+        .max(99999999, 'Refund Before minutes cannot exceed 8 digits.'),
       refundPaxSelectionType: validateNumber().required(
         'Refund Pax Type is Required'
       ),
