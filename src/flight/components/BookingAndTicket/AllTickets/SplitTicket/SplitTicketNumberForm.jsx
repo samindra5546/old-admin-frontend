@@ -1,11 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 const SplitTicketNumberForm = ({
   disabled = false,
   totalTickets,
+  totalTicketsInSystem,
   handleTicketNumberChange = () => {}
 }) => {
   //split size  schema
@@ -16,6 +16,10 @@ const SplitTicketNumberForm = ({
         .number()
         .typeError('Please enter a valid number')
         .min(2, 'Minimum number of tickets is 2')
+        .max(
+          totalTicketsInSystem,
+          `Maximum number of tickets is ${totalTicketsInSystem}`
+        )
         .required('Number of tickets is required')
     })
     .required();

@@ -231,6 +231,7 @@ const SplitTicket = () => {
               <>
                 <SplitTicketNumberForm
                   totalTickets={totalTickets}
+                  totalTicketsInSystem={ticketInfo?.passengersInfoSplitETicket?.length || 0}
                   handleTicketNumberChange={handleTicketNumberChange}
                   disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
                 />
