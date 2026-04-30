@@ -64,9 +64,23 @@ const PassengerDetails = ({ passengers = [] }) => {
                   </Modal.Header>
                   <Modal.Body
                     className="text-center"
-                    style={{ minHeight: '600px' }}>
+                    style={{
+                      minHeight: '600px',
+                      overflow: 'hidden',
+                      padding: '1rem'
+                    }}>
                     {fileUrl ? (
-                      <img src={fileUrl} alt="" width={700} />
+                      <img
+                        src={fileUrl}
+                        alt=""
+                        style={{
+                          width: '100%',
+                          maxHeight: 'calc(100vh - 180px)',
+                          objectFit: 'contain',
+                          display: 'block',
+                          margin: '0 auto'
+                        }}
+                      />
                     ) : (
                       <CustomLoading />
                     )}
