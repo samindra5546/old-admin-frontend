@@ -635,7 +635,7 @@ const Coupon = () => {
     {
       name: 'minimumSalesAmount',
       label: 'Min Base Price',
-      required: !(couponType === PERKS),
+      required: true,
       inputProps: {
         type: 'number',
         placeholder: 'Enter Minimum Base Price'
@@ -1030,3 +1030,4 @@ const Coupon = () => {
 };
 
 export default Coupon;
+
