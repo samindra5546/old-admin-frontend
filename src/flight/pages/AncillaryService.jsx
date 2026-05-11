@@ -311,10 +311,6 @@ const AncillaryService = () => {
       isForeignCurrency: true,
       isBundledPrice: false,
       isActive: true
-    },
-    values: {
-      currency: 1,
-      isBundledPrice: false
     }
   });
 
