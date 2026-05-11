@@ -161,7 +161,6 @@ const HeroBannerTable = ({
             <button
               className={'btn btn-success shadow btn-xs sharp me-1'}
               title="Make active"
-              disabled={row?.isActive}
               onClick={() => statusUpdateHandler(row?.id)}>
               <i
                 className={`${
