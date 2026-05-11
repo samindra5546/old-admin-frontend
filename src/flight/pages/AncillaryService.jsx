@@ -309,6 +309,7 @@ const AncillaryService = () => {
       purchasePriceBDT: 0,
       sellingPriceBDT: 0,
       isForeignCurrency: true,
+      isBundledPrice: false,
       isActive: true
     },
     values: {
@@ -326,7 +327,7 @@ const AncillaryService = () => {
       commonSupplierId: data?.commonSupplierId,
       purchasePriceBDT: data?.purchasePriceBDT,
       sellingPriceBDT: data?.sellingPriceBDT,
-      isActive: data?.isActive
+      isActive: data?.isActive ?? true
     };
 
     const commonImageFields = {
