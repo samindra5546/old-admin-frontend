@@ -56,11 +56,11 @@ const HeroBannerTable = ({
     }
   };
 
-  const statusUpdateHandler = (id) => {
+  const statusUpdateHandler = (id, isActive) => {
     if (id) {
       Swal.fire({
         title: 'Are you sure?',
-        text: 'This banner will be active',
+        text: `This banner will be ${isActive ? 'inactive' : 'active'}`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Yes!'
@@ -161,7 +161,7 @@ const HeroBannerTable = ({
             <button
               className={'btn btn-success shadow btn-xs sharp me-1'}
               title="Make active"
-              onClick={() => statusUpdateHandler(row?.id)}>
+              onClick={() => statusUpdateHandler(row?.id, row?.isActive)}>
               <i
                 className={`${
                   row?.isActive
