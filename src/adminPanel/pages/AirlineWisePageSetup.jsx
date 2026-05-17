@@ -125,7 +125,7 @@ const AirlineWisePageSetup = () => {
         .trim()
         .required('IATA Code is Required')
         .max(3, 'IATA Code must not exceed 3 characters')
-        .matches(/^[A-Z]*$/, 'IATA Code must be uppercase letters'),
+        .matches(/^[A-Z0-9]*$/, 'IATA Code must be uppercase letters'),
       icaoCode: yup
         .string()
         .trim()
@@ -614,4 +614,3 @@ const AirlineWisePageSetup = () => {
 };
 
 export default AirlineWisePageSetup;
-
