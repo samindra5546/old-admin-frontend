@@ -15,13 +15,13 @@ Stage Server: http://18.138.20.165:6xxx
 --- End of Developer Note ---
 */
 
-export const PROD_AUTH_ADMIN_BASE_URL = 'http://192.168.169.98:30006';
+export const PROD_AUTH_ADMIN_BASE_URL = 'https://b2c-dev-admin-api.firsttrip.com/auth';
 
-export const PROD_ADMIN_PANEL_BASE_URL = 'http://192.168.169.98:30001';
+export const PROD_ADMIN_PANEL_BASE_URL = 'https://b2c-dev-admin-api.firsttrip.com/admin';
 
-export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.169.98:30008';
+export const PROD_FLIGHT_ADMIN_BASE_URL = 'https://b2c-dev-admin-api.firsttrip.com/flight';
 
-export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.169.101:30005';
+export const PROD_CRM_ADMIN_BASE_URL = 'https://b2c-dev-admin-api.firsttrip.com/crm';
 
 export const PROD_COD_ADMIN_BASE_URL =
   'https://b2c-dev-admin-api.firsttrip.com/admin';
