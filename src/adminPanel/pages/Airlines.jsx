@@ -224,14 +224,16 @@ const Airlines = () => {
                 <h4 className="card-title">Airlines List</h4>
                 <div className="d-flex gap-2">
                   <TableSearchBar placeholderText="Enter Airline Code" />
-                  <button
-                    title="Download Airline JSON"
-                    disabled={isDownloadingReport}
-                    id="download-json-btn"
-                    className="btn btn-secondary px-3"
-                    onClick={() => reportDownloadHandler('json')}>
-                    <i className="fa-solid fa-download"></i> JSON
-                  </button>
+                  <PermissionWrapper componentCode={AdminComponentCode.DownloadReport}>
+                    <button
+                      title="Download Airline JSON"
+                      disabled={isDownloadingReport}
+                      id="download-json-btn"
+                      className="btn btn-secondary px-3"
+                      onClick={() => reportDownloadHandler('json')}>
+                      <i className="fa-solid fa-download"></i> JSON
+                    </button>
+                  </PermissionWrapper>
                 </div>
               </div>
 

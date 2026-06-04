@@ -287,14 +287,17 @@ const Airport = () => {
 
                 <div className="d-flex gap-2">
                   <TableSearchBar placeholderText="Enter Airport Code" />
-                  <button
-                    title="Download Airport JSON"
-                    disabled={isDownloadingReport}
-                    id="download-json-btn"
-                    className="btn btn-secondary px-3"
-                    onClick={() => reportDownloadHandler('json')}>
-                    <i className="fa-solid fa-download"></i> JSON
-                  </button>
+                  <PermissionWrapper
+                    componentCode={AdminComponentCode.DownloadReport}>
+                    <button
+                      title="Download Airport JSON"
+                      disabled={isDownloadingReport}
+                      id="download-json-btn"
+                      className="btn btn-secondary px-3"
+                      onClick={() => reportDownloadHandler('json')}>
+                      <i className="fa-solid fa-download"></i> JSON
+                    </button>
+                  </PermissionWrapper>
                 </div>
               </div>
 
