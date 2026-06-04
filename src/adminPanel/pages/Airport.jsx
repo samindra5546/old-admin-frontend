@@ -18,6 +18,7 @@ import { scrollToForm } from '../../utilities/helperUtils';
 import AirportTable from '../components/AdminPanel/AirportTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 const Airport = () => {
   const [airportIdForUpdate, setAirportIdForUpdate] = useState('');
@@ -142,6 +143,18 @@ const Airport = () => {
         reset();
       }
     });
+
+  // json download handler
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
+
+  const reportDownloadHandler = (downloadType) => {
+    reportDownloaderFn({
+      apiEndpoint: '/api/Airport/DownloadAirportsJson',
+      fallbackFileName: 'Airports',
+      fileType: downloadType
+    });
+  };
 
   // Form submit handler
   const handleFormSubmit = (data) => {
@@ -271,7 +284,18 @@ const Airport = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Airports List</h4>
-                <TableSearchBar placeholderText="Enter Airport Code" />
+
+                <div className="d-flex gap-2">
+                  <TableSearchBar placeholderText="Enter Airport Code" />
+                  <button
+                    title="Download Airport JSON"
+                    disabled={isDownloadingReport}
+                    id="download-json-btn"
+                    className="btn btn-secondary px-3"
+                    onClick={() => reportDownloadHandler('json')}>
+                    <i className="fa-solid fa-download"></i> JSON
+                  </button>
+                </div>
               </div>
 
               <div className="card-body">

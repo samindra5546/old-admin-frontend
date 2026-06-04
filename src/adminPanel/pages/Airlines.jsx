@@ -17,6 +17,7 @@ import { handleOnErrorValidationMessage } from '../../flight/helpers/validationM
 import AirlinesTable from '../components/AdminPanel/AirlinesTable';
 import useAdminPanelCreate from '../hooks/useAdminPanelCreate';
 import useAdminPanelUpdate from '../hooks/useAdminPanelUpdate';
+import useAdminPanelReportDownloader from '../hooks/useAdminPanelReportDownloader';
 
 //Airline create schema
 const airline_schema = yup
@@ -107,6 +108,18 @@ const Airlines = () => {
         reset();
       }
     });
+
+  // json download handler
+  const { isDownloadingReport, reportDownloaderFn } =
+    useAdminPanelReportDownloader();
+
+  const reportDownloadHandler = (downloadType) => {
+    reportDownloaderFn({
+      apiEndpoint: '/api/Airline/DownloadAirlinesJson',
+      fallbackFileName: 'Airlines',
+      fileType: downloadType
+    });
+  };
 
   // Form submit handler
   const handleFormSubmit = (data) => {
@@ -209,7 +222,17 @@ const Airlines = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between flex-wrap gap-2">
                 <h4 className="card-title">Airlines List</h4>
-                <TableSearchBar placeholderText="Enter Airline Code" />
+                <div className="d-flex gap-2">
+                  <TableSearchBar placeholderText="Enter Airline Code" />
+                  <button
+                    title="Download Airline JSON"
+                    disabled={isDownloadingReport}
+                    id="download-json-btn"
+                    className="btn btn-secondary px-3"
+                    onClick={() => reportDownloadHandler('json')}>
+                    <i className="fa-solid fa-download"></i> JSON
+                  </button>
+                </div>
               </div>
 
               <div className="card-body">
