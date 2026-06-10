@@ -5,11 +5,16 @@ import { useMenuContext } from '../../../context/MenuProvider';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
+import TextInputController from '../FormComponents/TextInputController';
+import { useForm } from 'react-hook-form';
+import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
+import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 
 const Header = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
+  const { control, handleSubmit } = useForm();
 
   const {
     // states
@@ -47,6 +52,13 @@ const Header = () => {
     setSelectedSubmoduleId(id);
   };
 
+  const onSubmit = (data) => {
+    const searchValue = data?.globalSearchPNR?.trim();
+    if (searchValue) {
+      navigate(`/global-search?query=${encodeURIComponent(searchValue)}`);
+    }
+  };
+
   return (
     <div
       className={`header ${headerFix || pathname === '/' ? 'is-fixed' : ''}`}>
@@ -56,6 +68,20 @@ const Header = () => {
             <div className="header-left">
               <div className="dashboard_bar text-capitalize">Banani</div>
             </div>
+
+            {/* global-search-input */}
+            <PermissionWrapper componentCode={FlightComponentCode?.View}>
+              <div className="w-auto">
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <TextInputController
+                    placeholder="Search by PNR or Booking ID"
+                    control={control}
+                    name="globalSearchPNR"
+                  />
+                </form>
+              </div>
+            </PermissionWrapper>
+
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
                 {/* module selector */}
