@@ -82,6 +82,33 @@ const InvalidTickets = () => {
     }
   };
 
+  // supplier booking cancel
+  const { mutateAsync: supplierBookingCancelMutation } = useFlightUpdate({
+    endpoint: `/api/Booking/BookingCancel`,
+    onSuccess: () => {
+      mutate();
+    }
+  });
+
+  // supplier booking cancel
+  const handleSupplierBookingCancel = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to cancel the booking from supplier?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await supplierBookingCancelMutation({
+        BookingId: id
+      });
+    }
+  };
+
   const columns = [
     {
       field: 'id',
@@ -260,6 +287,17 @@ const InvalidTickets = () => {
                 title="Cancel"
                 disabled={!row?.hasUpdateAction}
                 onClick={() => handleBookingCancel(row?.id)}>
+                <i className="fas fa-times"></i>
+              </button>
+            </PermissionWrapper>
+
+            <PermissionWrapper
+              componentCode={FlightComponentCode?.SupplierBookingCancel}>
+              <button
+                className="btn btn-secondary shadow btn-xs p-0 sharp"
+                title="Supplier Cancel"
+                disabled={!row?.hasUpdateAction}
+                onClick={() => handleSupplierBookingCancel(row?.id)}>
                 <i className="fas fa-times"></i>
               </button>
             </PermissionWrapper>
