@@ -11,9 +11,19 @@ const TICKET_REFUNDED = 10;
 const TICKET_REISSUE_REQUEST = 11;
 const TICKET_REISSUED = 12;
 const TICKET_REFUND_REQUEST_FORWARDED = 13;
+const TICKET_REFUND_INVOICE_APPROVED = 14;
+const TICKET_PAYMENT_REVERSED = 15;
 
-export const getUrlByTicketFinalStatus = (ticketStatus, bookingId) => {
-  if (isNaN(ticketStatus)) return '/';
+export const getUrlByTicketFinalStatus = (ticketStatus, bookingId, forGlobalPNRSearch = false, isInvalidBusiness = false) => {
+  if (isNaN(ticketStatus) && !forGlobalPNRSearch) return '/';
+
+  if (!ticketStatus && forGlobalPNRSearch) {
+    if (isInvalidBusiness) {
+      return `/invalid-business-tickets/invoice-registry/${bookingId}`;
+    } else {
+      return `/invalid-tickets/invoice-registry/${bookingId}`;
+    }
+  }
 
   switch (parseInt(ticketStatus)) {
     case FAILED_PAYMENT: // 1
@@ -54,6 +64,12 @@ export const getUrlByTicketFinalStatus = (ticketStatus, bookingId) => {
 
     case TICKET_REFUND_REQUEST_FORWARDED: // 13
       return `/pending-manual-refund/invoice-registry/${bookingId}`;
+
+    case TICKET_REFUND_INVOICE_APPROVED: // 14
+      return `/pending-manual-refund/invoice-registry/${bookingId}`;
+
+    case TICKET_PAYMENT_REVERSED: // 15
+      return `/payment-reversal/invoice-registry/${bookingId}`;
 
     default:
       return '/';

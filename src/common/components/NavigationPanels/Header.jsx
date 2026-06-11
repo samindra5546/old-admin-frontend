@@ -14,7 +14,7 @@ const Header = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
-  const { control, handleSubmit } = useForm();
+  const { control, handleSubmit, setValue } = useForm();
 
   const {
     // states
@@ -55,6 +55,7 @@ const Header = () => {
   const onSubmit = (data) => {
     const searchValue = data?.globalSearchPNR?.trim();
     if (searchValue) {
+      setValue('globalSearchPNR', '');
       navigate(`/global-search?query=${encodeURIComponent(searchValue)}`);
     }
   };
@@ -71,15 +72,16 @@ const Header = () => {
 
             {/* global-search-input */}
             <PermissionWrapper componentCode={FlightComponentCode?.View}>
-              <div className="w-auto">
-                <form onSubmit={handleSubmit(onSubmit)}>
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <div style={{ minWidth: '250px', maxWidth: '260px' }}>
                   <TextInputController
+                    min={100}
                     placeholder="Search by PNR or Booking ID"
                     control={control}
                     name="globalSearchPNR"
                   />
-                </form>
-              </div>
+                </div>
+              </form>
             </PermissionWrapper>
 
             <div className="navbar-nav header-right">
