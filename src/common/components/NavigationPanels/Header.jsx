@@ -5,16 +5,16 @@ import { useMenuContext } from '../../../context/MenuProvider';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
-import TextInputController from '../FormComponents/TextInputController';
-import { useForm } from 'react-hook-form';
-import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
-import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
+// import TextInputController from '../FormComponents/TextInputController';
+// import { useForm } from 'react-hook-form';
+// import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
+// import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 
 const Header = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
-  const { control, handleSubmit, setValue } = useForm();
+  // const { control, handleSubmit, setValue } = useForm();
 
   const {
     // states
@@ -52,13 +52,13 @@ const Header = () => {
     setSelectedSubmoduleId(id);
   };
 
-  const onSubmit = (data) => {
-    const searchValue = data?.globalSearchPNR?.trim();
-    if (searchValue) {
-      setValue('globalSearchPNR', '');
-      navigate(`/global-search?query=${encodeURIComponent(searchValue)}`);
-    }
-  };
+  // const onSubmit = (data) => {
+  //   const searchValue = data?.globalSearchPNR?.trim();
+  //   if (searchValue) {
+  //     setValue('globalSearchPNR', '');
+  //     navigate(`/global-search?query=${encodeURIComponent(searchValue)}`);
+  //   }
+  // };
 
   return (
     <div
@@ -71,7 +71,7 @@ const Header = () => {
             </div>
 
             {/* global-search-input */}
-            <PermissionWrapper componentCode={FlightComponentCode?.View}>
+            {/* <PermissionWrapper componentCode={FlightComponentCode?.View}>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div style={{ minWidth: '250px', maxWidth: '260px' }}>
                   <TextInputController
@@ -82,7 +82,7 @@ const Header = () => {
                   />
                 </div>
               </form>
-            </PermissionWrapper>
+            </PermissionWrapper> */}
 
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
