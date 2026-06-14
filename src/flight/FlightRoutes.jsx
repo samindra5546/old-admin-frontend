@@ -4,6 +4,7 @@ import { lazy } from '@loadable/component';
  Always convert imports to lazy imports
  **/
 //#region Flight Components Lazy Imports
+const GlobalSearch = lazy(() => import('./pages/GlobalSearch.jsx'));
 const DynamicAddOnsPolicy = lazy(
   () => import('./pages/DynamicAddOnsPolicy.jsx')
 );
@@ -153,6 +154,10 @@ const AllianceConfiguration = lazy(
 //#endregion
 
 const FlightRoutes = [
+  {
+    path: 'global-search',
+    element: <GlobalSearch />
+  },
   {
     path: 'supplier',
     element: <Supplier />
