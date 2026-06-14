@@ -7,9 +7,9 @@ import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { getUrlByTicketFinalStatus } from '../../helpers/urlByTicketFinalStatus';
 
-const GlobalSearchTable = ({
+const GlobalSearchPNRTable = ({
   bookingInformation,
-  bookingInformationLoading
+  bookingInformationLoading = false
 }) => {
 
   const columns = [
@@ -85,4 +85,4 @@ const GlobalSearchTable = ({
   );
 };
 
-export default GlobalSearchTable;
+export default GlobalSearchPNRTable;

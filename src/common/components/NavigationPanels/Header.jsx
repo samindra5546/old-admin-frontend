@@ -5,16 +5,11 @@ import { useMenuContext } from '../../../context/MenuProvider';
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
 import NotificationToggle from './NotificationToggle';
 import ProfileMenu from './ProfileMenu';
-import TextInputController from '../FormComponents/TextInputController';
-import { useForm } from 'react-hook-form';
-import PermissionWrapper from '../AuthorizationComponents/PermissionWrapper';
-import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 
 const Header = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
-  const { control, handleSubmit, setValue } = useForm();
 
   const {
     // states
@@ -52,14 +47,6 @@ const Header = () => {
     setSelectedSubmoduleId(id);
   };
 
-  const onSubmit = (data) => {
-    const searchValue = data?.globalSearchPNR?.trim();
-    if (searchValue) {
-      setValue('globalSearchPNR', '');
-      navigate(`/global-search?query=${encodeURIComponent(searchValue)}`);
-    }
-  };
-
   return (
     <div
       className={`header ${headerFix || pathname === '/' ? 'is-fixed' : ''}`}>
@@ -69,20 +56,6 @@ const Header = () => {
             <div className="header-left">
               <div className="dashboard_bar text-capitalize">Banani</div>
             </div>
-
-            {/* global-search-input */}
-            <PermissionWrapper componentCode={FlightComponentCode?.View}>
-              <form onSubmit={handleSubmit(onSubmit)}>
-                <div style={{ minWidth: '250px', maxWidth: '260px' }}>
-                  <TextInputController
-                    min={100}
-                    placeholder="Search by PNR or Booking ID"
-                    control={control}
-                    name="globalSearchPNR"
-                  />
-                </div>
-              </form>
-            </PermissionWrapper>
 
             <div className="navbar-nav header-right">
               <div className="nav-item d-flex align-items-center gap-3">
