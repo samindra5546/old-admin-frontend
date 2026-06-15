@@ -100,8 +100,8 @@ const GlobalSearchPNRTable = ({
           }
 
           redirectUrl = row?.isBusinessTicket
-            ? `/invalid-business-tickets/${row.id}`
-            : `/invalid-tickets/${row.id}`;
+            ? `/invalid-business-tickets/invoice-registry/${row.id}`
+            : `/invalid-tickets/invoice-registry/${row.id}`;
         }
 
         else {
