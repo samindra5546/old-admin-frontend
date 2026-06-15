@@ -44,6 +44,12 @@ const AncillaryService = () => {
   const TRAVEL_INSURANCE__ANCILLARY_TYPE = 2;
   const NOTIFICATION_ANCILLARY_TYPE = 3;
   const MOBILE_CATEGORY_ANCILLARY_TYPE = 4;
+  const LOUNGE_SERVICE_ANCILLARY_TYPE = 5;
+  const TRAVEL_AND_LOUNGE_ANCILLARY_TYPES = [
+    TRAVEL_INSURANCE__ANCILLARY_TYPE,
+    LOUNGE_SERVICE_ANCILLARY_TYPE
+  ];
+
 
   const TravelInsuranceImageUrlWidth =
     ImageConfiguration?.TravelInsuranceImageUrlWidth;
@@ -164,7 +170,7 @@ const AncillaryService = () => {
 
     const stringSchema = yup.string().trim();
 
-    if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+    if (TRAVEL_AND_LOUNGE_ANCILLARY_TYPES.includes(selectedAncillaryTypeId)) {
       if (typeof value === 'object') {
         return fileSchema;
       } else {
@@ -217,25 +223,25 @@ const AncillaryService = () => {
     ),
     // travel-insurance
     productModel: whenAncillaryType(
-      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      TRAVEL_AND_LOUNGE_ANCILLARY_TYPES,
       yup
         .string()
         .max(200, "Product Model length can't be greater than 200 Characters"),
       'Product Model'
     ),
     flightTypeId: whenAncillaryType(
-      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      TRAVEL_AND_LOUNGE_ANCILLARY_TYPES,
       validateNumber(),
       'Flight Type'
     ),
 
     purchasePriceBDT: whenAncillaryType(
-      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      TRAVEL_AND_LOUNGE_ANCILLARY_TYPES,
       validateAmount(),
       'Purchase Price BDT'
     ),
     sellingPriceBDT: whenAncillaryType(
-      TRAVEL_INSURANCE__ANCILLARY_TYPE,
+      TRAVEL_AND_LOUNGE_ANCILLARY_TYPES,
       validateAmount(),
       'Selling Price BDT'
     ),
@@ -278,7 +284,7 @@ const AncillaryService = () => {
     // shared
     name: whenAncillaryType(
       [
-        TRAVEL_INSURANCE__ANCILLARY_TYPE,
+        ...TRAVEL_AND_LOUNGE_ANCILLARY_TYPES,
         NOTIFICATION_ANCILLARY_TYPE,
         MOBILE_CATEGORY_ANCILLARY_TYPE
       ],
@@ -358,14 +364,16 @@ const AncillaryService = () => {
         webImageUrl: null,
         mobileImageUrl: null
       };
-    } else if (selectedAncillaryTypeId === TRAVEL_INSURANCE__ANCILLARY_TYPE) {
+    } else if (
+      TRAVEL_AND_LOUNGE_ANCILLARY_TYPES.includes(selectedAncillaryTypeId)
+    ) {
       payload = {
         ...commonFields,
         ...commonImageFields,
         name: data?.name,
         productModel: data?.productModel,
         flightTypeId: data?.flightTypeId,
-        // fields not required for travel insurance ancillary
+        // fields not required for travel insurance/lounge ancillary
         code: null,
         fullDescription: null,
         shortDescription: null,
@@ -800,7 +808,8 @@ const AncillaryService = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'code'
+      field: 'code',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
       field: 'commonSupplierName',
@@ -846,43 +855,56 @@ const AncillaryService = () => {
       )
     },
     {
-      field: 'currencyName'
+      field: 'currencyName',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'pricingTypeName'
+      field: 'pricingTypeName',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'conversionRate'
+      field: 'conversionRate',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'purchasePriceBDT'
+      field: 'purchasePriceBDT',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'sellingPriceBDT'
+      field: 'sellingPriceBDT',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'purchasePriceForeign'
+      field: 'purchasePriceForeign',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'sellingPriceForeign'
+      field: 'sellingPriceForeign',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'bundledPurchasePriceBDT'
+      field: 'bundledPurchasePriceBDT',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'bundledPurchasePriceForeign'
+      field: 'bundledPurchasePriceForeign',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'bundledSellingPriceBDT'
+      field: 'bundledSellingPriceBDT',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'bundledSellingPriceForeign'
+      field: 'bundledSellingPriceForeign',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'shortDescription'
+      field: 'shortDescription',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
-      field: 'fullDescription'
+      field: 'fullDescription',
+      renderCell: ({ value }) => value || 'N/A'
     },
     {
       field: 'isActive',
@@ -1031,8 +1053,9 @@ const AncillaryService = () => {
                       formInputs={formInputs}
                     />
 
-                    {selectedAncillaryTypeId ===
-                      TRAVEL_INSURANCE__ANCILLARY_TYPE && (
+                    {TRAVEL_AND_LOUNGE_ANCILLARY_TYPES.includes(
+                      selectedAncillaryTypeId
+                    ) && (
                       <TravelAncillaryFields
                         control={control}
                         formInputs={travelAncillaryFormInputs}

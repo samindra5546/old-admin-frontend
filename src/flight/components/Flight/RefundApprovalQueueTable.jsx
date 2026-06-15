@@ -147,6 +147,10 @@ const RefundApprovalQueueTable = ({
       field: 'esim'
     },
     {
+      field: 'lounge',
+      renderCell: ({ value }) => (value || 'N/A')
+    },
+    {
       field: 'customerStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },

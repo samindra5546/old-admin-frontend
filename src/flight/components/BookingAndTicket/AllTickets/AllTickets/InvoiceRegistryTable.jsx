@@ -8,7 +8,7 @@ import {
   AiFillPrinter
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
-import { FaMoneyBillAlt } from 'react-icons/fa';
+import { FaLink, FaMoneyBillAlt } from 'react-icons/fa';
 import { IoIosCheckbox } from 'react-icons/io';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -33,6 +33,7 @@ import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
 import AttachmentModal from './Popups/AttcahmentModal';
 import BookingIssueETicketReport from './Popups/BookingIssueETicketReport';
 import InvoicePreview from './Popups/InvoicePreview';
+import copyToClipboard from '../../../../helpers/copyToClipboard';
 
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
@@ -135,6 +136,10 @@ const InvoiceRegistryTable = ({
     'reissue-requests',
     'invalid-tickets',
     'invalid-business-tickets'
+  ].includes(parentMenu);
+
+  const actionEnabledForCopyLinkPayment = [
+    'reissue-requests'
   ].includes(parentMenu);
 
   const { mutate: deleteMutation } = useMutation(
@@ -470,6 +475,20 @@ const InvoiceRegistryTable = ({
                                   </button>
                                 </PermissionWrapper>
                               )}
+
+                              {actionEnabledForCopyLinkPayment && (
+                                <button
+                                  className="btn p-0"
+                                  title="Copy Payment Link"
+                                  disabled={!invoiceData?.paymentLink}
+                                  onClick={() =>
+                                    copyToClipboard(
+                                      invoiceData?.paymentLink
+                                    )
+                                  }>
+                                  <FaLink className="cusotom-icon fs-4" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </>
@@ -649,6 +668,20 @@ const InvoiceRegistryTable = ({
                                     <FaMoneyBillAlt className="cusotom-icon" />
                                   </button>
                                 </PermissionWrapper>
+                              )}
+
+                              {actionEnabledForCopyLinkPayment && (
+                                <button
+                                  className="btn p-0"
+                                  title="Copy Payment Link"
+                                  disabled={!invoiceData?.paymentLink}
+                                  onClick={() =>
+                                    copyToClipboard(
+                                      invoiceData?.paymentLink
+                                    )
+                                  }>
+                                  <FaLink className="cusotom-icon fs-4" />
+                                </button>
                               )}
                             </div>
                           </td>
