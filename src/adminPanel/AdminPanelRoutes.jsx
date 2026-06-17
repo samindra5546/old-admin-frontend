@@ -26,7 +26,8 @@ const AirlineWisePopularDestination = lazy(
   () => import('./pages/AirlineWisePopularDestination.jsx')
 );
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
-const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
+// const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
+const PowerBINew = lazy(() => import('./pages/PowerBINew.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
 const TransactionLogs = lazy(() => import('./pages/TransactionLogs.jsx'));
 const DatabaseAuditLogs = lazy(() => import('./pages/DatabaseAuditLogs.jsx'));
@@ -116,7 +117,7 @@ const AdminPanelRoutes = [
   },
   {
     path: 'power-bi',
-    element: <PowerBI />
+    element: <PowerBINew />
   },
   {
     path: 'organization',
