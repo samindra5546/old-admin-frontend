@@ -46,6 +46,14 @@ const AirportTable = ({ data, dataLoading, updateHandler, id }) => {
         )
     },
     {
+      field: 'latDeg',
+      headerName: 'Latitude'
+    },
+    {
+      field: 'longDeg',
+      headerName: 'Longitude'
+    },
+    {
       field: 'isActive',
       headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
