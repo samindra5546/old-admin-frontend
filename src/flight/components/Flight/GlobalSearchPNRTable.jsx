@@ -85,40 +85,25 @@ const GlobalSearchPNRTable = ({
       renderCell: ({ row }) => {
         if (!row?.id) return null;
 
-        let redirectUrl = null;
-        let redirectPath = null;
+        const isBusiness = !!row?.isBusinessTicket;
+        const isVoid = !!row?.isVoid;
+        const paymentStatusStr = row?.paymentStatus.toLowerCase();
+        const isPaymentNotPaid = paymentStatusStr !== 'paid';
 
-        if (!row?.finalStatus) {
-          redirectPath = row?.isBusinessTicket
-            ? '/invalid-business-tickets'
-            : '/invalid-tickets';
+        const redirectUrl = getUrlByTicketFinalStatus(
+          row?.finalStatus,
+          row?.id,
+          true,
+          isBusiness,
+          isVoid,
+          isPaymentNotPaid
+        );
 
-          const hasPermission = hasPermissionByPath(redirectPath);
+        const redirectPath = '/' + redirectUrl?.split('/')?.filter(Boolean)?.[0];
+        const hasPermission = hasPermissionByPath(redirectPath);
 
-          if (!hasPermission) {
-            return <NotPermittedForRedirect />;
-          }
-
-          redirectUrl = row?.isBusinessTicket
-            ? `/invalid-business-tickets/invoice-registry/${row.id}`
-            : `/invalid-tickets/invoice-registry/${row.id}`;
-        }
-
-        else {
-          redirectUrl = getUrlByTicketFinalStatus(
-            row?.finalStatus,
-            row?.id,
-            true
-          );
-
-          redirectPath =
-            '/' + redirectUrl?.split('/')?.filter(Boolean)?.[0];
-
-          const hasPermission = hasPermissionByPath(redirectPath);
-
-          if (!hasPermission) {
-            return <NotPermittedForRedirect />;
-          }
+        if (!hasPermission) {
+          return <NotPermittedForRedirect />;
         }
 
         return (
