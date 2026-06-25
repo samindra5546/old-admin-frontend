@@ -49,6 +49,13 @@ const tripTypeOptions = [
   { id: 3, name: 'MultiCity' }
 ];
 
+const stopoverOptions = [
+  { id: 1, name: '1+ Stop' },
+  { id: 2, name: '2+ Stop' },
+  { id: 3, name: '3+ Stop' },
+  { id: 4, name: '4+ Stop' }
+];
+
 const isValidImageType = (value) => {
   if (!value || typeof value === 'string') return true;
   return IMAGE_ALLOWED_TYPES.includes(value?.type);
@@ -149,13 +156,16 @@ const TravelAlert = () => {
     note: '',
     position: null,
     externalLink: '',
+    supplier: [],
+    airline: null,
+    stopover: null,
     webImagePath: undefined,
     mobileImagePath: undefined,
     validFrom: null,
     validTo: null,
     activationStart: null,
     activationEnd: null,
-    nationality: [],
+    passportIssuingCountry: null,
     isActive: true,
     tripTypes: [],
     originAirport: null,
@@ -173,12 +183,12 @@ const TravelAlert = () => {
     isTransitCountryActive: false
   };
 
-  const imageSchema = (label) =>
+  const imageSchema = () =>
     yup.lazy((value) => {
       if (typeof value === 'object') {
         return yup
           .mixed()
-          .required(`${label} is required`)
+          .notRequired()
           .test(
             'fileFormat',
             'Only valid image formats (JPG, PNG, SVG, WebP) are allowed',
@@ -189,7 +199,7 @@ const TravelAlert = () => {
           });
       }
 
-      return yup.string().trim().required(`${label} is required`);
+      return yup.string().trim().notRequired();
     });
 
   const schema = yup.object().shape({
@@ -226,8 +236,11 @@ const TravelAlert = () => {
       ),
     activationStart: yup.date().nullable().notRequired(),
     activationEnd: yup.date().nullable().notRequired(),
-    nationality: yup.array().notRequired(),
+    passportIssuingCountry: yup.string().nullable().notRequired(),
     tripTypes: yup.array().min(1, 'Trip Types are required'),
+    stopover: validateNumber().nullable().notRequired(),
+    airline: yup.string().nullable().notRequired(),
+    supplier: validateNumber().typeError("Supplier is required").required('Supplier is required'),
     originAirport: yup.mixed().nullable().notRequired(),
     originCities: yup.mixed().nullable().notRequired(),
     originCountries: yup.mixed().nullable().notRequired(),
@@ -275,6 +288,12 @@ const TravelAlert = () => {
   ]);
   const { data: { data: nationalityOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForNationalities'
+  ]);
+  const { data: { data: suppliers = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForSuppliers'
+  ]);
+  const { data: { data: airlines = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForAirlines'
   ]);
 
   const { handleSubmit, setValue, reset, setFocus, control, watch } = useForm({
@@ -350,9 +369,12 @@ const TravelAlert = () => {
       validTo: data?.validTo || null,
       activationStart: data?.activationStart || null,
       activationEnd: data?.activationEnd || null,
-      Nationalities: mapIdCollectionOrNull(data?.nationality),
+      PassportIssuingCountry: mapSingleIdSelection(data?.passportIssuingCountry),
       isActive: data?.isActive ?? true,
       TripTypes: mapIdCollectionOrNull(data?.tripTypes),
+      Stopover: (data?.stopover),
+      Supplier: mapSingleIdSelection(data?.supplier),
+      Airline: mapSingleIdSelection(data?.airline),
       OriginAirport: mapSingleIdSelection(data?.originAirport),
       OriginCity: mapSingleIdSelection(data?.originCities),
       OriginCountry: mapSingleIdSelection(data?.originCountries),
@@ -360,7 +382,9 @@ const TravelAlert = () => {
       DestinationCities: mapIdCollectionOrNull(data?.destinationCities),
       DestinationCountries: mapIdCollectionOrNull(data?.destinationCountries),
       TransitAirports: mapIdCollectionOrNull(data?.transitAirports),
-      TransitCountries: mapIdCollectionOrNull(data?.transitCountries)
+      TransitCountries: mapIdCollectionOrNull(data?.transitCountries),
+      IsWebImageDeleted: !data?.mobileImagePath,
+      IsMobileImageDeleted: !data?.webImagePath
     };
 
     if (travelAlertId) {
@@ -395,13 +419,11 @@ const TravelAlert = () => {
     setValue('activationStart', data?.activationStart || null);
     setValue('activationEnd', data?.activationEnd || null);
     setValue(
-      'nationality',
-      mapSelectedList(
-        data?.Nationalities ||
-          data?.nationalityIds ||
-          data?.nationalities ||
-          (data?.nationality != null ? [data?.nationality] : []) ||
-          (data?.nationalityId != null ? [data?.nationalityId] : []),
+      'passportIssuingCountry',
+      mapSelectedSingle(
+          (data?.passportIssuingCountry != null
+            ? [data?.passportIssuingCountry]
+            : []),
         nationalityOptions
       )
     );
@@ -413,6 +435,9 @@ const TravelAlert = () => {
         tripTypeOptions
       )
     );
+    setValue('stopover', (data?.stopover));
+    setValue('airline', mapSelectedSingle(data?.airline));
+    setValue('supplier', mapSelectedSingle(data?.supplier));
     setValue(
       'originAirport',
       mapSelectedSingle(
@@ -526,7 +551,6 @@ const TravelAlert = () => {
       'isTransitCountryActive',
       Boolean((data?.transitCountries || data?.transitCountryIds || [])?.length)
     );
-
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -673,6 +697,7 @@ const TravelAlert = () => {
                     </div>
 
                     <div className="row">
+                      {/* position */}
                       <div className="col-lg-6">
                         <div className="form-group mb-3 row">
                           <div className="col-lg-4 d-flex align-items-start">
@@ -691,6 +716,7 @@ const TravelAlert = () => {
                           </div>
                         </div>
                       </div>
+                      {/* external link  */}
                       <div className="col-lg-6">
                         <div className="form-group mb-3 row">
                           <div className="col-lg-4 d-flex align-items-start">
@@ -718,7 +744,6 @@ const TravelAlert = () => {
                             <FormInputLabel
                               label="Web Image"
                               inputName="webImagePath"
-                              required
                             />
                           </div>
                           <div className="col-lg-6">
@@ -736,7 +761,6 @@ const TravelAlert = () => {
                             <FormInputLabel
                               label="Mobile Image"
                               inputName="mobileImagePath"
-                              required
                             />
                           </div>
                           <div className="col-lg-6">
@@ -750,6 +774,47 @@ const TravelAlert = () => {
                       </div>
                     </div>
 
+                    <div className="row">
+                      {/* supplier */}
+                      <div className="col-lg-6">
+                        <div className="form-group mb-3 row">
+                          <div className="col-lg-4 d-flex align-items-start">
+                            <FormInputLabel
+                              label="Supplier"
+                              inputName="supplier"
+                              required
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <ReactSelectInputController
+                              control={control}
+                              name="supplier"
+                              options={suppliers}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      {/* airlines  */}
+                      <div className="col-lg-6">
+                        <div className="form-group mb-3 row">
+                          <div className="col-lg-4 d-flex align-items-start">
+                            <FormInputLabel
+                              label="Airline"
+                              inputName="airline"
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <ReactSelectInputController
+                              control={control}
+                              name="airline"
+                              options={airlines}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* trip-types */}
                     <div className="form-group mb-3 row">
                       <div className="col-lg-2 d-flex align-items-start">
                         <FormInputLabel
@@ -768,6 +833,27 @@ const TravelAlert = () => {
                       </div>
                     </div>
 
+                    {/* stop-over */}
+                    <div className="row">
+                      <div className="col-lg-6">
+                        <div className="form-group mb-3 row">
+                          <div className="col-lg-4 d-flex align-items-start">
+                            <FormInputLabel
+                              label="Stopover"
+                              inputName="stopover"
+                            />
+                          </div>
+                          <div className="col-lg-6">
+                            <ReactSelectInputController
+                              control={control}
+                              name="stopover"
+                              options={stopoverOptions}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     <div className="form-group mb-3 row">
                       <div className="col-lg-3 d-flex align-items-start">
                         <CheckBoxInputController
@@ -776,6 +862,7 @@ const TravelAlert = () => {
                           activeText="Origin Airport - Destination Airport"
                         />
                       </div>
+
                       <div className="col-lg-9">
                         <div className="row mb-1">
                           <div className="col-lg-1 col-form-label">
@@ -1024,16 +1111,16 @@ const TravelAlert = () => {
                         <div className="form-group mb-3 row">
                           <div className="col-lg-4 d-flex align-items-start">
                             <FormInputLabel
-                              label="Nationality"
-                              inputName="nationality"
+                              label="Passport Issuing Country"
+                              inputName="passportIssuingCountry"
                             />
                           </div>
                           <div className="col-lg-6">
                             <ReactSelectInputController
+                              isClearable
                               control={control}
-                              name="nationality"
+                              name="passportIssuingCountry"
                               options={nationalityOptions}
-                              isMulti
                             />
                           </div>
                         </div>
@@ -1085,4 +1172,3 @@ const TravelAlert = () => {
 };
 
 export default TravelAlert;
-
