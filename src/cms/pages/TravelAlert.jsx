@@ -165,7 +165,7 @@ const TravelAlert = () => {
     validTo: null,
     activationStart: null,
     activationEnd: null,
-    passportIssuingCountry: null,
+    passportIssuingCountries: [],
     isActive: true,
     tripTypes: [],
     originAirport: null,
@@ -236,7 +236,7 @@ const TravelAlert = () => {
       ),
     activationStart: yup.date().nullable().notRequired(),
     activationEnd: yup.date().nullable().notRequired(),
-    passportIssuingCountry: yup.string().nullable().notRequired(),
+    passportIssuingCountries: yup.array().nullable().notRequired(),
     tripTypes: yup.array().min(1, 'Trip Types are required'),
     stopover: validateNumber().nullable().notRequired(),
     airline: yup.string().nullable().notRequired(),
@@ -369,7 +369,7 @@ const TravelAlert = () => {
       validTo: data?.validTo || null,
       activationStart: data?.activationStart || null,
       activationEnd: data?.activationEnd || null,
-      PassportIssuingCountry: mapSingleIdSelection(data?.passportIssuingCountry),
+      passportIssuingCountries: mapIdCollectionOrNull(data?.passportIssuingCountries),
       isActive: data?.isActive ?? true,
       TripTypes: mapIdCollectionOrNull(data?.tripTypes),
       Stopover: (data?.stopover),
@@ -419,13 +419,16 @@ const TravelAlert = () => {
     setValue('activationStart', data?.activationStart || null);
     setValue('activationEnd', data?.activationEnd || null);
     setValue(
-      'passportIssuingCountry',
-      mapSelectedSingle(
-          (data?.passportIssuingCountry != null
-            ? [data?.passportIssuingCountry]
-            : []),
+      'passportIssuingCountries',
+      mapSelectedList(
+        data?.nationalityOptions ||
+          data?.passportIssuingCountries ||
+          data?.nationalityOptions ||
+          (data?.nationalityOptions != null ? [data?.nationality] : []) ||
+          (data?.passportIssuingCountries != null ? [data?.passportIssuingCountries] : []),
         nationalityOptions
       )
+
     );
     setValue('isActive', data?.isActive ?? true);
     setValue(
@@ -1112,15 +1115,16 @@ const TravelAlert = () => {
                           <div className="col-lg-4 d-flex align-items-start">
                             <FormInputLabel
                               label="Passport Issuing Country"
-                              inputName="passportIssuingCountry"
+                              inputName="passportIssuingCountries"
                             />
                           </div>
                           <div className="col-lg-6">
                             <ReactSelectInputController
                               isClearable
                               control={control}
-                              name="passportIssuingCountry"
+                              name="passportIssuingCountries"
                               options={nationalityOptions}
+                              isMulti
                             />
                           </div>
                         </div>
