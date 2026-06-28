@@ -135,7 +135,8 @@ const InvoiceRegistryTable = ({
   const actionEnabledForPaymentStatus = [
     'reissue-requests',
     'invalid-tickets',
-    'invalid-business-tickets'
+    'invalid-business-tickets',
+    'failed-payments'
   ].includes(parentMenu);
 
   const actionEnabledForCopyLinkPayment = [
