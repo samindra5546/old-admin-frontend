@@ -148,7 +148,7 @@ const InvoiceRegistryActions = ({
       componentCode: FlightComponentCode.SplitEticket,
       action: () => navigate(`split-ticket`),
       enabled:
-        ['refund-requests', 'reissue-requests'].includes(parentMenu) &&
+        ['refund-requests', 'reissue-requests', 'all-tickets'].includes(parentMenu) &&
         !NotEditableStatuses.includes(bookingStatuses?.finalStatus)
     },
     {
