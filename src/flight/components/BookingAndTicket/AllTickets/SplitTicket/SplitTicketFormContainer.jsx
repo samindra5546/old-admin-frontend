@@ -44,7 +44,7 @@ const SplitTicketFormContainer = ({
   );
 
   const nextActionDropDown = [
-    { id: 1, name: 'No Action', hidden: ticketIndex !== 0 },
+    { id: 1, name: 'No Action' },
     { id: 2, name: 'Re-Issue' },
     { id: 3, name: 'Refund' }
   ];
@@ -91,7 +91,7 @@ const SplitTicketFormContainer = ({
             <SelectInputController
               control={control}
               name={`splitTicket.${ticketIndex}.nextAction`}
-              defaultValue={ticketIndex === 0 ? '1' : ''}
+              defaultValue={1}
               options={nextActionDropDown}
             />
           </div>
