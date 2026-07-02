@@ -14,7 +14,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 
-const AddOnsRefundApproval = () => {
+const RefundApproval = () => {
   const { page, size } = useUrlPagination();
   const [advanceSearchQuery, setQueryFilters] = useState('');
   const [invoiceId, setInvoiceId] = useState(null);
@@ -193,4 +193,4 @@ const AddOnsRefundApproval = () => {
   );
 };
 
-export default AddOnsRefundApproval;
+export default RefundApproval;

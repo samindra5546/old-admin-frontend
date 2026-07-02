@@ -8,8 +8,8 @@ const GlobalSearchPNR = lazy(() => import('./pages/GlobalSearchPNR.jsx'));
 const DynamicAddOnsPolicy = lazy(
   () => import('./pages/DynamicAddOnsPolicy.jsx')
 );
-const AddOnsRefundApproval = lazy(
-  () => import('./pages/AddOnsRefundApproval.jsx')
+const RefundApproval = lazy(
+  () => import('./pages/RefundApproval.jsx')
 );
 const AirlineCabinClassWiseRbd = lazy(
   () => import('./pages/AirlineCabinClassWiseRbd.jsx')
@@ -503,8 +503,8 @@ const FlightRoutes = [
     element: <DynamicAddOnsPolicy />
   },
   {
-    path: 'add-ons-refund-approval',
-    element: <AddOnsRefundApproval />
+    path: 'refund-approval',
+    element: <RefundApproval />
   }
 ];
 
