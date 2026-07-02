@@ -13,6 +13,7 @@ import AddOnsStatusUpdateModal from './Popups/AddOnsStatusUpdateModal';
 import TicketBookingInfo from './TicketBookingInfo';
 import TicketRemarks from './TicketRemarks';
 import TicketStatus from './TicketStatus';
+import AncillaryStatusUpdateModal from './Popups/AncillaryStatusUpdateModal';
 
 const TicketDetails = ({
   ticket = {},
@@ -20,6 +21,8 @@ const TicketDetails = ({
   refetchAllData
 }) => {
   const [show, setShow] = useState(false);
+  const [showAncillaryStatusUpdate, setShowAncillaryStatusUpdate] =
+    useState(false);
   const { parentMenu } = useParams();
 
   return (
@@ -42,6 +45,7 @@ const TicketDetails = ({
 
       {!!currentTicket && <TicketActions ticketData={ticket} />}
 
+      {/* addons details table */}
       {ticket?.eTicketHistoryBookingAddons?.length > 0 && (
         <div>
           <div className="d-flex justify-content-between">
@@ -72,14 +76,44 @@ const TicketDetails = ({
           />
         )}
       </>
+
+      {/* ancillary details table */}
       {ticket?.eTicketHistoryBookingAncillary?.length > 0 && (
-        <>
-          <TicketDetailsHeader text="Ancillary Details" />
+        <div>
+          <div className="d-flex justify-content-between">
+            <TicketDetailsHeader text="Ancillary Details" />
+            {ticket?.eTicketHistoryBookingAncillary?.some(
+              (ancillary) =>
+                ancillary?.ancillaries?.some(
+                  (a) =>
+                    a?.isEditable &&
+                    a?.ancillaryServiceCoverageTypeId === 17 &&
+                    (a?.status === 3 || a?.status === 2)
+                ) && parentMenu === 'all-tickets'
+            ) &&
+              ticket?.refundStatus !== 8 && (
+                <button
+                  className="btn btn-primary btn-sm px-2"
+                  onClick={() => setShowAncillaryStatusUpdate(true)}>
+                  Status Update
+                </button>
+              )}
+          </div>
           <AncillaryDetails
             ancillaryData={ticket?.eTicketHistoryBookingAncillary}
           />
-        </>
+        </div>
       )}
+      <>
+        {showAncillaryStatusUpdate && (
+          <AncillaryStatusUpdateModal
+            open={showAncillaryStatusUpdate}
+            ancillaryData={ticket?.eTicketHistoryBookingAncillary}
+            handleClose={() => setShowAncillaryStatusUpdate(false)}
+            refetchAllData={refetchAllData}
+          />
+        )}
+      </>
 
       <TicketDetailsHeader text="Fare Details" />
       <FareDetails ticket={ticket} />
