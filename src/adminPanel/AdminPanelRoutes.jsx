@@ -86,6 +86,7 @@ const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
 const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
+const OfflinePayment = lazy(() => import('./pages/OfflinePayment.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
@@ -234,6 +235,10 @@ const AdminPanelRoutes = [
   {
     path: 'payment-received',
     element: <PaymentReceived />
+  },
+  {
+    path: 'offline-payment',
+    element: <OfflinePayment />
   },
   {
     path: 'payment-summary-report',
