@@ -339,7 +339,10 @@ const InvoiceRegistryTable = ({
                                       invoiceData?.invoiceTypeId === 2 ||
                                       invoiceData?.invoiceTypeId === 3 ||
                                       invoiceData?.invoiceTypeId === 5 ||
-                                      invoiceData?.invoiceTypeId === 6
+                                      invoiceData?.invoiceTypeId === 6 ||
+                                      invoiceData?.invoiceTypeId === 7 ||
+                                      invoiceData?.invoiceTypeId === 8 ||
+                                      invoiceData?.invoiceTypeId === 9
                                     )
                                   }
                                   onClick={() => {
@@ -533,7 +536,10 @@ const InvoiceRegistryTable = ({
                                       invoiceData?.invoiceTypeId === 2 ||
                                       invoiceData?.invoiceTypeId === 3 ||
                                       invoiceData?.invoiceTypeId === 5 ||
-                                      invoiceData?.invoiceTypeId === 6
+                                      invoiceData?.invoiceTypeId === 6 ||
+                                      invoiceData?.invoiceTypeId === 7 ||
+                                      invoiceData?.invoiceTypeId === 8 ||
+                                      invoiceData?.invoiceTypeId === 9
                                     )
                                   }
                                   onClick={() => {

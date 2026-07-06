@@ -20,7 +20,13 @@ const InvoicePreview = ({
   } else if (invoiceTypeId === 5) {
     invoiceTypeLabel = 'Payment Reversal';
   } else if (invoiceTypeId === 6) {
+    invoiceTypeLabel = 'Add Ons';
+  } else if (invoiceTypeId === 7) {
     invoiceTypeLabel = 'Add Ons Refund';
+  } else if (invoiceTypeId === 8) {
+    invoiceTypeLabel = 'Ancillary';
+  } else if (invoiceTypeId === 9) {
+    invoiceTypeLabel = 'Ancillary Refund';
   } else {
     invoiceTypeLabel = null;
   }
@@ -112,7 +118,25 @@ const InvoicePreview = ({
       bookingInvoiceId
     ],
     {
-      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 6),
+      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 6 || invoiceTypeId === 7),
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  const {
+    isLoading: ancillaryRefundInvoiceDataLoading,
+    data: { data: ancillaryRefundInvoiceData = {} } = {}
+  } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAncillaryLoungeRefundByInvoiceId/${parseInt(bookingInvoiceId)}`,
+      bookingInvoiceId
+    ],
+    {
+      enabled: Boolean(bookingInvoiceId) && Boolean(invoiceTypeId === 8 || invoiceTypeId === 9),
       onError: ({ response }) => {
         if (response.data.message) {
           notifyError(response.data.message);
@@ -124,6 +148,13 @@ const InvoicePreview = ({
   const filteredAddOnsRefundInvoiceData = {
     ...addOnsRefundInvoiceData,
     passengersInfo: addOnsRefundInvoiceData?.passengersInfo?.filter(
+      (passenger) => passenger.isChecked
+    )
+  };
+
+  const filteredAncillaryRefundInvoiceData = {
+    ...ancillaryRefundInvoiceData,
+    passengersInfo: ancillaryRefundInvoiceData?.passengerList?.filter(
       (passenger) => passenger.isChecked
     )
   };
@@ -142,7 +173,10 @@ const InvoicePreview = ({
     if (invoiceTypeId === 5 && paymentReverseInvoiceDataLoading) {
       return <CustomLoading />;
     }
-    if (invoiceTypeId === 6 && addOnsRefundInvoiceDataLoading) {
+    if ((invoiceTypeId === 6 || invoiceTypeId === 7) && addOnsRefundInvoiceDataLoading) {
+      return <CustomLoading />;
+    }
+    if ((invoiceTypeId === 8 || invoiceTypeId === 9) && ancillaryRefundInvoiceDataLoading) {
       return <CustomLoading />;
     }
 
@@ -167,7 +201,14 @@ const InvoicePreview = ({
         </div>
       );
     }
-    if (invoiceTypeId === 6 && !addOnsRefundInvoiceData.bookingDate) {
+    if ((invoiceTypeId === 6 || invoiceTypeId === 7) && !addOnsRefundInvoiceData.bookingDate) {
+      return (
+        <div className="alert alert-warning text-center" role="alert">
+          No Data Found!
+        </div>
+      );
+    }
+    if ((invoiceTypeId === 8 || invoiceTypeId === 9) && !ancillaryRefundInvoiceData.bookingDate) {
       return (
         <div className="alert alert-warning text-center" role="alert">
           No Data Found!
@@ -674,131 +715,12 @@ const InvoicePreview = ({
       );
     }
 
-    if (invoiceTypeId === 6) {
-      return (
-        <div>
-          <div className="table-responsive my-2">
-            <table className="table table-information table-borderless">
-              <thead className="d-none">
-                <tr>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <span className="fw-bold">Booking Date: </span>
-                    {prettyDateTime(
-                      filteredAddOnsRefundInvoiceData.bookingDate
-                    )}
-                  </td>
-                  <td>
-                    <span className="fw-bold">PNR: </span>
-                    {filteredAddOnsRefundInvoiceData.pnr ?? 'N/A'}
-                  </td>
-                  <td className="text-end">
-                    <span className="fw-bold">Airline PNR: </span>
-                    {filteredAddOnsRefundInvoiceData.airlinePNR ?? 'N/A'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div className="table-responsive">
-            <table className="table table-information table-borderless table-fixed">
-              <tbody className="title fw-bold">
-                <tr>
-                  <td>SL</td>
-                  <td className="d-none">bookingPassengerId</td>
-                  <td className="d-none">bookingInvoicePassengerDetailId</td>
-                  <td>Ticket Number</td>
-                  <td>Pax Name</td>
-                  <td>Pax Type</td>
-                  <td>Add Ons Type</td>
-                  <td className="text-end">Purchase Price</td>
-                  <td className="text-end">Refund Amount</td>
-                </tr>
-              </tbody>
-              <tbody>
-                {filteredAddOnsRefundInvoiceData?.passengersInfo?.map(
-                  (_, index) => (
-                    <tr key={index + 1}>
-                      <td>{index + 1}</td>
-                      <td>
-                        {filteredAddOnsRefundInvoiceData?.passengersInfo[index]
-                          ?.ticketNumber ?? 'N/A'}
-                      </td>
-                      <td>
-                        {
-                          filteredAddOnsRefundInvoiceData?.passengersInfo[index]
-                            ?.passengerName
-                        }
-                      </td>
-                      <td>
-                        {
-                          filteredAddOnsRefundInvoiceData?.passengersInfo[index]
-                            ?.passengerTypeName
-                        }
-                      </td>
-                      <td>
-                        {convertToTitleCase(
-                          filteredAddOnsRefundInvoiceData.passengersInfo[index]
-                            .addOnTypeName
-                        )}
-                      </td>
-                      <td className="text-end">
-                        {filteredAddOnsRefundInvoiceData.passengersInfo[
-                          index
-                        ].amount?.toLocaleString('en-IN') ?? 0}
-                      </td>
-                      <td className="text-end">
-                        {filteredAddOnsRefundInvoiceData.passengersInfo[
-                          index
-                        ].refundAmount?.toLocaleString('en-IN') ?? 0}
-                      </td>
-                    </tr>
-                  )
-                )}
-                <tr>
-                  <td colSpan={6} style={{ height: '40px' }}></td>
-                </tr>
-                <tr>
-                  <td colSpan={5}></td>
-                  <td className="fw-bold">Total Refund Amount</td>
-                  <td className="text-end fw-bold">
-                    {filteredAddOnsRefundInvoiceData?.subTotal?.toLocaleString(
-                      'en-IN'
-                    )}
-                  </td>
-                </tr>
-                {!!filteredAddOnsRefundInvoiceData?.isUsdPayment && (
-                  <>
-                    <tr>
-                      <td colSpan={5}></td>
-                      <td className="fw-bold">USD Rate</td>
-                      <td className="text-end fw-bold">
-                        {filteredAddOnsRefundInvoiceData?.usdSellingRate?.toLocaleString(
-                          'en-IN'
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={5}></td>
-                      <td className="fw-bold">Amount in USD</td>
-                      <td className="text-end fw-bold">
-                        {filteredAddOnsRefundInvoiceData?.grandTotalUsd?.toLocaleString(
-                          'en-IN'
-                        )}
-                      </td>
-                    </tr>
-                  </>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <p>Remarks: {filteredAddOnsRefundInvoiceData?.remarks || 'N/A'}</p>
-        </div>
-      );
+    if (invoiceTypeId === 6 || invoiceTypeId === 7) {
+      return <CommonInvoiceTable data={filteredAddOnsRefundInvoiceData} label="Add Ons" />;
+    }
+
+    if (invoiceTypeId === 8 || invoiceTypeId === 9) {
+      return <CommonInvoiceTable data={filteredAncillaryRefundInvoiceData} label="Ancillary" />;
     }
   };
 
@@ -821,6 +743,149 @@ const InvoicePreview = ({
         <div className="p-4">{renderContent()}</div>
       </Modal.Body>
     </Modal>
+  );
+};
+
+// common table for invoice preview
+const CommonInvoiceTable = ({
+  data,
+  label = 'Table',
+  totalLabel = 'Total Refund Amount',
+}) => {
+  const passengers = data?.passengersInfo ?? [];
+
+const formatAmount = (amount) => {
+  return Number(amount || 0).toLocaleString('en-IN');
+};
+
+  return (
+    <div>
+      {/* Booking Information */}
+      <div className="table-responsive my-2">
+        <table className="table table-information table-borderless">
+          <thead className="d-none">
+            <tr>
+              <th>Booking Information</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>
+                <span className="fw-bold">Booking Date: </span>
+                {data?.bookingDate ? prettyDateTime(data.bookingDate) : 'N/A'}
+              </td>
+
+              <td>
+                <span className="fw-bold">PNR: </span>
+                {data?.pnr ?? 'N/A'}
+              </td>
+
+              <td className="text-end">
+                <span className="fw-bold">Airline PNR: </span>
+                {data?.airlinePNR ?? 'N/A'}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* Passenger / Refund Details */}
+      <div className="table-responsive">
+        <table className="table table-information table-borderless table-fixed">
+          <thead className="title fw-bold">
+            <tr>
+              <th>SL</th>
+              <th>Ticket Number</th>
+              <th>Pax Name</th>
+              <th>Pax Type</th>
+              <th>{label}</th>
+              <th className="text-end">Purchase Price</th>
+              <th className="text-end">Refund Amount</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {passengers.length > 0 ? (
+              passengers.map((passenger, index) => (
+                <tr
+                  key={
+                    passenger?.bookingPassengerId ||
+                    passenger?.ticketNumber ||
+                    index
+                  }
+                >
+                  <td>{index + 1}</td>
+
+                  <td>{passenger?.ticketNumber ?? 'N/A'}</td>
+
+                  <td>{passenger?.passengerName ?? 'N/A'}</td>
+
+                  <td>{passenger?.passengerTypeName ?? 'N/A'}</td>
+
+                  <td>
+                    {passenger?.addOnTypeName
+                      ? convertToTitleCase(passenger.addOnTypeName)
+                      : 'N/A'}
+                  </td>
+
+                  <td className="text-end">
+                    {formatAmount(passenger?.amount)}
+                  </td>
+
+                  <td className="text-end">
+                    {formatAmount(passenger?.refundAmount)}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={7} className="text-center">
+                  No passenger information found.
+                </td>
+              </tr>
+            )}
+
+            <tr>
+              <td colSpan={7} style={{ height: '40px' }} />
+            </tr>
+
+            <tr>
+              <td colSpan={5} />
+              <td className="fw-bold">{totalLabel}</td>
+              <td className="text-end fw-bold">
+                {formatAmount(data?.subTotal)}
+              </td>
+            </tr>
+
+            {data?.isUsdPayment && (
+              <>
+                <tr>
+                  <td colSpan={5} />
+                  <td className="fw-bold">USD Rate</td>
+                  <td className="text-end fw-bold">
+                    {formatAmount(data?.usdSellingRate)}
+                  </td>
+                </tr>
+
+                <tr>
+                  <td colSpan={5} />
+                  <td className="fw-bold">Amount in USD</td>
+                  <td className="text-end fw-bold">
+                    {formatAmount(data?.grandTotalUsd)}
+                  </td>
+                </tr>
+              </>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        <span className="fw-bold">Remarks: </span>
+        {data?.remarks?.trim() || 'N/A'}
+      </p>
+    </div>
   );
 };
 

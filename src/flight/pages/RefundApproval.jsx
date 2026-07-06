@@ -14,7 +14,7 @@ import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
 
-const AddOnsRefundApproval = () => {
+const RefundApproval = () => {
   const { page, size } = useUrlPagination();
   const [advanceSearchQuery, setQueryFilters] = useState('');
   const [invoiceId, setInvoiceId] = useState(null);
@@ -131,7 +131,7 @@ const AddOnsRefundApproval = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Add Ons Refund Approval"
+        activeMenu="Refund Approval"
         motherMenu="Revenue Action"
       />
 
@@ -139,7 +139,7 @@ const AddOnsRefundApproval = () => {
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
-              <h4 className="card-title">Add Ons Refund Approval</h4>
+              <h4 className="card-title">Refund Approval</h4>
             </div>
 
             <FilterFormBuilder
@@ -161,7 +161,7 @@ const AddOnsRefundApproval = () => {
               backdrop="static"
               size={'md'}>
               <Modal.Header closeButton>
-                <h4 className="m-0">MARK AS ADD ONS REFUND</h4>
+                <h4 className="m-0">MARK AS REFUND</h4>
               </Modal.Header>
               <Modal.Body className="ticket-action-modal-body-container">
                 <TicketManualRefund
@@ -193,4 +193,4 @@ const AddOnsRefundApproval = () => {
   );
 };
 
-export default AddOnsRefundApproval;
+export default RefundApproval;

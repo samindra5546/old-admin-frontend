@@ -12,6 +12,7 @@ import RefundInvoiceV2 from '../components/BookingAndTicket/Invoices/RefundInvoi
 import CustomLoading from '../components/SharedLayouts/CustomLoading';
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifyError } from '../components/SharedLayouts/Toaster';
+import AncillaryRefundInvoice from '../components/BookingAndTicket/Invoices/AncillaryRefundInvoice';
 
 const GenerateNewInvoice = () => {
   const { parentMenu = '', invoiceId, bookingId } = useParams();
@@ -19,6 +20,9 @@ const GenerateNewInvoice = () => {
   const [reissueInvoiceData, setReissueInvoiceData] = useState({});
   const [refundInvoiceData, setRefundInvoiceData] = useState({});
   const [addOnsRefundInvoiceData, setAddOnsRefundInvoiceData] = useState({});
+  const [ancillaryRefundInvoiceData, setAncillaryRefundInvoiceData] = useState(
+    {}
+  );
   const [paymentReverseInvoiceData, setPaymentReverseInvoiceData] = useState(
     {}
   );
@@ -64,8 +68,10 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
+          invoiceType = 5;
         }
 
         setInvoiceType(invoiceType);
@@ -117,8 +123,10 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
+          invoiceType = 5;
         }
 
         setInvoiceType(invoiceType);
@@ -170,8 +178,10 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
+          invoiceType = 5;
         }
 
         setInvoiceType(invoiceType);
@@ -211,7 +221,7 @@ const GenerateNewInvoice = () => {
       invoiceId
     ],
     {
-      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6),
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6 || invoiceTypeFromParent === 7),
       onSuccess: ({ data }) => {
         setAddOnsRefundInvoiceData(data);
 
@@ -223,8 +233,65 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
+          invoiceType = 5;
+        }
+
+        setInvoiceType(invoiceType);
+        setValue('invoiceType', invoiceType);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Ancillary Refund Invoice By Passenger
+  const { isLoading: ancillaryRefundInvoiceDataLoading } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAncillaryLoungeRefundByPassenger/${parseInt(bookingId)}`
+    ],
+    {
+      enabled:
+        Boolean(bookingId) && Boolean(!invoiceId) && Boolean(invoiceType === 5),
+      onSuccess: ({ data }) => {
+        setAncillaryRefundInvoiceData(data);
+      },
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
+    }
+  );
+
+  // Ancillary Refund Invoice By InvoiceId
+  const { isLoading: ancillaryRefundInvoiceDataLoadingForUpdate } = useQuery(
+    [
+      `/api/AllTicket/GetInvoiceInfoForAncillaryLoungeRefundByInvoiceId/${parseInt(invoiceId)}`,
+      invoiceId
+    ],
+    {
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 8 || invoiceTypeFromParent === 9),
+      onSuccess: ({ data }) => {
+        setAncillaryRefundInvoiceData(data);
+
+        let invoiceType = null;
+
+        if (data.invoiceTypeId === 2) {
+          invoiceType = 1;
+        } else if (data.invoiceTypeId === 3) {
+          invoiceType = 2;
+        } else if (data.invoiceTypeId === 5) {
+          invoiceType = 3;
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
+          invoiceType = 4;
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
+          invoiceType = 5;
         }
 
         setInvoiceType(invoiceType);
@@ -301,6 +368,12 @@ const GenerateNewInvoice = () => {
                           }>
                           <option value={4}>Add Ons Refund Invoice</option>
                         </PermissionWrapper>
+                        <PermissionWrapper
+                          componentCode={
+                            FlightComponentCode.GenerateAncillaryRefundInvoice
+                          }>
+                          <option value={5}>Ancillary Refund Invoice</option>
+                        </PermissionWrapper>
                       </select>
                     </div>
                     <div className="col-lg-4">
@@ -361,15 +434,29 @@ const GenerateNewInvoice = () => {
               />
             )}
 
+            {/* addons refund invoice */}
             {invoiceId &&
               addOnsRefundInvoiceDataLoadingForUpdate &&
-              invoiceTypeFromParent === 6 && <CustomLoading />}
+              (invoiceTypeFromParent === 6 || invoiceTypeFromParent === 7) && <CustomLoading />}
             {invoiceType === 4 && (
               <AddOnsRefundInvoice
                 invoiceData={addOnsRefundInvoiceData}
                 invoiceId={invoiceId}
                 isLoading={addOnsRefundInvoiceDataLoading}
                 isLoadingUpdate={addOnsRefundInvoiceDataLoadingForUpdate}
+              />
+            )}
+
+            {/* ancillary refund invoice */}
+            {invoiceId &&
+              ancillaryRefundInvoiceDataLoadingForUpdate &&
+              (invoiceTypeFromParent === 8 || invoiceTypeFromParent === 9) && <CustomLoading />}
+            {invoiceType === 5 && (
+              <AncillaryRefundInvoice
+                invoiceData={ancillaryRefundInvoiceData}
+                invoiceId={invoiceId}
+                isLoading={ancillaryRefundInvoiceDataLoading}
+                isLoadingUpdate={ancillaryRefundInvoiceDataLoadingForUpdate}
               />
             )}
           </div>

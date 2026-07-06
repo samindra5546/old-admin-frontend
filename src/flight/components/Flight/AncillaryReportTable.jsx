@@ -21,6 +21,19 @@ const AncillaryReportTable = ({ data, dataLoading, page, size }) => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
+      field: 'departureDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'supplierPNR'
+    },
+    {
+      field: 'airlinePNR'
+    },
+    {
+      field: 'passportNumber'
+    },
+    {
       field: 'platingCarrierName',
       headerName: 'Airline Name'
     },
@@ -42,6 +55,9 @@ const AncillaryReportTable = ({ data, dataLoading, page, size }) => {
     {
       field: 'uniquePassengerName',
       headerName: 'Passenger Name'
+    },
+    {
+      field: 'loungeCode'
     },
     {
       field: 'conversionRate'

@@ -17,7 +17,7 @@ const TicketManualRefund = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const isAddOnsRefundApproval = pathname === '/add-ons-refund-approval';
+  const isAddOnAncillaryRefundApproval = pathname === '/refund-approval';
 
   const {
     data: { data: invoiceInfo = {} } = {},
@@ -31,7 +31,7 @@ const TicketManualRefund = ({
     data: { data: addOnsInvoiceInfo = {} } = {},
     isLoading: addOnsInvoiceInfoLoading
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForAddonsRefund/${invoiceId}`], {
-    enabled: !!invoiceId && pathname === '/add-ons-refund-approval'
+    enabled: !!invoiceId && pathname === '/refund-approval'
   });
 
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
@@ -121,7 +121,7 @@ const TicketManualRefund = ({
 
   const handleRefundSubmit = async (data) => {
     const payload = {
-      bookingInvoiceId: isAddOnsRefundApproval
+      bookingInvoiceId: isAddOnAncillaryRefundApproval
         ? addOnsInvoiceInfo?.bookingInvoiceId
         : invoiceInfo?.bookingInvoiceId,
       evidence: data?.evidence,
@@ -134,7 +134,7 @@ const TicketManualRefund = ({
         data?.paymentMethodCardInformationId;
     }
 
-    isAddOnsRefundApproval
+    isAddOnAncillaryRefundApproval
       ? createAddOnsPaymentRefund(payload)
       : createPaymentRefund(payload);
   };
@@ -147,7 +147,7 @@ const TicketManualRefund = ({
 
   const renderContent = () => {
     if (
-      isAddOnsRefundApproval ? addOnsInvoiceInfoLoading : invoiceInfoLoading
+      isAddOnAncillaryRefundApproval ? addOnsInvoiceInfoLoading : invoiceInfoLoading
     ) {
       return <CustomLoading />;
     }
@@ -169,7 +169,7 @@ const TicketManualRefund = ({
           <div className="row">
             <p className="col-md-5 fw-bold">Invoice Code:</p>
             <p className="col-md-7">
-              {isAddOnsRefundApproval
+              {isAddOnAncillaryRefundApproval
                 ? addOnsInvoiceInfo?.invoiceCode
                 : invoiceInfo?.invoiceCode}
             </p>
@@ -177,7 +177,7 @@ const TicketManualRefund = ({
           <div className="row">
             <p className="col-md-5 fw-bold">Booking Invoice ID:</p>
             <p className="col-md-7">
-              {isAddOnsRefundApproval
+              {isAddOnAncillaryRefundApproval
                 ? addOnsInvoiceInfo?.bookingInvoiceId
                 : invoiceInfo?.bookingInvoiceId}
             </p>
@@ -185,17 +185,17 @@ const TicketManualRefund = ({
           <div className="row">
             <p className="col-md-5 fw-bold">Amount in BDT:</p>
             <p className="col-md-7">
-              {isAddOnsRefundApproval
+              {isAddOnAncillaryRefundApproval
                 ? (addOnsInvoiceInfo?.amount?.toLocaleString('en-IN') ?? 0)
                 : (invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0)}
             </p>
           </div>
-          {(isAddOnsRefundApproval && addOnsInvoiceInfo?.amountUsd) ||
+          {(isAddOnAncillaryRefundApproval && addOnsInvoiceInfo?.amountUsd) ||
             (!!isUsdPayment && (
               <div className="row">
                 <p className="col-md-5 fw-bold">Amount in USD:</p>
                 <p className="col-md-7">
-                  {isAddOnsRefundApproval
+                  {isAddOnAncillaryRefundApproval
                     ? (addOnsInvoiceInfo?.amountUsd?.toLocaleString('en-IN') ??
                       0)
                     : (invoiceInfo?.amountUsd?.toLocaleString('en-IN') ?? 0)}
@@ -354,7 +354,7 @@ const TicketManualRefund = ({
               type="submit"
               className="btn btn-primary"
               disabled={
-                isAddOnsRefundApproval
+                isAddOnAncillaryRefundApproval
                   ? addOnsPaymentRefundLoading
                   : paymentRefundLoading
               }>
@@ -365,7 +365,7 @@ const TicketManualRefund = ({
               className="btn btn-danger"
               onClick={() => handleReset()}
               disabled={
-                isAddOnsRefundApproval
+                isAddOnAncillaryRefundApproval
                   ? addOnsPaymentRefundLoading
                   : paymentRefundLoading
               }>
