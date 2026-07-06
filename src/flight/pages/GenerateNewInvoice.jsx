@@ -68,9 +68,9 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
-        } else if (data.invoiceTypeId === 8) {
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
           invoiceType = 5;
         }
 
@@ -123,9 +123,9 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
-        } else if (data.invoiceTypeId === 8) {
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
           invoiceType = 5;
         }
 
@@ -178,9 +178,9 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
-        } else if (data.invoiceTypeId === 8) {
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
           invoiceType = 5;
         }
 
@@ -221,7 +221,7 @@ const GenerateNewInvoice = () => {
       invoiceId
     ],
     {
-      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6),
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 6 || invoiceTypeFromParent === 7),
       onSuccess: ({ data }) => {
         setAddOnsRefundInvoiceData(data);
 
@@ -233,9 +233,9 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
-        } else if (data.invoiceTypeId === 8) {
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
           invoiceType = 5;
         }
 
@@ -276,7 +276,7 @@ const GenerateNewInvoice = () => {
       invoiceId
     ],
     {
-      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 8),
+      enabled: Boolean(invoiceId) && Boolean(invoiceTypeFromParent === 8 || invoiceTypeFromParent === 9),
       onSuccess: ({ data }) => {
         setAncillaryRefundInvoiceData(data);
 
@@ -288,9 +288,9 @@ const GenerateNewInvoice = () => {
           invoiceType = 2;
         } else if (data.invoiceTypeId === 5) {
           invoiceType = 3;
-        } else if (data.invoiceTypeId === 6) {
+        } else if (data.invoiceTypeId === 6 || data.invoiceTypeId === 7) {
           invoiceType = 4;
-        } else if (data.invoiceTypeId === 8) {
+        } else if (data.invoiceTypeId === 8 || data.invoiceTypeId === 9) {
           invoiceType = 5;
         }
 
@@ -437,7 +437,7 @@ const GenerateNewInvoice = () => {
             {/* addons refund invoice */}
             {invoiceId &&
               addOnsRefundInvoiceDataLoadingForUpdate &&
-              invoiceTypeFromParent === 6 && <CustomLoading />}
+              (invoiceTypeFromParent === 6 || invoiceTypeFromParent === 7) && <CustomLoading />}
             {invoiceType === 4 && (
               <AddOnsRefundInvoice
                 invoiceData={addOnsRefundInvoiceData}
@@ -450,7 +450,7 @@ const GenerateNewInvoice = () => {
             {/* ancillary refund invoice */}
             {invoiceId &&
               ancillaryRefundInvoiceDataLoadingForUpdate &&
-              invoiceTypeFromParent === 8 && <CustomLoading />}
+              (invoiceTypeFromParent === 8 || invoiceTypeFromParent === 9) && <CustomLoading />}
             {invoiceType === 5 && (
               <AncillaryRefundInvoice
                 invoiceData={ancillaryRefundInvoiceData}
