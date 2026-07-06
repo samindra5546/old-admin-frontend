@@ -240,7 +240,9 @@ const TravelAlert = () => {
     tripTypes: yup.array().min(1, 'Trip Types are required'),
     stopover: validateNumber().nullable().notRequired(),
     airline: yup.string().nullable().notRequired(),
-    supplier: validateNumber().typeError("Supplier is required").required('Supplier is required'),
+    supplier: validateNumber()
+      .typeError('Supplier is required')
+      .required('Supplier is required'),
     originAirport: yup.mixed().nullable().notRequired(),
     originCities: yup.mixed().nullable().notRequired(),
     originCountries: yup.mixed().nullable().notRequired(),
@@ -369,22 +371,40 @@ const TravelAlert = () => {
       validTo: data?.validTo || null,
       activationStart: data?.activationStart || null,
       activationEnd: data?.activationEnd || null,
-      passportIssuingCountries: mapIdCollectionOrNull(data?.passportIssuingCountries),
+      passportIssuingCountries: mapIdCollectionOrNull(
+        data?.passportIssuingCountries
+      ),
       isActive: data?.isActive ?? true,
       TripTypes: mapIdCollectionOrNull(data?.tripTypes),
-      Stopover: (data?.stopover),
+      Stopover: data?.stopover,
       Supplier: mapSingleIdSelection(data?.supplier),
       Airline: mapSingleIdSelection(data?.airline),
-      OriginAirport: mapSingleIdSelection(data?.originAirport),
-      OriginCity: mapSingleIdSelection(data?.originCities),
-      OriginCountry: mapSingleIdSelection(data?.originCountries),
-      DestinationAirports: mapIdCollectionOrNull(data?.destinationAirports),
-      DestinationCities: mapIdCollectionOrNull(data?.destinationCities),
-      DestinationCountries: mapIdCollectionOrNull(data?.destinationCountries),
-      TransitAirports: mapIdCollectionOrNull(data?.transitAirports),
-      TransitCountries: mapIdCollectionOrNull(data?.transitCountries),
+      OriginAirport: isAirportActive
+        ? mapSingleIdSelection(data?.originAirport)
+        : null,
+      OriginCity: isCityActive
+        ? mapSingleIdSelection(data?.originCities)
+        : null,
+      OriginCountry: isCountryActive
+        ? mapSingleIdSelection(data?.originCountries)
+        : null,
+      DestinationAirports: isAirportActive
+        ? mapIdCollectionOrNull(data?.destinationAirports)
+        : null,
+      DestinationCities: isCityActive
+        ? mapIdCollectionOrNull(data?.destinationCities)
+        : null,
+      DestinationCountries: isCountryActive
+        ? mapIdCollectionOrNull(data?.destinationCountries)
+        : null,
+      TransitAirports: isTransitAirportActive
+        ? mapIdCollectionOrNull(data?.transitAirports)
+        : null,
+      TransitCountries: isTransitCountryActive
+        ? mapIdCollectionOrNull(data?.transitCountries)
+        : null,
       IsWebImageDeleted: !data?.mobileImagePath,
-      IsMobileImageDeleted: !data?.webImagePath
+      IsMobileImageDeleted: !data?.webImagePath,
     };
 
     if (travelAlertId) {
@@ -425,10 +445,11 @@ const TravelAlert = () => {
           data?.passportIssuingCountries ||
           data?.nationalityOptions ||
           (data?.nationalityOptions != null ? [data?.nationality] : []) ||
-          (data?.passportIssuingCountries != null ? [data?.passportIssuingCountries] : []),
+          (data?.passportIssuingCountries != null
+            ? [data?.passportIssuingCountries]
+            : []),
         nationalityOptions
       )
-
     );
     setValue('isActive', data?.isActive ?? true);
     setValue(
@@ -438,7 +459,7 @@ const TravelAlert = () => {
         tripTypeOptions
       )
     );
-    setValue('stopover', (data?.stopover));
+    setValue('stopover', data?.stopover);
     setValue('airline', mapSelectedSingle(data?.airline));
     setValue('supplier', mapSelectedSingle(data?.supplier));
     setValue(
