@@ -131,7 +131,7 @@ const RefundApproval = () => {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Add Ons Refund Approval"
+        activeMenu="Refund Approval"
         motherMenu="Revenue Action"
       />
 
@@ -139,7 +139,7 @@ const RefundApproval = () => {
         <div className="card">
           <div className="card-header d-block">
             <div className="d-flex justify-content-between gap-2">
-              <h4 className="card-title">Add Ons Refund Approval</h4>
+              <h4 className="card-title">Refund Approval</h4>
             </div>
 
             <FilterFormBuilder

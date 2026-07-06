@@ -232,9 +232,7 @@ const AncillaryRefundInvoice = ({
     if (invoiceId && isLoadingUpdate) return <CustomLoading />;
 
     if (
-      (!invoiceData.bookingDate || invoiceData?.passengerList?.length <= 0) &&
-      !isLoading &&
-      !isLoadingUpdate
+      (!invoiceData.bookingDate || invoiceData?.passengerList?.length <= 0)
     ) {
       return (
         <div className="alert alert-warning mt-5 text-center" role="alert">
