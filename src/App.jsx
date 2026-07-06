@@ -11,6 +11,7 @@ import AdminPanelOutlet from './outlets/AdminPanelOutlet';
 import AppOutlet from './outlets/AppOutlet';
 import AssetManagementAdminOutlet from './outlets/AssetManagementAdminOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
+import CmsOutlet from './outlets/CmsOutlet';
 import CodAdminOutlet from './outlets/CodAdminOutlet';
 import CRMOutlet from './outlets/CRMOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
@@ -26,6 +27,7 @@ import AccountingRoutes from './accounting/AccountingRoutes';
 import AdminPanelRoutes from './adminPanel/AdminPanelRoutes';
 import AssetManagementRoutes from './assetManagement/AssetManagementRoutes';
 import CodRoutes from './cashOnDelivery/CodRoutes';
+import CmsRoutes from './cms/CmsRoutes';
 import SetupAuthenticator from './common/pages/Auth/SetupAuthenticator';
 import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
@@ -90,6 +92,11 @@ const MainApp = () => {
               path: '',
               element: <AdminPanelOutlet />,
               children: AdminPanelRoutes
+            },
+            {
+              path: '',
+              element: <CmsOutlet />,
+              children: CmsRoutes
             },
             {
               path: '',
