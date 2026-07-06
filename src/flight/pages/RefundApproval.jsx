@@ -161,7 +161,7 @@ const RefundApproval = () => {
               backdrop="static"
               size={'md'}>
               <Modal.Header closeButton>
-                <h4 className="m-0">MARK AS ADD ONS REFUND</h4>
+                <h4 className="m-0">MARK AS REFUND</h4>
               </Modal.Header>
               <Modal.Body className="ticket-action-modal-body-container">
                 <TicketManualRefund
