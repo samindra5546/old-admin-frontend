@@ -1,8 +1,8 @@
 import axios from 'axios';
-import { ADMIN_PANEL_BASE_URL } from '../../constants/ServerEndpoints';
+import { CMS_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const cmsAPI = axios.create({ baseURL: ADMIN_PANEL_BASE_URL });
+const cmsAPI = axios.create({ baseURL: CMS_ADMIN_BASE_URL });
 
 // inject Token Interceptors
 tokenInterceptorInjection(cmsAPI);

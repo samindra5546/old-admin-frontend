@@ -9,6 +9,7 @@ export const DEV_INSURANCE_ADMIN_BASE_URL = import.meta.env.VITE_INSURANCE_ADMIN
 export const DEV_GROUPFARE_ADMIN_BASE_URL = import.meta.env.VITE_GROUPFARE_ADMIN_BASE_URL;
 export const DEV_GREETINGS_ADMIN_BASE_URL = import.meta.env.VITE_GREETINGS_ADMIN_BASE_URL;
 export const DEV_CRM_ADMIN_BASE_URL = import.meta.env.VITE_CRM_ADMIN_BASE_URL;
+export const DEV_CMS_ADMIN_BASE_URL = import.meta.env.VITE_CMS_ADMIN_BASE_URL;
 export const DEV_COD_ADMIN_BASE_URL = import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL;
 export const DEV_FLIGHT_ADMIN_BASE_URL = import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL;
 export const DEV_ADMIN_PANEL_BASE_URL = import.meta.env.VITE_ADMIN_PANEL_BASE_URL;
