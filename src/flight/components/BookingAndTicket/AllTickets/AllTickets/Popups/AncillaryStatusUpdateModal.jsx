@@ -110,7 +110,7 @@ const AncillaryStatusUpdateModal = ({
                         (ancillary) =>
                           ancillary?.isEditable === true &&
                           ancillary?.ancillaryServiceCoverageTypeId === 17 &&
-                          (ancillary?.status === 2 || ancillary?.status === 3)
+                          ancillary?.status !== 5
                       ) || [];
 
                     if (editableAncillaries.length === 0) {
