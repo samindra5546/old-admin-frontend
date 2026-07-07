@@ -12,6 +12,7 @@ import RouteWiseSummary from '../components/Overview/RouteWiseSummary';
 import TransactionWiseSummary from '../components/Overview/TransactionWiseSummary';
 import TotalNetRevenue from '../components/Overview/TotalNetRevenue';
 import { handleOnErrorValidationMessage } from '../../flight/helpers/validationMessageHandler';
+import SegmentWiseRatio from '../components/Overview/SegmentWiseRatio';
 
 const Overview = () => {
   const [data, setData] = useState({});
@@ -110,6 +111,14 @@ const Overview = () => {
             <div className="list-content">
               <BookingWiseRatio
                 data={data?.bookingWiseRatios}
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+          <div className="col-md-4 list-item">
+            <div className="list-content">
+              <SegmentWiseRatio
+                data={data?.segmentWiseRatios}
                 isLoading={isLoading}
               />
             </div>

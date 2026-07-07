@@ -26,7 +26,8 @@ const AirlineWisePopularDestination = lazy(
   () => import('./pages/AirlineWisePopularDestination.jsx')
 );
 const Overview = lazy(() => import('./pages/Overview2.jsx'));
-const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
+// const PowerBI = lazy(() => import('./pages/PowerBI.jsx'));
+const PowerBINew = lazy(() => import('./pages/PowerBINew.jsx'));
 const Organization = lazy(() => import('./pages/Organization.jsx'));
 const TransactionLogs = lazy(() => import('./pages/TransactionLogs.jsx'));
 const DatabaseAuditLogs = lazy(() => import('./pages/DatabaseAuditLogs.jsx'));
@@ -85,6 +86,7 @@ const B2CService = lazy(() => import('./pages/B2CService.jsx'));
 const PaymentTransaction = lazy(() => import('./pages/PaymentTransaction.jsx'));
 const PaymentReceived = lazy(() => import('./pages/PaymentReceived.jsx'));
 const PaymentReceivedAll = lazy(() => import('./pages/PaymentReceivedAll.jsx'));
+const OfflinePayment = lazy(() => import('./pages/OfflinePayment.jsx'));
 const GeneralConfiguration = lazy(
   () => import('./pages/GeneralConfiguration.jsx')
 );
@@ -116,7 +118,7 @@ const AdminPanelRoutes = [
   },
   {
     path: 'power-bi',
-    element: <PowerBI />
+    element: <PowerBINew />
   },
   {
     path: 'organization',
@@ -233,6 +235,10 @@ const AdminPanelRoutes = [
   {
     path: 'payment-received',
     element: <PaymentReceived />
+  },
+  {
+    path: 'offline-payment',
+    element: <OfflinePayment />
   },
   {
     path: 'payment-summary-report',

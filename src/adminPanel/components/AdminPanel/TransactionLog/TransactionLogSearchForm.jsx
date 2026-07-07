@@ -65,7 +65,8 @@ const TransactionLogSearchForm = ({
           'Reissue',
           'Auth',
           'Ancillary',
-          'AddAncillary'
+          'AddAncillary',
+          'Baggage'
         ].map((type) => ({
           id: type,
           name: convertToTitleCase(type)

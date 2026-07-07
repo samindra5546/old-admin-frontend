@@ -1,16 +1,40 @@
 import { AiFillEye } from 'react-icons/ai';
 import { Link } from 'react-router-dom';
-import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import { FlightComponentCode } from '../../../constants/PermissionComponentCode';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import CustomTable from '../Common/TableComponents/SimpleTableBuilder';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { getUrlByTicketFinalStatus } from '../../helpers/urlByTicketFinalStatus';
+import { useUserContext } from '../../../context/UserProvider';
+import { toast } from 'react-toastify';
 
 const GlobalSearchPNRTable = ({
   bookingInformation,
   bookingInformationLoading = false
 }) => {
+  const { getAuthorizedMenuByPath } = useUserContext();
+
+  const invoiceRegistryPermissionCode = '1001';
+
+  const hasPermissionByPath = (path) => {
+    const componentCodes = getAuthorizedMenuByPath(path)
+      ?.componentCodes?.split(',')
+      ?.map((c) => c.trim());
+
+    return componentCodes?.includes(invoiceRegistryPermissionCode);
+  };
+
+  const NotPermittedForRedirect = () => {
+    return (
+      <button
+        title='Not Permitted'
+        type="button"
+        className="btn"
+        onClick={() => toast.error("You don't have the permission")}
+      >
+        <AiFillEye className="text-primary fs-3" />
+      </button>
+    );
+  };
 
   const columns = [
     {
@@ -26,27 +50,26 @@ const GlobalSearchPNRTable = ({
     },
     {
       field: 'uniqueTransactionId',
-      headerClasses: 'text-start',
+      headerClasses: 'text-start'
     },
     {
       field: 'supplier',
-      headerClasses: 'text-start',
+      headerClasses: 'text-start'
     },
     {
       field: 'supplierPNR',
-      headerClasses: 'text-start',
+      headerClasses: 'text-start'
     },
     {
       field: 'airlinePNR',
-      headerClasses: 'text-start',
+      headerClasses: 'text-start'
     },
     {
       field: 'bookingDate',
       headerName: 'Booking date & time',
       headerClasses: 'text-start',
-      renderCell: ({ value }) => {
-        return value ? prettyDateTime(value, true) : null;
-      }
+      renderCell: ({ value }) =>
+        value ? prettyDateTime(value, true) : null
     },
     {
       field: 'finalStatusName',
@@ -58,17 +81,35 @@ const GlobalSearchPNRTable = ({
       field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
+
       renderCell: ({ row }) => {
-        console.log('row', row);
+        if (!row?.id) return null;
+
+        const isBusiness = !!row?.isBusinessTicket;
+        const isVoid = !!row?.isVoid;
+        const paymentStatusStr = row?.paymentStatus.toLowerCase();
+        const isPaymentNotPaid = paymentStatusStr !== 'paid';
+
+        const redirectUrl = getUrlByTicketFinalStatus(
+          row?.finalStatus,
+          row?.id,
+          true,
+          isBusiness,
+          isVoid,
+          isPaymentNotPaid
+        );
+
+        const redirectPath = '/' + redirectUrl?.split('/')?.filter(Boolean)?.[0];
+        const hasPermission = hasPermissionByPath(redirectPath);
+
+        if (!hasPermission) {
+          return <NotPermittedForRedirect />;
+        }
+
         return (
-          <PermissionWrapper
-            componentCode={FlightComponentCode?.ViewInvoiceRegistry}>
-            <Link
-              to={getUrlByTicketFinalStatus(row?.finalStatus, row?.id, true)}
-              title="View Details">
-              <AiFillEye className="text-primary fs-3" />
-            </Link>
-          </PermissionWrapper>
+          <Link to={redirectUrl} title="View Details">
+            <AiFillEye className="text-primary fs-3" />
+          </Link>
         );
       }
     }

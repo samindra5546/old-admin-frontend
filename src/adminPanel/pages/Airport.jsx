@@ -214,6 +214,22 @@ const Airport = () => {
       }
     },
     {
+      name: 'latDeg',
+      label: 'Latitude',
+      inputProps: {
+        type: "number",
+        placeholder: 'e.g. 23.7925'
+      }
+    },
+    {
+      name: 'longDeg',
+      label: 'Longitude',
+      inputProps: {
+        type: "number",
+        placeholder: 'e.g. 90.4078'
+      }
+    },
+    {
       name: 'isDomestic',
       label: 'Is Domestic',
       switchLabel: 'Is Domestic',
