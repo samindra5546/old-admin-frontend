@@ -88,7 +88,7 @@ const TicketDetails = ({
                   (a) =>
                     a?.isEditable &&
                     a?.ancillaryServiceCoverageTypeId === 17 &&
-                    (a?.status === 3 || a?.status === 2)
+                    a?.status !== 5
                 ) && parentMenu === 'all-tickets'
             ) &&
               ticket?.refundStatus !== 8 && (

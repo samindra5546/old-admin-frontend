@@ -716,11 +716,11 @@ const InvoicePreview = ({
     }
 
     if (invoiceTypeId === 6 || invoiceTypeId === 7) {
-      return <CommonInvoiceTable data={filteredAddOnsRefundInvoiceData} label="Add Ons" />;
+      return <CommonInvoiceViewTable data={filteredAddOnsRefundInvoiceData} label="Add Ons" />;
     }
 
     if (invoiceTypeId === 8 || invoiceTypeId === 9) {
-      return <CommonInvoiceTable data={filteredAncillaryRefundInvoiceData} label="Ancillary" />;
+      return <CommonInvoiceViewTable data={filteredAncillaryRefundInvoiceData} label="Ancillary" />;
     }
   };
 
@@ -747,7 +747,7 @@ const InvoicePreview = ({
 };
 
 // common table for invoice preview
-const CommonInvoiceTable = ({
+const CommonInvoiceViewTable = ({
   data,
   label = 'Table',
   totalLabel = 'Total Refund Amount',
@@ -821,11 +821,11 @@ const formatAmount = (amount) => {
 
                   <td>{passenger?.passengerName ?? 'N/A'}</td>
 
-                  <td>{passenger?.passengerTypeName ?? 'N/A'}</td>
+                  <td>{(passenger?.passengerTypeName || passenger?.passengerType) ?? 'N/A'}</td>
 
                   <td>
-                    {passenger?.addOnTypeName
-                      ? convertToTitleCase(passenger.addOnTypeName)
+                    {(passenger?.addOnTypeName || passenger?.ancillaryName)
+                      ? convertToTitleCase(passenger.addOnTypeName || passenger.ancillaryName)
                       : 'N/A'}
                   </td>
 
