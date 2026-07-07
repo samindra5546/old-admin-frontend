@@ -113,6 +113,7 @@ const CRMAllTravelers = () => {
               reportDownloadHandler={reportDownloadHandler}
               disableButtons={isDownloadingReport}
               defaultValues={defaultValues}
+              dataLength={allTravelersData?.data?.length || 0}
             />
           </div>
 

@@ -19,11 +19,18 @@ const FilterFormBuilderWithExport = ({
   validationSchema = null,
   disableExcelExport = false,
   disableCSVExport = false,
-  reportDownloadHandler
+  reportDownloadHandler,
+  dataLength
 }) => {
-  const { control, handleSubmit, reset, setValue } = useForm({
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
+
+  const watchAllValue = watch();
+  const isAllEmpty = Object.entries(watchAllValue).every(
+    ([key, value]) => !value
+  );
+  const isDataLengthZero = dataLength === 0;
 
   const { setPage } = useUrlPagination();
 
@@ -50,7 +57,7 @@ const FilterFormBuilderWithExport = ({
   };
 
   const onFormReset = () => {
-    reset({ ...defaultValues });
+    reset();
     const defaultParams = new URLSearchParams(defaultValues).toString();
     setQueryFilters(defaultParams);
   };
@@ -113,7 +120,7 @@ const FilterFormBuilderWithExport = ({
               type="submit"
               name={'view'}
               className={'btn btn-primary px-3'}
-              disabled={disableButtons}>
+              disabled={disableButtons || isAllEmpty}>
               <FaEye
                 style={{ fontSize: '16px', marginTop: -3, marginRight: 3 }}
               />
@@ -123,7 +130,7 @@ const FilterFormBuilderWithExport = ({
             <PermissionWrapper componentCode={CrmComponentCode?.DownloadFile}>
               {!disableExcelExport && (
                 <button
-                  disabled={disableButtons}
+                  disabled={disableButtons || isDataLengthZero || isAllEmpty}
                   type="submit"
                   name="excel"
                   className="btn btn-success px-3">
@@ -134,7 +141,7 @@ const FilterFormBuilderWithExport = ({
 
               {!disableCSVExport && (
                 <button
-                  disabled={disableButtons}
+                  disabled={disableButtons || isDataLengthZero || isAllEmpty}
                   type="submit"
                   name="csv"
                   className="btn btn-success px-3">

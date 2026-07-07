@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
+import * as yup from 'yup';
 import React, { useEffect, useState } from 'react';
 import PermissionWrapper from '../../../../common/components/AuthorizationComponents/PermissionWrapper';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
@@ -24,6 +25,95 @@ const CRMAllCustomers = () => {
       .concat('Z'),
     createDateTo: moment.utc().format('YYYY-MM-DDT23:59:59').concat('Z')
   };
+
+  const validationSchema = yup.object().shape({
+    createDateFrom: yup
+      .string()
+      .nullable()
+      .test(
+        'create-date-from-required',
+        'Create Date From is required',
+        function (value) {
+          const { createDateTo } = this.parent;
+
+          if (createDateTo && !value) {
+            return false;
+          }
+
+          return true;
+        }
+      )
+      .test(
+        'create-date-range',
+        'Create Date From cannot be greater than Create Date To',
+        function (value) {
+          const { createDateTo } = this.parent;
+
+          if (!value || !createDateTo) return true;
+
+          return moment(value).isSameOrBefore(moment(createDateTo));
+        }
+      ),
+    createDateTo: yup
+      .string()
+      .nullable()
+      .test(
+        'create-date-to-required',
+        'Create Date To is required',
+        function (value) {
+          const { createDateFrom } = this.parent;
+
+          if (createDateFrom && !value) {
+            return false;
+          }
+
+          return true;
+        }
+      ),
+    lastActiveDateFrom: yup
+      .string()
+      .nullable()
+      .test(
+        'last-active-from-required',
+        'Last Active Date From is required',
+        function (value) {
+          const { lastActiveDateTo } = this.parent;
+
+          if (lastActiveDateTo && !value) {
+            return false;
+          }
+
+          return true;
+        }
+      )
+      .test(
+        'last-active-date-range',
+        'Last Active Date From cannot be greater than Last Active Date To',
+        function (value) {
+          const { lastActiveDateTo } = this.parent;
+
+          if (!value || !lastActiveDateTo) return true;
+
+          return moment(value).isSameOrBefore(moment(lastActiveDateTo));
+        }
+      ),
+    lastActiveDateTo: yup
+      .string()
+      .nullable()
+      .test(
+        'last-active-to-required',
+        'Last Active Date To is required',
+        function (value) {
+          const { lastActiveDateFrom } = this.parent;
+
+          if (lastActiveDateFrom && !value) {
+            return false;
+          }
+
+          return true;
+        }
+      )
+  });
 
   useEffect(() => {
     const defaultParams = new URLSearchParams(defaultValues).toString();
@@ -116,6 +206,8 @@ const CRMAllCustomers = () => {
               reportDownloadHandler={reportDownloadHandler}
               disableButtons={isDownloadingReport}
               defaultValues={defaultValues}
+              dataLength={allCustomersData?.data?.length || 0}
+              validationSchema={validationSchema}
             />
           </div>
 
