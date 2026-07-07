@@ -37,10 +37,10 @@ const IMAGE_ALLOWED_TYPES = [
 ];
 
 const travelAlertPositionOptions = [
-  { id: 1, name: 'Search Result Page' },
+  { id: 1, name: 'Route Wise Search Result Page' },
   { id: 2, name: 'After Booking Before Payment' },
   { id: 3, name: 'Ticket Copy' },
-  { id: 4, name: 'Flight Status' }
+  { id: 4, name: 'Button of Flight Card' }
 ];
 
 const tripTypeOptions = [
