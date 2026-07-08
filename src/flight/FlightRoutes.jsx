@@ -139,6 +139,7 @@ const RBDWiseSalesReport = lazy(() => import('./pages/RBDWiseSalesReport.jsx'));
 
 const TicketIssueReport = lazy(() => import('./pages/TicketIssueReport.jsx'));
 const DynamicDiscount = lazy(() => import('./pages/DynamicDiscount.jsx'));
+const AirlineTourCode = lazy(() => import('./pages/AirlineTourCode.jsx'));
 
 const InsuranceRequest = lazy(() => import('./pages/InsuranceRequest.jsx'));
 const AncillaryRequest = lazy(() => import('./pages/AncillaryRequest.jsx'));
@@ -433,6 +434,10 @@ const FlightRoutes = [
   {
     path: 'dynamic-discount',
     element: <DynamicDiscount />
+  },
+  {
+    path: 'airline-tour-code',
+    element: <AirlineTourCode />
   },
   {
     path: 'insurance-request',
