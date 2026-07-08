@@ -82,7 +82,7 @@ const AncillaryStatusUpdateModal = ({
       centered
       backdrop="static">
       <Modal.Header closeButton>
-        <Modal.Title>Add Ons Status Update</Modal.Title>
+        <Modal.Title>Ancillary Status Update</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="mx-2 p-4 passenger-info-edit">
