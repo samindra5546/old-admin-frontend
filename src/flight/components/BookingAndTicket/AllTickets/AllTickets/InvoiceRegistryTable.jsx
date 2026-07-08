@@ -8,7 +8,7 @@ import {
   AiFillPrinter
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
-import { FaLink, FaMoneyBillAlt } from 'react-icons/fa';
+import { FaCopy, FaMoneyBillAlt } from 'react-icons/fa';
 import { IoIosCheckbox } from 'react-icons/io';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -140,7 +140,8 @@ const InvoiceRegistryTable = ({
   ].includes(parentMenu);
 
   const actionEnabledForCopyLinkPayment = [
-    'reissue-requests'
+    'reissue-requests',
+    'invalid-tickets'
   ].includes(parentMenu);
 
   const { mutate: deleteMutation } = useMutation(
@@ -490,7 +491,7 @@ const InvoiceRegistryTable = ({
                                       invoiceData?.paymentLink
                                     )
                                   }>
-                                  <FaLink className="cusotom-icon fs-4" />
+                                  <FaCopy className="cusotom-icon fs-4" />
                                 </button>
                               )}
                             </div>
@@ -687,7 +688,7 @@ const InvoiceRegistryTable = ({
                                       invoiceData?.paymentLink
                                     )
                                   }>
-                                  <FaLink className="cusotom-icon fs-4" />
+                                  <FaCopy className="cusotom-icon fs-4" />
                                 </button>
                               )}
                             </div>
