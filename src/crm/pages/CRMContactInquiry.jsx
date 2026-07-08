@@ -107,6 +107,7 @@ const CRMContactInquiry = () => {
               reportDownloadHandler={reportDownloadHandler}
               disableButtons={isLoading || isDownloadingReport}
               defaultValues={defaultValues}
+              dataLength={allContactInquiryData?.data?.length || 0}
             />
           </div>
 
