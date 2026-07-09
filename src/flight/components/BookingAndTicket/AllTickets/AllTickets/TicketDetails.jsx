@@ -82,7 +82,8 @@ const TicketDetails = ({
         <div>
           <div className="d-flex justify-content-between">
             <TicketDetailsHeader text="Ancillary Details" />
-            {ticket?.eTicketHistoryBookingAncillary?.some(
+            {/* commented this for now as per the new design, we will show this in a separate section */}
+            {/* {ticket?.eTicketHistoryBookingAncillary?.some(
               (ancillary) =>
                 ancillary?.ancillaries?.some(
                   (a) =>
@@ -97,7 +98,7 @@ const TicketDetails = ({
                   onClick={() => setShowAncillaryStatusUpdate(true)}>
                   Status Update
                 </button>
-              )}
+              )} */}
           </div>
           <AncillaryDetails
             ancillaryData={ticket?.eTicketHistoryBookingAncillary}
