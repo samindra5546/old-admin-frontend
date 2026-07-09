@@ -288,7 +288,7 @@ const AncillaryRefundInvoice = ({
                 <td>Ticket Number</td>
                 <td>Pax Name</td>
                 <td>Pax Type</td>
-                <td>Add Ons Type</td>
+                <td>Ancillary Type</td>
                 <td>Purchase Price</td>
                 <td style={{ width: '160px' }}>Refund Amount</td>
                 <td style={{ minWidth: '70px' }} className="text-end">
