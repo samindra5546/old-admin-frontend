@@ -351,15 +351,15 @@ const AncillaryRefundInvoice = ({
                       }
                     />
                   </td>
-                  <td>{invoiceData?.passengerList[index]?.ticketNumber}</td>
-                  <td>{invoiceData?.passengerList[index]?.passengerName}</td>
+                  <td>{invoiceData?.passengerList[index]?.ticketNumber || 'N/A'}</td>
+                  <td>{invoiceData?.passengerList[index]?.passengerName || ''}</td>
                   <td>
-                    {invoiceData?.passengerList[index]?.passengerTypeName}
+                    {invoiceData?.passengerList[index]?.passengerType || 'N/A'}
                   </td>
                   <td>
                     {convertToTitleCase(
                       invoiceData?.passengerList[index]?.ancillaryName
-                    )}
+                    ) || 'N/A'}
                   </td>
                   <td>{invoiceData?.passengerList[index]?.amount}</td>
 
