@@ -153,6 +153,21 @@ export class FlightComponentCode extends CommonComponentCode {
   static PaymentReverseInvoiceMail = '1039';
   static MarkAsPaymentReversal = '1040';
 
+  static AddonsInvoicePrint = '1100';
+  static AddonsRefundInvoicePrint = '1101';
+  static AncillaryInvoicePrint = '1102';
+  static AncillaryRefundInvoicePrint = '1103';
+
+  static AddonInvoiceMail = '1200';
+  static AddonRefundInvoiceMail = '1201';
+  static AncillaryInvoiceMail = '1202';
+  static AncillaryRefundInvoiceMail = '1203';
+
+  static AddonInvoiceEdit = '1300';
+  static AddonRefundInvoiceEdit = '1301';
+  static AncillaryInvoiceEdit = '1302';
+  static AncillaryRefundInvoiceEdit = '1303';
+
   static CouponPhoneView = '1041';
   static CouponPhoneAdd = '1042';
   static CouponPhoneDelete = '1043';

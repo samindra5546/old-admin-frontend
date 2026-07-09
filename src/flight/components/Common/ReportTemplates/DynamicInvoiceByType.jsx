@@ -55,6 +55,18 @@ const getApiEndpointByType = (type, bookingInvoiceId, bookingId) => {
     case 5:
       return `/api/CustomerReport/GetBookingPaymentReversalInfo?InvoiceId=${bookingInvoiceId}`;
 
+    // case 6:
+    //   return `/api/CustomerReport/GetBookingPaymentReversalInfo?InvoiceId=${bookingInvoiceId}`;
+
+    case 7:
+      return `api/CustomerReport/GetBookingAddonsRefundInfo?BookingId=${bookingId}&InvoiceId=${bookingInvoiceId}`;
+
+    // case 8:
+    //   return `/api/CustomerReport/GetBookingPaymentReversalInfo?InvoiceId=${bookingInvoiceId}`;
+
+    case 9:
+      return `api/CustomerReport/GetBookingAncillaryRefundInfo?BookingId=${bookingId}&InvoiceId=${bookingInvoiceId}`;
+
     default:
       return '';
   }
@@ -75,6 +87,18 @@ const getInvoiceByType = (type) => {
       return CustomInvoice;
 
     case 5:
+      return TicketPaymentReverseInvoiceTemplate;
+
+    // case 6:
+    //   return TicketPaymentReverseInvoiceTemplate;
+
+    case 7:
+      return TicketPaymentReverseInvoiceTemplate;
+
+    // case 8:
+    //   return TicketPaymentReverseInvoiceTemplate;
+
+    case 9:
       return TicketPaymentReverseInvoiceTemplate;
 
     default:
