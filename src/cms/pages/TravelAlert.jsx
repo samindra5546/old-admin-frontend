@@ -43,6 +43,8 @@ const travelAlertPositionOptions = [
   { id: 4, name: 'Button of Flight Card' }
 ];
 
+const ROUTE_WISE_SEARCH_RESULT_POSITION_ID = 1;
+
 const tripTypeOptions = [
   { id: 1, name: 'OneWay' },
   { id: 2, name: 'RoundTrip' },
@@ -104,6 +106,17 @@ const normalizeIdValue = (value) => {
   return Number.isNaN(numberValue) ? value : numberValue;
 };
 
+const isRouteWiseSearchResultPosition = (value) => {
+  const selected = Array.isArray(value) ? value[0] : value;
+  const id = normalizeIdValue(
+    typeof selected === 'object' && selected !== null
+      ? (selected?.id ?? selected?.Id ?? selected?.value)
+      : selected
+  );
+
+  return Number(id) === ROUTE_WISE_SEARCH_RESULT_POSITION_ID;
+};
+
 const mapIdCollection = (value) =>
   (Array.isArray(value) ? value : [])
     .map((item) => normalizeIdValue(item?.id))
@@ -156,7 +169,7 @@ const TravelAlert = () => {
     note: '',
     position: null,
     externalLink: '',
-    supplier: [],
+    supplier: null,
     airline: null,
     stopover: null,
     webImagePath: undefined,
@@ -236,13 +249,40 @@ const TravelAlert = () => {
       ),
     activationStart: yup.date().nullable().notRequired(),
     activationEnd: yup.date().nullable().notRequired(),
-    passportIssuingCountries: yup.array().nullable().notRequired(),
+    passportIssuingCountries: yup
+      .array()
+      .nullable()
+      .when('position', (position, schema) =>
+        isRouteWiseSearchResultPosition(position)
+          ? schema.notRequired()
+          : schema
+              .min(1, 'Passport Issuing Country is required')
+              .required('Passport Issuing Country is required')
+      ),
     tripTypes: yup.array().min(1, 'Trip Types are required'),
     stopover: validateNumber().nullable().notRequired(),
-    airline: yup.string().nullable().notRequired(),
-    supplier: validateNumber()
-      .typeError('Supplier is required')
-      .required('Supplier is required'),
+    airline: yup
+      .mixed()
+      .nullable()
+      .when('position', (position, schema) =>
+        isRouteWiseSearchResultPosition(position)
+          ? schema.notRequired()
+          : schema.required('Airline is required')
+      ),
+    supplier: yup
+      .number()
+      .transform((parsedValue, originalValue) =>
+        originalValue === '' ||
+        (Array.isArray(originalValue) && originalValue.length === 0) ||
+        isNaN(originalValue)
+          ? null
+          : parsedValue
+      )
+      .when('position', (position, schema) =>
+        isRouteWiseSearchResultPosition(position)
+          ? schema.notRequired()
+          : schema.required('Supplier is required')
+      ),
     originAirport: yup.mixed().nullable().notRequired(),
     originCities: yup.mixed().nullable().notRequired(),
     originCountries: yup.mixed().nullable().notRequired(),
@@ -309,6 +349,9 @@ const TravelAlert = () => {
   const isCountryActive = watch('isCountryActive');
   const isTransitAirportActive = watch('isTransitAirportActive');
   const isTransitCountryActive = watch('isTransitCountryActive');
+  const selectedPosition = watch('position');
+  const isRouteWiseSearchResult =
+    isRouteWiseSearchResultPosition(selectedPosition);
 
   const { refetch: singleTravelAlertRefetch } = useQuery(
     [`/api/TravelAlert/Get/${travelAlertId}`],
@@ -404,7 +447,7 @@ const TravelAlert = () => {
         ? mapIdCollectionOrNull(data?.transitCountries)
         : null,
       IsWebImageDeleted: !data?.mobileImagePath,
-      IsMobileImageDeleted: !data?.webImagePath,
+      IsMobileImageDeleted: !data?.webImagePath
     };
 
     if (travelAlertId) {
@@ -806,7 +849,7 @@ const TravelAlert = () => {
                             <FormInputLabel
                               label="Supplier"
                               inputName="supplier"
-                              required
+                              required={!isRouteWiseSearchResult}
                             />
                           </div>
                           <div className="col-lg-6">
@@ -825,6 +868,7 @@ const TravelAlert = () => {
                             <FormInputLabel
                               label="Airline"
                               inputName="airline"
+                              required={!isRouteWiseSearchResult}
                             />
                           </div>
                           <div className="col-lg-6">
@@ -999,6 +1043,7 @@ const TravelAlert = () => {
                     <div className="form-group mb-3 row">
                       <div className="col-lg-3 d-flex align-items-start">
                         <CheckBoxInputController
+                          readOnly={isRouteWiseSearchResult}
                           control={control}
                           name="isTransitAirportActive"
                           activeText="Transit Airport"
@@ -1013,7 +1058,10 @@ const TravelAlert = () => {
                               name="transitAirports"
                               options={airports}
                               isMulti
-                              readOnly={!isTransitAirportActive}
+                              readOnly={
+                                !isTransitAirportActive ||
+                                isRouteWiseSearchResult
+                              }
                             />
                           </div>
                         </div>
@@ -1023,6 +1071,7 @@ const TravelAlert = () => {
                     <div className="form-group mb-3 row">
                       <div className="col-lg-3 d-flex align-items-start">
                         <CheckBoxInputController
+                          readOnly={isRouteWiseSearchResult}
                           control={control}
                           name="isTransitCountryActive"
                           activeText="Transit Country"
@@ -1037,7 +1086,10 @@ const TravelAlert = () => {
                               name="transitCountries"
                               options={countries}
                               isMulti
-                              readOnly={!isTransitCountryActive}
+                              readOnly={
+                                !isTransitCountryActive ||
+                                isRouteWiseSearchResult
+                              }
                             />
                           </div>
                         </div>
@@ -1137,6 +1189,7 @@ const TravelAlert = () => {
                             <FormInputLabel
                               label="Passport Issuing Country"
                               inputName="passportIssuingCountries"
+                              required={!isRouteWiseSearchResult}
                             />
                           </div>
                           <div className="col-lg-6">
