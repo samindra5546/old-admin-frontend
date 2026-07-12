@@ -163,6 +163,9 @@ const DynamicAddOnsPolicy = () => {
     });
 
   const handleFormSubmit = (payload) => {
+    payload['markupType'] = "F";
+    payload['markupValue'] = 0;
+
     if (singleData?.id) {
       payload['id'] = singleData?.id;
       markupUpdate(payload);
