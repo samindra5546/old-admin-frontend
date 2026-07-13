@@ -12,7 +12,7 @@ const AirlineTourCodeTable = ({
   size,
   updateHandler,
   airlineTourCodeIdForUpdate,
-  handleDuplicate,
+  getClickedRowID,
 }) => {
   const columns = [
     {
@@ -92,7 +92,7 @@ const AirlineTourCodeTable = ({
 
           <button
             title="Click to copy and create"
-            onClick={() => handleDuplicate(row?.id)}
+            onClick={() => getClickedRowID(row?.id)}
             className="btn btn-warning shadow btn-xs sharp me-1">
             <i className="fa-solid fa-copy"></i>
           </button>

@@ -274,18 +274,16 @@ const AirlineTourCode = () => {
     }
   };
 
-  // duplicate
-  const handleDuplicate = async (id) => {
-    return;
+  const getClickedRowID = async (id) => {
     if (!id) return;
     getSingleData(id);
   };
 
-  const getSingleData = async (duplicateId) => {
+  const getSingleData = async (tourCodeID) => {
     try {
       const {
         data: { data }
-      } = await flightAPI.get(`/api/AirlineTourCode/Get/${duplicateId}`);
+      } = await flightAPI.get(`/api/AirlineTourCode/Get/${tourCodeID}`);
 
       // eslint-disable-next-line no-unused-vars
       const { id, ...newData } = data;
@@ -465,7 +463,7 @@ const AirlineTourCode = () => {
                 }}
                 refetch={refetchAllTourCodes}
                 airlineTourCodeIdForUpdate={airlineTourCodeIdForUpdate}
-                handleDuplicate={handleDuplicate}
+                getClickedRowID={getClickedRowID}
               />
             </div>
           </div>
