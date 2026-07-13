@@ -288,7 +288,7 @@ const AncillaryRefundInvoice = ({
                 <td>Ticket Number</td>
                 <td>Pax Name</td>
                 <td>Pax Type</td>
-                <td>Add Ons Type</td>
+                <td>Ancillary Type</td>
                 <td>Purchase Price</td>
                 <td style={{ width: '160px' }}>Refund Amount</td>
                 <td style={{ minWidth: '70px' }} className="text-end">
@@ -351,15 +351,15 @@ const AncillaryRefundInvoice = ({
                       }
                     />
                   </td>
-                  <td>{invoiceData?.passengerList[index]?.ticketNumber}</td>
-                  <td>{invoiceData?.passengerList[index]?.passengerName}</td>
+                  <td>{invoiceData?.passengerList[index]?.ticketNumber || 'N/A'}</td>
+                  <td>{invoiceData?.passengerList[index]?.passengerName || ''}</td>
                   <td>
-                    {invoiceData?.passengerList[index]?.passengerTypeName}
+                    {invoiceData?.passengerList[index]?.passengerType || 'N/A'}
                   </td>
                   <td>
                     {convertToTitleCase(
                       invoiceData?.passengerList[index]?.ancillaryName
-                    )}
+                    ) || 'N/A'}
                   </td>
                   <td>{invoiceData?.passengerList[index]?.amount}</td>
 

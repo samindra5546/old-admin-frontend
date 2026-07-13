@@ -46,6 +46,12 @@ const OfflinePaymentInfoTable = ({ data, dataLoading }) => {
       headerClasses: 'text-uppercase',
       renderCell: ({ value }) =>
         value ? dateFormatter(data?.lastPaymentDate) : 'N/A'
+    },
+    {
+      field: 'paymentStatusName',
+      headerClasses: 'text-uppercase',
+      headerName: 'Payment Status',
+      renderCell: ({ value }) => value || 'N/A'
     }
   ];
 

@@ -58,10 +58,7 @@ const OfflinePayment = () => {
             <CustomLoading fullscreen={false} />
           ) : (
             Object.keys(offlinePaymentInfoData).length > 0 &&
-            query.length > 0 &&
-            bookingId.length > 0 &&
-            serviceId.length > 0 &&
-            offlinePaymentInfoData?.totalDueAmount > 0 && (
+            offlinePaymentInfoData?.paymentStatus === 1 && (
               <OfflinePaymentDetails
                 serviceId={serviceId}
                 bookingOrRequestID={bookingId}

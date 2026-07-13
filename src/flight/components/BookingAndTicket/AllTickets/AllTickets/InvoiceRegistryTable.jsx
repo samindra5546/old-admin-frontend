@@ -8,7 +8,7 @@ import {
   AiFillPrinter
 } from 'react-icons/ai';
 import { BiSolidTrashAlt } from 'react-icons/bi';
-import { FaLink, FaMoneyBillAlt } from 'react-icons/fa';
+import { FaCopy, FaMoneyBillAlt } from 'react-icons/fa';
 import { IoIosCheckbox } from 'react-icons/io';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -50,7 +50,11 @@ const InvoiceType = {
   Reissue: 2,
   Refund: 3,
   Custom: 4,
-  PaymentReverse: 5
+  PaymentReverse: 5,
+  AddonsInvoice: 6,
+  AddonsRefundInvoice: 7,
+  AncillaryInvoice: 8,
+  AncillaryRefundInvoice: 9
 };
 
 const getInvoicePrintComponentCode = (typeId) => {
@@ -65,6 +69,14 @@ const getInvoicePrintComponentCode = (typeId) => {
       return FlightComponentCode.CustomInvoicePrint;
     case InvoiceType.PaymentReverse:
       return FlightComponentCode.PaymentReverseInvoicePrint;
+    case InvoiceType.AddonsInvoice:
+      return FlightComponentCode.AddonsInvoicePrint;
+    case InvoiceType.AddonsRefundInvoice:
+      return FlightComponentCode.AddonsRefundInvoicePrint;
+    case InvoiceType.AncillaryInvoice:
+      return FlightComponentCode.AncillaryInvoicePrint;
+    case InvoiceType.AncillaryRefundInvoice:
+      return FlightComponentCode.AncillaryRefundInvoicePrint;
     default:
       return '';
   }
@@ -82,6 +94,14 @@ const getInvoiceMailComponentCode = (typeId) => {
       return FlightComponentCode.CustomInvoiceMail;
     case InvoiceType.PaymentReverse:
       return FlightComponentCode.PaymentReverseInvoiceMail;
+    case InvoiceType.AddonsInvoice:
+      return FlightComponentCode.AddonInvoiceMail;
+    case InvoiceType.AddonsRefundInvoice:
+      return FlightComponentCode.AddonRefundInvoiceMail;
+    case InvoiceType.AncillaryInvoice:
+      return FlightComponentCode.AncillaryInvoiceMail;
+    case InvoiceType.AncillaryRefundInvoice:
+      return FlightComponentCode.AncillaryRefundInvoiceMail;
     default:
       return '';
   }
@@ -97,6 +117,14 @@ const getInvoiceEditComponentCode = (typeId) => {
       return FlightComponentCode.CustomInvoiceEdit;
     case InvoiceType.PaymentReverse:
       return FlightComponentCode.PaymentReverseInvoiceEdit;
+    case InvoiceType.AddonsInvoice:
+      return FlightComponentCode.AddonsInvoiceEdit;
+    case InvoiceType.AddonsRefundInvoice:
+      return FlightComponentCode.AddonsRefundInvoiceEdit;
+    case InvoiceType.AncillaryInvoice:
+      return FlightComponentCode.AncillaryInvoiceEdit;
+    case InvoiceType.AncillaryRefundInvoice:
+      return FlightComponentCode.AncillaryRefundInvoiceEdit;
     default:
       return '';
   }
@@ -140,7 +168,8 @@ const InvoiceRegistryTable = ({
   ].includes(parentMenu);
 
   const actionEnabledForCopyLinkPayment = [
-    'reissue-requests'
+    'reissue-requests',
+    'invalid-tickets'
   ].includes(parentMenu);
 
   const { mutate: deleteMutation } = useMutation(
@@ -490,7 +519,7 @@ const InvoiceRegistryTable = ({
                                       invoiceData?.paymentLink
                                     )
                                   }>
-                                  <FaLink className="cusotom-icon fs-4" />
+                                  <FaCopy className="cusotom-icon fs-4" />
                                 </button>
                               )}
                             </div>
@@ -687,7 +716,7 @@ const InvoiceRegistryTable = ({
                                       invoiceData?.paymentLink
                                     )
                                   }>
-                                  <FaLink className="cusotom-icon fs-4" />
+                                  <FaCopy className="cusotom-icon fs-4" />
                                 </button>
                               )}
                             </div>

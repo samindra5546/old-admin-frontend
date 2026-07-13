@@ -20,26 +20,43 @@ import TripDetailsRemarksStatus from '../components/Common/TripDetailsRemarksSta
 import PageTitle from '../components/SharedLayouts/PageTitle';
 import { notifySuccess } from '../components/SharedLayouts/Toaster';
 import flightAPI from '../helpers/flightAPI';
-import {
-  min1Max16TwoDigitAfterDecimalPointRegExp,
-  showSubmitButtonText,
-  twoDigitAfterDecimalPointRegExp
-} from '../helpers/utilities';
+import { showSubmitButtonText } from '../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../helpers/validationMessageHandler';
 import useFlightCreate from '../hooks/useFlightCreate';
 import useFlightUpdate from '../hooks/useFlightUpdate';
-import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
 
+const schema = yup.object().shape({
+  name: yup
+    .string()
+    .required('Name is required')
+    .max(200, 'Name can not be more than 200 characters'),
+  airlineFlag: yup
+    .string()
+    .oneOf(FLAG_TYPES)
+    .required('Airline flag is required'),
+  airlines: yup
+    .array()
+    .when('airlineFlag', (value, schema) =>
+      REQUIRED_FLAG_TYPES.includes(value[0])
+        ? schema.min(1, 'Airlines are required')
+        : schema.notRequired()
+    ),
+  addOnTypes: yup.array().min(1, 'Ancillary Types are required'),
+  supplierId: validateNumber().required('Supplier is required'),
+  tripTypes: yup.array().min(1, 'Trip types are required'),
+  cabinClasses: yup.array().min(1, 'Cabin classes are required'),
+  isActive: yup.boolean().required('isActive is required'),
+  remarks: yup
+    .string()
+    .notRequired()
+    .max(500, 'Remarks can not be more than 500 characters')
+});
+
 const DynamicAddOnsPolicy = () => {
   const [addOnsId, setAddOnsId] = useState(null);
-
-  //.........getting Type data.........//data?.discountType
-  const { data: { data: markupType = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForDiscountTypes'
-  ]);
 
   // page and size for pagination
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
@@ -88,83 +105,6 @@ const DynamicAddOnsPolicy = () => {
       }
     }
   );
-
-  // schema
-  const schema = yup.object().shape({
-    name: yup
-      .string()
-      .required('Name is required')
-      .max(200, 'Name can not be more than 200 characters'),
-    airlineFlag: yup
-      .string()
-      .oneOf(FLAG_TYPES)
-      .required('Airline flag is required'),
-    airlines: yup
-      .array()
-      .when('airlineFlag', (value, schema) =>
-        REQUIRED_FLAG_TYPES.includes(value[0])
-          ? schema.min(1, 'Airlines are required')
-          : schema.notRequired()
-      ),
-    addOnTypes: yup.array().min(1, 'Ancillary Types are required'),
-    supplierId: validateNumber().required('Supplier is required'),
-    tripTypes: yup.array().min(1, 'Trip types are required'),
-    cabinClasses: yup.array().min(1, 'Cabin classes are required'),
-    markupValue: yup
-      .string()
-      .trim()
-      .notRequired()
-      .test('isValue', 'Please select markup type', (value, context) => {
-        const { markupType } = context.parent;
-
-        // If both markupType and markupValue are empty, no error
-        if (!markupType && !value) return true;
-
-        // If value exists but markupType not selected, show error
-        if (!markupType && value) return false;
-
-        return true;
-      })
-      .test(
-        'greaterThanZero',
-        'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-        (value, context) => {
-          const { markupType } = context.parent;
-
-          if (markupType === 'P') {
-            if (!value) return false;
-
-            return !!(
-              parseFloat(value) > 0 &&
-              parseFloat(value) < 100 &&
-              twoDigitAfterDecimalPointRegExp?.exec(value)
-            );
-          }
-
-          return true;
-        }
-      )
-      .test(
-        '2DigitAndMax16Num',
-        'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-        (value, context) => {
-          const { markupType } = context.parent;
-
-          if (markupType === 'F') {
-            if (!value) return false;
-
-            return !!min1Max16TwoDigitAfterDecimalPointRegExp?.exec(value);
-          }
-
-          return true;
-        }
-      ),
-    isActive: yup.boolean().required('isActive is required'),
-    remarks: yup
-      .string()
-      .notRequired()
-      .max(500, 'Remarks can not be more than 500 characters')
-  });
 
   const {
     control,
@@ -223,6 +163,9 @@ const DynamicAddOnsPolicy = () => {
     });
 
   const handleFormSubmit = (payload) => {
+    payload['markupType'] = "F";
+    payload['markupValue'] = 0;
+
     if (singleData?.id) {
       payload['id'] = singleData?.id;
       markupUpdate(payload);
@@ -412,45 +355,6 @@ const DynamicAddOnsPolicy = () => {
                       control={control}
                       name="hasPostBooking"
                     />
-                  </div>
-                </div>
-                
-                <div className="form-group mb-3 row"> </div>
-                {/* markup type and markup value */}
-                <div className="form-group mb-3 row">
-                  {/* type  */}
-                  <div className="col-6 row">
-                    <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                      <label
-                        htmlFor="input-addOnTypes"
-                        className="mb-1 ms-4 ps-1">
-                        Markup Type
-                      </label>
-                    </div>
-                    <div className="col-lg-8">
-                      <SelectInputController
-                        control={control}
-                        name="markupType"
-                        options={markupType}
-                      />
-                    </div>
-                  </div>
-
-                  {/* value */}
-                  <div className="col-6 row">
-                    <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                      <label
-                        htmlFor="input-addOnTypes"
-                        className="mb-1 ms-4 ps-1">
-                        Markup Value
-                      </label>
-                    </div>
-                    <div className="col-lg-8">
-                      <TextInputController
-                        control={control}
-                        name="markupValue"
-                      />
-                    </div>
                   </div>
                 </div>
 
